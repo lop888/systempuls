@@ -2,7 +2,9 @@
 
 Neueste Version oben.
 
-## 0.2.3 – 2026-12-22
+## 0.2.4 – 2026-12-22
+
+Die Nummer 0.2.3 wurde übersprungen, ihr Tag enthält versehentlich noch den Stand von 0.2.2.
 
 **Geändert**
 
