@@ -118,7 +118,8 @@
         }
       },
       "error": {
-        "nichts_gewaehlt": "Tick at least one value."
+        "nichts_gewaehlt": "Tick at least one value.",
+        "fuehler_weg": "This sensor is no longer available. Please choose another one."
       },
       "abort": {
         "already_configured": "This module is already added.",

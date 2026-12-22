@@ -161,6 +161,11 @@ Die Bilder zeigen Beispielwerte.
 
 - CPU-Auslastung und alle Werte „pro Sekunde“ brauchen zwei Messungen. Nach einem Start und nach
   jeder Änderung an einem Modul sind sie deshalb ein Intervall lang „nicht verfügbar“.
+- Antwortet ein Laufwerk oder Fühler nicht mehr, sind nach 5 Sekunden nur dessen Werte „nicht
+  verfügbar“. Alle anderen laufen weiter.
+- Gemessen werden nur angedockte Fühler. Manche Festplatten schlafen nicht ein, solange ihre
+  Temperatur [regelmäßig abgelesen wird](https://docs.kernel.org/hwmon/drivetemp.html). Deren Fühler
+  dann besser nicht andocken.
 - Die 7-Tage-Werte zählen ab dem Hinzufügen des Moduls. Nach einem Absturz können bis zu 5 Minuten
   davon fehlen.
 - Gesamtzähler (Netzwerk, gelesen, geschrieben) beginnen nach einem Neustart des Rechners bei 0. Die

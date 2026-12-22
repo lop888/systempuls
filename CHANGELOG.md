@@ -2,6 +2,24 @@
 
 Neueste Version oben.
 
+## 0.2.2 – 2026-12-22
+
+**Behoben**
+
+- Antwortete ein Laufwerk oder Fühler nicht mehr, blieben alle Werte unbemerkt auf dem letzten Stand
+  stehen. Jetzt sind nach 5 Sekunden nur dessen Werte „nicht verfügbar“, alle anderen laufen weiter.
+- Gemessen werden nur noch angedockte Fühler. Bisher wurde jeder gefundene Fühler abgelesen, was
+  manche Festplatten am Einschlafen hindert.
+- Wurde kurz nach einer Abfrage von Hand oder per Automation aktualisiert, fehlten die Raten von
+  Netzwerk und Laufwerk bis zur nächsten Abfrage.
+- Temperaturfühler mit gleichem Namen werden jetzt alle angeboten, auch wenn ein Chip zwei Fühler
+  gleich nennt.
+- Verschwindet ein Fühler während der Auswahl, kommt ein Hinweis statt eines unbekannten Fehlers.
+
+**Geändert**
+
+- Laufzeiten zeigen zwei Nachkommastellen. Kurz nach einem Start stand dort sonst „0,0 Tage“.
+
 ## 0.2.1 – 2026-12-22
 
 Erste Version auf GitHub.

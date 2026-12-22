@@ -2,6 +2,10 @@
 
 from __future__ import annotations
 
+import asyncio
+import os
+import time
+
 import pytest
 
 from homeassistant.config_entries import ConfigEntryState
@@ -116,6 +120,20 @@ async def test_modul_entfernen(hass, rechner) -> None:
     assert len(geraete) == len(MODULE)
 
 
+async def test_eigener_name_bleibt(hass, rechner) -> None:
+    """Ein umbenanntes Modul behält seinen Namen, wenn sich nur Werte ändern."""
+    entry = await einrichten(hass)
+    for art, werte in (("ram", ["frei"]), ("temperatur", ["aktuell"])):
+        hass.config_entries.async_update_subentry(
+            entry, modul(entry, art), title=f"Mein {art}"
+        )
+        await hass.async_block_till_done()
+        angaben = {k: v for k, v in modul(entry, art).data.items() if k != "werte"}
+        await auswaehlen(hass, entry, art, **angaben, werte=werte)
+        assert modul(entry, art).title == f"Mein {art}"
+        assert list(modul(entry, art).data["werte"]) == werte
+
+
 async def test_ohne_module_und_doppelt(hass, rechner) -> None:
     entry = await einrichten(hass, [])
     assert not entry.subentries
@@ -139,6 +157,69 @@ async def test_abgebrochene_einrichtung_sperrt_nicht(hass, rechner) -> None:
     assert not flows.async_progress()  # der alte Dialog ist damit erledigt
     f = await flows.async_init(DOMAIN, context={"source": "user"})
     assert f["reason"] == "already_configured"
+
+
+async def test_fuehler_waehrend_des_dialogs_weg(hass, rechner) -> None:
+    """In einem zweiten Fenster angedockt oder abgezogen: neu fragen."""
+    rechner.fuehler(2, "drivetemp", 31000)
+    entry = await einrichten(hass)
+    flows = hass.config_entries.subentries
+    neu = (entry.entry_id, "temperatur"), {"source": "user"}
+    a = await flows.async_init(neu[0], context=neu[1])
+    b = await flows.async_init(neu[0], context=neu[1])
+    nvme = {"fuehler": "hwmon:nvme:Composite", "werte": ["aktuell"]}
+    a = await flows.async_configure(a["flow_id"], nvme)
+    await hass.async_block_till_done()
+    assert a["type"] == "create_entry"
+    b = await flows.async_configure(b["flow_id"], nvme)
+    assert b["errors"] == {"fuehler": "fuehler_weg"}
+    platte = {"fuehler": "hwmon:drivetemp:temp1", "werte": ["aktuell"]}
+    b = await flows.async_configure(b["flow_id"], platte)
+    await hass.async_block_till_done()
+    assert b["type"] == "create_entry"
+
+
+async def test_haengender_fuehler(hass, rechner, monkeypatch, caplog) -> None:
+    """Antwortet einer nicht mehr, fehlen seine Werte und alle anderen laufen."""
+    entry = await einrichten(hass)
+    e, k = ids(hass, entry), entry.runtime_data
+    monkeypatch.setattr(koordinator, "ZEITLIMIT", 0.3)
+    datei = rechner.wurzel / FUEHLER
+    datei.unlink()
+    os.mkfifo(datei)  # Lesen wartet hier, bis jemand hineinschreibt
+    rechner.datei(
+        "proc/meminfo", "MemTotal: 1000 kB\nMemFree: 9 kB\nMemAvailable: 100 kB\n"
+    )
+    offen = os.open(datei, os.O_RDWR | os.O_NONBLOCK)  # hält die Leitung offen
+    try:
+        async with asyncio.timeout(10):
+            for _ in range(3):
+                await k.async_refresh()
+        assert float(hass.states.get(e["ram_belegt_prozent"]).state) == 90
+        assert hass.states.get(e["temperatur_aktuell"]).state == "unavailable"
+        assert caplog.text.count("antwortet nicht") == 1
+    finally:
+        datei.unlink()
+        rechner.datei(FUEHLER, "47000\n")
+        os.close(offen)
+    await hass.async_add_executor_job(time.sleep, 0.1)
+    await k.async_refresh()
+    assert float(hass.states.get(e["temperatur_aktuell"]).state) == 47
+
+
+async def test_ueberlappende_abfragen(hass, rechner, monkeypatch, caplog) -> None:
+    """Eine zweite Abfrage wartet mit, statt die laufende für tot zu halten."""
+    k = (await einrichten(hass)).runtime_data
+    lesen = k.quelle.lesen
+
+    def langsam(*args):
+        time.sleep(0.05)
+        return lesen(*args)
+
+    monkeypatch.setattr(k.quelle, "lesen", langsam)
+    a, b = await asyncio.gather(k._lesen(), k._lesen())
+    assert a["temperatur"] == b["temperatur"] == {"hwmon:coretemp:Package id 0": 45.0}
+    assert "antwortet nicht" not in caplog.text
 
 
 async def test_formulare_fuer_die_oberflaeche(hass, rechner, hass_client) -> None:

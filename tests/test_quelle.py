@@ -2,8 +2,21 @@
 
 from __future__ import annotations
 
+import shutil
+from types import SimpleNamespace
+
+import pytest
+
+from custom_components.systempuls import quelle
+from custom_components.systempuls.config_flow import _bester_fuehler
 from custom_components.systempuls.quelle import LokaleQuelle
 from custom_components.systempuls.speicher import Verlauf
+
+
+@pytest.fixture
+def ohne_pause(monkeypatch) -> None:
+    """Zwei Messungen direkt nacheinander gelten als zwei Messungen."""
+    monkeypatch.setattr(quelle, "MINDESTABSTAND", 0)
 
 
 def test_ram(rechner) -> None:
@@ -13,7 +26,7 @@ def test_ram(rechner) -> None:
     assert ram["swap_gesamt"] is None  # kein Swap eingerichtet
 
 
-def test_cpu_braucht_zwei_messungen(rechner) -> None:
+def test_cpu_braucht_zwei_messungen(rechner, ohne_pause) -> None:
     q = LokaleQuelle()
     assert q.lesen({"cpu"})["cpu"]["auslastung"] is None
     rechner.cpu(belegt=1300, leer=9700)
@@ -54,9 +67,68 @@ def test_zwei_gleiche_fuehler(rechner) -> None:
     a, b = "hwmon:drivetemp:temp1@0:0:0:0", "hwmon:drivetemp:temp1@1:0:0:0"
     assert {a, b} <= set(q.fuehler())
     zweiter.unlink()
-    werte = q.lesen({"temperatur"})["temperatur"]
-    assert werte[a] == 31.0
-    assert b not in werte
+    assert q.lesen({"temperatur"}, {"temperatur": {a, b}})["temperatur"] == {a: 31.0}
+    # Die kurze Kennung zählt nur, solange sie eindeutig ist
+    kurz = "hwmon:drivetemp:temp1"
+    assert q.lesen({"temperatur"}, {"temperatur": {kurz}})["temperatur"] == {kurz: 31.0}
+    rechner.datei("sys/class/hwmon/hwmon3/temp1_input", "35000\n")
+    assert q.lesen({"temperatur"}, {"temperatur": {kurz}})["temperatur"] == {}
+
+
+def test_gleichnamige_fuehler_bleiben_unterscheidbar(rechner) -> None:
+    """Zwei Chips ohne Gerät dahinter und ein Chip mit zweimal "Other"."""
+    rechner.fuehler(2, "acpitz", 41000)
+    rechner.fuehler(3, "acpitz", 52000)
+    rechner.fuehler(4, "dell_smm", 43000, label="Other", temp=2)
+    rechner.fuehler(4, "dell_smm", 44000, label="Other", temp=3)
+    q = LokaleQuelle()
+    neu = {k: v["wert"] for k, v in q.fuehler().items() if "acpi" in k or "dell" in k}
+    assert neu == {
+        "hwmon:acpitz:temp1@hwmon2": 41.0,
+        "hwmon:acpitz:temp1@hwmon3": 52.0,
+        "hwmon:dell_smm:Other temp2": 43.0,
+        "hwmon:dell_smm:Other temp3": 44.0,
+    }
+    assert q.lesen({"temperatur"}, {"temperatur": set(neu)})["temperatur"] == neu
+
+
+def test_nur_angedockte_fuehler_werden_gemessen(rechner, monkeypatch) -> None:
+    """Sonst hält die Abfrage Festplatten wach, die niemand beobachten will."""
+    rechner.fuehler(2, "drivetemp", 31000)
+    gemessen = []
+    grad = LokaleQuelle._grad
+    monkeypatch.setattr(
+        LokaleQuelle, "_grad", lambda q, d: gemessen.append(d.parent.name) or grad(q, d)
+    )
+    cpu = "hwmon:coretemp:Package id 0"
+    werte = LokaleQuelle().lesen({"temperatur"}, {"temperatur": {cpu}})
+    assert werte["temperatur"] == {cpu: 45.0}
+    assert gemessen == ["hwmon1"]
+
+
+def test_schnelle_doppelabfrage(rechner, monkeypatch) -> None:
+    """Kurz nacheinander gemessen gilt die letzte Rate weiter, statt zu fehlen."""
+    uhr = [100.0]
+    monkeypatch.setattr(quelle.time, "monotonic", lambda: uhr[0])
+    q = LokaleQuelle()
+
+    def lesen():
+        w = q.lesen(
+            {"cpu", "datentraeger", "netzwerk"},
+            {"datentraeger": {"/config"}, "netzwerk": {"end0"}},
+        )
+        netz, platte = w["netzwerk"]["end0"], w["datentraeger"]["/config"]
+        return netz.get("empfangen"), platte.get("lesen"), w["cpu"]["auslastung"]
+
+    assert lesen() == (None, None, None)
+    uhr[0] += 10
+    rechner.netz(empfangen=10**9 + 12_500_000, gesendet=10**8)
+    rechner.platte(gelesen=2048 + 20480, geschrieben=4096, ms=1000)
+    rechner.cpu(belegt=1300, leer=9700)
+    assert lesen() == (10, 1, 30)
+    uhr[0] += 0.2
+    rechner.cpu(belegt=1310, leer=9700)
+    assert lesen() == (10, 1, 30)
 
 
 def test_laufwerke(rechner) -> None:
@@ -75,6 +147,40 @@ def test_anschluesse(rechner) -> None:
     assert {"link", "senden_prozent"} <= q.kann_ziel("netzwerk", "end0")
     # WLAN und virtuelle Karten nennen keine Geschwindigkeit
     assert not {"link", "senden_prozent"} & q.kann_ziel("netzwerk", "wlan0")
+    rechner.datei("proc/net/route", "Iface Destination\nwlan0 00000000 0101A8C0\n")
+    assert q.ziele("netzwerk") == {"wlan0": "wlan0 (Internet)", "end0": "end0"}
+
+
+def test_belegt_wie_df(rechner, monkeypatch) -> None:
+    """ext4 hält einen Teil zurück: belegt + frei ist weniger als gesamt."""
+    gib = 1024**3 // 4096
+    platte = SimpleNamespace(
+        f_blocks=100 * gib, f_bfree=40 * gib, f_bavail=35 * gib, f_frsize=4096
+    )
+    monkeypatch.setattr(quelle.os, "statvfs", lambda _: platte)
+    ziele = {"datentraeger": {"/config"}}
+    w = LokaleQuelle().lesen({"datentraeger"}, ziele)["datentraeger"]["/config"]
+    assert (w["gesamt"], w["belegt"], w["frei"]) == (102400, 61440, 35840)
+    assert (w["belegt_prozent"], w["frei_prozent"]) == (63.2, 36.8)
+
+
+def test_raspberry_pi(rechner) -> None:
+    """SD-Karte, ein Fühler unter zwei Namen und Takt, aber kein Swap."""
+    pi = rechner
+    shutil.rmtree(pi.wurzel / "sys/class/hwmon")
+    pi.fuehler(0, "cpu_thermal", 48312)
+    pi.datei("sys/class/thermal/thermal_zone0/type", "cpu-thermal\n")
+    pi.datei("sys/class/thermal/thermal_zone0/temp", "48312\n")
+    pi.datei("sys/devices/system/cpu/cpu0/cpufreq/scaling_cur_freq", "1500000\n")
+    pi.datei("proc/self/mounts", "/dev/mmcblk0p8 /config ext4 rw 0 0\n")
+    pi.datei("proc/diskstats", "179 8 mmcblk0p8 1 0 2048 5 1 0 4096 5 0 9 10\n")
+    q = LokaleQuelle()
+    fuehler = q.fuehler()
+    assert fuehler[_bester_fuehler(fuehler)]["wert"] == 48.3
+    kann = q.kann()
+    assert "takt" in kann["cpu"]
+    assert "swap_gesamt" not in kann["ram"]
+    assert "schreiben" in kann["datentraeger"]
 
 
 def test_echter_rechner() -> None:
@@ -95,4 +201,6 @@ def test_verlauf_behaelt_sieben_tage() -> None:
         v.neu("a", 20 + stunde % 50, stunde * 3600.0)
     assert len(v.daten["a"]) == 168
     assert v.auswerten("a", 399 * 3600)["stunden"] == 168
+    # Seit 100 Stunden nichts Neues: die älteren zählen trotzdem nicht mehr mit
+    assert v.auswerten("a", 499 * 3600)["stunden"] == 68
     assert v.auswerten("a", 9999 * 3600) is None

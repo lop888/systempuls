@@ -12,19 +12,35 @@ import logging
 import os
 import re
 import time
+from collections import Counter
+from collections.abc import Iterable
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
-from typing import Any
+from typing import Any, NamedTuple
 
 _LOGGER = logging.getLogger(__name__)
 
 MIB = 1024  # /proc/meminfo liefert KiB
 MIB_BYTE = 1024 * 1024
 SEKTOR = 512  # /proc/diskstats zählt immer in 512 Byte
+MINDESTABSTAND = 0.5  # Sekunden; darunter gilt die letzte Rate weiter
 
 # Netzlaufwerke fehlen bewusst: hängt der Server, hinge die Abfrage mit.
 DATEISYSTEME = {"ext2", "ext3", "ext4", "xfs", "btrfs", "f2fs", "zfs", "vfat", "exfat"}
 DATEISYSTEME |= {"ntfs3", "fuseblk", "bcachefs"}
+
+MODULE = ("ram", "cpu", "temperatur", "datentraeger", "netzwerk", "laufzeit")
+MIT_ZIEL = ("temperatur", "datentraeger", "netzwerk")  # lesen nur Angedocktes
+
+
+class Fuehler(NamedTuple):
+    """Ein Temperaturfühler, noch ohne Messwert."""
+
+    kurz: str  # Kennung, solange sie eindeutig ist
+    genau: str  # Kennung mit Gerät, z. B. "...@nvme0"
+    name: str
+    geraet: str
+    datei: Path
 
 
 def _anteil(teil: float, ganzes: float) -> float | None:
@@ -37,9 +53,12 @@ class LokaleQuelle:
     def __init__(self, wurzel: str = "/") -> None:
         self._w = Path(wurzel)
         self._cpu_vorher: dict[str, tuple[int, int]] = {}
-        self._zaehler: dict[str, tuple[float, tuple[int, ...]]] = {}
+        self._cpu_zeit = 0.0
+        self._cpu_last: dict[str, float | None] = {}
+        # Name -> (Zeit, Zählerstände, daraus berechnete Raten)
+        self._zaehler: dict[str, tuple[float, tuple[int, ...], list[float] | None]] = {}
         self._start: dict[str, datetime] = {}
-        self._gemeldet: set[str] = set()
+        self._gemeldet: set[tuple[str, ...]] = set()
 
     # --- öffentliche Schnittstelle -------------------------------------
 
@@ -49,43 +68,44 @@ class LokaleQuelle:
         """Nur die angedockten Module lesen. Ein Fehler trifft nur sein Modul."""
         ergebnis: dict[str, dict[str, Any]] = {}
         for modul in module:
+            teil = (modul, *sorted((ziele or {}).get(modul, ())))
             try:
                 lies = getattr(self, f"_{modul}")
-                if modul in ("datentraeger", "netzwerk"):
-                    ergebnis[modul] = lies((ziele or {}).get(modul, set()))
+                if modul in MIT_ZIEL:
+                    ergebnis[modul] = lies(set(teil[1:]))
                 else:
                     ergebnis[modul] = lies()
-            except (OSError, ValueError, KeyError, IndexError) as fehler:
+            except (OSError, ValueError, LookupError, ArithmeticError) as fehler:
                 ergebnis[modul] = {}
-                if modul not in self._gemeldet:
-                    self._gemeldet.add(modul)
+                if teil not in self._gemeldet:
+                    self._gemeldet.add(teil)
                     _LOGGER.warning("Modul %s nicht lesbar: %s", modul, fehler)
             else:
-                if modul in self._gemeldet:
-                    self._gemeldet.discard(modul)
+                if teil in self._gemeldet:
+                    self._gemeldet.discard(teil)
                     _LOGGER.info("Modul %s wieder lesbar", modul)
         return ergebnis
 
-    def kann(self) -> dict[str, set[str]]:
+    def kann(self, module: Iterable[str] = MODULE) -> dict[str, set[str]]:
         """Welche Werte diese Hardware überhaupt liefert."""
         probe = LokaleQuelle(str(self._w))
-        erg = probe.lesen({"ram", "cpu", "laufzeit"})
-        kann = {
-            m: {k for k, v in werte.items() if v is not None}
-            for m, werte in erg.items()
-        }
-        if "kerne" in kann["cpu"]:
+        kann: dict[str, set[str]] = {}
+        for modul in module:
+            if modul == "temperatur":
+                alle = {"aktuell", "max_7_tage", "min_7_tage"}
+                kann[modul] = alle if self.fuehler() else set()
+            elif modul in MIT_ZIEL:
+                kann[modul] = set()
+                for ziel in self.ziele(modul):
+                    kann[modul] |= self.kann_ziel(modul, ziel)
+            else:
+                werte = probe.lesen({modul})[modul]
+                kann[modul] = {k for k, v in werte.items() if v is not None}
+        if "kerne" in kann.get("cpu", ()):
             # brauchen zwei Messungen, sind beim ersten Lesen noch leer
             kann["cpu"] |= {"auslastung", "auslastung_kern"}
-        if kann["laufzeit"]:
+        if kann.get("laufzeit"):
             kann["laufzeit"].add("unsauber_beendet")
-        kann["temperatur"] = (
-            {"aktuell", "max_7_tage", "min_7_tage"} if self.fuehler() else set()
-        )
-        for modul in ("datentraeger", "netzwerk"):
-            kann[modul] = set()
-            for ziel in self.ziele(modul):
-                kann[modul] |= self.kann_ziel(modul, ziel)
         return kann
 
     def kann_ziel(self, modul: str, ziel: str) -> set[str]:
@@ -113,38 +133,22 @@ class LokaleQuelle:
         return {}
 
     def fuehler(self) -> dict[str, dict[str, Any]]:
-        """Alle Temperaturfühler: feste Kennung -> Name und Wert.
+        """Alle Temperaturfühler mit Messwert: Kennung -> Name und Wert.
 
-        Die Nummern hwmon0, hwmon1 ... können nach einem Neustart wechseln,
-        deshalb besteht die Kennung aus dem Namen des Fühlers. Gibt es ihn
-        mehrfach (zwei NVMe), kommt das Gerät dazu: "...@nvme0".
+        Nur für die Auswahl gedacht, denn das liest jeden Fühler einmal.
         """
-        roh: list[tuple[str, str, str, float]] = []
-        for ordner in sorted((self._w / "sys/class/hwmon").glob("hwmon*")):
-            chip = self._text(ordner / "name") or ordner.name
-            geraet = os.path.basename(os.path.realpath(ordner / "device"))
-            for datei in sorted(ordner.glob("temp*_input")):
-                grad = self._grad(datei)
-                if grad is None:
-                    continue
-                nr = datei.name.removesuffix("_input")
-                label = self._text(ordner / f"{nr}_label") or nr
-                roh.append((f"hwmon:{chip}:{label}", f"{chip} · {label}", geraet, grad))
-        for ordner in sorted((self._w / "sys/class/thermal").glob("thermal_zone*")):
-            art = self._text(ordner / "type") or ordner.name
-            grad = self._grad(ordner / "temp")
-            if grad is not None:
-                roh.append((f"thermal:{art}", art, ordner.name, grad))
-
-        anzahl: dict[str, int] = {}
-        for kennung, *_ in roh:
-            anzahl[kennung] = anzahl.get(kennung, 0) + 1
+        roh = [
+            (f, grad)
+            for f in self._fuehlerliste()
+            if (grad := self._grad(f.datei)) is not None
+        ]
+        anzahl = Counter(f.kurz for f, _ in roh)
         ergebnis = {}
-        for kennung, name, geraet, grad in roh:
-            genau = f"{kennung}@{geraet}"
-            if anzahl[kennung] > 1:
-                kennung, name = genau, f"{name} ({geraet})"
-            ergebnis[kennung] = {"name": name, "wert": grad, "genau": genau}
+        for f, grad in roh:
+            kennung, name = f.kurz, f.name
+            if anzahl[f.kurz] > 1:
+                kennung, name = f.genau, f"{f.name} ({f.geraet})"
+            ergebnis[kennung] = {"name": name, "wert": grad, "genau": f.genau}
         return ergebnis
 
     # --- Module ---------------------------------------------------------
@@ -192,9 +196,11 @@ class LokaleQuelle:
                 return None
             return round(min(100.0, max(0.0, (gesamt - leer) / gesamt * 100)), 1)
 
-        kerne = {int(n[3:]): last(n) for n in jetzt if n != "cpu"}
-        gesamt = last("cpu")
-        self._cpu_vorher = jetzt
+        zeit = time.monotonic()
+        if not self._cpu_vorher or zeit - self._cpu_zeit >= MINDESTABSTAND:
+            self._cpu_last = {n: last(n) for n in jetzt}
+            self._cpu_vorher, self._cpu_zeit = jetzt, zeit
+        kerne = {int(n[3:]): self._cpu_last.get(n) for n in jetzt if n != "cpu"}
         l1, l5, l15 = (
             float(x) for x in (self._w / "proc/loadavg").read_text().split()[:3]
         )
@@ -206,7 +212,7 @@ class LokaleQuelle:
             if (text := self._text(datei)) and text.isdigit()
         ]
         return {
-            "auslastung": gesamt,
+            "auslastung": self._cpu_last.get("cpu"),
             "auslastung_kern": kerne,
             "load_1": l1,
             "load_5": l5,
@@ -216,13 +222,53 @@ class LokaleQuelle:
             "takt": round(sum(takte) / len(takte)) if takte else None,
         }
 
-    def _temperatur(self) -> dict[str, Any]:
-        erg: dict[str, Any] = {}
-        for kennung, fuehler in self.fuehler().items():
-            erg[kennung] = fuehler["wert"]
-            # Fällt von zwei gleichen Fühlern einer aus, heißt der andere wieder
-            # kurz. Unter seiner genauen Kennung muss er lesbar bleiben.
-            erg.setdefault(fuehler["genau"], fuehler["wert"])
+    def _fuehlerliste(self) -> list[Fuehler]:
+        """Alle Fühler, ohne sie zu messen.
+
+        Die Nummern hwmon0, hwmon1 ... können nach einem Neustart wechseln,
+        deshalb besteht die Kennung aus dem Namen des Fühlers.
+        """
+        liste = []
+        for ordner in sorted((self._w / "sys/class/hwmon").glob("hwmon*")):
+            chip = self._text(ordner / "name") or ordner.name
+            link = ordner / "device"
+            geraet = os.path.basename(os.path.realpath(link)) if link.exists() else ""
+            geraet = geraet or ordner.name
+            dateien = sorted(ordner.glob("temp*_input"))
+            nummern = [d.name.removesuffix("_input") for d in dateien]
+            labels = [self._text(ordner / f"{nr}_label") or nr for nr in nummern]
+            for datei, nr, label in zip(dateien, nummern, labels, strict=True):
+                if labels.count(label) > 1:  # manche Chips nennen zwei "Other"
+                    label = f"{label} {nr}"
+                kurz = f"hwmon:{chip}:{label}"
+                liste.append(
+                    Fuehler(
+                        kurz, f"{kurz}@{geraet}", f"{chip} · {label}", geraet, datei
+                    )
+                )
+        for ordner in sorted((self._w / "sys/class/thermal").glob("thermal_zone*")):
+            art = self._text(ordner / "type") or ordner.name
+            kurz, nr = f"thermal:{art}", ordner.name
+            liste.append(Fuehler(kurz, f"{kurz}@{nr}", art, nr, ordner / "temp"))
+        return liste
+
+    def _temperatur(self, ziele: set[str]) -> dict[str, float]:
+        """Nur die angedockten Fühler messen.
+
+        Schon das Ablesen kann eine Festplatte am Einschlafen hindern. Passt eine
+        kurze Kennung auf mehrere Fühler, zählt sie nur, wenn genau einer misst.
+        """
+        liste = self._fuehlerliste()
+        erg = {}
+        for kennung in ziele:
+            werte = [
+                grad
+                for f in liste
+                if kennung in (f.kurz, f.genau)
+                and (grad := self._grad(f.datei)) is not None
+            ]
+            if len(werte) == 1:
+                erg[kennung] = werte[0]
         return erg
 
     def _einhaengepunkte(self) -> dict[str, tuple[str, str]]:
@@ -362,13 +408,20 @@ class LokaleQuelle:
     def _rate(self, name: str, neu: tuple[int, ...]) -> list[float] | None:
         """Zuwachs je Sekunde. None beim ersten Mal und nach einem Zählerreset."""
         zeit = time.monotonic()
-        alt = self._zaehler.get(name)
-        self._zaehler[name] = (zeit, neu)
-        if alt is None or zeit - alt[0] < 0.5:
-            return None
-        if any(n < a for n, a in zip(neu, alt[1], strict=True)):
-            return None
-        return [(n - a) / (zeit - alt[0]) for n, a in zip(neu, alt[1], strict=True)]
+        raten = None
+        if name in self._zaehler:
+            alt_zeit, alt, raten = self._zaehler[name]
+            dauer = zeit - alt_zeit
+            if dauer < MINDESTABSTAND:
+                return raten  # Doppelabfrage: zu kurz zum Messen
+            paare = list(zip(neu, alt, strict=True))
+            raten = (
+                None
+                if any(n < a for n, a in paare)
+                else [(n - a) / dauer for n, a in paare]
+            )
+        self._zaehler[name] = (zeit, neu, raten)
+        return raten
 
     def _startzeit(self, name: str, alter: float) -> datetime:
         """Startzeit ohne Sekundenzittern; springt nur, wenn die Uhr gestellt wird."""

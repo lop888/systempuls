@@ -237,7 +237,8 @@ class ModulFlow(ConfigSubentryFlow):
             return self.async_abort(reason="already_configured")
 
         quelle = LokaleQuelle()
-        kann = (await self.hass.async_add_executor_job(quelle.kann))[self.modul]
+        kann = await self.hass.async_add_executor_job(quelle.kann, (self.modul,))
+        kann = kann[self.modul]
         bisher = list(eigener.data[CONF_WERTE]) if eigener else []
         werte = [w.key for w in modul.werte if w.key in kann or w.key in bisher]
 
@@ -258,13 +259,16 @@ class ModulFlow(ConfigSubentryFlow):
 
         fehler: dict[str, str] = {}
         if user_input is not None:
+            titel, uid = _titel(self.hass, self.modul), self.modul
+            if self.modul == "temperatur":
+                uid = user_input[CONF_FUEHLER]
+                if uid in fuehler:
+                    titel = _titel(self.hass, self.modul, fuehler[uid]["name"])
+                else:  # abgezogen oder in einem zweiten Fenster angedockt
+                    fehler[CONF_FUEHLER] = "fuehler_weg"
             if not user_input.get(CONF_WERTE):
                 fehler[CONF_WERTE] = "nichts_gewaehlt"
-            else:
-                titel, uid = _titel(self.hass, self.modul), self.modul
-                if self.modul == "temperatur":
-                    uid = user_input[CONF_FUEHLER]
-                    titel = _titel(self.hass, self.modul, fuehler[uid]["name"])
+            if not fehler:
                 if eigener:
                     if uid == eigener.unique_id:
                         titel = eigener.title  # eigenen Namen nicht überschreiben
@@ -278,12 +282,10 @@ class ModulFlow(ConfigSubentryFlow):
         vorgabe = user_input or (dict(eigener.data) if eigener else {})
         schema: dict[Any, Any] = {}
         if fuehler:
-            schema[
-                vol.Required(
-                    CONF_FUEHLER,
-                    default=vorgabe.get(CONF_FUEHLER, _bester_fuehler(fuehler)),
-                )
-            ] = SelectSelector(
+            gewaehlt = vorgabe.get(CONF_FUEHLER)
+            if gewaehlt not in fuehler:
+                gewaehlt = _bester_fuehler(fuehler)
+            schema[vol.Required(CONF_FUEHLER, default=gewaehlt)] = SelectSelector(
                 SelectSelectorConfig(
                     options=[
                         SelectOptionDict(

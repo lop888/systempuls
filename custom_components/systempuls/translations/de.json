@@ -118,7 +118,8 @@
         }
       },
       "error": {
-        "nichts_gewaehlt": "Bitte mindestens einen Wert anhaken."
+        "nichts_gewaehlt": "Bitte mindestens einen Wert anhaken.",
+        "fuehler_weg": "Dieser Fühler ist gerade nicht mehr frei. Bitte einen anderen wählen."
       },
       "abort": {
         "already_configured": "Dieses Modul ist schon angedockt.",

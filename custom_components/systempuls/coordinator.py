@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import logging
 from datetime import timedelta
 from typing import Any
@@ -23,8 +24,11 @@ _LOGGER = logging.getLogger(__name__)
 # Bleibt bei einem Neuladen gleich und ist nach jedem HA-Start neu.
 PROZESS = uuid4().hex
 SPEICHERN_NACH = 300
+# So lange darf ein Laufwerk oder Fühler brauchen, normal sind Millisekunden.
+ZEITLIMIT = 5
 
 type SystempulsEntry = ConfigEntry[SystempulsCoordinator]
+type Teil = tuple[str, str | None]
 
 
 def speicher(hass: HomeAssistant, entry_id: str) -> Store[dict[str, Any]]:
@@ -53,16 +57,14 @@ class SystempulsCoordinator(DataUpdateCoordinator[dict[str, dict[str, Any]]]):
         self._store = speicher(hass, entry.entry_id)
         self._sauber = False
         self._geplant = False
-        self.module = {s.subentry_type for s in entry.subentries.values()}
-        self.fuehler = {
-            s.data[CONF_FUEHLER]
+        # (Modul, Laufwerk/Anschluss/Fühler oder None) -> Titel fürs Log
+        self.teile: dict[Teil, str] = {
+            (s.subentry_type, s.data.get(CONF_ZIEL, s.data.get(CONF_FUEHLER))): s.title
             for s in entry.subentries.values()
-            if CONF_FUEHLER in s.data
         }
-        self.ziele: dict[str, set[str]] = {}
-        for s in entry.subentries.values():
-            if CONF_ZIEL in s.data:
-                self.ziele.setdefault(s.subentry_type, set()).add(s.data[CONF_ZIEL])
+        self.fuehler = {ziel for modul, ziel in self.teile if modul == "temperatur"}
+        self._auftraege: dict[Teil, asyncio.Future[dict[str, dict[str, Any]]]] = {}
+        self._stumm: set[Teil] = set()
 
     async def _async_setup(self) -> None:
         daten = await self._store.async_load() or {}
@@ -78,9 +80,7 @@ class SystempulsCoordinator(DataUpdateCoordinator[dict[str, dict[str, Any]]]):
         )
 
     async def _async_update_data(self) -> dict[str, dict[str, Any]]:
-        daten = await self.hass.async_add_executor_job(
-            self.quelle.lesen, self.module, self.ziele
-        )
+        daten = await self._lesen()
         zeit = dt_util.utcnow().timestamp()
         geaendert = False
         for kennung in self.fuehler:
@@ -93,6 +93,45 @@ class SystempulsCoordinator(DataUpdateCoordinator[dict[str, dict[str, Any]]]):
             self._store.async_delay_save(self._inhalt, SPEICHERN_NACH)
         if "laufzeit" in daten:
             daten["laufzeit"]["unsauber_beendet"] = self.unsauber
+        return daten
+
+    async def _lesen(self) -> dict[str, dict[str, Any]]:
+        """Jedes Laufwerk und jeden Fühler für sich lesen.
+
+        Antwortet eines nicht mehr (sterbende Platte), fehlen nur dessen Werte.
+        Sonst bliebe alles unbemerkt auf dem letzten Stand stehen.
+        """
+        warten = []
+        for teil in self.teile:
+            auftrag = self._auftraege.get(teil)
+            if auftrag is None or auftrag.done():
+                modul, ziel = teil
+                ziele = {modul: {ziel}} if ziel else {}
+                # Nicht über hass: der würde beim Start und Beenden darauf warten
+                auftrag = self.hass.loop.run_in_executor(
+                    None, self.quelle.lesen, {modul}, ziele
+                )
+                self._auftraege[teil] = auftrag
+            elif teil in self._stumm:
+                continue  # hängt schon länger: weder verdoppeln noch abwarten
+            warten.append(auftrag)
+        if warten:
+            await asyncio.wait(warten, timeout=ZEITLIMIT)
+
+        daten: dict[str, dict[str, Any]] = {}
+        for teil, auftrag in self._auftraege.items():
+            modul = teil[0]
+            daten.setdefault(modul, {})
+            if auftrag.done():
+                daten[modul].update(auftrag.result()[modul])
+                if teil in self._stumm:
+                    self._stumm.discard(teil)
+                    _LOGGER.info("%s antwortet wieder", self.teile[teil])
+            elif teil not in self._stumm:
+                self._stumm.add(teil)
+                _LOGGER.warning(
+                    "%s antwortet nicht, die Werte fehlen so lange", self.teile[teil]
+                )
         return daten
 
     def _inhalt(self) -> dict[str, Any]:

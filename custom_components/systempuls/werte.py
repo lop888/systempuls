@@ -230,7 +230,7 @@ MODULE: dict[str, Modul] = {
                     einheit=UnitOfTime.HOURS,
                     anzeige_einheit=UnitOfTime.DAYS,
                     klasse=SensorDeviceClass.DURATION,
-                    stellen=1,
+                    stellen=2,
                     standard=False,
                 ),
                 Wert(
@@ -239,7 +239,7 @@ MODULE: dict[str, Modul] = {
                     einheit=UnitOfTime.HOURS,
                     anzeige_einheit=UnitOfTime.DAYS,
                     klasse=SensorDeviceClass.DURATION,
-                    stellen=1,
+                    stellen=2,
                     standard=False,
                 ),
                 Wert(key="unsauber_beendet", binaer=True),
