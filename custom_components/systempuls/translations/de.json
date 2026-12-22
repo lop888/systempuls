@@ -102,7 +102,7 @@
       "step": {
         "user": {
           "title": "Modul Temperatur",
-          "description": "Nur angehakte Werte werden als Entität angelegt.",
+          "description": "Nur angehakte Werte werden als Entität angelegt. Bei CPU-Fühlern ist „Aktuell“ der Mittelwert seit der letzten Abfrage.",
           "data": {
             "fuehler": "Fühler",
             "werte": "Werte"
@@ -110,7 +110,7 @@
         },
         "reconfigure": {
           "title": "Modul Temperatur",
-          "description": "Haken entfernen löscht die Entität, Haken setzen legt sie an.",
+          "description": "Haken entfernen löscht die Entität, Haken setzen legt sie an. Bei CPU-Fühlern ist „Aktuell“ der Mittelwert seit der letzten Abfrage.",
           "data": {
             "fuehler": "Fühler",
             "werte": "Werte"

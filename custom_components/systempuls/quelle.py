@@ -32,6 +32,19 @@ DATEISYSTEME |= {"ntfs3", "fuseblk", "bcachefs"}
 MODULE = ("ram", "cpu", "temperatur", "datentraeger", "netzwerk", "laufzeit")
 MIT_ZIEL = ("temperatur", "datentraeger", "netzwerk")  # lesen nur Angedocktes
 
+# CPU-Fühler, die besten zuerst: Intel, AMD, Raspberry Pi/ARM
+CPU_FUEHLER = (
+    "hwmon:coretemp:Package",
+    "hwmon:k10temp:Tctl",
+    "hwmon:k10temp:",
+    "hwmon:zenpower:",
+    "thermal:x86_pkg_temp",
+    "thermal:cpu",
+    "hwmon:cpu_thermal",
+    "thermal:soc",
+    "hwmon:coretemp:",
+)
+
 
 class Fuehler(NamedTuple):
     """Ein Temperaturfühler, noch ohne Messwert."""
@@ -43,8 +56,8 @@ class Fuehler(NamedTuple):
     datei: Path
 
 
-def _anteil(teil: float, ganzes: float) -> float | None:
-    return round(teil / ganzes * 100, 1) if ganzes else None
+def _anteil(teil: float, ganzes: float, stellen: int = 1) -> float | None:
+    return round(teil / ganzes * 100, stellen) if ganzes else None
 
 
 class LokaleQuelle:
@@ -58,6 +71,7 @@ class LokaleQuelle:
         # Name -> (Zeit, Zählerstände, daraus berechnete Raten)
         self._zaehler: dict[str, tuple[float, tuple[int, ...], list[float] | None]] = {}
         self._start: dict[str, datetime] = {}
+        self._dateien: dict[str, Path] = {}  # zuletzt gelesene Fühler
         self._gemeldet: set[tuple[str, ...]] = set()
 
     # --- öffentliche Schnittstelle -------------------------------------
@@ -143,13 +157,29 @@ class LokaleQuelle:
             if (grad := self._grad(f.datei)) is not None
         ]
         anzahl = Counter(f.kurz for f, _ in roh)
+        # Der Kernel zeigt jede thermal_zone noch einmal unter hwmon, und
+        # x86_pkg_temp ist derselbe Fühler wie "Package" bei coretemp.
+        zonen = {f.geraet for f, _ in roh if f.kurz.startswith("thermal:")}
+        package = any(k.startswith("hwmon:coretemp:Package") for k in anzahl)
         ergebnis = {}
         for f, grad in roh:
             kennung, name = f.kurz, f.name
             if anzahl[f.kurz] > 1:
                 kennung, name = f.genau, f"{f.name} ({f.geraet})"
-            ergebnis[kennung] = {"name": name, "wert": grad, "genau": f.genau}
+            ergebnis[kennung] = {
+                "name": name,
+                "wert": grad,
+                "genau": f.genau,
+                "doppelt": (f.kurz.startswith("hwmon:") and f.geraet in zonen)
+                or (package and f.kurz == "thermal:x86_pkg_temp"),
+            }
         return ergebnis
+
+    def nachmessen(self, kennungen: Iterable[str]) -> dict[str, float]:
+        """Fühler noch einmal ablesen, ohne sie neu zu suchen."""
+        dateien = {k: d for k in kennungen if (d := self._dateien.get(k))}
+        werte = {k: self._grad(d) for k, d in dateien.items()}
+        return {k: w for k, w in werte.items() if w is not None}
 
     # --- Module ---------------------------------------------------------
 
@@ -262,13 +292,15 @@ class LokaleQuelle:
         erg = {}
         for kennung in ziele:
             werte = [
-                grad
+                (f.datei, grad)
                 for f in liste
                 if kennung in (f.kurz, f.genau)
                 and (grad := self._grad(f.datei)) is not None
             ]
             if len(werte) == 1:
-                erg[kennung] = werte[0]
+                self._dateien[kennung], erg[kennung] = werte[0]
+            else:
+                self._dateien.pop(kennung, None)
         return erg
 
     def _einhaengepunkte(self) -> dict[str, tuple[str, str]]:
@@ -385,7 +417,8 @@ class LokaleQuelle:
                 for key, rate in zip(("empfangen", "senden"), raten, strict=True):
                     mbit = rate * 8 / 1_000_000
                     w[key] = round(mbit, 3)
-                    w[f"{key}_prozent"] = _anteil(mbit, link) if link else None
+                    # Zwei Stellen, denn 1 Mbit/s sind am Gigabit-Anschluss 0,1 %
+                    w[f"{key}_prozent"] = _anteil(mbit, link, 2) if link else None
             erg[name] = w
         return erg
 

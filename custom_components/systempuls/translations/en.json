@@ -102,7 +102,7 @@
       "step": {
         "user": {
           "title": "Temperature module",
-          "description": "Only ticked values become entities.",
+          "description": "Only ticked values become entities. For CPU sensors, “Current” is the average since the last update.",
           "data": {
             "fuehler": "Sensor",
             "werte": "Values"
@@ -110,7 +110,7 @@
         },
         "reconfigure": {
           "title": "Temperature module",
-          "description": "Unticking removes the entity, ticking creates it.",
+          "description": "Unticking removes the entity, ticking creates it. For CPU sensors, “Current” is the average since the last update.",
           "data": {
             "fuehler": "Sensor",
             "werte": "Values"

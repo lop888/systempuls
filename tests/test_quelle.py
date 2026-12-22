@@ -92,6 +92,35 @@ def test_gleichnamige_fuehler_bleiben_unterscheidbar(rechner) -> None:
     assert q.lesen({"temperatur"}, {"temperatur": set(neu)})["temperatur"] == neu
 
 
+def test_doppelte_fuehler(rechner) -> None:
+    """Ein Intel-Rechner zeigt Mainboard und CPU je zweimal."""
+    rechner.zone(0, "acpitz", 27800, hwmon=2)
+    rechner.zone(1, "x86_pkg_temp", 45000)
+    q = LokaleQuelle()
+    einzeln = [v["name"] for v in q.fuehler().values() if not v["doppelt"]]
+    assert einzeln == ["nvme · Composite", "coretemp · Package id 0", "acpitz"]
+    # Wer einen davon schon angedockt hat, behält ihn
+    alt = {"thermal:x86_pkg_temp": 45.0, "hwmon:acpitz:temp1": 27.8}
+    assert q.lesen({"temperatur"}, {"temperatur": set(alt)})["temperatur"] == alt
+    # Ohne coretemp ist x86_pkg_temp der einzige CPU-Fühler
+    shutil.rmtree(rechner.wurzel / "sys/class/hwmon/hwmon1")
+    assert _bester_fuehler(q.fuehler()) == "thermal:x86_pkg_temp"
+    for weg in ("hwmon/hwmon0", "thermal/thermal_zone1"):
+        shutil.rmtree(rechner.wurzel / "sys/class" / weg)
+    assert _bester_fuehler(q.fuehler()) == "thermal:acpitz"
+
+
+def test_nachmessen(rechner) -> None:
+    """Liest nur, was vorher gefunden wurde, und nichts, was weg ist."""
+    q, cpu = LokaleQuelle(), "hwmon:coretemp:Package id 0"
+    assert q.nachmessen({cpu}) == {}
+    q.lesen({"temperatur"}, {"temperatur": {cpu}})
+    datei = rechner.fuehler(1, "coretemp", 61000)
+    assert q.nachmessen({cpu}) == {cpu: 61.0}
+    datei.unlink()
+    assert q.nachmessen({cpu}) == {}
+
+
 def test_nur_angedockte_fuehler_werden_gemessen(rechner, monkeypatch) -> None:
     """Sonst hält die Abfrage Festplatten wach, die niemand beobachten will."""
     rechner.fuehler(2, "drivetemp", 31000)
@@ -131,6 +160,19 @@ def test_schnelle_doppelabfrage(rechner, monkeypatch) -> None:
     assert lesen() == (10, 1, 30)
 
 
+def test_netzwerk_prozent_auf_zwei_stellen(rechner, monkeypatch) -> None:
+    """An einem Gigabit-Anschluss stünde sonst fast immer 0,0 %."""
+    uhr = [100.0]
+    monkeypatch.setattr(quelle.time, "monotonic", lambda: uhr[0])
+    q, ziel = LokaleQuelle(), {"netzwerk": {"end0"}}
+    q.lesen({"netzwerk"}, ziel)
+    uhr[0] += 10
+    rechner.netz(empfangen=10**9 + 535_000, gesendet=10**8 + 12_500_000)
+    w = q.lesen({"netzwerk"}, ziel)["netzwerk"]["end0"]
+    assert (w["empfangen"], w["empfangen_prozent"]) == (0.428, 0.04)
+    assert (w["senden"], w["senden_prozent"]) == (10, 1)
+
+
 def test_laufwerke(rechner) -> None:
     """Das HA-Laufwerk zuerst, jede Platte einmal, Umlaute lesbar, kein Netzlaufwerk."""
     q = LokaleQuelle()
@@ -168,15 +210,16 @@ def test_raspberry_pi(rechner) -> None:
     """SD-Karte, ein Fühler unter zwei Namen und Takt, aber kein Swap."""
     pi = rechner
     shutil.rmtree(pi.wurzel / "sys/class/hwmon")
-    pi.fuehler(0, "cpu_thermal", 48312)
-    pi.datei("sys/class/thermal/thermal_zone0/type", "cpu-thermal\n")
-    pi.datei("sys/class/thermal/thermal_zone0/temp", "48312\n")
+    pi.zone(0, "cpu-thermal", 48312, hwmon=0)
     pi.datei("sys/devices/system/cpu/cpu0/cpufreq/scaling_cur_freq", "1500000\n")
     pi.datei("proc/self/mounts", "/dev/mmcblk0p8 /config ext4 rw 0 0\n")
     pi.datei("proc/diskstats", "179 8 mmcblk0p8 1 0 2048 5 1 0 4096 5 0 9 10\n")
     q = LokaleQuelle()
     fuehler = q.fuehler()
-    assert fuehler[_bester_fuehler(fuehler)]["wert"] == 48.3
+    assert _bester_fuehler(fuehler) == "thermal:cpu-thermal"
+    assert [k for k, v in fuehler.items() if not v["doppelt"]] == [
+        "thermal:cpu-thermal"
+    ]
     kann = q.kann()
     assert "takt" in kann["cpu"]
     assert "swap_gesamt" not in kann["ram"]

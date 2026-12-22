@@ -2,6 +2,24 @@
 
 Neueste Version oben.
 
+## 0.2.3 – 2026-12-22
+
+**Geändert**
+
+- CPU-Fühler werden alle 2 Sekunden gemessen statt einmal je Abfrage. „Aktuell“ ist der Mittelwert
+  seit der letzten Abfrage, Max und Min der letzten 7 Tage zählen jede Messung. Bisher wurden kurze
+  Lastspitzen je nach Zeitpunkt immer oder nie getroffen. Alle anderen Fühler werden weiter nur
+  einmal je Abfrage gemessen, damit Festplatten schlafen können.
+- Fühler, die Linux doppelt meldet (zum Beispiel `acpitz` und `x86_pkg_temp`), stehen nur noch einmal
+  zur Auswahl. Schon angedockte laufen weiter.
+- Netzwerk in Prozent der Linkgeschwindigkeit hat zwei Nachkommastellen. An schnellen Anschlüssen
+  stand dort fast immer 0,0 %.
+
+**Behoben**
+
+- Lief beim Ändern eines Moduls gerade eine Abfrage, konnte sie in seltenen Fällen die 7-Tage-Werte
+  mit einem alten Stand überschreiben.
+
 ## 0.2.2 – 2026-12-22
 
 **Behoben**

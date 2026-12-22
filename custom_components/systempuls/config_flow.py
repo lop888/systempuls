@@ -39,7 +39,7 @@ from .const import (
     INTERVALL_MIN,
     INTERVALL_STANDARD,
 )
-from .quelle import LokaleQuelle
+from .quelle import CPU_FUEHLER, LokaleQuelle
 from .werte import MODULE
 
 INTERVALL_FELD = vol.All(
@@ -55,18 +55,6 @@ INTERVALL_FELD = vol.All(
     vol.Coerce(int),
 )
 
-# Bevorzugte CPU-Fühler: Intel, AMD, Raspberry Pi/ARM
-CPU_FUEHLER = (
-    "hwmon:coretemp:Package",
-    "hwmon:k10temp:Tctl",
-    "hwmon:zenpower:",
-    "thermal:x86_pkg_temp",
-    "thermal:cpu",
-    "hwmon:cpu_thermal",
-    "thermal:soc",
-    "hwmon:coretemp:",
-)
-
 
 def _liste(optionen: list, key: str) -> SelectSelector:
     return SelectSelector(
@@ -80,11 +68,12 @@ def _liste(optionen: list, key: str) -> SelectSelector:
 
 
 def _bester_fuehler(fuehler: dict[str, dict[str, Any]]) -> str | None:
+    einzeln = [k for k, v in fuehler.items() if not v["doppelt"]]
     for anfang in CPU_FUEHLER:
-        for kennung in fuehler:
+        for kennung in einzeln:
             if kennung.startswith(anfang):
                 return kennung
-    return next(iter(fuehler), None)
+    return next(iter(einzeln), None)
 
 
 def _standard(modul: str, kann: set[str]) -> list[str]:
@@ -248,10 +237,14 @@ class ModulFlow(ConfigSubentryFlow):
             fuehler = {
                 k: v
                 for k, v in alle.items()
-                if k not in vergeben and v["genau"] not in vergeben
+                if not v["doppelt"] and not {k, v["genau"]} & vergeben
             }
             if eigener and (alt := eigener.data[CONF_FUEHLER]) not in fuehler:
-                fuehler[alt] = {"name": alt, "wert": None}
+                fuehler[alt] = alle.get(alt) or {
+                    "name": alt,
+                    "wert": None,
+                    "doppelt": False,
+                }
             if alle and not fuehler:
                 return self.async_abort(reason="alle_fuehler_vergeben")
         if not werte:

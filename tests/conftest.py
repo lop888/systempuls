@@ -97,9 +97,17 @@ class Rechner:
         if label:
             self.datei(f"{ordner}/temp{temp}_label", f"{label}\n")
         if geraet:
-            (self.wurzel / geraet).mkdir()
+            (self.wurzel / geraet).mkdir(parents=True, exist_ok=True)
             (self.wurzel / ordner / "device").symlink_to(self.wurzel / geraet)
         return self.datei(f"{ordner}/temp{temp}_input", f"{milligrad}\n")
+
+    def zone(self, nr: int, art: str, milligrad: int, *, hwmon: int | None = None):
+        """Eine thermal_zone; der Kernel spiegelt sie auf Wunsch unter hwmon."""
+        ordner = f"sys/class/thermal/thermal_zone{nr}"
+        self.datei(f"{ordner}/type", f"{art}\n")
+        self.datei(f"{ordner}/temp", f"{milligrad}\n")
+        if hwmon is not None:
+            self.fuehler(hwmon, art.replace("-", "_"), milligrad, geraet=ordner)
 
 
 @pytest.fixture

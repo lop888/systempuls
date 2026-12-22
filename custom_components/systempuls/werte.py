@@ -60,8 +60,8 @@ def _menge(key: str, icon: str = "mdi:memory", **kw) -> Wert:
     )
 
 
-def _prozent(key: str, icon: str = "mdi:memory", **kw) -> Wert:
-    return Wert(key=key, icon=icon, einheit=PERCENTAGE, stellen=1, **kw)
+def _prozent(key: str, icon: str = "mdi:memory", stellen: int = 1, **kw) -> Wert:
+    return Wert(key=key, icon=icon, einheit=PERCENTAGE, stellen=stellen, **kw)
 
 
 def _rate(key: str, icon: str, einheit: str, **kw) -> Wert:
@@ -203,8 +203,10 @@ MODULE: dict[str, Modul] = {
                     verlauf=False,
                     standard=False,
                 ),
-                _prozent("empfangen_prozent", "mdi:download-network", standard=False),
-                _prozent("senden_prozent", "mdi:upload-network", standard=False),
+                _prozent(
+                    "empfangen_prozent", "mdi:download-network", 2, standard=False
+                ),
+                _prozent("senden_prozent", "mdi:upload-network", 2, standard=False),
             ),
         ),
         Modul(

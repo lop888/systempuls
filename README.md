@@ -5,9 +5,10 @@ Home-Assistant-Integration für die Lebenszeichen des Rechners, auf dem Home Ass
 Prozent. Jeder Bereich ist ein Modul zum Andocken. In jedem Modul legt man per Haken fest, welche
 Werte es überhaupt als Entität gibt.
 
-> **Status: frühe Version (0.2.x).** Erprobt auf einer Test-Installation in einer virtuellen
-> Maschine und mit nachgestellter Hardware. Temperaturen und ihre 7-Tage-Werte liefen noch nicht
-> auf echter Hardware. Rückmeldungen gern als [Issue](https://github.com/lop888/systempuls/issues).
+> **Status: frühe Version (0.2.x).** Erprobt auf einem Intel-Rechner mit Home Assistant OS und in
+> einer virtuellen Maschine. Anderes, zum Beispiel AMD oder Raspberry Pi, ist bisher nur mit
+> nachgestellter Hardware getestet. Rückmeldungen gern als
+> [Issue](https://github.com/lop888/systempuls/issues).
 
 *English summary: see [below](#english-summary).*
 
@@ -21,13 +22,14 @@ Werte es überhaupt als Entität gibt.
 - **Nichts nachrechnen:** Mengen in GiB und in Prozent, Netzwerk in Mbit/s, als Gesamtzähler und in
   Prozent der Linkgeschwindigkeit.
 - **Temperatur mit Gedächtnis:** höchster und niedrigster Wert der letzten 7 Tage mit Zeitpunkt,
-  auch über Neustarts hinweg und ohne Datenbankabfrage.
+  auch über Neustarts hinweg und ohne Datenbankabfrage. Bei der CPU zählen auch kurze Spitzen.
 - **Unsauber beendet:** meldet nach dem Start, wenn Home Assistant vorher abgestürzt ist oder der
   Strom weg war.
 - **Nur, was da ist:** Was die Hardware nicht liefert, wird nicht angeboten. Fällt ein Wert aus,
   ist die Entität „nicht verfügbar“. Geschätzt wird nichts.
-- **Sparsam:** eine Abfrage je Intervall für alle Module, nur lesend aus `/proc` und `/sys`. Keine
-  Zusatzpakete, kein Zusatzdienst, keine Verbindung nach außen.
+- **Sparsam:** eine Abfrage je Intervall für alle Module, dazwischen nur die CPU-Temperatur. Gelesen
+  wird allein aus `/proc` und `/sys`. Keine Zusatzpakete, kein Zusatzdienst, keine Verbindung nach
+  außen.
 
 Viele Rohwerte liefert auch die eingebaute Integration
 [Systemmonitor](https://www.home-assistant.io/integrations/systemmonitor/). Beide können
@@ -49,6 +51,9 @@ nebeneinander laufen.
 - **RAM:** „Verfügbar“ ist der wichtige Wert. „Frei“ ist unter Linux fast immer niedrig, weil
   ungenutzter Speicher als Cache dient. „Belegt“ ist gesamt minus verfügbar.
 - **Datenträger, Auslastung:** Anteil der Zeit, in der das Laufwerk beschäftigt war.
+- **CPU-Temperatur:** Eine CPU springt unter Last in Sekunden um 15 °C und mehr. Ihre Fühler werden
+  deshalb alle 2 Sekunden gemessen. „Aktuell“ ist der Mittelwert seit der letzten Abfrage, höchstens
+  der letzten Minute. Max und Min zählen jede einzelne Messung.
 - **Max/Min 7 Tage:** Die Attribute nennen den Zeitpunkt und wie viele der 168 Stunden schon Daten
   haben.
 
@@ -163,9 +168,10 @@ Die Bilder zeigen Beispielwerte.
   jeder Änderung an einem Modul sind sie deshalb ein Intervall lang „nicht verfügbar“.
 - Antwortet ein Laufwerk oder Fühler nicht mehr, sind nach 5 Sekunden nur dessen Werte „nicht
   verfügbar“. Alle anderen laufen weiter.
-- Gemessen werden nur angedockte Fühler. Manche Festplatten schlafen nicht ein, solange ihre
-  Temperatur [regelmäßig abgelesen wird](https://docs.kernel.org/hwmon/drivetemp.html). Deren Fühler
-  dann besser nicht andocken.
+- Gemessen werden nur angedockte Fühler, und alle außer der CPU nur einmal je Abfrage. Manche
+  Festplatten schlafen trotzdem nicht ein, solange ihre Temperatur
+  [regelmäßig abgelesen wird](https://docs.kernel.org/hwmon/drivetemp.html). Deren Fühler dann besser
+  nicht andocken.
 - Die 7-Tage-Werte zählen ab dem Hinzufügen des Moduls. Nach einem Absturz können bis zu 5 Minuten
   davon fehlen.
 - Gesamtzähler (Netzwerk, gelesen, geschrieben) beginnen nach einem Neustart des Rechners bei 0. Die
@@ -243,7 +249,8 @@ machine Home Assistant runs on.
   temperature, disk and network can be added more than once.
 - Tick the values you want in each module. Unticking a value removes its entity.
 - Amounts in GiB and percent, network rates in Mbit/s, totals and percent of the link speed.
-- Highest and lowest temperature of the last 7 days, without database queries.
+- Highest and lowest temperature of the last 7 days, without database queries. CPU sensors are read
+  every 2 seconds, so short peaks count; the current value is the average since the last update.
 - "Unclean shutdown" tells you after a start that Home Assistant had crashed or lost power.
 - Only offers what the hardware delivers. A missing value becomes unavailable, nothing is estimated.
 - Reads `/proc` and `/sys` only: no extra packages, no connections to the outside.
@@ -252,9 +259,9 @@ Requires Home Assistant 2026.8 or newer on Linux (OS, Container or Core). Instal
 Marketplace → Add from link* with this repository's URL (HACS custom repository before 2026.11), then
 add the integration *Systempuls*. The user interface is available in English and German.
 
-Early version: tested in a virtual machine and with simulated hardware; temperatures have not yet
-been tried on real hardware. Written together with Claude (Anthropic's AI assistant). Use at your own
-risk.
+Early version: tried on an Intel machine with Home Assistant OS and in a virtual machine; everything
+else (AMD, Raspberry Pi) has only been tested with simulated hardware. Written together with Claude
+(Anthropic's AI assistant). Use at your own risk.
 
 ## Lizenz
 

@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 import os
 import time
+from datetime import timedelta
 
 import pytest
 
@@ -14,6 +15,7 @@ from homeassistant.helpers import device_registry as dr, entity_registry as er
 from homeassistant.setup import async_setup_component
 
 from custom_components.systempuls import coordinator as koordinator
+from custom_components.systempuls.quelle import LokaleQuelle
 from custom_components.systempuls.werte import MODULE
 
 try:
@@ -23,6 +25,7 @@ except ImportError:  # Home Assistant vor 2026.12
 
 DOMAIN = "systempuls"
 FUEHLER = "sys/class/hwmon/hwmon1/temp1_input"
+CPU = "hwmon:coretemp:Package id 0"
 
 
 async def einrichten(hass, module=tuple(MODULE)):
@@ -70,6 +73,16 @@ async def weiter(hass, freezer, sekunden=31):
     freezer.tick(sekunden)
     async_fire_time_changed(hass)
     await hass.async_block_till_done(wait_background_tasks=True)
+
+
+async def messtakt(hass, freezer, entry, anzahl=1):
+    """Nur die Messungen zwischen zwei Abfragen."""
+    for _ in range(anzahl):
+        freezer.tick(koordinator.MESSTAKT)
+        async_fire_time_changed(hass)
+        if messung := entry.runtime_data._messung:
+            await messung  # läuft an Home Assistant vorbei
+        await hass.async_block_till_done()
 
 
 async def test_werte_an_und_abwaehlen(hass, rechner, freezer, caplog) -> None:
@@ -179,6 +192,114 @@ async def test_fuehler_waehrend_des_dialogs_weg(hass, rechner) -> None:
     assert b["type"] == "create_entry"
 
 
+async def test_doppelter_fuehler_bleibt_aenderbar(hass, rechner) -> None:
+    """Neu wird er nicht mehr angeboten, ein angedockter zeigt seinen Namen."""
+    rechner.zone(0, "acpitz", 27800, hwmon=2)
+    entry = await einrichten(hass, ["temperatur"])
+    sub = modul(entry, "temperatur")
+    assert sub.unique_id == CPU
+    flows = hass.config_entries.subentries
+
+    async def auswahl(**kontext):
+        f = await flows.async_init((entry.entry_id, "temperatur"), context=kontext)
+        flows.async_abort(f["flow_id"])
+        feld = next(v for k, v in f["data_schema"].schema.items() if k == "fuehler")
+        return [o["label"] for o in feld.config["options"]]
+
+    assert await auswahl(source="user") == [
+        "nvme · Composite (38.9 °C)",
+        "acpitz (27.8 °C)",
+    ]
+    alt = {"fuehler": "hwmon:acpitz:temp1", "werte": ["aktuell"]}
+    hass.config_entries.async_update_subentry(
+        entry, sub, data=alt, unique_id="hwmon:acpitz:temp1"
+    )
+    await hass.async_block_till_done()
+    aendern = {"source": "reconfigure", "subentry_id": sub.subentry_id}
+    assert "acpitz · temp1 (27.8 °C)" in await auswahl(**aendern)
+
+
+async def test_cpu_zwischen_den_abfragen(hass, rechner, freezer) -> None:
+    """Eine kurze Lastspitze zählt, auch wenn die Abfrage sie nicht trifft."""
+    rechner.datei(FUEHLER, "22000")
+    entry = await einrichten(hass, ["temperatur"])
+    e = ids(hass, entry)
+
+    def werte():
+        return tuple(
+            float(hass.states.get(e[f"temperatur_{k}"]).state)
+            for k in ("aktuell", "max_7_tage", "min_7_tage")
+        )
+
+    await messtakt(hass, freezer, entry, 5)
+    rechner.datei(FUEHLER, "38000")
+    await messtakt(hass, freezer, entry, 3)
+    rechner.datei(FUEHLER, "22000")
+    await messtakt(hass, freezer, entry, 6)
+    assert werte() == (22, 22, 22)  # geschrieben wird nur bei der Abfrage
+    await weiter(hass, freezer, 3)
+    aktuell, hoch, tief = werte()
+    assert (hoch, tief) == (38, 22)
+    assert 24.5 < aktuell < 25.5  # 3 von rund 16 Messungen
+    # Die Spitze fällt nach dem nächsten Abstand wieder heraus
+    await weiter(hass, freezer)
+    assert werte() == (22, 38, 22)
+
+
+async def test_mittelwert_hoechstens_eine_minute(hass, rechner) -> None:
+    k = (await einrichten(hass, ["temperatur"])).runtime_data
+    k._proben[CPU].clear()
+    k._proben[CPU].extend([(0, 90.0), (100, 30.0), (150, 33.0)])
+    assert k._mittel(CPU, 155) == 33  # Abfrage alle 30 s
+    k.update_interval = timedelta(hours=1)
+    assert k._mittel(CPU, 155) == 31.5
+
+
+async def test_nur_cpu_wird_oefter_gemessen(
+    hass, rechner, freezer, monkeypatch
+) -> None:
+    """Festplatten sollen schlafen können."""
+    entry = await einrichten(hass, ["temperatur"])
+    flows = hass.config_entries.subentries
+    f = await flows.async_init(
+        (entry.entry_id, "temperatur"), context={"source": "user"}
+    )
+    nvme = {"fuehler": "hwmon:nvme:Composite", "werte": ["aktuell"]}
+    await flows.async_configure(f["flow_id"], nvme)
+    await hass.async_block_till_done()
+    gemessen, grad = [], LokaleQuelle._grad
+    monkeypatch.setattr(
+        LokaleQuelle, "_grad", lambda q, d: gemessen.append(d.parent.name) or grad(q, d)
+    )
+    await messtakt(hass, freezer, entry, 5)
+    assert gemessen == ["hwmon1"] * 5
+    await weiter(hass, freezer)
+    assert gemessen.count("hwmon0") == 1
+
+    # Wer das Abfragen in Home Assistant abschaltet, will auch das nicht
+    hass.config_entries.async_update_entry(entry, pref_disable_polling=True)
+    await hass.config_entries.async_reload(entry.entry_id)
+    await hass.async_block_till_done()
+    gemessen.clear()
+    await messtakt(hass, freezer, entry, 3)
+    assert not gemessen
+
+
+async def test_nachzuegler_nach_dem_neuladen(
+    hass, rechner, freezer, hass_storage
+) -> None:
+    """Eine späte Messung darf den Stand des Nachfolgers nicht überschreiben."""
+    entry = await einrichten(hass, ["temperatur"])
+    alt = entry.runtime_data
+    await hass.config_entries.async_reload(entry.entry_id)
+    await hass.async_block_till_done()
+    alt._aufnehmen({CPU: 99.0})
+    await weiter(hass, freezer, koordinator.SPEICHERN_NACH + 1)
+    gespeichert = hass_storage[f"{DOMAIN}.{entry.entry_id}"]["data"]
+    assert gespeichert["sauber"] is False
+    assert {h[2] for h in gespeichert["verlauf"][CPU].values()} == {45.0}
+
+
 async def test_haengender_fuehler(hass, rechner, monkeypatch, caplog) -> None:
     """Antwortet einer nicht mehr, fehlen seine Werte und alle anderen laufen."""
     entry = await einrichten(hass)
@@ -195,6 +316,10 @@ async def test_haengender_fuehler(hass, rechner, monkeypatch, caplog) -> None:
         async with asyncio.timeout(10):
             for _ in range(3):
                 await k.async_refresh()
+        k._zwischenmessen(None)
+        erste = k._messung
+        k._zwischenmessen(None)
+        assert k._messung is erste and not erste.done()
         assert float(hass.states.get(e["ram_belegt_prozent"]).state) == 90
         assert hass.states.get(e["temperatur_aktuell"]).state == "unavailable"
         assert caplog.text.count("antwortet nicht") == 1
@@ -204,7 +329,7 @@ async def test_haengender_fuehler(hass, rechner, monkeypatch, caplog) -> None:
         os.close(offen)
     await hass.async_add_executor_job(time.sleep, 0.1)
     await k.async_refresh()
-    assert float(hass.states.get(e["temperatur_aktuell"]).state) == 47
+    assert 45 < float(hass.states.get(e["temperatur_aktuell"]).state) <= 47
 
 
 async def test_ueberlappende_abfragen(hass, rechner, monkeypatch, caplog) -> None:
@@ -218,7 +343,7 @@ async def test_ueberlappende_abfragen(hass, rechner, monkeypatch, caplog) -> Non
 
     monkeypatch.setattr(k.quelle, "lesen", langsam)
     a, b = await asyncio.gather(k._lesen(), k._lesen())
-    assert a["temperatur"] == b["temperatur"] == {"hwmon:coretemp:Package id 0": 45.0}
+    assert a["temperatur"] == b["temperatur"] == {CPU: 45.0}
     assert "antwortet nicht" not in caplog.text
 
 

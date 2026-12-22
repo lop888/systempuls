@@ -4,19 +4,21 @@ from __future__ import annotations
 
 import asyncio
 import logging
-from datetime import timedelta
+from collections import deque
+from datetime import datetime, timedelta
 from typing import Any
 from uuid import uuid4
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import EVENT_HOMEASSISTANT_STOP
-from homeassistant.core import Event, HomeAssistant
+from homeassistant.core import Event, HomeAssistant, callback
+from homeassistant.helpers.event import async_track_time_interval
 from homeassistant.helpers.storage import Store
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator
 from homeassistant.util import dt as dt_util
 
 from .const import CONF_FUEHLER, CONF_INTERVALL, CONF_ZIEL, DOMAIN, INTERVALL_STANDARD
-from .quelle import LokaleQuelle
+from .quelle import CPU_FUEHLER, LokaleQuelle
 from .speicher import Verlauf
 
 _LOGGER = logging.getLogger(__name__)
@@ -26,6 +28,11 @@ PROZESS = uuid4().hex
 SPEICHERN_NACH = 300
 # So lange darf ein Laufwerk oder Fühler brauchen, normal sind Millisekunden.
 ZEITLIMIT = 5
+# Eine CPU springt in Sekunden um 15 Grad. Nur einmal je Abfrage gemessen, träfe das
+# Lastspitzen je nach Zeitpunkt immer oder nie. Andere Fühler sind träge, und
+# Festplatten hielte häufiges Ablesen wach.
+MESSTAKT = 2
+MITTEL_HOECHSTENS = 60  # Sekunden, "Aktuell" soll auch bei langem Abstand aktuell sein
 
 type SystempulsEntry = ConfigEntry[SystempulsCoordinator]
 type Teil = tuple[str, str | None]
@@ -63,6 +70,11 @@ class SystempulsCoordinator(DataUpdateCoordinator[dict[str, dict[str, Any]]]):
             for s in entry.subentries.values()
         }
         self.fuehler = {ziel for modul, ziel in self.teile if modul == "temperatur"}
+        self.schnelle = {k for k in self.fuehler if k.startswith(CPU_FUEHLER)}
+        self._proben: dict[str, deque[tuple[float, float]]] = {
+            k: deque(maxlen=MITTEL_HOECHSTENS // MESSTAKT + 1) for k in self.schnelle
+        }
+        self._messung: asyncio.Future[dict[str, float]] | None = None
         self._auftraege: dict[Teil, asyncio.Future[dict[str, dict[str, Any]]]] = {}
         self._stumm: set[Teil] = set()
 
@@ -78,22 +90,63 @@ class SystempulsCoordinator(DataUpdateCoordinator[dict[str, dict[str, Any]]]):
         self.config_entry.async_on_unload(
             self.hass.bus.async_listen(EVENT_HOMEASSISTANT_STOP, self._stop)
         )
+        if self.schnelle and not self.config_entry.pref_disable_polling:
+            self.config_entry.async_on_unload(
+                async_track_time_interval(
+                    self.hass,
+                    self._zwischenmessen,
+                    timedelta(seconds=MESSTAKT),
+                    name=f"{DOMAIN} CPU-Temperatur",
+                    cancel_on_shutdown=True,
+                )
+            )
 
     async def _async_update_data(self) -> dict[str, dict[str, Any]]:
         daten = await self._lesen()
+        gemessen = daten.get("temperatur", {})
+        zeit = self._aufnehmen(gemessen)
+        for kennung in self.schnelle & set(gemessen):
+            gemessen[kennung] = self._mittel(kennung, zeit)
+        if "laufzeit" in daten:
+            daten["laufzeit"]["unsauber_beendet"] = self.unsauber
+        return daten
+
+    @callback
+    def _zwischenmessen(self, _: datetime) -> None:
+        """CPU-Fühler auch zwischen zwei Abfragen messen."""
+        if self._messung is not None and not self._messung.done():
+            return  # hängt: nicht verdoppeln, die Abfrage meldet das
+        self._messung = self.hass.loop.run_in_executor(
+            None, self.quelle.nachmessen, self.schnelle
+        )
+        self._messung.add_done_callback(self._zwischenwert)
+
+    @callback
+    def _zwischenwert(self, messung: asyncio.Future[dict[str, float]]) -> None:
+        if not messung.cancelled():
+            self._aufnehmen(messung.result())
+
+    def _aufnehmen(self, gemessen: dict[str, float]) -> float:
+        """Messwerte in Verlauf und Mittelwert übernehmen."""
         zeit = dt_util.utcnow().timestamp()
+        if self._sauber:
+            return zeit  # schon abgelöst: überschriebe sonst den Stand des Nachfolgers
         geaendert = False
-        for kennung in self.fuehler:
-            wert = daten.get("temperatur", {}).get(kennung)
-            if wert is not None:
-                geaendert |= self.verlauf.neu(kennung, wert, zeit)
+        for kennung, wert in gemessen.items():
+            geaendert |= self.verlauf.neu(kennung, wert, zeit)
+            if kennung in self.schnelle:
+                self._proben[kennung].append((zeit, wert))
         if geaendert and not self._geplant:
             # Ein laufender Auftrag wird nicht verschoben, sonst käme er evtl. nie dran
             self._geplant = True
             self._store.async_delay_save(self._inhalt, SPEICHERN_NACH)
-        if "laufzeit" in daten:
-            daten["laufzeit"]["unsauber_beendet"] = self.unsauber
-        return daten
+        return zeit
+
+    def _mittel(self, kennung: str, zeit: float) -> float | None:
+        """Mittelwert seit der letzten Abfrage, höchstens über eine Minute."""
+        fenster = min(self.update_interval.total_seconds(), MITTEL_HOECHSTENS)
+        werte = [wert for t, wert in self._proben[kennung] if t > zeit - fenster]
+        return round(sum(werte) / len(werte), 1) if werte else None
 
     async def _lesen(self) -> dict[str, dict[str, Any]]:
         """Jedes Laufwerk und jeden Fühler für sich lesen.
