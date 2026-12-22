@@ -1,0 +1,457 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Systempuls",
+        "description": "Für Temperatur, Datenträger und Netzwerk wird zuerst der CPU-Fühler, das Laufwerk von Home Assistant und der Anschluss ins Internet genommen. Module und Werte lassen sich später jederzeit ergänzen, ändern oder entfernen.",
+        "data": {
+          "name": "Name",
+          "intervall": "Abfrage alle",
+          "module": "Module"
+        }
+      }
+    },
+    "abort": {
+      "already_configured": "Dieser Rechner ist schon eingerichtet.",
+      "nicht_unterstuetzt": "Dieses System liefert keine lesbaren Werte (nur Linux)."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Abfrage",
+        "data": {
+          "intervall": "Abfrage alle"
+        }
+      }
+    }
+  },
+  "config_subentries": {
+    "ram": {
+      "entry_type": "Modul RAM",
+      "initiate_flow": {
+        "user": "Modul RAM hinzufügen",
+        "reconfigure": "Werte auswählen"
+      },
+      "step": {
+        "user": {
+          "title": "Modul RAM",
+          "description": "Nur angehakte Werte werden als Entität angelegt.",
+          "data": {
+            "werte": "Werte"
+          }
+        },
+        "reconfigure": {
+          "title": "Modul RAM",
+          "description": "Haken entfernen löscht die Entität, Haken setzen legt sie an.",
+          "data": {
+            "werte": "Werte"
+          }
+        }
+      },
+      "error": {
+        "nichts_gewaehlt": "Bitte mindestens einen Wert anhaken."
+      },
+      "abort": {
+        "already_configured": "Dieses Modul ist schon angedockt.",
+        "reconfigure_successful": "Auswahl gespeichert.",
+        "nicht_unterstuetzt": "Diese Hardware liefert dafür keine Werte.",
+        "alle_vergeben": "Alles Gefundene ist schon angedockt.",
+        "alle_fuehler_vergeben": "Alle gefundenen Fühler sind schon angedockt."
+      }
+    },
+    "cpu": {
+      "entry_type": "Modul CPU",
+      "initiate_flow": {
+        "user": "Modul CPU hinzufügen",
+        "reconfigure": "Werte auswählen"
+      },
+      "step": {
+        "user": {
+          "title": "Modul CPU",
+          "description": "Nur angehakte Werte werden als Entität angelegt.",
+          "data": {
+            "werte": "Werte"
+          }
+        },
+        "reconfigure": {
+          "title": "Modul CPU",
+          "description": "Haken entfernen löscht die Entität, Haken setzen legt sie an.",
+          "data": {
+            "werte": "Werte"
+          }
+        }
+      },
+      "error": {
+        "nichts_gewaehlt": "Bitte mindestens einen Wert anhaken."
+      },
+      "abort": {
+        "already_configured": "Dieses Modul ist schon angedockt.",
+        "reconfigure_successful": "Auswahl gespeichert.",
+        "nicht_unterstuetzt": "Diese Hardware liefert dafür keine Werte.",
+        "alle_vergeben": "Alles Gefundene ist schon angedockt.",
+        "alle_fuehler_vergeben": "Alle gefundenen Fühler sind schon angedockt."
+      }
+    },
+    "temperatur": {
+      "entry_type": "Modul Temperatur",
+      "initiate_flow": {
+        "user": "Modul Temperatur hinzufügen",
+        "reconfigure": "Werte auswählen"
+      },
+      "step": {
+        "user": {
+          "title": "Modul Temperatur",
+          "description": "Nur angehakte Werte werden als Entität angelegt.",
+          "data": {
+            "fuehler": "Fühler",
+            "werte": "Werte"
+          }
+        },
+        "reconfigure": {
+          "title": "Modul Temperatur",
+          "description": "Haken entfernen löscht die Entität, Haken setzen legt sie an.",
+          "data": {
+            "fuehler": "Fühler",
+            "werte": "Werte"
+          }
+        }
+      },
+      "error": {
+        "nichts_gewaehlt": "Bitte mindestens einen Wert anhaken."
+      },
+      "abort": {
+        "already_configured": "Dieses Modul ist schon angedockt.",
+        "reconfigure_successful": "Auswahl gespeichert.",
+        "nicht_unterstuetzt": "Diese Hardware liefert dafür keine Werte.",
+        "alle_vergeben": "Alles Gefundene ist schon angedockt.",
+        "alle_fuehler_vergeben": "Alle gefundenen Fühler sind schon angedockt."
+      }
+    },
+    "datentraeger": {
+      "entry_type": "Modul Datenträger",
+      "initiate_flow": {
+        "user": "Modul Datenträger hinzufügen",
+        "reconfigure": "Werte auswählen"
+      },
+      "step": {
+        "user": {
+          "title": "Modul Datenträger",
+          "data": {
+            "ziel": "Laufwerk"
+          }
+        },
+        "werte": {
+          "title": "Modul Datenträger {ziel}",
+          "description": "Nur angehakte Werte werden als Entität angelegt.",
+          "data": {
+            "werte": "Werte"
+          }
+        },
+        "reconfigure": {
+          "title": "Modul Datenträger {ziel}",
+          "description": "Haken entfernen löscht die Entität, Haken setzen legt sie an.",
+          "data": {
+            "werte": "Werte"
+          }
+        }
+      },
+      "error": {
+        "nichts_gewaehlt": "Bitte mindestens einen Wert anhaken."
+      },
+      "abort": {
+        "already_configured": "Dieses Modul ist schon angedockt.",
+        "reconfigure_successful": "Auswahl gespeichert.",
+        "nicht_unterstuetzt": "Diese Hardware liefert dafür keine Werte.",
+        "alle_vergeben": "Alles Gefundene ist schon angedockt.",
+        "alle_fuehler_vergeben": "Alle gefundenen Fühler sind schon angedockt."
+      }
+    },
+    "netzwerk": {
+      "entry_type": "Modul Netzwerk",
+      "initiate_flow": {
+        "user": "Modul Netzwerk hinzufügen",
+        "reconfigure": "Werte auswählen"
+      },
+      "step": {
+        "user": {
+          "title": "Modul Netzwerk",
+          "data": {
+            "ziel": "Anschluss"
+          }
+        },
+        "werte": {
+          "title": "Modul Netzwerk {ziel}",
+          "description": "Nur angehakte Werte werden als Entität angelegt.",
+          "data": {
+            "werte": "Werte"
+          }
+        },
+        "reconfigure": {
+          "title": "Modul Netzwerk {ziel}",
+          "description": "Haken entfernen löscht die Entität, Haken setzen legt sie an.",
+          "data": {
+            "werte": "Werte"
+          }
+        }
+      },
+      "error": {
+        "nichts_gewaehlt": "Bitte mindestens einen Wert anhaken."
+      },
+      "abort": {
+        "already_configured": "Dieses Modul ist schon angedockt.",
+        "reconfigure_successful": "Auswahl gespeichert.",
+        "nicht_unterstuetzt": "Diese Hardware liefert dafür keine Werte.",
+        "alle_vergeben": "Alles Gefundene ist schon angedockt.",
+        "alle_fuehler_vergeben": "Alle gefundenen Fühler sind schon angedockt."
+      }
+    },
+    "laufzeit": {
+      "entry_type": "Modul Laufzeit",
+      "initiate_flow": {
+        "user": "Modul Laufzeit hinzufügen",
+        "reconfigure": "Werte auswählen"
+      },
+      "step": {
+        "user": {
+          "title": "Modul Laufzeit",
+          "description": "Nur angehakte Werte werden als Entität angelegt.",
+          "data": {
+            "werte": "Werte"
+          }
+        },
+        "reconfigure": {
+          "title": "Modul Laufzeit",
+          "description": "Haken entfernen löscht die Entität, Haken setzen legt sie an.",
+          "data": {
+            "werte": "Werte"
+          }
+        }
+      },
+      "error": {
+        "nichts_gewaehlt": "Bitte mindestens einen Wert anhaken."
+      },
+      "abort": {
+        "already_configured": "Dieses Modul ist schon angedockt.",
+        "reconfigure_successful": "Auswahl gespeichert.",
+        "nicht_unterstuetzt": "Diese Hardware liefert dafür keine Werte.",
+        "alle_vergeben": "Alles Gefundene ist schon angedockt.",
+        "alle_fuehler_vergeben": "Alle gefundenen Fühler sind schon angedockt."
+      }
+    }
+  },
+  "selector": {
+    "module": {
+      "options": {
+        "ram": "RAM",
+        "cpu": "CPU",
+        "temperatur": "Temperatur",
+        "datentraeger": "Datenträger",
+        "netzwerk": "Netzwerk",
+        "laufzeit": "Laufzeit"
+      }
+    },
+    "werte_ram": {
+      "options": {
+        "gesamt": "Gesamt",
+        "belegt": "Belegt",
+        "belegt_prozent": "Belegt Prozent",
+        "verfuegbar": "Verfügbar",
+        "verfuegbar_prozent": "Verfügbar Prozent",
+        "frei": "Frei",
+        "frei_prozent": "Frei Prozent",
+        "swap_gesamt": "Swap gesamt",
+        "swap_belegt": "Swap belegt",
+        "swap_belegt_prozent": "Swap belegt Prozent"
+      }
+    },
+    "werte_cpu": {
+      "options": {
+        "auslastung": "Auslastung",
+        "auslastung_kern": "Auslastung je Kern",
+        "load_1": "Load 1 min",
+        "load_5": "Load 5 min",
+        "load_15": "Load 15 min",
+        "load_prozent": "Load in Prozent der Kerne",
+        "kerne": "Kerne",
+        "takt": "Takt"
+      }
+    },
+    "werte_temperatur": {
+      "options": {
+        "aktuell": "Aktuell",
+        "max_7_tage": "Max 7 Tage",
+        "min_7_tage": "Min 7 Tage"
+      }
+    },
+    "werte_datentraeger": {
+      "options": {
+        "gesamt": "Gesamt",
+        "belegt": "Belegt",
+        "belegt_prozent": "Belegt Prozent",
+        "frei": "Frei",
+        "frei_prozent": "Frei Prozent",
+        "lesen": "Lesen",
+        "schreiben": "Schreiben",
+        "gelesen_gesamt": "Gelesen gesamt",
+        "geschrieben_gesamt": "Geschrieben gesamt",
+        "auslastung": "Auslastung"
+      }
+    },
+    "werte_netzwerk": {
+      "options": {
+        "empfangen": "Empfangen",
+        "senden": "Senden",
+        "empfangen_gesamt": "Empfangen gesamt",
+        "gesendet_gesamt": "Gesendet gesamt",
+        "link": "Linkgeschwindigkeit",
+        "empfangen_prozent": "Empfangen Prozent",
+        "senden_prozent": "Senden Prozent"
+      }
+    },
+    "werte_laufzeit": {
+      "options": {
+        "rechner_start": "Rechner gestartet",
+        "ha_start": "HA gestartet",
+        "rechner_laufzeit": "Laufzeit Rechner",
+        "ha_laufzeit": "Laufzeit HA",
+        "unsauber_beendet": "Unsauber beendet"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "ram_gesamt": {
+        "name": "Gesamt"
+      },
+      "ram_belegt": {
+        "name": "Belegt"
+      },
+      "ram_belegt_prozent": {
+        "name": "Belegt Prozent"
+      },
+      "ram_verfuegbar": {
+        "name": "Verfügbar"
+      },
+      "ram_verfuegbar_prozent": {
+        "name": "Verfügbar Prozent"
+      },
+      "ram_frei": {
+        "name": "Frei"
+      },
+      "ram_frei_prozent": {
+        "name": "Frei Prozent"
+      },
+      "ram_swap_gesamt": {
+        "name": "Swap gesamt"
+      },
+      "ram_swap_belegt": {
+        "name": "Swap belegt"
+      },
+      "ram_swap_belegt_prozent": {
+        "name": "Swap belegt Prozent"
+      },
+      "cpu_auslastung": {
+        "name": "Auslastung"
+      },
+      "cpu_auslastung_kern": {
+        "name": "Auslastung Kern {kern}"
+      },
+      "cpu_load_1": {
+        "name": "Load 1 min"
+      },
+      "cpu_load_5": {
+        "name": "Load 5 min"
+      },
+      "cpu_load_15": {
+        "name": "Load 15 min"
+      },
+      "cpu_load_prozent": {
+        "name": "Load in Prozent der Kerne"
+      },
+      "cpu_kerne": {
+        "name": "Kerne"
+      },
+      "cpu_takt": {
+        "name": "Takt"
+      },
+      "temperatur_aktuell": {
+        "name": "Aktuell"
+      },
+      "temperatur_max_7_tage": {
+        "name": "Max 7 Tage"
+      },
+      "temperatur_min_7_tage": {
+        "name": "Min 7 Tage"
+      },
+      "datentraeger_gesamt": {
+        "name": "Gesamt"
+      },
+      "datentraeger_belegt": {
+        "name": "Belegt"
+      },
+      "datentraeger_belegt_prozent": {
+        "name": "Belegt Prozent"
+      },
+      "datentraeger_frei": {
+        "name": "Frei"
+      },
+      "datentraeger_frei_prozent": {
+        "name": "Frei Prozent"
+      },
+      "datentraeger_lesen": {
+        "name": "Lesen"
+      },
+      "datentraeger_schreiben": {
+        "name": "Schreiben"
+      },
+      "datentraeger_gelesen_gesamt": {
+        "name": "Gelesen gesamt"
+      },
+      "datentraeger_geschrieben_gesamt": {
+        "name": "Geschrieben gesamt"
+      },
+      "datentraeger_auslastung": {
+        "name": "Auslastung"
+      },
+      "netzwerk_empfangen": {
+        "name": "Empfangen"
+      },
+      "netzwerk_senden": {
+        "name": "Senden"
+      },
+      "netzwerk_empfangen_gesamt": {
+        "name": "Empfangen gesamt"
+      },
+      "netzwerk_gesendet_gesamt": {
+        "name": "Gesendet gesamt"
+      },
+      "netzwerk_link": {
+        "name": "Linkgeschwindigkeit"
+      },
+      "netzwerk_empfangen_prozent": {
+        "name": "Empfangen Prozent"
+      },
+      "netzwerk_senden_prozent": {
+        "name": "Senden Prozent"
+      },
+      "laufzeit_rechner_start": {
+        "name": "Rechner gestartet"
+      },
+      "laufzeit_ha_start": {
+        "name": "HA gestartet"
+      },
+      "laufzeit_rechner_laufzeit": {
+        "name": "Laufzeit Rechner"
+      },
+      "laufzeit_ha_laufzeit": {
+        "name": "Laufzeit HA"
+      }
+    },
+    "binary_sensor": {
+      "laufzeit_unsauber_beendet": {
+        "name": "Unsauber beendet"
+      }
+    }
+  }
+}

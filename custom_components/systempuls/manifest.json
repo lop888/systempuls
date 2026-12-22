@@ -1,0 +1,12 @@
+{
+  "domain": "systempuls",
+  "name": "Systempuls",
+  "codeowners": ["@lop888"],
+  "config_flow": true,
+  "documentation": "https://github.com/lop888/systempuls",
+  "integration_type": "hub",
+  "iot_class": "local_polling",
+  "issue_tracker": "https://github.com/lop888/systempuls/issues",
+  "requirements": [],
+  "version": "0.2.1"
+}

@@ -1,0 +1,412 @@
+"""Einrichtung: ein Haupteintrag je Rechner, Module als Untereinträge."""
+
+from __future__ import annotations
+
+from typing import Any
+
+import voluptuous as vol
+
+from homeassistant.config_entries import (
+    SOURCE_RECONFIGURE,
+    ConfigEntry,
+    ConfigFlow,
+    ConfigFlowResult,
+    ConfigSubentryFlow,
+    OptionsFlow,
+    SubentryFlowResult,
+)
+from homeassistant.const import CONF_NAME
+from homeassistant.core import HomeAssistant, callback
+from homeassistant.helpers.selector import (
+    NumberSelector,
+    NumberSelectorConfig,
+    NumberSelectorMode,
+    SelectOptionDict,
+    SelectSelector,
+    SelectSelectorConfig,
+    SelectSelectorMode,
+    TextSelector,
+)
+
+from .const import (
+    CONF_FUEHLER,
+    CONF_INTERVALL,
+    CONF_MODULE,
+    CONF_WERTE,
+    CONF_ZIEL,
+    DOMAIN,
+    INTERVALL_MAX,
+    INTERVALL_MIN,
+    INTERVALL_STANDARD,
+)
+from .quelle import LokaleQuelle
+from .werte import MODULE
+
+INTERVALL_FELD = vol.All(
+    NumberSelector(
+        NumberSelectorConfig(
+            min=INTERVALL_MIN,
+            max=INTERVALL_MAX,
+            step=1,
+            unit_of_measurement="s",
+            mode=NumberSelectorMode.BOX,
+        )
+    ),
+    vol.Coerce(int),
+)
+
+# Bevorzugte CPU-Fühler: Intel, AMD, Raspberry Pi/ARM
+CPU_FUEHLER = (
+    "hwmon:coretemp:Package",
+    "hwmon:k10temp:Tctl",
+    "hwmon:zenpower:",
+    "thermal:x86_pkg_temp",
+    "thermal:cpu",
+    "hwmon:cpu_thermal",
+    "thermal:soc",
+    "hwmon:coretemp:",
+)
+
+
+def _liste(optionen: list, key: str) -> SelectSelector:
+    return SelectSelector(
+        SelectSelectorConfig(
+            options=optionen,
+            multiple=True,
+            mode=SelectSelectorMode.LIST,
+            translation_key=key,
+        )
+    )
+
+
+def _bester_fuehler(fuehler: dict[str, dict[str, Any]]) -> str | None:
+    for anfang in CPU_FUEHLER:
+        for kennung in fuehler:
+            if kennung.startswith(anfang):
+                return kennung
+    return next(iter(fuehler), None)
+
+
+def _standard(modul: str, kann: set[str]) -> list[str]:
+    return [w.key for w in MODULE[modul].werte if w.standard and w.key in kann]
+
+
+def _titel(hass: HomeAssistant, modul: str, name: str | None = None) -> str:
+    """Name des Moduls in der Sprache der Anlage; er steckt auch in den Entitäts-IDs."""
+    deutsch = hass.config.language.startswith("de")
+    titel = MODULE[modul].titel if deutsch else MODULE[modul].titel_en
+    return f"{titel} {name}" if name else titel
+
+
+class SystempulsConfigFlow(ConfigFlow, domain=DOMAIN):
+    """Haupteintrag anlegen, auf Wunsch gleich mit Modulen."""
+
+    VERSION = 1
+
+    async def async_step_user(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        # Ein liegen gebliebener Dialog (Seite neu geladen) darf nicht sperren
+        await self.async_set_unique_id("lokal", raise_on_progress=False)
+        self._abort_if_unique_id_configured()
+        quelle = LokaleQuelle()
+        kann = await self.hass.async_add_executor_job(quelle.kann)
+        module = [m for m in MODULE if kann.get(m)]
+        if not module:
+            return self.async_abort(reason="nicht_unterstuetzt")
+
+        if user_input is not None:
+            fuehler = await self.hass.async_add_executor_job(quelle.fuehler)
+            ziele = {
+                m: await self.hass.async_add_executor_job(quelle.ziele, m)
+                for m in user_input[CONF_MODULE]
+                if MODULE[m].ziel
+            }
+            unter = []
+            for m in user_input[CONF_MODULE]:
+                daten: dict[str, Any] = {CONF_WERTE: _standard(m, kann[m])}
+                titel, uid = _titel(self.hass, m), m
+                if m == "temperatur":
+                    kennung = _bester_fuehler(fuehler)
+                    if kennung is None:
+                        continue
+                    daten[CONF_FUEHLER] = kennung
+                    titel = _titel(self.hass, m, fuehler[kennung]["name"])
+                    uid = kennung
+                elif MODULE[m].ziel:
+                    uid = next(iter(ziele[m]), None)
+                    if uid is None:
+                        continue
+                    moeglich = await self.hass.async_add_executor_job(
+                        quelle.kann_ziel, m, uid
+                    )
+                    daten = {CONF_ZIEL: uid, CONF_WERTE: _standard(m, moeglich)}
+                    titel = _titel(self.hass, m, uid)
+                unter.append(
+                    {
+                        "data": daten,
+                        "subentry_type": m,
+                        "title": titel,
+                        "unique_id": uid,
+                    }
+                )
+            return self.async_create_entry(
+                title=user_input[CONF_NAME],
+                data={},
+                options={CONF_INTERVALL: user_input[CONF_INTERVALL]},
+                subentries=unter,
+            )
+
+        return self.async_show_form(
+            step_id="user",
+            data_schema=vol.Schema(
+                {
+                    vol.Required(CONF_NAME, default="HA-Server"): TextSelector(),
+                    vol.Required(
+                        CONF_INTERVALL, default=INTERVALL_STANDARD
+                    ): INTERVALL_FELD,
+                    vol.Optional(CONF_MODULE, default=module): _liste(module, "module"),
+                }
+            ),
+        )
+
+    @staticmethod
+    @callback
+    def async_get_options_flow(config_entry: ConfigEntry) -> OptionsFlow:
+        return SystempulsOptionsFlow()
+
+    @classmethod
+    @callback
+    def async_get_supported_subentry_types(
+        cls, config_entry: ConfigEntry
+    ) -> dict[str, type[ConfigSubentryFlow]]:
+        return dict(SUBFLOWS)
+
+
+class SystempulsOptionsFlow(OptionsFlow):
+    """Abfrageintervall ändern."""
+
+    async def async_step_init(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        if user_input is not None:
+            return self.async_create_entry(data=user_input)
+        return self.async_show_form(
+            step_id="init",
+            data_schema=vol.Schema(
+                {
+                    vol.Required(
+                        CONF_INTERVALL,
+                        default=self.config_entry.options.get(
+                            CONF_INTERVALL, INTERVALL_STANDARD
+                        ),
+                    ): INTERVALL_FELD
+                }
+            ),
+        )
+
+
+class ModulFlow(ConfigSubentryFlow):
+    """Modul andocken oder seine Werte ändern."""
+
+    modul: str
+
+    async def async_step_user(
+        self, user_input: dict[str, Any] | None = None
+    ) -> SubentryFlowResult:
+        return await self._formular("user", user_input)
+
+    async def async_step_reconfigure(
+        self, user_input: dict[str, Any] | None = None
+    ) -> SubentryFlowResult:
+        return await self._formular("reconfigure", user_input)
+
+    async def _formular(
+        self, step: str, user_input: dict[str, Any] | None
+    ) -> SubentryFlowResult:
+        entry = self._get_entry()
+        aendern = self.source == SOURCE_RECONFIGURE
+        eigener = self._get_reconfigure_subentry() if aendern else None
+        vergeben = {
+            s.unique_id
+            for s in entry.subentries.values()
+            if s.subentry_type == self.modul and s is not eigener
+        }
+        modul = MODULE[self.modul]
+        if not modul.mehrfach and vergeben:
+            return self.async_abort(reason="already_configured")
+
+        quelle = LokaleQuelle()
+        kann = (await self.hass.async_add_executor_job(quelle.kann))[self.modul]
+        bisher = list(eigener.data[CONF_WERTE]) if eigener else []
+        werte = [w.key for w in modul.werte if w.key in kann or w.key in bisher]
+
+        fuehler: dict[str, dict[str, Any]] = {}
+        if self.modul == "temperatur":
+            alle = await self.hass.async_add_executor_job(quelle.fuehler)
+            fuehler = {
+                k: v
+                for k, v in alle.items()
+                if k not in vergeben and v["genau"] not in vergeben
+            }
+            if eigener and (alt := eigener.data[CONF_FUEHLER]) not in fuehler:
+                fuehler[alt] = {"name": alt, "wert": None}
+            if alle and not fuehler:
+                return self.async_abort(reason="alle_fuehler_vergeben")
+        if not werte:
+            return self.async_abort(reason="nicht_unterstuetzt")
+
+        fehler: dict[str, str] = {}
+        if user_input is not None:
+            if not user_input.get(CONF_WERTE):
+                fehler[CONF_WERTE] = "nichts_gewaehlt"
+            else:
+                titel, uid = _titel(self.hass, self.modul), self.modul
+                if self.modul == "temperatur":
+                    uid = user_input[CONF_FUEHLER]
+                    titel = _titel(self.hass, self.modul, fuehler[uid]["name"])
+                if eigener:
+                    if uid == eigener.unique_id:
+                        titel = eigener.title  # eigenen Namen nicht überschreiben
+                    return self.async_update_and_abort(
+                        entry, eigener, title=titel, unique_id=uid, data=user_input
+                    )
+                return self.async_create_entry(
+                    title=titel, data=user_input, unique_id=uid
+                )
+
+        vorgabe = user_input or (dict(eigener.data) if eigener else {})
+        schema: dict[Any, Any] = {}
+        if fuehler:
+            schema[
+                vol.Required(
+                    CONF_FUEHLER,
+                    default=vorgabe.get(CONF_FUEHLER, _bester_fuehler(fuehler)),
+                )
+            ] = SelectSelector(
+                SelectSelectorConfig(
+                    options=[
+                        SelectOptionDict(
+                            value=k,
+                            label=v["name"]
+                            if v["wert"] is None
+                            else f"{v['name']} ({v['wert']} °C)",
+                        )
+                        for k, v in fuehler.items()
+                    ],
+                    mode=SelectSelectorMode.DROPDOWN,
+                )
+            )
+        schema[
+            vol.Optional(
+                CONF_WERTE,
+                default=vorgabe.get(CONF_WERTE, _standard(self.modul, kann)),
+            )
+        ] = _liste(werte, f"werte_{self.modul}")
+        return self.async_show_form(
+            step_id=step, data_schema=vol.Schema(schema), errors=fehler
+        )
+
+
+class ZielFlow(ConfigSubentryFlow):
+    """Laufwerk oder Anschluss: erst das Ziel wählen, dann dessen Werte.
+
+    Zwei Schritte, damit nur Werte angeboten werden, die das Ziel auch liefert.
+    """
+
+    modul: str
+    _ziel: str
+
+    async def async_step_user(
+        self, user_input: dict[str, Any] | None = None
+    ) -> SubentryFlowResult:
+        if user_input is not None:
+            self._ziel = user_input[CONF_ZIEL]
+            return await self.async_step_werte()
+        ziele = await self.hass.async_add_executor_job(LokaleQuelle().ziele, self.modul)
+        if not ziele:
+            return self.async_abort(reason="nicht_unterstuetzt")
+        vergeben = {
+            s.unique_id
+            for s in self._get_entry().subentries.values()
+            if s.subentry_type == self.modul
+        }
+        frei = {k: v for k, v in ziele.items() if k not in vergeben}
+        if not frei:
+            return self.async_abort(reason="alle_vergeben")
+        return self.async_show_form(
+            step_id="user",
+            data_schema=vol.Schema(
+                {
+                    vol.Required(CONF_ZIEL, default=next(iter(frei))): SelectSelector(
+                        SelectSelectorConfig(
+                            options=[
+                                SelectOptionDict(value=k, label=v)
+                                for k, v in frei.items()
+                            ],
+                            mode=SelectSelectorMode.DROPDOWN,
+                        )
+                    )
+                }
+            ),
+        )
+
+    async def async_step_werte(
+        self, user_input: dict[str, Any] | None = None
+    ) -> SubentryFlowResult:
+        return await self._werte("werte", user_input)
+
+    async def async_step_reconfigure(
+        self, user_input: dict[str, Any] | None = None
+    ) -> SubentryFlowResult:
+        self._ziel = self._get_reconfigure_subentry().data[CONF_ZIEL]
+        return await self._werte("reconfigure", user_input)
+
+    async def _werte(
+        self, step: str, user_input: dict[str, Any] | None
+    ) -> SubentryFlowResult:
+        eigener = (
+            self._get_reconfigure_subentry()
+            if self.source == SOURCE_RECONFIGURE
+            else None
+        )
+        fehler: dict[str, str] = {}
+        if user_input is not None:
+            if user_input.get(CONF_WERTE):
+                daten = {CONF_ZIEL: self._ziel, CONF_WERTE: user_input[CONF_WERTE]}
+                if eigener:
+                    return self.async_update_and_abort(
+                        self._get_entry(), eigener, data=daten
+                    )
+                return self.async_create_entry(
+                    title=_titel(self.hass, self.modul, self._ziel),
+                    data=daten,
+                    unique_id=self._ziel,
+                )
+            fehler[CONF_WERTE] = "nichts_gewaehlt"
+        kann = await self.hass.async_add_executor_job(
+            LokaleQuelle().kann_ziel, self.modul, self._ziel
+        )
+        bisher = list(eigener.data[CONF_WERTE]) if eigener else []
+        werte = [w.key for w in MODULE[self.modul].werte if w.key in kann | set(bisher)]
+        if not werte:
+            return self.async_abort(reason="nicht_unterstuetzt")
+        vorgabe = [] if fehler else bisher or _standard(self.modul, kann)
+        return self.async_show_form(
+            step_id=step,
+            data_schema=vol.Schema(
+                {
+                    vol.Optional(CONF_WERTE, default=vorgabe): _liste(
+                        werte, f"werte_{self.modul}"
+                    )
+                }
+            ),
+            description_placeholders={"ziel": self._ziel},
+            errors=fehler,
+        )
+
+
+SUBFLOWS: dict[str, type[ConfigSubentryFlow]] = {
+    key: type(f"Flow_{key}", (ZielFlow if m.ziel else ModulFlow,), {"modul": key})
+    for key, m in MODULE.items()
+}

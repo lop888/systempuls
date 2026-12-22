@@ -1,0 +1,55 @@
+"""Systempuls: Lebenszeichen und Hardwarewerte über andockbare Module."""
+
+from __future__ import annotations
+
+from homeassistant.const import Platform
+from homeassistant.core import HomeAssistant
+from homeassistant.helpers import device_registry as dr, entity_registry as er
+
+from .const import CONF_WERTE, DOMAIN
+from .coordinator import SystempulsCoordinator, SystempulsEntry, speicher
+
+PLATFORMS = [Platform.BINARY_SENSOR, Platform.SENSOR]
+
+
+async def async_setup_entry(hass: HomeAssistant, entry: SystempulsEntry) -> bool:
+    coordinator = SystempulsCoordinator(hass, entry)
+    await coordinator.async_config_entry_first_refresh()
+    entry.runtime_data = coordinator
+
+    geraet = dr.async_get(hass).async_get_or_create(
+        config_entry_id=entry.entry_id,
+        identifiers={(DOMAIN, entry.entry_id)},
+        name=entry.title,
+        manufacturer="Systempuls",
+    )
+    coordinator.geraet_id = geraet.id
+    _abgewaehlte_entfernen(hass, entry)
+    await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
+    entry.async_on_unload(entry.add_update_listener(_neu_laden))
+    return True
+
+
+async def async_unload_entry(hass: HomeAssistant, entry: SystempulsEntry) -> bool:
+    if ok := await hass.config_entries.async_unload_platforms(entry, PLATFORMS):
+        await entry.runtime_data.abschliessen()
+    return ok
+
+
+async def async_remove_entry(hass: HomeAssistant, entry: SystempulsEntry) -> None:
+    await speicher(hass, entry.entry_id).async_remove()
+
+
+async def _neu_laden(hass: HomeAssistant, entry: SystempulsEntry) -> None:
+    await hass.config_entries.async_reload(entry.entry_id)
+
+
+def _abgewaehlte_entfernen(hass: HomeAssistant, entry: SystempulsEntry) -> None:
+    """Entitäten löschen, deren Haken im Modul entfernt wurde."""
+    registry = er.async_get(hass)
+    for eintrag in er.async_entries_for_config_entry(registry, entry.entry_id):
+        sub_id, _, key = eintrag.unique_id.partition("-")
+        sub = entry.subentries.get(sub_id)
+        # "auslastung_kern-3" gehört zum Wert "auslastung_kern"
+        if sub is None or key.partition("-")[0] not in sub.data[CONF_WERTE]:
+            registry.async_remove(eintrag.entity_id)

@@ -1,0 +1,457 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Systempuls",
+        "description": "Temperature, disk and network start with the CPU sensor, the drive Home Assistant runs on and the interface with the default route. Modules and values can be added, changed or removed at any time.",
+        "data": {
+          "name": "Name",
+          "intervall": "Poll every",
+          "module": "Modules"
+        }
+      }
+    },
+    "abort": {
+      "already_configured": "This host is already set up.",
+      "nicht_unterstuetzt": "No readable values on this system (Linux only)."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Polling",
+        "data": {
+          "intervall": "Poll every"
+        }
+      }
+    }
+  },
+  "config_subentries": {
+    "ram": {
+      "entry_type": "RAM module",
+      "initiate_flow": {
+        "user": "Add RAM module",
+        "reconfigure": "Select values"
+      },
+      "step": {
+        "user": {
+          "title": "RAM module",
+          "description": "Only ticked values become entities.",
+          "data": {
+            "werte": "Values"
+          }
+        },
+        "reconfigure": {
+          "title": "RAM module",
+          "description": "Unticking removes the entity, ticking creates it.",
+          "data": {
+            "werte": "Values"
+          }
+        }
+      },
+      "error": {
+        "nichts_gewaehlt": "Tick at least one value."
+      },
+      "abort": {
+        "already_configured": "This module is already added.",
+        "reconfigure_successful": "Selection saved.",
+        "nicht_unterstuetzt": "This hardware provides no such values.",
+        "alle_vergeben": "Everything found is already in use.",
+        "alle_fuehler_vergeben": "All sensors found are already in use."
+      }
+    },
+    "cpu": {
+      "entry_type": "CPU module",
+      "initiate_flow": {
+        "user": "Add CPU module",
+        "reconfigure": "Select values"
+      },
+      "step": {
+        "user": {
+          "title": "CPU module",
+          "description": "Only ticked values become entities.",
+          "data": {
+            "werte": "Values"
+          }
+        },
+        "reconfigure": {
+          "title": "CPU module",
+          "description": "Unticking removes the entity, ticking creates it.",
+          "data": {
+            "werte": "Values"
+          }
+        }
+      },
+      "error": {
+        "nichts_gewaehlt": "Tick at least one value."
+      },
+      "abort": {
+        "already_configured": "This module is already added.",
+        "reconfigure_successful": "Selection saved.",
+        "nicht_unterstuetzt": "This hardware provides no such values.",
+        "alle_vergeben": "Everything found is already in use.",
+        "alle_fuehler_vergeben": "All sensors found are already in use."
+      }
+    },
+    "temperatur": {
+      "entry_type": "Temperature module",
+      "initiate_flow": {
+        "user": "Add Temperature module",
+        "reconfigure": "Select values"
+      },
+      "step": {
+        "user": {
+          "title": "Temperature module",
+          "description": "Only ticked values become entities.",
+          "data": {
+            "fuehler": "Sensor",
+            "werte": "Values"
+          }
+        },
+        "reconfigure": {
+          "title": "Temperature module",
+          "description": "Unticking removes the entity, ticking creates it.",
+          "data": {
+            "fuehler": "Sensor",
+            "werte": "Values"
+          }
+        }
+      },
+      "error": {
+        "nichts_gewaehlt": "Tick at least one value."
+      },
+      "abort": {
+        "already_configured": "This module is already added.",
+        "reconfigure_successful": "Selection saved.",
+        "nicht_unterstuetzt": "This hardware provides no such values.",
+        "alle_vergeben": "Everything found is already in use.",
+        "alle_fuehler_vergeben": "All sensors found are already in use."
+      }
+    },
+    "datentraeger": {
+      "entry_type": "Disk module",
+      "initiate_flow": {
+        "user": "Add Disk module",
+        "reconfigure": "Select values"
+      },
+      "step": {
+        "user": {
+          "title": "Disk module",
+          "data": {
+            "ziel": "Drive"
+          }
+        },
+        "werte": {
+          "title": "Disk module {ziel}",
+          "description": "Only ticked values become entities.",
+          "data": {
+            "werte": "Values"
+          }
+        },
+        "reconfigure": {
+          "title": "Disk module {ziel}",
+          "description": "Unticking removes the entity, ticking creates it.",
+          "data": {
+            "werte": "Values"
+          }
+        }
+      },
+      "error": {
+        "nichts_gewaehlt": "Tick at least one value."
+      },
+      "abort": {
+        "already_configured": "This module is already added.",
+        "reconfigure_successful": "Selection saved.",
+        "nicht_unterstuetzt": "This hardware provides no such values.",
+        "alle_vergeben": "Everything found is already in use.",
+        "alle_fuehler_vergeben": "All sensors found are already in use."
+      }
+    },
+    "netzwerk": {
+      "entry_type": "Network module",
+      "initiate_flow": {
+        "user": "Add Network module",
+        "reconfigure": "Select values"
+      },
+      "step": {
+        "user": {
+          "title": "Network module",
+          "data": {
+            "ziel": "Interface"
+          }
+        },
+        "werte": {
+          "title": "Network module {ziel}",
+          "description": "Only ticked values become entities.",
+          "data": {
+            "werte": "Values"
+          }
+        },
+        "reconfigure": {
+          "title": "Network module {ziel}",
+          "description": "Unticking removes the entity, ticking creates it.",
+          "data": {
+            "werte": "Values"
+          }
+        }
+      },
+      "error": {
+        "nichts_gewaehlt": "Tick at least one value."
+      },
+      "abort": {
+        "already_configured": "This module is already added.",
+        "reconfigure_successful": "Selection saved.",
+        "nicht_unterstuetzt": "This hardware provides no such values.",
+        "alle_vergeben": "Everything found is already in use.",
+        "alle_fuehler_vergeben": "All sensors found are already in use."
+      }
+    },
+    "laufzeit": {
+      "entry_type": "Uptime module",
+      "initiate_flow": {
+        "user": "Add Uptime module",
+        "reconfigure": "Select values"
+      },
+      "step": {
+        "user": {
+          "title": "Uptime module",
+          "description": "Only ticked values become entities.",
+          "data": {
+            "werte": "Values"
+          }
+        },
+        "reconfigure": {
+          "title": "Uptime module",
+          "description": "Unticking removes the entity, ticking creates it.",
+          "data": {
+            "werte": "Values"
+          }
+        }
+      },
+      "error": {
+        "nichts_gewaehlt": "Tick at least one value."
+      },
+      "abort": {
+        "already_configured": "This module is already added.",
+        "reconfigure_successful": "Selection saved.",
+        "nicht_unterstuetzt": "This hardware provides no such values.",
+        "alle_vergeben": "Everything found is already in use.",
+        "alle_fuehler_vergeben": "All sensors found are already in use."
+      }
+    }
+  },
+  "selector": {
+    "module": {
+      "options": {
+        "ram": "RAM",
+        "cpu": "CPU",
+        "temperatur": "Temperature",
+        "datentraeger": "Disk",
+        "netzwerk": "Network",
+        "laufzeit": "Uptime"
+      }
+    },
+    "werte_ram": {
+      "options": {
+        "gesamt": "Total",
+        "belegt": "Used",
+        "belegt_prozent": "Used percent",
+        "verfuegbar": "Available",
+        "verfuegbar_prozent": "Available percent",
+        "frei": "Free",
+        "frei_prozent": "Free percent",
+        "swap_gesamt": "Swap total",
+        "swap_belegt": "Swap used",
+        "swap_belegt_prozent": "Swap used percent"
+      }
+    },
+    "werte_cpu": {
+      "options": {
+        "auslastung": "Usage",
+        "auslastung_kern": "Usage per core",
+        "load_1": "Load 1 min",
+        "load_5": "Load 5 min",
+        "load_15": "Load 15 min",
+        "load_prozent": "Load relative to cores",
+        "kerne": "Cores",
+        "takt": "Clock"
+      }
+    },
+    "werte_temperatur": {
+      "options": {
+        "aktuell": "Current",
+        "max_7_tage": "Max 7 days",
+        "min_7_tage": "Min 7 days"
+      }
+    },
+    "werte_datentraeger": {
+      "options": {
+        "gesamt": "Total",
+        "belegt": "Used",
+        "belegt_prozent": "Used percent",
+        "frei": "Free",
+        "frei_prozent": "Free percent",
+        "lesen": "Read rate",
+        "schreiben": "Write rate",
+        "gelesen_gesamt": "Total read",
+        "geschrieben_gesamt": "Total written",
+        "auslastung": "Utilization"
+      }
+    },
+    "werte_netzwerk": {
+      "options": {
+        "empfangen": "Receiving",
+        "senden": "Sending",
+        "empfangen_gesamt": "Total received",
+        "gesendet_gesamt": "Total sent",
+        "link": "Link speed",
+        "empfangen_prozent": "Receiving percent",
+        "senden_prozent": "Sending percent"
+      }
+    },
+    "werte_laufzeit": {
+      "options": {
+        "rechner_start": "Host started",
+        "ha_start": "HA started",
+        "rechner_laufzeit": "Host uptime",
+        "ha_laufzeit": "HA uptime",
+        "unsauber_beendet": "Unclean shutdown"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "ram_gesamt": {
+        "name": "Total"
+      },
+      "ram_belegt": {
+        "name": "Used"
+      },
+      "ram_belegt_prozent": {
+        "name": "Used percent"
+      },
+      "ram_verfuegbar": {
+        "name": "Available"
+      },
+      "ram_verfuegbar_prozent": {
+        "name": "Available percent"
+      },
+      "ram_frei": {
+        "name": "Free"
+      },
+      "ram_frei_prozent": {
+        "name": "Free percent"
+      },
+      "ram_swap_gesamt": {
+        "name": "Swap total"
+      },
+      "ram_swap_belegt": {
+        "name": "Swap used"
+      },
+      "ram_swap_belegt_prozent": {
+        "name": "Swap used percent"
+      },
+      "cpu_auslastung": {
+        "name": "Usage"
+      },
+      "cpu_auslastung_kern": {
+        "name": "Usage core {kern}"
+      },
+      "cpu_load_1": {
+        "name": "Load 1 min"
+      },
+      "cpu_load_5": {
+        "name": "Load 5 min"
+      },
+      "cpu_load_15": {
+        "name": "Load 15 min"
+      },
+      "cpu_load_prozent": {
+        "name": "Load relative to cores"
+      },
+      "cpu_kerne": {
+        "name": "Cores"
+      },
+      "cpu_takt": {
+        "name": "Clock"
+      },
+      "temperatur_aktuell": {
+        "name": "Current"
+      },
+      "temperatur_max_7_tage": {
+        "name": "Max 7 days"
+      },
+      "temperatur_min_7_tage": {
+        "name": "Min 7 days"
+      },
+      "datentraeger_gesamt": {
+        "name": "Total"
+      },
+      "datentraeger_belegt": {
+        "name": "Used"
+      },
+      "datentraeger_belegt_prozent": {
+        "name": "Used percent"
+      },
+      "datentraeger_frei": {
+        "name": "Free"
+      },
+      "datentraeger_frei_prozent": {
+        "name": "Free percent"
+      },
+      "datentraeger_lesen": {
+        "name": "Read rate"
+      },
+      "datentraeger_schreiben": {
+        "name": "Write rate"
+      },
+      "datentraeger_gelesen_gesamt": {
+        "name": "Total read"
+      },
+      "datentraeger_geschrieben_gesamt": {
+        "name": "Total written"
+      },
+      "datentraeger_auslastung": {
+        "name": "Utilization"
+      },
+      "netzwerk_empfangen": {
+        "name": "Receiving"
+      },
+      "netzwerk_senden": {
+        "name": "Sending"
+      },
+      "netzwerk_empfangen_gesamt": {
+        "name": "Total received"
+      },
+      "netzwerk_gesendet_gesamt": {
+        "name": "Total sent"
+      },
+      "netzwerk_link": {
+        "name": "Link speed"
+      },
+      "netzwerk_empfangen_prozent": {
+        "name": "Receiving percent"
+      },
+      "netzwerk_senden_prozent": {
+        "name": "Sending percent"
+      },
+      "laufzeit_rechner_start": {
+        "name": "Host started"
+      },
+      "laufzeit_ha_start": {
+        "name": "HA started"
+      },
+      "laufzeit_rechner_laufzeit": {
+        "name": "Host uptime"
+      },
+      "laufzeit_ha_laufzeit": {
+        "name": "HA uptime"
+      }
+    },
+    "binary_sensor": {
+      "laufzeit_unsauber_beendet": {
+        "name": "Unclean shutdown"
+      }
+    }
+  }
+}

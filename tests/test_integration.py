@@ -1,0 +1,284 @@
+"""Einrichtung, Module und Entitäten in einem echten Home Assistant."""
+
+from __future__ import annotations
+
+import pytest
+
+from homeassistant.config_entries import ConfigEntryState
+from homeassistant.const import EVENT_HOMEASSISTANT_STOP
+from homeassistant.helpers import device_registry as dr, entity_registry as er
+from homeassistant.setup import async_setup_component
+
+from custom_components.systempuls import coordinator as koordinator
+from custom_components.systempuls.werte import MODULE
+
+try:
+    from pytest_homeassistant.common import async_fire_time_changed
+except ImportError:  # Home Assistant vor 2026.12
+    from pytest_homeassistant_custom_component.common import async_fire_time_changed
+
+DOMAIN = "systempuls"
+FUEHLER = "sys/class/hwmon/hwmon1/temp1_input"
+
+
+async def einrichten(hass, module=tuple(MODULE)):
+    flows = hass.config_entries.flow
+    f = await flows.async_init(DOMAIN, context={"source": "user"})
+    f = await flows.async_configure(
+        f["flow_id"], {"name": "HA-Server", "intervall": 30, "module": list(module)}
+    )
+    assert f["type"] == "create_entry"
+    await hass.async_block_till_done()
+    entry = hass.config_entries.async_entries(DOMAIN)[0]
+    assert entry.state is ConfigEntryState.LOADED
+    return entry
+
+
+def modul(entry, art):
+    return next(s for s in entry.subentries.values() if s.subentry_type == art)
+
+
+async def auswaehlen(hass, entry, art, **angaben):
+    """Wie „Werte auswählen“ in der Oberfläche."""
+    flows = hass.config_entries.subentries
+    f = await flows.async_init(
+        (entry.entry_id, art),
+        context={
+            "source": "reconfigure",
+            "subentry_id": modul(entry, art).subentry_id,
+        },
+    )
+    f = await flows.async_configure(f["flow_id"], angaben)
+    await hass.async_block_till_done()
+    return f
+
+
+def ids(hass, entry):
+    """„ram_belegt“ -> Entitäts-ID; Kerne heißen „cpu_auslastung_kern-0“."""
+    erg = {}
+    for e in er.async_entries_for_config_entry(er.async_get(hass), entry.entry_id):
+        art = entry.subentries[e.config_subentry_id].subentry_type
+        erg[f"{art}_{e.unique_id.partition('-')[2]}"] = e.entity_id
+    return erg
+
+
+async def weiter(hass, freezer, sekunden=31):
+    freezer.tick(sekunden)
+    async_fire_time_changed(hass)
+    await hass.async_block_till_done(wait_background_tasks=True)
+
+
+async def test_werte_an_und_abwaehlen(hass, rechner, freezer, caplog) -> None:
+    entry = await einrichten(hass)
+    e = ids(hass, entry)
+    assert float(hass.states.get(e["ram_gesamt"]).state) == 8
+    assert float(hass.states.get(e["ram_belegt_prozent"]).state) == 25
+    assert "ram_frei" not in e  # steht erst nach dem Anhaken zur Verfügung
+
+    assert hass.states.get(e["cpu_auslastung"]).state == "unavailable"
+    rechner.cpu(belegt=1300, leer=9700)
+    await weiter(hass, freezer)
+    assert float(hass.states.get(e["cpu_auslastung"]).state) == 30
+
+    f = await auswaehlen(hass, entry, "ram", werte=["frei", "belegt"])
+    assert f["reason"] == "reconfigure_successful"
+    assert {k for k in ids(hass, entry) if k.startswith("ram_")} == {
+        "ram_frei",
+        "ram_belegt",
+    }
+    f = await auswaehlen(hass, entry, "ram", werte=[])
+    assert f["errors"] == {"werte": "nichts_gewaehlt"}
+
+    await auswaehlen(hass, entry, "cpu", werte=["auslastung_kern"])
+    rechner.cpu(belegt=1400, leer=9700)
+    await weiter(hass, freezer)
+    e = ids(hass, entry)
+    assert float(hass.states.get(e["cpu_auslastung_kern-1"]).state) == 100
+    await hass.config_entries.async_reload(entry.entry_id)
+    await hass.async_block_till_done()
+    assert "cpu_auslastung_kern-1" in ids(hass, entry)  # überlebt ein Neuladen
+
+    assert "Traceback" not in caplog.text
+    assert "deprecated" not in caplog.text
+
+
+async def test_modul_entfernen(hass, rechner) -> None:
+    entry = await einrichten(hass)
+    geraete = dr.async_entries_for_config_entry(dr.async_get(hass), entry.entry_id)
+    haupt = next(g for g in geraete if (DOMAIN, entry.entry_id) in g.identifiers)
+    assert len(geraete) == 1 + len(MODULE)
+    assert all(g.via_device_id == haupt.id for g in geraete if g is not haupt)
+
+    hass.config_entries.async_remove_subentry(entry, modul(entry, "cpu").subentry_id)
+    await hass.async_block_till_done()
+    assert not [k for k in ids(hass, entry) if k.startswith("cpu_")]
+    geraete = dr.async_entries_for_config_entry(dr.async_get(hass), entry.entry_id)
+    assert len(geraete) == len(MODULE)
+
+
+async def test_ohne_module_und_doppelt(hass, rechner) -> None:
+    entry = await einrichten(hass, [])
+    assert not entry.subentries
+    flows = hass.config_entries.subentries
+    for grund in (None, "already_configured"):
+        f = await flows.async_init((entry.entry_id, "ram"), context={"source": "user"})
+        if grund:
+            assert f["reason"] == grund
+        else:
+            f = await flows.async_configure(f["flow_id"], {})
+            assert f["type"] == "create_entry"
+        await hass.async_block_till_done()
+
+
+async def test_abgebrochene_einrichtung_sperrt_nicht(hass, rechner) -> None:
+    """Seite mitten in der Einrichtung neu geladen: Der alte Dialog bleibt offen."""
+    flows = hass.config_entries.flow
+    erster = await flows.async_init(DOMAIN, context={"source": "user"})
+    assert erster["type"] == "form"
+    await einrichten(hass, ["ram"])
+    assert not flows.async_progress()  # der alte Dialog ist damit erledigt
+    f = await flows.async_init(DOMAIN, context={"source": "user"})
+    assert f["reason"] == "already_configured"
+
+
+async def test_formulare_fuer_die_oberflaeche(hass, rechner, hass_client) -> None:
+    """Alle Formulare über denselben Weg holen wie der Browser."""
+    assert await async_setup_component(hass, "config", {})
+    client = await hass_client()
+    pfad = "/api/config/config_entries"
+
+    async def senden(adresse, daten):
+        antwort = await client.post(f"{pfad}/{adresse}", json=daten)
+        assert antwort.status == 200, await antwort.text()
+        await hass.async_block_till_done()
+        return await antwort.json()
+
+    f = await senden("flow", {"handler": DOMAIN})
+    assert {x["name"] for x in f["data_schema"]} == {"name", "intervall", "module"}
+    f = await senden(
+        f"flow/{f['flow_id']}", {"name": "Test", "intervall": 30, "module": []}
+    )
+    entry = hass.config_entries.async_entries(DOMAIN)[0]
+
+    f = await senden("options/flow", {"handler": entry.entry_id})
+    await senden(f"options/flow/{f['flow_id']}", {"intervall": 60})
+    assert entry.runtime_data.update_interval.total_seconds() == 60
+
+    ziele = {"datentraeger": "/config", "netzwerk": "end0"}
+    for art in MODULE:
+        f = await senden("subentries/flow", {"handler": [entry.entry_id, art]})
+        assert f["type"] == "form"
+        if art in ziele:
+            f = await senden(f"subentries/flow/{f['flow_id']}", {"ziel": ziele[art]})
+        assert "werte" in {x["name"] for x in f["data_schema"]}
+        f = await senden(f"subentries/flow/{f['flow_id']}", {})
+        assert f["type"] == "create_entry"
+    assert len(entry.subentries) == len(MODULE)
+
+
+async def test_datentraeger_und_netzwerk(hass, rechner, freezer) -> None:
+    entry = await einrichten(hass, ["datentraeger", "netzwerk"])
+    assert modul(entry, "datentraeger").data["ziel"] == "/config"
+    assert modul(entry, "netzwerk").data["ziel"] == "end0"
+    for art in ("datentraeger", "netzwerk"):
+        await auswaehlen(hass, entry, art, werte=[w.key for w in MODULE[art].werte])
+    e = ids(hass, entry)
+
+    def wert(name):
+        return float(hass.states.get(e[name]).state)
+
+    freezer.tick(10)
+    rechner.platte(gelesen=2048 + 40960, geschrieben=4096 + 20480, ms=6000)
+    rechner.netz(empfangen=10**9 + 125 * 10**6, gesendet=10**8 + 12_500_000)
+    await entry.runtime_data.async_refresh()
+    assert (wert("datentraeger_lesen"), wert("datentraeger_schreiben")) == (2, 1)
+    assert wert("datentraeger_auslastung") == 50
+    summe = wert("datentraeger_belegt_prozent") + wert("datentraeger_frei_prozent")
+    assert summe == pytest.approx(100)
+    assert (wert("netzwerk_empfangen"), wert("netzwerk_senden")) == (100, 10)
+    assert (wert("netzwerk_empfangen_prozent"), wert("netzwerk_link")) == (10, 1000)
+
+    # Zähler springt zurück: Lücke statt einer negativen Rate
+    freezer.tick(10)
+    rechner.netz(empfangen=5, gesendet=5)
+    await entry.runtime_data.async_refresh()
+    assert hass.states.get(e["netzwerk_empfangen"]).state == "unavailable"
+
+    # ausgehängt: Lücke statt der Werte des Ordners darunter
+    rechner.datei("proc/self/mounts", "overlay / overlay rw 0 0\n")
+    await entry.runtime_data.async_refresh()
+    assert hass.states.get(e["datentraeger_belegt"]).state == "unavailable"
+
+
+async def test_min_max_sieben_tage(hass, rechner, freezer) -> None:
+    entry = await einrichten(hass, ["temperatur"])
+    assert "coretemp" in modul(entry, "temperatur").title
+    e = ids(hass, entry)
+
+    def werte():
+        return tuple(
+            hass.states.get(e[f"temperatur_{k}"]).state
+            for k in ("aktuell", "max_7_tage", "min_7_tage")
+        )
+
+    for milligrad in (71000, 40000):
+        rechner.datei(FUEHLER, str(milligrad))
+        await weiter(hass, freezer)
+    assert werte() == ("40.0", "71.0", "40.0")
+
+    (rechner.wurzel / FUEHLER).unlink()
+    await weiter(hass, freezer)
+    assert werte() == ("unavailable", "71.0", "40.0")
+
+    rechner.datei(FUEHLER, "50000")
+    await hass.config_entries.async_reload(entry.entry_id)
+    await hass.async_block_till_done()
+    assert werte() == ("50.0", "71.0", "40.0")  # Verlauf überlebt das Neuladen
+    assert hass.states.get(e["temperatur_max_7_tage"]).attributes["stunden_mit_daten"]
+
+    await weiter(hass, freezer, 7 * 86400)
+    assert werte() == ("50.0", "50.0", "50.0")
+
+
+async def test_unsauber_beendet(hass, rechner, monkeypatch, hass_storage) -> None:
+    entry = await einrichten(hass, ["laufzeit"])
+    e = ids(hass, entry)["laufzeit_unsauber_beendet"]
+    speicher = f"{DOMAIN}.{entry.entry_id}"
+    assert hass.states.get(e).state == "off"
+
+    async def neustart(sauber, prozess):
+        assert await hass.config_entries.async_unload(entry.entry_id)
+        hass_storage[speicher]["data"]["sauber"] = sauber
+        monkeypatch.setattr(koordinator, "PROZESS", prozess)
+        await hass.config_entries.async_setup(entry.entry_id)
+        await hass.async_block_till_done()
+
+    await neustart(False, "nach dem Absturz")
+    assert hass.states.get(e).state == "on"
+    await hass.config_entries.async_reload(entry.entry_id)
+    await hass.async_block_till_done()
+    assert hass.states.get(e).state == "on"  # bloßes Neuladen löscht den Befund nicht
+
+    hass.bus.async_fire(EVENT_HOMEASSISTANT_STOP)
+    await hass.async_block_till_done()
+    assert hass_storage[speicher]["data"]["sauber"] is True
+    await neustart(True, "nach sauberem Ende")
+    assert hass.states.get(e).state == "off"
+
+
+@pytest.mark.parametrize(
+    ("sprache", "ram", "laufzeit"),
+    [
+        ("de", "sensor.ha_server_ram_belegt", "HA-Server Laufzeit"),
+        ("en", "sensor.ha_server_ram_used", "HA-Server Uptime"),
+        ("fr", "sensor.ha_server_ram_used", "HA-Server Uptime"),
+    ],
+)
+async def test_namen_in_der_sprache_der_anlage(
+    hass, rechner, sprache, ram, laufzeit
+) -> None:
+    hass.config.language = sprache
+    entry = await einrichten(hass, ["ram", "laufzeit"])
+    assert ids(hass, entry)["ram_belegt"] == ram
+    geraete = dr.async_entries_for_config_entry(dr.async_get(hass), entry.entry_id)
+    assert laufzeit in {g.name for g in geraete}

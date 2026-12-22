@@ -1,0 +1,395 @@
+"""Lokale Quelle: liest die Werte direkt aus /proc und /sys.
+
+Nur lesend, ohne Zusatzpakete. Eine spätere Quelle übers Netz (ein zweiter
+Server) muss nur dieselben Methoden anbieten: lesen(), fuehler(), kann(),
+ziele() und kann_ziel().
+Alle Methoden blockieren und gehören in den Executor.
+"""
+
+from __future__ import annotations
+
+import logging
+import os
+import re
+import time
+from datetime import UTC, datetime, timedelta
+from pathlib import Path
+from typing import Any
+
+_LOGGER = logging.getLogger(__name__)
+
+MIB = 1024  # /proc/meminfo liefert KiB
+MIB_BYTE = 1024 * 1024
+SEKTOR = 512  # /proc/diskstats zählt immer in 512 Byte
+
+# Netzlaufwerke fehlen bewusst: hängt der Server, hinge die Abfrage mit.
+DATEISYSTEME = {"ext2", "ext3", "ext4", "xfs", "btrfs", "f2fs", "zfs", "vfat", "exfat"}
+DATEISYSTEME |= {"ntfs3", "fuseblk", "bcachefs"}
+
+
+def _anteil(teil: float, ganzes: float) -> float | None:
+    return round(teil / ganzes * 100, 1) if ganzes else None
+
+
+class LokaleQuelle:
+    """Der Rechner, auf dem Home Assistant selbst läuft."""
+
+    def __init__(self, wurzel: str = "/") -> None:
+        self._w = Path(wurzel)
+        self._cpu_vorher: dict[str, tuple[int, int]] = {}
+        self._zaehler: dict[str, tuple[float, tuple[int, ...]]] = {}
+        self._start: dict[str, datetime] = {}
+        self._gemeldet: set[str] = set()
+
+    # --- öffentliche Schnittstelle -------------------------------------
+
+    def lesen(
+        self, module: set[str], ziele: dict[str, set[str]] | None = None
+    ) -> dict[str, dict[str, Any]]:
+        """Nur die angedockten Module lesen. Ein Fehler trifft nur sein Modul."""
+        ergebnis: dict[str, dict[str, Any]] = {}
+        for modul in module:
+            try:
+                lies = getattr(self, f"_{modul}")
+                if modul in ("datentraeger", "netzwerk"):
+                    ergebnis[modul] = lies((ziele or {}).get(modul, set()))
+                else:
+                    ergebnis[modul] = lies()
+            except (OSError, ValueError, KeyError, IndexError) as fehler:
+                ergebnis[modul] = {}
+                if modul not in self._gemeldet:
+                    self._gemeldet.add(modul)
+                    _LOGGER.warning("Modul %s nicht lesbar: %s", modul, fehler)
+            else:
+                if modul in self._gemeldet:
+                    self._gemeldet.discard(modul)
+                    _LOGGER.info("Modul %s wieder lesbar", modul)
+        return ergebnis
+
+    def kann(self) -> dict[str, set[str]]:
+        """Welche Werte diese Hardware überhaupt liefert."""
+        probe = LokaleQuelle(str(self._w))
+        erg = probe.lesen({"ram", "cpu", "laufzeit"})
+        kann = {
+            m: {k for k, v in werte.items() if v is not None}
+            for m, werte in erg.items()
+        }
+        if "kerne" in kann["cpu"]:
+            # brauchen zwei Messungen, sind beim ersten Lesen noch leer
+            kann["cpu"] |= {"auslastung", "auslastung_kern"}
+        if kann["laufzeit"]:
+            kann["laufzeit"].add("unsauber_beendet")
+        kann["temperatur"] = (
+            {"aktuell", "max_7_tage", "min_7_tage"} if self.fuehler() else set()
+        )
+        for modul in ("datentraeger", "netzwerk"):
+            kann[modul] = set()
+            for ziel in self.ziele(modul):
+                kann[modul] |= self.kann_ziel(modul, ziel)
+        return kann
+
+    def kann_ziel(self, modul: str, ziel: str) -> set[str]:
+        """Welche Werte genau dieses Laufwerk oder dieser Anschluss liefert."""
+        werte = LokaleQuelle(str(self._w)).lesen({modul}, {modul: {ziel}})[modul]
+        kann = {k for k, v in werte.get(ziel, {}).items() if v is not None}
+        # Raten brauchen zwei Messungen, sind beim ersten Lesen noch leer
+        if "gelesen_gesamt" in kann:
+            kann |= {"lesen", "schreiben", "auslastung"}
+        if "empfangen_gesamt" in kann:
+            kann |= {"empfangen", "senden"}
+        if "link" in kann:
+            kann |= {"empfangen_prozent", "senden_prozent"}
+        return kann
+
+    def ziele(self, modul: str) -> dict[str, str]:
+        """Auswählbare Ziele: Kennung -> Name. Das wichtigste steht vorn."""
+        try:
+            if modul == "datentraeger":
+                return self._laufwerke()
+            if modul == "netzwerk":
+                return self._anschluesse()
+        except (OSError, ValueError, IndexError) as fehler:
+            _LOGGER.warning("Ziele für %s nicht lesbar: %s", modul, fehler)
+        return {}
+
+    def fuehler(self) -> dict[str, dict[str, Any]]:
+        """Alle Temperaturfühler: feste Kennung -> Name und Wert.
+
+        Die Nummern hwmon0, hwmon1 ... können nach einem Neustart wechseln,
+        deshalb besteht die Kennung aus dem Namen des Fühlers. Gibt es ihn
+        mehrfach (zwei NVMe), kommt das Gerät dazu: "...@nvme0".
+        """
+        roh: list[tuple[str, str, str, float]] = []
+        for ordner in sorted((self._w / "sys/class/hwmon").glob("hwmon*")):
+            chip = self._text(ordner / "name") or ordner.name
+            geraet = os.path.basename(os.path.realpath(ordner / "device"))
+            for datei in sorted(ordner.glob("temp*_input")):
+                grad = self._grad(datei)
+                if grad is None:
+                    continue
+                nr = datei.name.removesuffix("_input")
+                label = self._text(ordner / f"{nr}_label") or nr
+                roh.append((f"hwmon:{chip}:{label}", f"{chip} · {label}", geraet, grad))
+        for ordner in sorted((self._w / "sys/class/thermal").glob("thermal_zone*")):
+            art = self._text(ordner / "type") or ordner.name
+            grad = self._grad(ordner / "temp")
+            if grad is not None:
+                roh.append((f"thermal:{art}", art, ordner.name, grad))
+
+        anzahl: dict[str, int] = {}
+        for kennung, *_ in roh:
+            anzahl[kennung] = anzahl.get(kennung, 0) + 1
+        ergebnis = {}
+        for kennung, name, geraet, grad in roh:
+            genau = f"{kennung}@{geraet}"
+            if anzahl[kennung] > 1:
+                kennung, name = genau, f"{name} ({geraet})"
+            ergebnis[kennung] = {"name": name, "wert": grad, "genau": genau}
+        return ergebnis
+
+    # --- Module ---------------------------------------------------------
+
+    def _ram(self) -> dict[str, Any]:
+        m: dict[str, int] = {}
+        for zeile in (self._w / "proc/meminfo").read_text().splitlines():
+            name, _, rest = zeile.partition(":")
+            m[name] = int(rest.split()[0])
+        gesamt, frei = m["MemTotal"], m["MemFree"]
+        verfuegbar = m["MemAvailable"]
+        belegt = gesamt - verfuegbar
+        swap, swap_belegt = m.get("SwapTotal", 0), 0
+        if swap:
+            swap_belegt = swap - m.get("SwapFree", 0)
+        return {
+            "gesamt": round(gesamt / MIB),
+            "belegt": round(belegt / MIB),
+            "belegt_prozent": _anteil(belegt, gesamt),
+            "verfuegbar": round(verfuegbar / MIB),
+            "verfuegbar_prozent": _anteil(verfuegbar, gesamt),
+            "frei": round(frei / MIB),
+            "frei_prozent": _anteil(frei, gesamt),
+            "swap_gesamt": round(swap / MIB) if swap else None,
+            "swap_belegt": round(swap_belegt / MIB) if swap else None,
+            "swap_belegt_prozent": _anteil(swap_belegt, swap),
+        }
+
+    def _cpu(self) -> dict[str, Any]:
+        jetzt: dict[str, tuple[int, int]] = {}
+        for zeile in (self._w / "proc/stat").read_text().splitlines():
+            if not zeile.startswith("cpu"):
+                continue
+            name, *zahlen = zeile.split()
+            # user nice system idle iowait irq softirq steal; guest steckt in user
+            z = [int(x) for x in zahlen[:8]]
+            jetzt[name] = (sum(z), z[3] + z[4])
+
+        def last(name: str) -> float | None:
+            if name not in self._cpu_vorher or name not in jetzt:
+                return None
+            gesamt = jetzt[name][0] - self._cpu_vorher[name][0]
+            leer = jetzt[name][1] - self._cpu_vorher[name][1]
+            if gesamt <= 0:
+                return None
+            return round(min(100.0, max(0.0, (gesamt - leer) / gesamt * 100)), 1)
+
+        kerne = {int(n[3:]): last(n) for n in jetzt if n != "cpu"}
+        gesamt = last("cpu")
+        self._cpu_vorher = jetzt
+        l1, l5, l15 = (
+            float(x) for x in (self._w / "proc/loadavg").read_text().split()[:3]
+        )
+        takte = [
+            int(text) / 1000
+            for datei in (self._w / "sys/devices/system/cpu").glob(
+                "cpu[0-9]*/cpufreq/scaling_cur_freq"
+            )
+            if (text := self._text(datei)) and text.isdigit()
+        ]
+        return {
+            "auslastung": gesamt,
+            "auslastung_kern": kerne,
+            "load_1": l1,
+            "load_5": l5,
+            "load_15": l15,
+            "load_prozent": _anteil(l1, len(kerne)),
+            "kerne": len(kerne),
+            "takt": round(sum(takte) / len(takte)) if takte else None,
+        }
+
+    def _temperatur(self) -> dict[str, Any]:
+        erg: dict[str, Any] = {}
+        for kennung, fuehler in self.fuehler().items():
+            erg[kennung] = fuehler["wert"]
+            # Fällt von zwei gleichen Fühlern einer aus, heißt der andere wieder
+            # kurz. Unter seiner genauen Kennung muss er lesbar bleiben.
+            erg.setdefault(fuehler["genau"], fuehler["wert"])
+        return erg
+
+    def _einhaengepunkte(self) -> dict[str, tuple[str, str]]:
+        """Pfad -> (Gerät, Dateisystem), nur echte lokale Datenträger."""
+        punkte = {}
+        text = (self._w / "proc/self/mounts").read_text("utf-8", "replace")
+        for zeile in filter(None, text.split("\n")):
+            geraet, pfad, art = zeile.split(" ")[:3]
+            if art in DATEISYSTEME:
+                # Leerzeichen und Ähnliches stehen dort oktal, z. B. \040
+                pfad = re.sub(r"\\([0-7]{3})", lambda m: chr(int(m[1], 8)), pfad)
+                punkte[pfad] = (geraet, art)
+        return punkte
+
+    def _laufwerke(self) -> dict[str, str]:
+        # Im Container ist dieselbe Platte oft vielfach eingehängt: einmal zeigen
+        punkte = self._einhaengepunkte()
+        erg: dict[str, str] = {}
+        gesehen: set[str] = set()
+        for pfad in sorted(punkte, key=lambda p: (p != "/config", p != "/", len(p), p)):
+            geraet, art = punkte[pfad]
+            if geraet in gesehen or not (self._w / pfad.lstrip("/")).is_dir():
+                continue
+            gesehen.add(geraet)
+            erg[pfad] = f"{pfad} ({geraet.removeprefix('/dev/')}, {art})"
+        return erg
+
+    def _datentraeger(self, ziele: set[str]) -> dict[str, dict[str, Any]]:
+        punkte = self._einhaengepunkte()
+        platten: dict[str, list[str]] = {}
+        nummern: dict[str, str] = {}
+        try:
+            for zeile in (self._w / "proc/diskstats").read_text().splitlines():
+                f = zeile.split()
+                platten[f[2]] = f
+                nummern[f"{f[0]}:{f[1]}"] = f[2]
+        except OSError:
+            pass  # Belegung geht auch ohne Durchsatz
+        erg = {}
+        for pfad in ziele:
+            if pfad not in punkte:
+                continue  # ausgehängt: Lücke statt Werte des Ordners darunter
+            ort = self._w / pfad.lstrip("/")
+            try:
+                s = os.statvfs(ort)
+                nr = os.stat(ort).st_dev
+            except OSError:
+                continue
+            belegt = (s.f_blocks - s.f_bfree) * s.f_frsize
+            frei = s.f_bavail * s.f_frsize
+            anteil = _anteil(belegt, belegt + frei)  # wie df
+            w: dict[str, Any] = {
+                "gesamt": round(s.f_blocks * s.f_frsize / MIB_BYTE),
+                "belegt": round(belegt / MIB_BYTE),
+                "belegt_prozent": anteil,
+                "frei": round(frei / MIB_BYTE),
+                "frei_prozent": None if anteil is None else round(100 - anteil, 1),
+            }
+            name = os.path.basename(punkte[pfad][0])
+            if name not in platten:  # z. B. /dev/mapper/...
+                name = nummern.get(f"{os.major(nr)}:{os.minor(nr)}", "")
+            if f := platten.get(name):
+                gelesen, geschrieben = int(f[5]) * SEKTOR, int(f[9]) * SEKTOR
+                raten = self._rate(f"d:{pfad}", (gelesen, geschrieben, int(f[12])))
+                w["gelesen_gesamt"] = round(gelesen / MIB_BYTE)
+                w["geschrieben_gesamt"] = round(geschrieben / MIB_BYTE)
+                if raten:
+                    w["lesen"] = round(raten[0] / MIB_BYTE, 3)
+                    w["schreiben"] = round(raten[1] / MIB_BYTE, 3)
+                    w["auslastung"] = round(min(100.0, raten[2] / 10), 1)
+            erg[pfad] = w
+        return erg
+
+    def _netzdaten(self) -> dict[str, tuple[int, int]]:
+        erg = {}
+        for zeile in (self._w / "proc/net/dev").read_text().splitlines()[2:]:
+            name, _, rest = zeile.partition(":")
+            z = rest.split()
+            erg[name.strip()] = (int(z[0]), int(z[8]))
+        return erg
+
+    def _anschluesse(self) -> dict[str, str]:
+        standard = None
+        try:
+            for zeile in (self._w / "proc/net/route").read_text().splitlines()[1:]:
+                f = zeile.split()
+                if f[1] == "00000000":
+                    standard = f[0]
+                    break
+        except OSError:
+            pass
+        namen = [n for n in self._netzdaten() if n != "lo" and not n.startswith("veth")]
+
+        def echt(n: str) -> bool:
+            return (self._w / "sys/class/net" / n / "device").exists()
+
+        namen.sort(key=lambda n: (n != standard, not echt(n), n))
+        return {n: f"{n} (Internet)" if n == standard else n for n in namen}
+
+    def _netzwerk(self, ziele: set[str]) -> dict[str, dict[str, Any]]:
+        daten = self._netzdaten()
+        erg = {}
+        for name in ziele & set(daten):
+            empfangen, gesendet = daten[name]
+            w: dict[str, Any] = {
+                "empfangen_gesamt": round(empfangen / MIB_BYTE),
+                "gesendet_gesamt": round(gesendet / MIB_BYTE),
+            }
+            # virtuelle Karten und getrennte Kabel melden nichts oder -1
+            text = self._text(self._w / "sys/class/net" / name / "speed")
+            link = int(text) if text and text.isdigit() and int(text) > 0 else None
+            w["link"] = link
+            if raten := self._rate(f"n:{name}", (empfangen, gesendet)):
+                for key, rate in zip(("empfangen", "senden"), raten, strict=True):
+                    mbit = rate * 8 / 1_000_000
+                    w[key] = round(mbit, 3)
+                    w[f"{key}_prozent"] = _anteil(mbit, link) if link else None
+            erg[name] = w
+        return erg
+
+    def _laufzeit(self) -> dict[str, Any]:
+        rechner = float((self._w / "proc/uptime").read_text().split()[0])
+        # Feld 22 (Startzeit in Ticks seit Boot); der Name in () darf Leerzeichen haben
+        stat = (self._w / "proc/self/stat").read_text().rpartition(")")[2].split()
+        ha = time.clock_gettime(time.CLOCK_BOOTTIME) - int(stat[19]) / os.sysconf(
+            "SC_CLK_TCK"
+        )
+        return {
+            "rechner_start": self._startzeit("rechner", rechner),
+            "ha_start": self._startzeit("ha", ha),
+            "rechner_laufzeit": round(rechner / 3600, 1),
+            "ha_laufzeit": round(ha / 3600, 1),
+        }
+
+    # --- Helfer ---------------------------------------------------------
+
+    def _rate(self, name: str, neu: tuple[int, ...]) -> list[float] | None:
+        """Zuwachs je Sekunde. None beim ersten Mal und nach einem Zählerreset."""
+        zeit = time.monotonic()
+        alt = self._zaehler.get(name)
+        self._zaehler[name] = (zeit, neu)
+        if alt is None or zeit - alt[0] < 0.5:
+            return None
+        if any(n < a for n, a in zip(neu, alt[1], strict=True)):
+            return None
+        return [(n - a) / (zeit - alt[0]) for n, a in zip(neu, alt[1], strict=True)]
+
+    def _startzeit(self, name: str, alter: float) -> datetime:
+        """Startzeit ohne Sekundenzittern; springt nur, wenn die Uhr gestellt wird."""
+        neu = (datetime.now(UTC) - timedelta(seconds=alter)).replace(microsecond=0)
+        alt = self._start.get(name)
+        if alt is None or abs(neu - alt) > timedelta(seconds=30):
+            self._start[name] = neu
+        return self._start[name]
+
+    @staticmethod
+    def _text(datei: Path) -> str | None:
+        try:
+            return datei.read_text("utf-8").strip() or None
+        except (OSError, UnicodeDecodeError):
+            return None
+
+    def _grad(self, datei: Path) -> float | None:
+        text = self._text(datei)
+        try:
+            grad = int(text) / 1000 if text else None
+        except ValueError:
+            return None
+        # abgeklemmte Fühler melden gern -273 oder über 200
+        return round(grad, 1) if grad is not None and -60 < grad < 200 else None
