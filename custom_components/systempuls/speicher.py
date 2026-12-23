@@ -20,8 +20,9 @@ class Verlauf:
         eintrag = stunden.get(str(stunde))
         if eintrag is None:
             stunden[str(stunde)] = [wert, zeit, wert, zeit]
-            grenze = stunde - FENSTER_STUNDEN
-            for alt in [s for s in stunden if int(s) <= grenze]:
+            # Nach Anzahl statt nach Alter: Geht die Uhr einmal kurz vor (leere
+            # BIOS-Batterie), wäre sonst der ganze Verlauf weg
+            for alt in sorted(stunden, key=int)[:-FENSTER_STUNDEN]:
                 del stunden[alt]
             return True
         geaendert = False

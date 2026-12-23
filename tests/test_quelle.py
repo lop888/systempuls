@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import shutil
+import time
+from datetime import UTC, datetime, timedelta
 from types import SimpleNamespace
 
 import pytest
@@ -226,6 +228,14 @@ def test_raspberry_pi(rechner) -> None:
     assert "schreiben" in kann["datentraeger"]
 
 
+def test_rk3588(rechner) -> None:
+    """Dort heißt der Fühler für die ganze CPU „package-thermal“."""
+    shutil.rmtree(rechner.wurzel / "sys/class/hwmon")
+    for nr, art in enumerate(("gpu-thermal", "package-thermal", "center-thermal")):
+        rechner.zone(nr, art, 42000)
+    assert _bester_fuehler(LokaleQuelle().fuehler()) == "thermal:package-thermal"
+
+
 def test_echter_rechner() -> None:
     """Auf dem Rechner, auf dem die Tests laufen, kommen sinnvolle Werte heraus."""
     q = LokaleQuelle("/")
@@ -238,6 +248,24 @@ def test_echter_rechner() -> None:
     assert isinstance(werte["temperatur"], dict)
 
 
+def test_startzeit_haengt_nicht_an_der_rundung(rechner, monkeypatch) -> None:
+    """/proc/uptime rundet; das darf „Rechner gestartet“ nicht um 1 s verschieben."""
+    genau = []
+    monkeypatch.setattr(LokaleQuelle, "_startzeit", lambda _, n, t: genau.append(t))
+    for versatz in (0, 0.5):
+        uptime = time.clock_gettime(time.CLOCK_BOOTTIME) - versatz
+        rechner.datei("proc/uptime", f"{uptime:.2f} 1.0\n")
+        LokaleQuelle().lesen({"laufzeit"})
+    erste, _, zweite, _ = genau
+    assert abs(erste - zweite) < timedelta(seconds=0.2)
+
+    # In LXC läuft die Uhr des Containers, die gilt dann auch
+    rechner.datei("proc/uptime", "360000.5 1.0\n")
+    LokaleQuelle().lesen({"laufzeit"})
+    alter = datetime.now(UTC) - genau[-2]
+    assert abs(alter.total_seconds() - 360000.5) < 1
+
+
 def test_verlauf_behaelt_sieben_tage() -> None:
     v = Verlauf()
     for stunde in range(400):
@@ -247,3 +275,13 @@ def test_verlauf_behaelt_sieben_tage() -> None:
     # Seit 100 Stunden nichts Neues: die älteren zählen trotzdem nicht mehr mit
     assert v.auswerten("a", 499 * 3600)["stunden"] == 68
     assert v.auswerten("a", 9999 * 3600) is None
+
+
+def test_verlauf_uebersteht_eine_falsche_uhr() -> None:
+    """Die Uhr geht beim Start kurz 10 Tage vor und wird dann gestellt."""
+    v, jetzt = Verlauf(), 1000
+    for stunde in range(jetzt - 99, jetzt + 1):
+        v.neu("a", 40, stunde * 3600.0)
+    v.neu("a", 45, (jetzt + 240) * 3600.0)
+    werte = v.auswerten("a", jetzt * 3600)
+    assert (werte["stunden"], werte["max"]) == (100, 40)

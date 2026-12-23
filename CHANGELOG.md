@@ -2,6 +2,50 @@
 
 Neueste Version oben.
 
+## 0.3.1 – 2026-12-23
+
+Module, Entitäten und 7-Tage-Werte bleiben erhalten. Seiten mit dem Board, die beim Update offen
+waren, danach einmal neu laden.
+
+**Behoben: Das Board zeigte etwas Falsches**
+
+- Stehen Temperaturen in Home Assistant auf °F, meldete das Board schon bei einer kühlen CPU
+  Überhitzung. Grenzen und Skalen rechnen jetzt immer in °C.
+- Schlief das Tablet oder fehlte das WLAN, zog die CPU-Kurve (Terminal, Zeitung) eine erfundene gerade
+  Linie durch diese Zeit. Jetzt wird das Stück nachgeholt. War Home Assistant selbst aus, bleibt eine
+  Lücke.
+- „Alles im normalen Bereich“ stand auch dann da, wenn ein Laufwerk oder gar nichts mehr gemessen
+  wurde. Jetzt heißt es zum Beispiel „/config: kein Signal“.
+- Eine fehlende Laufzeit erschien als „01.01.1970“, „0:00 h“ oder „000000“.
+- Klar: Waren je Anschluss andere Werte angehakt, standen Zahlen in der falschen Spalte.
+- Armaturenbrett und Aquarium zählten den Verkehr von `hassio` und `docker0` doppelt.
+- Bei zwei gleichen Laufwerken hießen beide Temperaturen nur „NVMe“ oder „SATA“. Jetzt steht der
+  Gerätename dabei.
+- Aus eigenen Namen wurde ein Rest: „Internet (eno1)“ hieß auf dem Board „eno1)“.
+- Zeitung: Die Nummer des Tages wechselt auch, wenn die Seite über Mitternacht offen bleibt.
+
+**Behoben: Aufbau des Boards**
+
+- Beim Start von Home Assistant geöffnet, fehlten auch später noch ganze Abschnitte.
+- Auf langsamen Leitungen hieß es beim Öffnen kurz, es sei noch kein Modul da. Danach standen bis zu
+  30 Sekunden lang Zahlen ohne Einheit da.
+- Das Board begann von vorn, sobald irgendwo in Home Assistant etwas umbenannt wurde.
+- Ein umbenannter Anschluss oder Fühler rutschte nach hinten.
+- Im privaten Fenster ging das gewählte Design bei jedem Neustart von Home Assistant verloren.
+- Lange Namen liefen im Armaturenbrett in die Zahlen der Skala, lange Beschriftungen in Klar auf
+  schmalen Handys über den Rand.
+
+**Behoben: Messung**
+
+- Ging die Uhr des Rechners einmal kurz vor, waren alle 7-Tage-Werte weg.
+- „Rechner gestartet“ konnte beim Neuladen um eine Sekunde springen.
+
+**Geändert**
+
+- Der Knopf „Hub hinzufügen“ ist weg. Er führte nur zu der Meldung, Systempuls sei schon eingerichtet.
+- Vorleseprogramme nennen auf dem Board jetzt auch den Wert, nicht nur den Namen.
+- Auf Rechnern mit RK3588 wird die CPU-Temperatur jetzt auch alle 2 Sekunden gemessen.
+
 ## 0.3.0 – 2026-12-23
 
 **Neu**

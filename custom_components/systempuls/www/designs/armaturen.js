@@ -53,7 +53,7 @@ const SYMBOL = {
   rechts: "M13 5l8 7-8 7v-4H4V9h9z",
 };
 
-export function bauen(el, d, { t, klein: kleinbuchstabe, h, s, knopf, prozent, anteil, mbit, gib, stufe, seit }) {
+export function bauen(el, d, { t, klein: kleinbuchstabe, h, s, knopf, prozent, anteil, mbit, gib, stufe, kennt, leitungen, seit }) {
   const neu = [];
   const bogen = (r, a, b) => {
     const p = (w) => [Math.sin((w * Math.PI) / 180) * r, -Math.cos((w * Math.PI) / 180) * r].map((x) => x.toFixed(2)).join(" ");
@@ -61,7 +61,11 @@ export function bauen(el, d, { t, klein: kleinbuchstabe, h, s, knopf, prozent, a
   };
 
   /** Schriftgröße, bei der auch lange Wörter in die Breite passen. Andere Alphabete laufen breiter. */
-  const passend = (text, hoechstens, breite) => Math.min(hoechstens, breite / text.length / (/[^\0-\u024f]/.test(text) ? 0.62 : 0.42)).toFixed(1);
+  const passend = (text, hoechstens, breite) => {
+    const fremd = /[^\0-\u024f]/.test(text);
+    const laenge = [...text].reduce((n, z) => n + (fremd ? 1.44 : /[MWmw]/.test(z) ? 1.5 : /[ .,:()filrtjI1-]/.test(z) ? 0.6 : 1), 0);
+    return Math.min(hoechstens, breite / laenge / 0.43).toFixed(1);
+  };
   /** Rundinstrument von 0 bis 100. hole(d) liefert den Wert, text(d) die Anzeige, zusatz(d) die kleine Zeile. */
   const instrument = (name, { hole, text, zusatz, w, grenze = 101, gross = false, rand, enden }) => {
     const [von, bis] = gross ? [-130, 130] : [-118, 118];
@@ -91,7 +95,7 @@ export function bauen(el, d, { t, klein: kleinbuchstabe, h, s, knopf, prozent, a
     const nadel = s("g", { class: "nadel", style: `transform:rotate(${von}deg)` },
       s("path", { d: "M-3.4 17L-1.2-80h2.4L3.4 17z", fill: "var(--zeiger)" }), s("path", { d: "M0 17V-80h1.2L3.4 17z", fill: "#a92d10" }));
     svg.append(...marken,
-      s("text", { y: gross ? 28 : 34, "font-size": gross ? passend(name, 15, 64) : 19, text: name }),
+      s("text", { y: gross ? 28 : 34, "font-size": passend(name, gross ? 15 : 19, gross ? 62 : enden ? 80 : 72), text: name }),
       ...(klein ? [klein] : []), anzeige, nadel, s("circle", { r: 11, fill: "#1c1917", stroke: "#5b534b", "stroke-width": 2 }),
       s("path", { d: "M-88-26A92 92 0 0 1 88-26Q0-62-88-26z", fill: `url(#${id}g)` }));
     neu.push((x) => {
@@ -138,12 +142,13 @@ export function bauen(el, d, { t, klein: kleinbuchstabe, h, s, knopf, prozent, a
     lampen.append(l);
     neu.push((x) => l.toggleAttribute("data-an", !!an(x)));
   };
-  if (d.netzwerk.some((n) => n.empfangen)) lampe("links", t("Empfangen", "Receiving"), "#23b04b", (x) => x.netzwerk.some((n) => mbit(n.empfangen) >= 0.1), d.netzwerk[0].empfangen);
+  const fliesst = (art) => (x) => leitungen(x, art).some((n) => mbit(n[art]) >= 0.1);
+  if (d.netzwerk.some((n) => n.empfangen)) lampe("links", t("Empfangen", "Receiving"), "#23b04b", fliesst("empfangen"), leitungen(d, "empfangen")[0].empfangen);
   if (d.laufzeit.unsauber_beendet) lampe("motor", t("Unsauber beendet", "Unclean shutdown"), "#f29c12", (x) => x.laufzeit.unsauber_beendet?.v === "on", d.laufzeit.unsauber_beendet);
   if (Object.keys(d.ram).length) lampe("ram", t("RAM knapp", "RAM low"), "#e2321c", (x) => stufe("ram", anteil(x.ram)), d.ram.belegt_prozent);
   if (d.temperatur.length) lampe("heiss", t("Zu warm", "Too warm"), "#e2321c", (x) => x.temperatur.some((f) => stufe("temperatur", f.aktuell?.v)), d.temperatur[0].aktuell);
   if (d.datentraeger.length) lampe("platte", t("Platte voll", "Disk full"), "#f29c12", (x) => x.datentraeger.some((p) => stufe("datentraeger", anteil(p))), d.datentraeger[0].belegt_prozent);
-  if (d.netzwerk.some((n) => n.senden)) lampe("rechts", t("Senden", "Sending"), "#23b04b", (x) => x.netzwerk.some((n) => mbit(n.senden) >= 0.1), d.netzwerk[0].senden);
+  if (d.netzwerk.some((n) => n.senden)) lampe("rechts", t("Senden", "Sending"), "#23b04b", fliesst("senden"), leitungen(d, "senden")[0].senden);
   if (lampen.children.length) haube.append(lampen);
 
   const zaehler = h("div", { class: "zaehler" });
@@ -158,10 +163,10 @@ export function bauen(el, d, { t, klein: kleinbuchstabe, h, s, knopf, prozent, a
       ziffern.replaceChildren(...[...text].map((z, i) => h("i", { class: i === text.length - 1 && "zehntel", text: z })));
     });
   };
-  const summe = (art) => (x) => { const l = x.netzwerk.map((n) => gib(n[art])).filter((v) => v != null); return l.length ? l.reduce((a, b) => a + b, 0) : null; };
-  if (d.netzwerk.some((n) => n.empfangen_gesamt)) rolle(`${t("Empfangen gesamt", "Total received")} (GiB)`, d.netzwerk[0].empfangen_gesamt, summe("empfangen_gesamt"));
-  if (d.netzwerk.some((n) => n.gesendet_gesamt)) rolle(`${t("Gesendet gesamt", "Total sent")} (GiB)`, d.netzwerk[0].gesendet_gesamt, summe("gesendet_gesamt"));
-  if (seit(d, "rechner") != null) rolle(`${t("Laufzeit", "Uptime")} (h)`, d.laufzeit.rechner_start || d.laufzeit.rechner_laufzeit, (x) => seit(x, "rechner") / 36e5);
+  const summe = (art) => (x) => { const l = leitungen(x, art).map((n) => gib(n[art])).filter((v) => v != null); return l.length ? l.reduce((a, b) => a + b, 0) : null; };
+  if (d.netzwerk.some((n) => n.empfangen_gesamt)) rolle(`${t("Empfangen gesamt", "Total received")} (GiB)`, leitungen(d, "empfangen_gesamt")[0].empfangen_gesamt, summe("empfangen_gesamt"));
+  if (d.netzwerk.some((n) => n.gesendet_gesamt)) rolle(`${t("Gesendet gesamt", "Total sent")} (GiB)`, leitungen(d, "gesendet_gesamt")[0].gesendet_gesamt, summe("gesendet_gesamt"));
+  if (kennt(d, "rechner")) rolle(`${t("Laufzeit", "Uptime")} (h)`, kennt(d, "rechner"), (x) => { const ms = seit(x, "rechner"); return ms == null ? null : ms / 36e5; });
   if (zaehler.children.length) haube.append(zaehler);
   el.append(haube);
 

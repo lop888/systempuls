@@ -1,0 +1,431 @@
+"""Das Board in einem echten Browser, mit nachgestelltem Home Assistant.
+
+Braucht nur pytest und Playwright mit Chromium. Läuft getrennt von den anderen Tests,
+weil deren Umgebung Netzwerk und Ereignisschleife für sich beansprucht:
+
+    python3 -m pytest --noconftest tests/test_board_browser.py
+"""
+
+from __future__ import annotations
+
+import mimetypes
+import re
+import sys
+import time
+from pathlib import Path
+
+import pytest
+
+if any(name.startswith("pytest_homeassistant") for name in sys.modules):
+    pytest.skip("läuft getrennt, siehe oben", allow_module_level=True)
+playwright = pytest.importorskip("playwright.sync_api")
+
+WWW = Path(__file__).parent.parent / "custom_components/systempuls/www"
+NACHBAU = Path(__file__).parent / "nachbau.js"
+ADRESSE = "http://systempuls.test"
+DESIGNS = sorted(p.stem for p in (WWW / "designs").glob("*.js"))
+
+GERAETE = {
+    "haupt": {"name": "HA-Server"},
+    "ram": {"model": "RAM"},
+    "cpu": {"model": "CPU"},
+    "zeit": {"model": "Laufzeit"},
+    "warm": {
+        "model": "Temperatur coretemp · Package id 0",
+        "hw_version": "hwmon:coretemp:Package id 0",
+    },
+    "platte": {"model": "Datenträger /config", "hw_version": "/config"},
+    "lan": {"model": "Netzwerk eno1", "hw_version": "eno1"},
+    "innen": {"model": "Netzwerk hassio", "hw_version": "hassio"},
+}
+# Gerät, Wert, Zustand, Einheit
+WERTE = [
+    ("ram", "ram_belegt_prozent", 38, "%"),
+    ("ram", "ram_belegt", 5.86, "GiB"),
+    ("ram", "ram_verfuegbar", 9.55, "GiB"),
+    ("ram", "ram_verfuegbar_prozent", 62, "%"),
+    ("ram", "ram_gesamt", 15.41, "GiB"),
+    ("cpu", "cpu_auslastung", 13, "%"),
+    ("cpu", "cpu_load_1", 0.8, None),
+    ("cpu", "cpu_kerne", 6, None),
+    ("warm", "temperatur_aktuell", 47, "°C"),
+    ("warm", "temperatur_max_7_tage", 71, "°C"),
+    ("warm", "temperatur_min_7_tage", 35, "°C"),
+    ("platte", "datentraeger_belegt_prozent", 35, "%"),
+    ("platte", "datentraeger_frei_prozent", 65, "%"),
+    ("platte", "datentraeger_frei", 143.3, "GiB"),
+    ("lan", "netzwerk_empfangen", 3.1, "Mbit/s"),
+    ("lan", "netzwerk_senden", 0.9, "Mbit/s"),
+    ("lan", "netzwerk_empfangen_gesamt", 19, "GiB"),
+    ("lan", "netzwerk_gesendet_gesamt", 84, "GiB"),
+    ("innen", "netzwerk_senden", 0.5, "Mbit/s"),
+    ("innen", "netzwerk_empfangen_gesamt", 44, "GiB"),
+    ("innen", "netzwerk_gesendet_gesamt", 2, "GiB"),
+    ("zeit", "laufzeit_rechner_start", "2026-01-02T03:04:05+00:00", None),
+    ("zeit", "laufzeit_ha_start", "2026-01-03T03:04:05+00:00", None),
+    ("zeit", "laufzeit_unsauber_beendet", "off", None),
+]
+
+
+def alle(zustand) -> list:
+    return [(geraet, art, zustand, einheit) for geraet, art, _, einheit in WERTE]
+
+
+def mit(gesucht: str, zustand, einheit) -> list:
+    return [w if w[1] != gesucht else (w[0], w[1], zustand, einheit) for w in WERTE]
+
+
+@pytest.fixture(scope="module")
+def browser():
+    with playwright.sync_playwright() as p:
+        chromium = p.chromium.launch()
+        yield chromium
+        chromium.close()
+
+
+@pytest.fixture
+def seite(browser):
+    """Eine leere Seite, in der das Board geladen ist."""
+    kontext = browser.new_context(locale="de")
+
+    def ausliefern(route) -> None:
+        pfad = route.request.url.removeprefix(ADRESSE).partition("?")[0].lstrip("/")
+        if not pfad:
+            leer = '<!doctype html><html lang="de"><body></body></html>'
+            route.fulfill(body=leer, content_type="text/html")
+        elif (datei := WWW / pfad).is_file():
+            art = mimetypes.guess_type(datei.name)[0] or "application/octet-stream"
+            route.fulfill(body=datei.read_bytes(), content_type=art)
+        else:
+            route.fulfill(status=404)
+
+    kontext.route("**/*", ausliefern)
+    s = kontext.new_page()
+    fehler: list[str] = []
+    s.on("pageerror", lambda e: fehler.append(str(e)))
+    s.goto(f"{ADRESSE}/")
+    s.add_script_tag(path=NACHBAU)
+    s.add_script_tag(url=f"{ADRESSE}/systempuls-board.js?v=test", type="module")
+    s.wait_for_function("!!customElements.get('systempuls-seite')")
+    yield s
+    assert fehler == []
+    kontext.close()
+
+
+def zeige(seite, design, werte=WERTE, geraete=GERAETE, danach=None) -> list[str]:
+    """Texte eines Designs, auf Wunsch nachdem sich die Zustände geändert haben."""
+    return seite.evaluate(
+        """async ([design, geraete, werte, danach]) => {
+          const hass = nachbau(geraete, werte);
+          const el = await baue(design, hass);
+          if (danach) {
+            el.hass = { ...hass, states: nachbau(geraete, danach).states };
+            await setzen(el);
+          }
+          return texte(el);
+        }""",
+        [design, geraete, werte, danach],
+    )
+
+
+def meldungen(seite, werte=WERTE, geraete=GERAETE) -> list[list]:
+    return seite.evaluate(
+        """async ([geraete, werte]) => {
+          const el = await baue("klar", nachbau(geraete, werte));
+          return el._werte.meldungen.map((m) => [m.name, m.stufe]);
+        }""",
+        [geraete, werte],
+    )
+
+
+def test_grenzen_gelten_in_jeder_einheit(seite) -> None:
+    """In den USA zeigt Home Assistant °F. 47 °C sind dort 116,6 und kein Alarm."""
+    for grad, einheit in ((47, "°C"), (116.6, "°F"), (320.15, "K")):
+        assert meldungen(seite, mit("temperatur_aktuell", grad, einheit)) == []
+    heiss = mit("temperatur_aktuell", 199.4, "°F")  # 93 °C
+    assert meldungen(seite, heiss) == [["Temperatur CPU", 2]]
+
+
+@pytest.mark.parametrize("design", DESIGNS)
+def test_ausfall_wird_nicht_beschoenigt(seite, design) -> None:
+    text = " | ".join(zeige(seite, design, danach=alle("unavailable"))).casefold()
+    for falsch in (
+        "alles im normalen bereich",
+        "keine alarme",
+        "planmäßig",
+        "keine vorkommnisse",
+        "1970",
+        "0:00",
+        "0 | 0 | 0 | 0 | 0 | 0",  # Laufzeit auf dem Zählwerk
+    ):
+        assert falsch not in text
+    if design not in ("armaturen", "aquarium"):  # die haben keine Lagezeile
+        assert "kein signal" in text
+
+
+def test_eine_platte_antwortet_nicht(seite) -> None:
+    """Der Rest ist in Ordnung, trotzdem darf dort kein „alles gut“ stehen."""
+    werte = [w if w[0] != "platte" else (*w[:2], "unavailable", w[3]) for w in WERTE]
+    assert "/config: kein Signal" in zeige(seite, "klar", werte)
+    assert meldungen(seite, werte) == []  # aber auch kein Alarm
+
+
+@pytest.mark.parametrize("design", DESIGNS)
+@pytest.mark.parametrize("vorher", ["unavailable", None])
+def test_werte_kommen_erst_spaeter(seite, design, vorher) -> None:
+    """Beim Hochfahren von Home Assistant geöffnet: Danach fehlt kein Abschnitt."""
+
+    def kern(texte):
+        return {re.sub(r"[\d.,:|·#_\s–]+", "", x) for x in texte}
+
+    assert not any("Modul hinzu" in x for x in zeige(seite, design, alle(vorher)))
+    spaeter = zeige(seite, design, alle(vorher), danach=WERTE)
+    assert kern(spaeter) == kern(zeige(seite, design))
+
+
+def test_schreibweise_kommt_spaeter(seite) -> None:
+    """Auf langsamen Leitungen steht das Board, bevor Home Assistant Einheiten liefert."""
+    vorher, nachher = seite.evaluate(
+        """async ([geraete, werte]) => {
+          const hass = nachbau(geraete, werte);
+          const el = await baue("klar", { ...hass, formatEntityState: (s) => s.state });
+          const vorher = texte(el);
+          el.hass = hass;
+          return [vorher, texte(el)];
+        }""",
+        [GERAETE, WERTE],
+    )
+    assert "143.3" in " ".join(vorher)
+    assert "143,3 GiB" in " ".join(nachher)
+    assert nachher == zeige(seite, "klar")
+
+
+def test_listen_kommen_spaeter(seite) -> None:
+    """Home Assistant kennt seine Entitäten und Geräte erst kurz nach dem Öffnen."""
+    laedt, danach, leer = seite.evaluate(
+        """async ([geraete, werte]) => {
+          const hass = nachbau(geraete, werte);
+          const el = document.createElement("systempuls-ansicht");
+          document.body.append(el);
+          const text = async (teil) => {
+            el.hass = { ...hass, ...teil };
+            await warte(150);
+            return texte(el).join(" ");
+          };
+          return [
+            await text({ entities: null, devices: null }),
+            await text({}),
+            await text({ entities: {} }),
+          ];
+        }""",
+        [GERAETE, WERTE],
+    )
+    assert laedt == ""
+    assert "eno1" in danach
+    assert "Noch nichts zu zeigen" in leer
+
+
+def test_klar_zahlen_in_der_richtigen_spalte(seite) -> None:
+    """hassio hat hier kein „Empfangen“; der Rest darf nicht nachrutschen."""
+    zeilen = seite.evaluate(
+        """async ([geraete, werte]) => {
+          const el = await baue("klar", nachbau(geraete, werte));
+          const zellen = (zeile) => [...zeile.children].map((z) => z.textContent);
+          return [...el.shadowRoot.querySelectorAll("tr")].map(zellen);
+        }""",
+        [GERAETE, WERTE],
+    )
+    kopf, lan, innen = zeilen
+    assert kopf[1:] == ["Empfangen", "Senden", "Empfangen gesamt", "Gesendet gesamt"]
+    assert lan == ["eno1", "3,1 Mbit/s", "0,9 Mbit/s", "19,0 GiB", "84,0 GiB"]
+    assert innen == ["hassio", "", "0,5 Mbit/s", "44,0 GiB", "2,0 GiB"]
+
+
+def test_nur_echte_anschluesse_zusammenzaehlen(seite) -> None:
+    """Was über hassio oder ein VLAN läuft, steckt schon in eno1."""
+    text = "".join(zeige(seite, "armaturen"))
+    assert "Empfangen gesamt (GiB)000190" in text
+    assert "Gesendet gesamt (GiB)000840" in text
+    assert "0,90 Mbit/s" in zeige(seite, "aquarium")
+    nur_innen = [w for w in WERTE if w[0] != "lan"]
+    assert "0,50 Mbit/s" in zeige(seite, "aquarium", nur_innen)
+    geraete = {
+        **GERAETE,
+        "gast": {"model": "Netzwerk eno1.20", "hw_version": "eno1.20"},
+    }
+    mit_vlan = [*WERTE, ("gast", "netzwerk_senden", 0.7, "Mbit/s")]
+    assert "0,90 Mbit/s" in zeige(seite, "aquarium", mit_vlan, geraete)
+
+
+@pytest.mark.parametrize(
+    ("kennung", "titel", "name"),
+    [
+        ("nvme:Composite@nvme{}", "nvme · Composite (nvme{})", "NVMe nvme{}"),
+        ("coretemp:Package id {}", "coretemp · Package id {}", "CPU {}"),
+    ],
+)
+def test_gleiche_fuehler_unterscheidbar(seite, kennung, titel, name) -> None:
+    """Zwei NVMe oder zwei Prozessoren. Allein bleibt der Name kurz, siehe unten."""
+    geraete = {k: g for k, g in GERAETE.items() if k != "warm"}
+    werte = [w for w in WERTE if w[0] != "warm"]
+    for nr in (0, 1):
+        geraete[f"t{nr}"] = {
+            "model": f"Temperatur {titel.format(nr)}",
+            "hw_version": f"hwmon:{kennung.format(nr)}",
+        }
+        werte.append((f"t{nr}", "temperatur_aktuell", 40 + 40 * nr, "°C"))
+    beide = [f"Temperatur {name.format(nr)}" for nr in (0, 1)]
+    assert meldungen(seite, werte, geraete) == [[beide[1], 1]]
+    assert set(beide) <= set(zeige(seite, "klar", werte, geraete))
+
+
+@pytest.mark.parametrize(
+    ("geraet", "neu", "erwartet"),
+    [
+        ("lan", {}, "eno1"),
+        ("lan", {"name_by_user": "Glasfaser"}, "Glasfaser"),
+        ("lan", {"name_by_user": "Internet (eno1)"}, "Internet (eno1)"),
+        ("lan", {"name_by_user": "Server Netzwerk eno1"}, "eno1"),
+        ("lan", {"model": "Der eno1 im Keller"}, "Der eno1 im Keller"),
+        ("platte", {"hw_version": "/", "model": "Datenträger /"}, "/"),
+        ("platte", {"hw_version": "/", "model": "Daten/System"}, "Daten/System"),
+        ("warm", {}, "CPU"),
+        ("warm", {"model": "Prozessor"}, "Prozessor"),
+        (
+            "warm",
+            {
+                "model": "Temperatur nct6775 · SYSTIN (platform)",
+                "hw_version": "hwmon:nct6775:SYSTIN@platform",
+            },
+            "nct6775 · SYSTIN (platform)",
+        ),
+    ],
+)
+def test_kurze_namen(seite, geraet, neu, erwartet) -> None:
+    """Automatische Titel werden gekürzt, eigene Namen nicht."""
+    geraete = {**GERAETE, geraet: {**GERAETE[geraet], **neu}}
+    namen = seite.evaluate(
+        """async ([geraete, werte]) => {
+          const d = (await baue("klar", nachbau(geraete, werte)))._werte;
+          return [...d.temperatur, ...d.datentraeger, ...d.netzwerk].map((x) => x.name);
+        }""",
+        [geraete, WERTE],
+    )
+    assert erwartet in namen
+
+
+def test_umbenennen_aendert_die_reihenfolge_nicht(seite) -> None:
+    geraete = {**GERAETE, "lan": {**GERAETE["lan"], "name_by_user": "Zuhause"}}
+    text = zeige(seite, "klar", geraete=geraete)
+    assert text.index("Zuhause") < text.index("hassio")
+
+
+def test_neuaufbau_nur_wenn_noetig(seite) -> None:
+    """Eine Änderung irgendwo in Home Assistant setzt das Board nicht zurück."""
+    aufbauten = seite.evaluate(
+        """async ([geraete, werte]) => {
+          let hass = nachbau(geraete, werte);
+          const el = await baue("klar", hass);
+          const board = () => el.shadowRoot.querySelector(".board");
+          const neu = async (teil) => {
+            const alt = board();
+            el.hass = hass = { ...hass, ...teil };
+            await warte(60);
+            return board() !== alt;
+          };
+          const { entities, devices } = hass;
+          const lampe = { entity_id: "light.x", platform: "hue", device_id: "x" };
+          const lan = { ...devices.lan, name_by_user: "LAN" };
+          const id = Object.keys(entities)[0];
+          const weg = { ...entities[id], hidden: true };
+          return {
+            fremdeEntitaet: await neu({ entities: { ...entities, "light.x": lampe } }),
+            fremdesGeraet: await neu({ devices: { ...devices, x: { name: "Lampe" } } }),
+            eigenesGeraet: await neu({ devices: { ...devices, lan } }),
+            versteckt: await neu({ entities: { ...entities, [id]: weg } }),
+            getrennt: await neu({ connected: false }),
+            verbunden: await neu({ connected: true }),
+          };
+        }""",
+        [GERAETE, WERTE],
+    )
+    assert [name for name, neu in aufbauten.items() if neu] == [
+        "eigenesGeraet",
+        "versteckt",
+        "verbunden",
+    ]
+
+
+def test_ausfall_bleibt_in_der_kurve_sichtbar(seite) -> None:
+    aufruf = "([geraete, werte]) => ausfallInDerKurve(geraete, werte)"
+    kurve = seite.evaluate(aufruf, [GERAETE, WERTE])
+    assert " " not in kurve["vorher"].strip()
+    assert kurve["abfragen"] == 2  # nach der Unterbrechung neu geholt
+    (loch,) = re.findall(r"(?<=#) +(?=#)", kurve["nachher"])
+    # 10 Minuten Ausfall, der letzte Wert davor gilt noch eine Minute
+    assert 7.5 / 60 < len(loch) / len(kurve["nachher"]) < 10 / 60
+
+
+def test_ohne_verbindung_steht_die_kurve(seite) -> None:
+    """Sonst liefe sie mit dem letzten Wert weiter, als wäre gemessen worden."""
+    seite.clock.install()
+    seite.evaluate(
+        """([geraete, werte]) => {
+          window.probe = document.createElement("systempuls-ansicht");
+          document.body.append(probe);
+          probe.design = "terminal";
+          probe.hass = nachbau(geraete, werte, { connected: false });
+        }""",
+        [GERAETE, WERTE],
+    )
+    ende = time.time() + 10
+    while time.time() < ende and not seite.evaluate("!!probe._gebaut"):
+        seite.clock.run_for(20)
+    seite.evaluate(
+        """() => {
+          window.anzahl = 0;
+          const neu = probe._neu;
+          probe._neu = (d) => { anzahl++; neu(d); };
+        }"""
+    )
+    seite.clock.run_for(65_000)
+    assert seite.evaluate("anzahl") == 0
+    seite.evaluate("() => { probe._hass = { ...probe._hass, connected: true }; }")
+    seite.clock.run_for(65_000)
+    assert seite.evaluate("anzahl") == 2
+
+
+def test_gewaehltes_design_bleibt_ohne_speicher(seite) -> None:
+    """Privates Fenster: Home Assistant setzt die Seite nach einem Neustart erneut."""
+    ergebnis = seite.evaluate(
+        """async ([geraete, werte]) => {
+          const gesperrt = () => { throw new Error("gesperrt"); };
+          Storage.prototype.getItem = Storage.prototype.setItem = gesperrt;
+          const s = document.createElement("systempuls-seite");
+          document.body.append(s);
+          s.panel = { config: { design: "klar" } };
+          s.hass = nachbau(geraete, werte);
+          await warte(200);
+          const wahl = s.shadowRoot.querySelector("select");
+          wahl.value = "plan";
+          wahl.dispatchEvent(new Event("change"));
+          s.panel = { config: { design: "klar" } };
+          const danach = s._ansicht.design;
+          s.panel = { config: { design: "vital" } }; // in den Optionen geändert
+          return [danach, wahl.value, s._ansicht.design];
+        }""",
+        [GERAETE, WERTE],
+    )
+    assert ergebnis == ["plan", "vital", "vital"]
+
+
+def test_vorlesehilfen_nennen_den_wert(seite) -> None:
+    namen = seite.evaluate(
+        """async ([geraete, werte]) => {
+          const el = await baue("armaturen", nachbau(geraete, werte));
+          const felder = [...el.shadowRoot.querySelectorAll("[data-id]")];
+          return felder.map((x) => x.getAttribute("aria-label"));
+        }""",
+        [GERAETE, WERTE],
+    )
+    assert "cpu_auslastung: 13,0 %" in namen

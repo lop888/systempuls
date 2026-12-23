@@ -70,19 +70,24 @@ function zeichnung(s, art) {
     p("M118 238v8h20v-8M194 238v8h20v-8", papier), ...gesicht);
 }
 
-export function bauen(el, d, { t, satz, gross, einheit, h, s, stufe, anteil, seit, dauer, datum, verlauf, prozent, sprache }) {
+export function bauen(el, d, { t, satz, gross, einheit, h, s, stufe, anteil, lage: satzZurLage, kennt, seit, dauer, datum, verlauf, prozent, sprache }) {
   el.lang = sprache;
   const absatz = (text, ...pfade) => h("p", {}, ...satz(text, ...pfade));
   const titel = (text) => h("h3", { text });
   const stumm = t("kein Signal", "no signal");
-  const tag = Math.floor((Date.now() - new Date(new Date().getFullYear(), 0, 0)) / 864e5);
+  /** Der wievielte Tag des Jahres. Gerundet, weil im Sommer eine Stunde fehlt. */
+  const tag = () => {
+    const heute = new Date();
+    return Math.round((new Date(heute.getFullYear(), heute.getMonth(), heute.getDate()) - new Date(heute.getFullYear(), 0, 0)) / 864e5);
+  };
 
+  const nummer = h("span");
   const uhrzeit = h("span");
   const aufmacher = h("div", { class: "aufmacher" });
   const spalten = h("div", { class: "spalten" });
   const name = t("Der Systembote", "The System Herald");
   el.append(h("div", { class: "kopf" }, h("h2", { class: /[^\x20-\xff’]/.test(name) && "schlicht", text: name }),
-    h("div", { class: "leiste" }, h("span", { text: t("Nr. {0}", "No. {0}", tag) }), uhrzeit, h("span", { text: t("Heimatzeitung für {0}", "Local paper for {0}", d.name || "Home Assistant") }),
+    h("div", { class: "leiste" }, nummer, uhrzeit, h("span", { text: t("Heimatzeitung für {0}", "Local paper for {0}", d.name || "Home Assistant") }),
       h("span", { text: t("Auflage: {0}", "Circulation: {0}", d.alle.length) }))), aufmacher, spalten);
 
   /** Die wichtigste Nachricht des Tages: [Schlagzeile, [Unterzeile, Pfad], Absätze, Bild, Bildunterschrift] */
@@ -121,9 +126,9 @@ export function bauen(el, d, { t, satz, gross, einheit, h, s, stufe, anteil, sei
     if (x.cpu.auslastung && v == null) return [t("Der Prozessor schweigt", "The processor is silent"), [gross(stumm)], [
       t("Mehrere Anfragen der Redaktion blieben unbeantwortet. Sobald wieder Zahlen eintreffen, berichten wir.", "Several requests from our newsroom went unanswered. We will report as soon as figures arrive.")],
       "fehlt", t("Kein aktuelles Bild verfügbar.", "No current picture available.")];
-    if (v == null) return [ruhe, [t("Alles im normalen Bereich.", "Everything is within the normal range.")], [
+    if (v == null) return [ruhe, [satzZurLage(x, t("Alles im normalen Bereich.", "Everything is within the normal range."))], [
       t("Manchmal ist keine Nachricht die beste Nachricht.", "Sometimes no news is the best news.")], "schlaf", arbeit];
-    if (v < 10) return [tag % 2 ? ruhe : t("Prozessor langweilt sich", "Processor is bored"),
+    if (v < 10) return [tag() % 2 ? ruhe : t("Prozessor langweilt sich", "Processor is bored"),
       [t("Bei {0} Auslastung bleibt viel Zeit für ein Nickerchen", "At {0} load there is plenty of time for a nap"), "cpu.auslastung"], [
         t("Es war einer dieser Tage, an denen der Prozessor kaum gebraucht wurde. Aus dem Umfeld der Kerne heißt es, man habe die Zeit genutzt, um Strom zu sparen.", "It was one of those days when the processor was hardly needed. Sources close to the cores say they used the time to save power."),
         t("Wer jetzt etwas Größeres vorhat, etwa eine Sicherung oder ein Update, findet offene Türen. Für die nächsten Stunden rechnen Fachleute mit wenig Änderung.", "Anyone planning something bigger, such as a backup or an update, will find open doors. Experts expect little change over the next few hours.")],
@@ -176,6 +181,9 @@ export function bauen(el, d, { t, satz, gross, einheit, h, s, stufe, anteil, sei
     const n = x.datentraeger[i];
     const eng = stufe("datentraeger", anteil(n)) > 0;
     const frei = n.frei ? "frei" : n.frei_prozent && "frei_prozent";
+    if (![n.frei, n.frei_prozent, n.belegt, n.belegt_prozent].some((w) => w?.ok)) {
+      return ["weg", titel(`${n.name}: ${stumm}`), absatz(t("Mehrere Anfragen der Redaktion blieben unbeantwortet. Sobald wieder Zahlen eintreffen, berichten wir.", "Several requests from our newsroom went unanswered. We will report as soon as figures arrive."))];
+    }
     return [eng, titel(eng ? t("Wohnungsnot", "Housing shortage") : t("Zu vermieten", "To let")),
       frei && h("div", { class: "zahl", "data-w": `datentraeger.${i}.${frei}` }),
       h("p", { text: !frei ? n.name : eng ? t("sind auf {0} noch zu haben. Bewerber stehen Schlange.", "is all that is left on {0}. Applicants are queuing up.", n.name) : t("in ruhiger Lage auf {0}, sofort bezugsfrei.", "in a quiet spot on {0}, available now.", n.name) }),
@@ -191,11 +199,12 @@ export function bauen(el, d, { t, satz, gross, einheit, h, s, stufe, anteil, sei
     return [lage + zeilen, titel(lage), ...zeilen.map((z, i) => z && absatz(z, `netzwerk.${i}.empfangen`, `netzwerk.${i}.senden`))];
   });
 
-  if (d.laufzeit.unsauber_beendet || seit(d, "ha") != null || seit(d, "rechner") != null) artikel((x) => {
-    const unfall = x.laufzeit.unsauber_beendet?.v === "on";
+  if (d.laufzeit.unsauber_beendet || kennt(d, "ha") || kennt(d, "rechner")) artikel((x) => {
+    const akte = x.laufzeit.unsauber_beendet;
+    const unfall = akte?.v === "on";
     const dienst = [["Home Assistant", "ha"], [t("Rechner", "Host"), "rechner"]].filter(([, wer]) => seit(x, wer) != null).map(([wen, wer]) => `${wen}: ${dauer(seit(x, wer))}`);
-    return [unfall + dienst.join(), titel(t("Polizeibericht", "Police report")),
-      unfall ? absatz(t("Unbekannte haben Home Assistant aus dem laufenden Betrieb gerissen. Die Ermittlungen dauern an.", "Persons unknown interrupted Home Assistant while it was running. Investigations continue.")) : d.laufzeit.unsauber_beendet && absatz(t("Keine Vorkommnisse.", "No incidents.")),
+    return [[akte?.v, ...dienst].join(), titel(t("Polizeibericht", "Police report")),
+      unfall ? absatz(t("Unbekannte haben Home Assistant aus dem laufenden Betrieb gerissen. Die Ermittlungen dauern an.", "Persons unknown interrupted Home Assistant while it was running. Investigations continue.")) : akte && absatz(akte.ok ? t("Keine Vorkommnisse.", "No incidents.") : gross(stumm)),
       ...dienst.map((text) => h("p", { text }))];
   });
 
@@ -221,6 +230,7 @@ export function bauen(el, d, { t, satz, gross, einheit, h, s, stufe, anteil, sei
 
   let gemerkt;
   return (x) => {
+    nummer.textContent = t("Nr. {0}", "No. {0}", tag());
     uhrzeit.textContent = datum(Date.now(), { weekday: "long", day: "numeric", month: "long", year: "numeric" });
     teile.forEach((f) => f(x));
     if (last && x.cpu.auslastung?.text !== gemerkt) last.neu(x.cpu.auslastung);

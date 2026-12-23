@@ -39,7 +39,7 @@ export const stil = `
 const REIHE = " ABCDEFGHIJKLMNOPQRSTUVWXYZÄÖÜ0123456789,.:%°/-";
 const LINIEN = { cpu: ["CPU", "#c4382b"], ram: ["RAM", "#2d6fb7"], temperatur: ["TMP", "#b0610f"], datentraeger: ["HDD", "#6a4fa3"], netzwerk: ["NET", "#23804a"], laufzeit: ["UP", "#5c666b"] };
 
-export function bauen(el, d, { t, versal, einheit, h, knopf, takt, ruhig, stufe, anteil, seit, dauer, datum }) {
+export function bauen(el, d, { t, versal, einheit, h, knopf, takt, ruhig, stufe, anteil, lage, kennt, seit, dauer, datum }) {
   const klappen = new Set(); // Buchstaben, die gerade blättern
   // Breite Zeichen schmaler ziehen, damit sie auf die Klappe passen. Andere Alphabete zeigt eine breitere Systemschrift
   const stift = document.createElement("canvas").getContext("2d");
@@ -121,9 +121,11 @@ export function bauen(el, d, { t, versal, einheit, h, knopf, takt, ruhig, stufe,
     if (n.senden) zeile("netzwerk", `${n.name} ↑`, n.senden, w(`netzwerk.${i}.senden`), v(`netzwerk.${i}.senden_prozent`));
   });
   for (const [wer, name] of [["rechner", t("Rechner", "Host")], ["ha", "Home Assistant"]]) {
-    if (seit(d, wer) == null) continue;
-    zeile("laufzeit", name, d.laufzeit[`${wer}_start`] || d.laufzeit[`${wer}_laufzeit`], (x) => {
-      const min = Math.floor(seit(x, wer) / 6e4);
+    if (!kennt(d, wer)) continue;
+    zeile("laufzeit", name, kennt(d, wer), (x) => {
+      const ms = seit(x, wer);
+      if (ms == null) return null;
+      const min = Math.floor(ms / 6e4);
       const [tage, std] = [Math.floor(min / 1440), Math.floor((min % 1440) / 60)];
       return tage ? `${einheit(tage, "day", "narrow")} ${einheit(std, "hour", "narrow")}` : `${std}:${String(min % 60).padStart(2, "0")} h`;
     }, undefined, () => t("unterwegs", "running"));
@@ -146,8 +148,9 @@ export function bauen(el, d, { t, versal, einheit, h, knopf, takt, ruhig, stufe,
     setze(uhr, datum(Date.now(), { hour: "2-digit", minute: "2-digit" }));
     zeilen.forEach((f) => f(x));
     const ms = seit(x, "rechner") ?? seit(x, "ha");
-    band.textContent = x.meldungen.length
-      ? t("Bitte beachten Sie: {0}", "Please note: {0}", x.meldungen.map((m) => `${m.name} ${m.text}`.trim()).join(", "))
+    const stoerung = lage(x, "");
+    band.textContent = stoerung
+      ? t("Bitte beachten Sie: {0}", "Please note: {0}", stoerung)
       : `${t("Alle Linien verkehren planmäßig.", "All lines are running on time.")}${ms == null ? "" : ` ${t("Laufzeit", "Uptime")}: ${dauer(ms)}`}`;
   };
 }

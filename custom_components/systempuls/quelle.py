@@ -40,6 +40,7 @@ CPU_FUEHLER = (
     "hwmon:zenpower:",
     "thermal:x86_pkg_temp",
     "thermal:cpu",
+    "thermal:package",  # RK3588
     "hwmon:cpu_thermal",
     "thermal:soc",
     "hwmon:coretemp:",
@@ -426,14 +427,20 @@ class LokaleQuelle:
         rechner = float((self._w / "proc/uptime").read_text().split()[0])
         # Feld 22 (Startzeit in Ticks seit Boot); der Name in () darf Leerzeichen haben
         stat = (self._w / "proc/self/stat").read_text().rpartition(")")[2].split()
-        ha = time.clock_gettime(time.CLOCK_BOOTTIME) - int(stat[19]) / os.sysconf(
-            "SC_CLK_TCK"
-        )
+        ha_start = int(stat[19]) / os.sysconf("SC_CLK_TCK")
+        # Beide Uhren direkt nacheinander ablesen. Schon ein paar Millisekunden
+        # Unterschied können die Startzeit beim nächsten Neuladen um 1 s verschieben
+        seit_boot = time.clock_gettime(time.CLOCK_BOOTTIME)
+        boot = datetime.now(UTC) - timedelta(seconds=seit_boot)
+        if abs(seit_boot - rechner) < 1:
+            rechner = seit_boot  # /proc/uptime rundet auf 10 ms; anders nur in LXC
         return {
-            "rechner_start": self._startzeit("rechner", rechner),
-            "ha_start": self._startzeit("ha", ha),
+            "rechner_start": self._startzeit(
+                "rechner", boot + timedelta(seconds=seit_boot - rechner)
+            ),
+            "ha_start": self._startzeit("ha", boot + timedelta(seconds=ha_start)),
             "rechner_laufzeit": round(rechner / 3600, 1),
-            "ha_laufzeit": round(ha / 3600, 1),
+            "ha_laufzeit": round((seit_boot - ha_start) / 3600, 1),
         }
 
     # --- Helfer ---------------------------------------------------------
@@ -456,9 +463,9 @@ class LokaleQuelle:
         self._zaehler[name] = (zeit, neu, raten)
         return raten
 
-    def _startzeit(self, name: str, alter: float) -> datetime:
+    def _startzeit(self, name: str, neu: datetime) -> datetime:
         """Startzeit ohne Sekundenzittern; springt nur, wenn die Uhr gestellt wird."""
-        neu = (datetime.now(UTC) - timedelta(seconds=alter)).replace(microsecond=0)
+        neu = neu.replace(microsecond=0)
         alt = self._start.get(name)
         if alt is None or abs(neu - alt) > timedelta(seconds=30):
             self._start[name] = neu

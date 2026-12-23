@@ -169,7 +169,7 @@ async def test_abgebrochene_einrichtung_sperrt_nicht(hass, rechner) -> None:
     await einrichten(hass, ["ram"])
     assert not flows.async_progress()  # der alte Dialog ist damit erledigt
     f = await flows.async_init(DOMAIN, context={"source": "user"})
-    assert f["reason"] == "already_configured"
+    assert f["reason"] == "single_instance_allowed"
 
 
 async def test_fuehler_waehrend_des_dialogs_weg(hass, rechner) -> None:

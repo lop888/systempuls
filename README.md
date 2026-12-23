@@ -125,8 +125,8 @@ Board“, dann lädt der Browser nichts davon.
 - **Design wechseln:** oben rechts auf der Seite. Das gilt nur für diesen Browser, die Vorgabe für
   alle steht in den Einstellungen der Integration.
 - **Als Karte im eigenen Dashboard:** Karte hinzufügen → „Nach Karte“ → „Systempuls“. Fehlt sie in der
-  Auswahl, die Seite im Browser einmal neu laden. Mit „Nur als Karte“ entfällt der Eintrag in der
-  Seitenleiste. In YAML:
+  Auswahl oder zeigt sie kurz nach einem Start von Home Assistant „Konfigurationsfehler“, die Seite im
+  Browser einmal neu laden. Mit „Nur als Karte“ entfällt der Eintrag in der Seitenleiste. In YAML:
 
   ```yaml
   type: custom:systempuls-board
@@ -134,9 +134,10 @@ Board“, dann lädt der Browser nichts davon.
   ```
 
 - **Inhalt:** gezeigt wird, was in den Modulen angehakt ist. Antippen öffnet den Verlauf des Werts.
-  Fehlt ein Messwert, bleibt die Stelle leer oder zeigt „–“.
+  Fehlt ein Messwert, bleibt die Stelle leer oder zeigt „–“. Antwortet ein ganzes Modul nicht, steht
+  dort „kein Signal“.
 - **Farbe ab:** CPU und Netzwerk 80 %, RAM und Datenträger 85 %, Temperatur 75 °C. Kritisch ab 95 %
-  oder 90 °C.
+  oder 90 °C. Die Grenzen gelten auch, wenn Home Assistant °F anzeigt.
 - **Aufwand:** Das Board läuft im Browser und lädt nichts aus dem Internet. Bewegung ruht, solange es
   nicht zu sehen ist oder das Gerät auf reduzierte Bewegung eingestellt ist.
 
@@ -246,6 +247,8 @@ Die Bilder zeigen Beispielwerte.
 
 - Home Assistant kann seinen eigenen Ausfall nicht melden. „Unsauber beendet“ kommt erst mit dem
   nächsten Start. Wer sofort Bescheid wissen will, muss Home Assistant von außen überwachen.
+- Nach dem Einspielen einer Sicherung steht „Unsauber beendet“ einmal auf „Problem“: Die Sicherung
+  entstand im laufenden Betrieb, das Ende fehlt darin.
 - Netzlaufwerke (NFS, SMB) fehlen absichtlich: Hängt der Server dahinter, würde die ganze Abfrage
   mithängen.
 - Kommt später ein zweiter gleicher Fühler dazu, etwa eine zweite NVMe, muss der bisherige im Modul
@@ -287,6 +290,16 @@ Die Tests laufen gegen ein echtes Home Assistant mit nachgestellter Hardware (Li
 python3 -m venv .venv
 .venv/bin/pip install -r requirements_test.txt
 .venv/bin/python -m pytest
+```
+
+Das Board hat eigene Tests in einem echten Browser. Sie laufen getrennt und brauchen kein Home
+Assistant:
+
+```bash
+python3 -m venv .venv-board
+.venv-board/bin/pip install pytest playwright
+.venv-board/bin/playwright install chromium
+.venv-board/bin/python -m pytest --noconftest tests/test_board_browser.py
 ```
 
 Geprüft mit Home Assistant 2026.8.0, 2026.10.4 und 2026.12.3. Änderungen je Version stehen im

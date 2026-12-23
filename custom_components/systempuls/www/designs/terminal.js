@@ -16,7 +16,7 @@ export const stil = `
 @keyframes sp-blinken{50%{opacity:0}}
 `;
 
-export function bauen(el, d, { t, versal, einheit, prozent, h, knopf, anteil, seit, dauer, datum, ende, verlauf }) {
+export function bauen(el, d, { t, versal, einheit, prozent, h, knopf, anteil, stufe, seit, dauer, datum, ende, verlauf }) {
   // VT323 kennt nur lateinische Buchstaben; gemischte Schriften würden die Spalten verschieben
   const fremd = /[^\0-\u024f]/.test(t("Netzwerk", "Network")) && "fremd";
   const schirm = h("pre", { class: fremd });
@@ -37,8 +37,8 @@ export function bauen(el, d, { t, versal, einheit, prozent, h, knopf, anteil, se
     const balken = (name, v, text, w) => {
       const angabe = ` ${text}`;
       const platz = Math.max(0, n - 9 - angabe.length);
-      const voll = Math.round((platz * Math.min(100, v ?? 0)) / 100);
-      zeile(links(name, 7), "[", ["|".repeat(voll), v >= 85 ? "u" : "b"], ["·".repeat(platz - voll), "i"], [angabe, "b", w], "]");
+      const voll = Math.round((platz * Math.min(100, Math.max(0, v ?? 0))) / 100);
+      zeile(links(name, 7), "[", ["|".repeat(voll), stufe(w.modul, v) ? "u" : "b"], ["·".repeat(platz - voll), "i"], [angabe, "b", w], "]");
     };
     const kopf = `SYSTEMPULS  ${x.name}`;
     const zeit = datum(Date.now(), { hour: "2-digit", minute: "2-digit" });
@@ -102,7 +102,8 @@ export function bauen(el, d, { t, versal, einheit, prozent, h, knopf, anteil, se
     }
     zeile("");
     for (const m of x.meldungen) zeile([` ! ${m.name} ${m.text} `.trimEnd() + " ", "u"]);
-    if (!x.meldungen.length) zeile(t("Alles im normalen Bereich.", "Everything is within the normal range."));
+    for (const name of x.stumm) zeile([` ! ${name}: ${t("kein Signal", "no signal")} `, "u"]);
+    if (!x.meldungen.length && !x.stumm.length) zeile(t("Alles im normalen Bereich.", "Everything is within the normal range."));
 
     const knoten = zeilen.flatMap((teile) => [
       ...teile.filter(([text]) => text).map(([text, art, w]) => {

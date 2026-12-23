@@ -55,7 +55,7 @@ const SYMBOL = {
   wrack: ["M3 22l31 5-5 8H9z|#8a6a4c", "M14 23L18 5l3 1-3 18zM19 9l12 6-14 3z|#b9a489"],
 };
 
-export function bauen(el, d, { t, h, s, knopf, zahl, prozent, anteil, mbit, stufe, seit, dauer, takt, ruhig, ende }) {
+export function bauen(el, d, { t, h, s, knopf, zahl, prozent, anteil, mbit, stufe, kennt, leitungen, seit, dauer, takt, ruhig, ende }) {
   const teile = (liste) => liste.map((x) => { const [weg, fill] = x.split("|"); return s("path", { d: weg, fill }); });
   const H = 560; // Höhe der Zeichnung; die Breite folgt dem Bildschirm
   const BODEN = 486;
@@ -73,8 +73,9 @@ export function bauen(el, d, { t, h, s, knopf, zahl, prozent, anteil, mbit, stuf
     const n = x.cpu.auslastung ? Math.min(PLATZ, x.cpu.kerne?.v || 5) : 0;
     return Array(n).fill(x.cpu.auslastung?.v ?? null);
   };
-  const netz = (x, art) => { const l = x.netzwerk.map((n) => mbit(n[art])).filter((v) => v != null); return l.length ? l.reduce((a, b) => a + b, 0) : null; };
+  const netz = (x, art) => { const l = leitungen(x, art).map((n) => mbit(n[art])).filter((v) => v != null); return l.length ? l.reduce((a, b) => a + b, 0) : null; };
 
+  const laufzeit = kennt(d, "rechner") || kennt(d, "ha");
   let letzte = d;
   let szene = null;
   let zeit = 0;
@@ -121,7 +122,7 @@ export function bauen(el, d, { t, h, s, knopf, zahl, prozent, anteil, mbit, stuf
 
     // Schnecke: einmal durchs Becken in 24 Stunden Laufzeit
     const schnecke = s("g", {}, s("g", { transform: "translate(-20 -34)" }, ...teile(SYMBOL.schnecke), s("path", { d: "M35 18l-3-8M37 18l3-8", stroke: "#8f7255", "stroke-width": 1.8, fill: "none" })));
-    if (seit(d, "rechner") != null || seit(d, "ha") != null) knopf(schnecke, d.laufzeit.rechner_start || d.laufzeit.ha_start || d.laufzeit.rechner_laufzeit), vorn.append(schnecke);
+    if (laufzeit) knopf(schnecke, laufzeit), vorn.append(schnecke);
 
     // Fische
     const schwarm = s("g", {});
@@ -154,7 +155,7 @@ export function bauen(el, d, { t, h, s, knopf, zahl, prozent, anteil, mbit, stuf
 
     // Skala am Glas und Thermometer
     const marke = (v) => NULL - ((NULL - RAND) * v) / 100;
-    if (frei(d) != null) svg.append(s("g", { fill: "#eafaf7", "font-size": 15, "text-anchor": "end", opacity: 0.85, "pointer-events": "none" },
+    if (d.ram.verfuegbar_prozent) svg.append(s("g", { fill: "#eafaf7", "font-size": 15, "text-anchor": "end", opacity: 0.85, "pointer-events": "none" },
       ...[0, 25, 50, 75, 100].flatMap((v) => [s("path", { d: `M${B - 16} ${marke(v)}h16`, stroke: "#eafaf7", "stroke-width": 2 }), s("text", { x: B - 21, y: marke(v) + 5, text: v ? `${v}` : "RAM 0" })])));
     const fuehler = d.temperatur.find((f) => f.aktuell);
     const saeule = s("rect", { x: 27, width: 6, rx: 3, fill: "#ff5a45" });
@@ -261,10 +262,13 @@ export function bauen(el, d, { t, h, s, knopf, zahl, prozent, anteil, mbit, stuf
   d.datentraeger.forEach((p, i) => schild("pflanze", `${t("Pflanze", "Plant")}: ${p.name}`, p.belegt_prozent || p.belegt || p.frei, (x) => (x.datentraeger[i].belegt_prozent || x.datentraeger[i].belegt)?.text,
     (x) => [t("Belegt", "Used"), x.datentraeger[i].frei && t("{0} frei", "{0} free", x.datentraeger[i].frei.text)].filter(Boolean).join(", "), (x) => stufe("datentraeger", anteil(x.datentraeger[i]))));
   const rate = (v) => (v == null ? null : `${zahl(v, v < 10 ? 2 : 0)} Mbit/s`);
-  const gesamt = (x, art) => x.netzwerk.length === 1 ? x.netzwerk[0][art] && `${t("Gesamt", "Total")}: ${x.netzwerk[0][art].text}` : x.netzwerk.map((n) => n.name).join(", ");
-  if (d.netzwerk.some((n) => n.empfangen)) schild("rein", `${t("Blasen links", "Bubbles left")}: ${t("Empfangen", "Receiving")}`, d.netzwerk.find((n) => n.empfangen).empfangen, (x) => rate(netz(x, "empfangen")), (x) => gesamt(x, "empfangen_gesamt"));
-  if (d.netzwerk.some((n) => n.senden)) schild("raus", `${t("Blasen rechts", "Bubbles right")}: ${t("Senden", "Sending")}`, d.netzwerk.find((n) => n.senden).senden, (x) => rate(netz(x, "senden")), (x) => gesamt(x, "gesendet_gesamt"));
-  if (seit(d, "rechner") != null || seit(d, "ha") != null) schild("schnecke", `${t("Schnecke", "Snail")}: ${t("Laufzeit", "Uptime")}`, d.laufzeit.rechner_start || d.laufzeit.ha_start || d.laufzeit.rechner_laufzeit || d.laufzeit.ha_laufzeit, (x) => dauer(seit(x, "rechner") ?? seit(x, "ha")), () => t("eine Beckenlänge am Tag", "one tank length a day"));
+  const gesamt = (x, art, summe) => {
+    const l = leitungen(x, art);
+    return l.length > 1 ? l.map((n) => n.name).join(", ") : l[0][summe] ? `${t("Gesamt", "Total")}: ${l[0][summe].text}` : l[0].name;
+  };
+  if (d.netzwerk.some((n) => n.empfangen)) schild("rein", `${t("Blasen links", "Bubbles left")}: ${t("Empfangen", "Receiving")}`, leitungen(d, "empfangen")[0].empfangen, (x) => rate(netz(x, "empfangen")), (x) => gesamt(x, "empfangen", "empfangen_gesamt"));
+  if (d.netzwerk.some((n) => n.senden)) schild("raus", `${t("Blasen rechts", "Bubbles right")}: ${t("Senden", "Sending")}`, leitungen(d, "senden")[0].senden, (x) => rate(netz(x, "senden")), (x) => gesamt(x, "senden", "gesendet_gesamt"));
+  if (laufzeit) schild("schnecke", `${t("Schnecke", "Snail")}: ${t("Laufzeit", "Uptime")}`, laufzeit, (x) => dauer(seit(x, "rechner") ?? seit(x, "ha")), () => t("eine Beckenlänge am Tag", "one tank length a day"));
   if (d.laufzeit.unsauber_beendet) schild("wrack", `${t("Schiffswrack", "Shipwreck")}: ${t("Unsauber beendet", "Unclean shutdown")}`, d.laufzeit.unsauber_beendet, (x) => x.laufzeit.unsauber_beendet?.text, () => "", (x) => (x.laufzeit.unsauber_beendet?.v === "on" ? 1 : 0));
 
   const messen = () => {

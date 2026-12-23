@@ -35,7 +35,7 @@ const herz = (p) =>
 const welle = (p) => glocke(p, 0.24, 0.09, 1.08) + glocke(p, 0.5, 0.12, 0.5) - 0.12;
 const atem = (p) => 0.5 - 0.5 * Math.cos(2 * Math.PI * (p < 0.4 ? p / 0.8 : 0.5 + (p - 0.4) / 1.2));
 
-export function bauen(el, d, { t, klein, h, s, knopf, zahl, anteil, mbit, takt, seit, dauer, datum, ende }) {
+export function bauen(el, d, { t, klein, h, s, knopf, zahl, anteil, lage, mbit, takt, seit, dauer, datum, ende }) {
   const kanaele = [];
   const uhr = h("time");
   const alarm = h("span", { class: "alarm" });
@@ -183,6 +183,6 @@ export function bauen(el, d, { t, klein, h, s, knopf, zahl, anteil, mbit, takt, 
     const ms = seit(neu, "rechner") ?? seit(neu, "ha");
     wach.textContent = ms == null ? "" : `${t("Laufzeit", "Uptime")}: ${dauer(ms)}`;
     alarm.dataset.stufe = neu.stufe;
-    alarm.textContent = neu.meldungen.length ? neu.meldungen.map((m) => `${m.name} ${m.text}`.trim()).join(", ") : t("Keine Alarme", "No alarms");
+    alarm.textContent = lage(neu, t("Keine Alarme", "No alarms"));
   };
 }

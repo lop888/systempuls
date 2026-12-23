@@ -42,10 +42,11 @@ export const stil = `
   .klar tr{display:grid;grid-template-columns:1fr 1fr;gap:2px 16px;border-top:1px solid var(--linie);padding:12px 0}
   .klar td,.klar td:first-child{border:0;padding:0;text-align:left}
   .klar td:first-child{grid-column:1/-1;font-weight:500;padding-bottom:4px}
-  .klar td::before{content:attr(data-l);display:block;color:var(--leise);font-size:14px}
+  .klar td:empty{display:none}
+  .klar td::before{content:attr(data-l);display:block;white-space:normal;color:var(--leise);font-size:14px}
 }`;
 
-export function bauen(el, d, { t, satz, prozent, h, knopf, stufe, anteil, seit, dauer }) {
+export function bauen(el, d, { t, satz, prozent, h, knopf, stufe, anteil, lage: satzZurLage, kennt, seit, dauer }) {
   const zeilen = [];
   const zeile = (modul, name, w, dazu, teile, fuellen) => {
     const balken = h("div", { class: "balken" }, ...teile);
@@ -104,8 +105,9 @@ export function bauen(el, d, { t, satz, prozent, h, knopf, stufe, anteil, seit, 
         const [tief, hoch] = [x.min_7_tage?.v, x.max_7_tage?.v];
         const [spanne, jetzt] = balken.children;
         spanne.hidden = tief == null || hoch == null;
-        spanne.style.left = `${Math.max(0, tief)}%`;
-        spanne.style.width = `${Math.min(100, hoch) - Math.max(0, tief)}%`;
+        const [von, bis] = [tief, hoch].map((v) => Math.min(100, Math.max(0, v)));
+        spanne.style.left = `${von}%`;
+        spanne.style.width = `${bis - von}%`;
         jetzt.hidden = x.aktuell?.v == null;
         jetzt.style.left = `${Math.min(100, Math.max(0, x.aktuell?.v))}%`;
         return x.aktuell?.v;
@@ -122,15 +124,15 @@ export function bauen(el, d, { t, satz, prozent, h, knopf, stufe, anteil, seit, 
     el.append(h("h3", { text: t("Netzwerk", "Network") }), h("div", { class: "rollen" }, h("table", {},
       h("thead", {}, h("tr", {}, h("th", { text: t("Anschluss", "Interface") }), ...spalten.map(([, name]) => h("th", { text: name })))),
       h("tbody", {}, ...d.netzwerk.map((n, i) => h("tr", {}, h("td", { text: n.name }),
-        ...spalten.map(([art, name]) => n[art] && h("td", { "data-l": name }, h("span", { "data-w": `netzwerk.${i}.${art}` })))))))));
+        ...spalten.map(([art, name]) => h("td", { "data-l": name }, n[art] && h("span", { "data-w": `netzwerk.${i}.${art}` })))))))));
   }
 
   const zeiten = [["rechner", t("Rechner", "Host")], ["ha", "Home Assistant"]]
-    .filter(([wer]) => seit(d, wer) != null)
+    .filter(([wer]) => kennt(d, wer))
     .map(([wer, text]) => [wer, h("b", { style: "font-weight:500" }), text]);
   if (zeiten.length) {
     el.append(h("h3", { text: t("Laufzeit", "Uptime") }), h("div", { class: "laufzeit" }, ...zeiten.map(([wer, wo, text]) => {
-      knopf(wo, d.laufzeit[`${wer}_start`] || d.laufzeit[`${wer}_laufzeit`]);
+      knopf(wo, kennt(d, wer));
       return h("p", {}, h("span", { text: `${text}: ` }), wo);
     })));
   }
@@ -139,8 +141,6 @@ export function bauen(el, d, { t, satz, prozent, h, knopf, stufe, anteil, seit, 
     zeilen.forEach((z) => z(neu));
     zeiten.forEach(([wer, wo]) => (wo.textContent = dauer(seit(neu, wer))));
     lage.dataset.stufe = neu.stufe;
-    lage.textContent = neu.meldungen.length
-      ? neu.meldungen.map((m) => `${m.name} ${m.text}`.trim()).join(", ")
-      : t("Alles im normalen Bereich.", "Everything is within the normal range.");
+    lage.textContent = satzZurLage(neu, t("Alles im normalen Bereich.", "Everything is within the normal range."));
   };
 }

@@ -22,12 +22,12 @@ export const stil = `
 .plan [data-stufe="1"]{--strich:#ffe37a}.plan [data-stufe="2"]{--strich:#ffb09a}
 .plan .schrift{grid-column:-2/-1;display:grid;grid-template-columns:fit-content(48%) 1fr;align-self:end;margin:clamp(10px,2cqw,22px);border:2px solid var(--strich);font-size:17px;background:#17498c}
 .plan .schrift>*{padding:5px 10px;border-bottom:1px solid var(--fein)}.plan .schrift>*:nth-last-child(-n+2){border-bottom:0}
-.plan .schrift>:nth-child(odd){color:var(--fein);border-right:1px solid var(--fein)}
+.plan .schrift>:nth-child(odd){color:var(--fein);border-right:1px solid var(--fein)}.plan .schrift>:nth-child(even){overflow-wrap:anywhere}
 .plan .muster{display:block;height:100%;min-height:20px;border:1.5px solid var(--strich);background:repeating-linear-gradient(-45deg,var(--strich) 0 2.5px,#0000 2.5px 9px)}
 .plan .schrift .name{font-size:22px;line-height:1.2}
 `;
 
-export function bauen(el, d, { t, klein, h, s, knopf, anteil, mbit, stufe, seit, dauer, datum, takt }) {
+export function bauen(el, d, { t, klein, h, s, knopf, anteil, lage, kennt, mbit, stufe, seit, dauer, datum, takt }) {
   const rahmen = h("div", { class: "rahmen" });
   el.append(rahmen);
   const neu = [];
@@ -139,7 +139,7 @@ export function bauen(el, d, { t, klein, h, s, knopf, anteil, mbit, stufe, seit,
     const a = teil(`${t("Temperatur", "Temperature")} ${f.name}`, "temperatur", (x) => x.temperatur[i].aktuell?.v,
       p("M90 24a11 11 0 0 1 22 0V170a22 22 0 1 1-22 0z"), s("circle", { cx: 101, cy: 189, r: 14, fill: "var(--strich)", stroke: "none" }), saeule,
       p(Array.from({ length: 21 }, (_, k) => `M84 ${y(k * 5)}h${k % 5 ? -8 : -16}`).join(""), "fein"),
-      ...[0, 25, 50, 75, 100].map((v) => text(50, y(v) + 6, v)),
+      ...[0, 25, 50, 75, 100].map((v) => text(50, y(v) + 6, v)), text(50, 10, "°C"),
       text(222, 206, "", { class: "gross", "data-w": `temperatur.${i}.aktuell` }), spanne && klammer, spanne && hoch, spanne && tief);
     knopf(a, f.aktuell);
     neu.push((x) => {
@@ -191,8 +191,8 @@ export function bauen(el, d, { t, klein, h, s, knopf, anteil, mbit, stufe, seit,
   const benennung = feld(t("Benennung", "Name"), "name");
   benennung.dataset.w = "name";
   const zustand = feld(t("Prüfvermerk", "Status"));
-  if (seit(d, "rechner") != null) {
-    const w = knopf(feld(t("In Betrieb", "Uptime")), d.laufzeit.rechner_start || d.laufzeit.rechner_laufzeit);
+  if (kennt(d, "rechner")) {
+    const w = knopf(feld(t("In Betrieb", "Uptime")), kennt(d, "rechner"));
     neu.push((x) => (w.textContent = dauer(seit(x, "rechner"))));
   }
   if (d.laufzeit.ha_start) {
@@ -204,7 +204,7 @@ export function bauen(el, d, { t, klein, h, s, knopf, anteil, mbit, stufe, seit,
 
   return (x) => {
     neu.forEach((f) => f(x));
-    zustand.textContent = x.meldungen.length ? x.meldungen.map((m) => `${m.name} ${m.text}`.trim()).join(", ") : "OK";
+    zustand.textContent = lage(x, "OK");
     zustand.parentNode.dataset.stufe = x.stufe;
   };
 }

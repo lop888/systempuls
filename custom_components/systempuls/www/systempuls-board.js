@@ -51,9 +51,13 @@ const MBIT = {
   "KiB/s": 0.008192, "MiB/s": 8.388608, "GiB/s": 8589.934592,
 };
 const GIB = {
-  B: 2 ** -30, kB: 1e3 / 2 ** 30, MB: 1e6 / 2 ** 30, GB: 1e9 / 2 ** 30, TB: 1e12 / 2 ** 30,
-  KiB: 2 ** -20, MiB: 2 ** -10, GiB: 1, TiB: 1024,
+  bit: 2 ** -33, kbit: 1e3 / 2 ** 33, Mbit: 1e6 / 2 ** 33, Gbit: 1e9 / 2 ** 33,
+  B: 2 ** -30, kB: 1e3 / 2 ** 30, MB: 1e6 / 2 ** 30, GB: 1e9 / 2 ** 30, TB: 1e12 / 2 ** 30, PB: 1e15 / 2 ** 30,
+  KiB: 2 ** -20, MiB: 2 ** -10, GiB: 1, TiB: 1024, PiB: 2 ** 20,
 };
+const STUNDEN = { ms: 1 / 36e5, s: 1 / 3600, min: 1 / 60, h: 1, d: 24, w: 168 };
+// Skalen und Grenzen gelten in °C. In den USA zeigt Home Assistant °F, das wären sonst lauter Hitzealarme
+const CELSIUS = { "°F": (v) => (v - 32) / 1.8, K: (v) => v - 273.15 };
 
 // --- Sprache ----------------------------------------------------------------
 
@@ -110,8 +114,8 @@ const prozent = (hass, v, stellen) =>
   v == null ? "–" : `${zahl(hass, v, stellen)}${/^(cs|de|fi|fr|sk|sv)/.test(sprachcode(hass)) ? " " : ""}%`;
 
 function wert(hass, eintrag) {
-  const s = hass.states[eintrag.entity_id];
-  if (!s) return null;
+  // Solange Home Assistant hochfährt, fehlen die Entitäten ganz: genauso behandeln wie "nicht verfügbar"
+  const s = hass.states[eintrag.entity_id] ?? { state: "unavailable", attributes: {} };
   const ok = s.state !== "unavailable" && s.state !== "unknown";
   const einheit = s.attributes.unit_of_measurement || "";
   const text = ok ? hass.formatEntityState(s) : "–";
@@ -120,7 +124,7 @@ function wert(hass, eintrag) {
   return {
     id: eintrag.entity_id,
     ok,
-    v: !ok ? null : Number.isNaN(n) ? s.state : n,
+    v: !ok ? null : Number.isNaN(n) ? s.state : CELSIUS[einheit]?.(n) ?? n,
     text,
     zahl: ohneEinheit,
     einheit,
@@ -137,18 +141,23 @@ const FUEHLER = [
   [/acpitz/i, () => "Mainboard"],
 ];
 
-/** "/config" statt "Datenträger /config", "CPU" statt "coretemp · Package id 0". Eigene Namen bleiben. */
+/** "/config" statt "Datenträger /config", "CPU" statt "Temperatur coretemp · Package id 0". Eigene Namen bleiben. */
 function titel(geraet, modul) {
-  const text = geraet?.name_by_user || geraet?.model || geraet?.name || "";
+  const text = geraet?.model || geraet?.name || "";
+  const eigen = geraet?.name_by_user;
+  // "Server Netzwerk eno1" ist nur ein anderer Vorsatz, "Internet (eno1)" ein eigener Name
+  if (eigen && !(text && eigen.endsWith(text))) return eigen;
   // Woran das Modul hängt: "/config", "enp1s0" oder "hwmon:coretemp:Package id 0"
-  let teile = [geraet?.hw_version || ""];
-  if (modul === "temperatur") teile = teile[0].replace(/@.*/, "").split(":").slice(1);
-  if (!teile[0] || !teile.every((x) => text.includes(x))) return text;
+  let teil = geraet?.hw_version || "";
+  if (modul === "temperatur") teil = teil.replace(/@.*/, "").replace(/^[^:]*:/, "").replace(":", " · ");
+  const ab = teil ? text.lastIndexOf(` ${teil}`) + 1 : 0;
+  // Dahinter steht höchstens noch das Gerät, etwa "(nvme0)". Alles andere ist ein eigener Titel des Moduls
+  if (!ab || !/^( \(.*\))?$/.test(text.slice(ab + teil.length))) return text;
   for (const [muster, name] of modul === "temperatur" ? FUEHLER : []) {
     const fund = muster.exec(text);
     if (fund) return name(fund);
   }
-  return text.slice(text.indexOf(teile[0]));
+  return text.slice(ab);
 }
 
 // Ein Modul kommt nur aufs Board, wenn mindestens einer dieser Werte angehakt ist
@@ -160,12 +169,15 @@ const WICHTIG = {
 };
 const zeigbar = (modul, o) => WICHTIG[modul].some((art) => o[art]);
 
-/** Das Wichtigste nach vorn: CPU-Fühler, Systemplatte, echter Netzwerkanschluss. */
-function rang(modul, name) {
-  if (modul === "temperatur") return name === "CPU" ? 0 : 1;
-  if (modul === "datentraeger") return ["/config", "/data", "/"].includes(name) ? 0 : 1;
-  return /^(en|eth|wl)/.test(name) ? 0 : 1;
+/** Das Wichtigste nach vorn: CPU-Fühler, Systemplatte, echter Netzwerkanschluss. Umbenennen ändert daran nichts. */
+function rang(modul, kennung) {
+  if (modul === "temperatur") return FUEHLER[0][0].test(kennung) ? 0 : 1;
+  if (modul === "datentraeger") return ["/config", "/data", "/"].includes(kennung) ? 0 : 1;
+  return /^(en|eth|wl)[^.]*$/.test(kennung) ? 0 : 1; // mit Punkt ist es ein VLAN auf einem davon
 }
+
+/** Unterscheidet gleiche Kurznamen, etwa zwei NVMe: "nvme0" aus "hwmon:nvme:Composite@nvme0", sonst "Sensor 1" oder "0". */
+const zusatz = (kennung) => kennung.split("@")[1] || kennung.split(":").pop().replace("Package id ", "");
 
 /** Zahl in Mbit/s bzw. GiB, egal welche Einheit jemand in HA eingestellt hat. */
 const mbit = (w) => (w?.ok ? w.v * (MBIT[w.einheit] ?? 1) : null);
@@ -192,12 +204,32 @@ function ergaenzen(hass, o, rest) {
   if (!o[andere] && o.belegt_prozent) o[andere] = neu(o.belegt_prozent, o.belegt_prozent.ok ? 100 - o.belegt_prozent.v : null);
 }
 
+/** Direkt nach dem Öffnen der Seite hat Home Assistant die Listen der Entitäten und Geräte noch nicht. */
+const listenDa = (hass) => Boolean(hass.entities && hass.devices);
+
+/**
+ * Alles, wovon der Aufbau eines Designs abhängt. hass.entities und hass.devices sind schon dann neu, wenn irgendwo in
+ * Home Assistant etwas umbenannt wird; deswegen soll das Board nicht von vorn anfangen.
+ */
+const abdruck = (hass) =>
+  listenDa(hass) &&
+  JSON.stringify(
+    Object.values(hass.entities).filter((e) => e.platform === "systempuls").map((e) => {
+      const geraet = hass.devices[e.device_id];
+      const haupt = hass.devices[geraet?.via_device_id];
+      return [
+        e.entity_id, e.translation_key, e.hidden, e.display_precision, e.device_id,
+        geraet?.name_by_user, geraet?.name, geraet?.model, geraet?.hw_version, haupt?.name_by_user, haupt?.name,
+      ];
+    }),
+  );
+
 const stufe = (modul, v) => (v == null ? 0 : v >= GRENZEN[modul][1] ? 2 : v >= GRENZEN[modul][0] ? 1 : 0);
 
 function lies(hass) {
   const d = {
     name: "", cpu: {}, ram: {}, laufzeit: {}, temperatur: [], datentraeger: [], netzwerk: [],
-    alle: [], meldungen: [], ids: [],
+    alle: [], meldungen: [], stumm: [], ids: [],
   };
   const je = new Map();
   const eintraege = Object.values(hass.entities || {})
@@ -206,21 +238,20 @@ function lies(hass) {
   for (const e of eintraege) {
     const [, modul, art] = /^([a-z]+)_(.+)$/.exec(e.translation_key) || [];
     d.ids.push(e.entity_id);
+    if (!(modul in d)) continue;
     const w = wert(hass, e);
-    if (!w || !(modul in d)) continue;
     const geraet = hass.devices?.[e.device_id];
     let ziel = d[modul];
     if (Array.isArray(ziel)) {
       ziel = je.get(e.device_id);
       if (!ziel) {
-        ziel = { name: titel(geraet, modul) };
+        ziel = { name: titel(geraet, modul), kennung: geraet?.hw_version || "" };
         je.set(e.device_id, ziel);
         d[modul].push(ziel);
       }
     }
     w.modul = modul;
     w.art = art;
-    w.ziel = Array.isArray(d[modul]) ? ziel.name : "";
     if (art === "auslastung_kern") (ziel.kerne_einzeln ??= []).push(w);
     else ziel[art] = w;
     d.alle.push(w);
@@ -234,8 +265,10 @@ function lies(hass) {
   ergaenzen(hass, d.ram, "verfuegbar");
   for (const p of d.datentraeger) ergaenzen(hass, p, "frei");
   for (const m of ["temperatur", "datentraeger", "netzwerk"]) {
-    d[m] = d[m].filter((o) => zeigbar(m, o)).sort((a, b) => rang(m, a.name) - rang(m, b.name));
+    d[m] = d[m].filter((o) => zeigbar(m, o)).sort((a, b) => rang(m, a.kennung) - rang(m, b.kennung));
   }
+  const namen = d.temperatur.map((f) => f.name);
+  for (const f of d.temperatur) if (namen.filter((x) => x === f.name).length > 1) f.name += ` ${zusatz(f.kennung)}`;
   d.leer = ![d.cpu, d.ram, d.laufzeit, d.temperatur, d.datentraeger, d.netzwerk].some((o) => Object.keys(o).length);
 
   const melde = (modul, name, v, w) => {
@@ -257,6 +290,16 @@ function lies(hass) {
   }
   d.meldungen.sort((a, b) => b.stufe - a.stufe);
   d.stufe = d.meldungen[0]?.stufe ?? 0;
+  // Ohne Messwert ist nichts "im normalen Bereich". Bei Temperaturen bleiben Max und Min stehen, da zählt "aktuell"
+  const still = (name, o) => {
+    const werte = (o.aktuell ? [o.aktuell] : Object.values(o)).filter((w) => w?.id);
+    if (werte.length && werte.every((w) => !w.ok)) d.stumm.push(name);
+  };
+  still("CPU", d.cpu);
+  still("RAM", d.ram);
+  for (const f of d.temperatur) still(`${t("Temperatur", "Temperature")} ${f.name}`, f);
+  for (const o of [...d.datentraeger, ...d.netzwerk]) still(o.name, o);
+  if (d.alle.every((w) => !w.ok)) d.stumm = [d.name || "Home Assistant"];
   return d;
 }
 
@@ -266,7 +309,11 @@ const geladen = new Map();
 const schriftenDa = new Set();
 
 function lade(id) {
-  if (!geladen.has(id)) geladen.set(id, globalThis.SYSTEMPULS_DESIGNS?.[id] ?? import(adresse(`designs/${id}.js`)));
+  if (!geladen.has(id)) {
+    const design = globalThis.SYSTEMPULS_DESIGNS?.[id] ?? import(adresse(`designs/${id}.js`));
+    geladen.set(id, design);
+    Promise.resolve(design).catch(() => geladen.delete(id)); // beim nächsten Aufbau noch einmal versuchen
+  }
   return geladen.get(id);
 }
 
@@ -335,11 +382,19 @@ class SystempulsAnsicht extends HTMLElement {
     const alt = this._hass;
     this._hass = hass;
     // hass wird bei jeder Änderung in ganz Home Assistant neu gesetzt
-    const andere = !alt || alt.entities !== hass.entities || alt.devices !== hass.devices || alt.locale !== hass.locale;
+    let andere = !alt || alt.locale !== hass.locale;
+    if (!alt || alt.entities !== hass.entities || alt.devices !== hass.devices) {
+      const neu = abdruck(hass);
+      andere ||= neu !== this._abdruck;
+      this._abdruck = neu;
+    }
+    // Schlief das Gerät oder fehlte das WLAN, fehlt der Kurve dieses Stück: neu holen statt gerade durchziehen
+    andere ||= alt.connected === false && hass.connected;
     if (andere || this._ids?.some((id) => !alt.states[id] !== !hass.states[id])) {
       this._neu = null; // passt nicht mehr zu den neuen Werten
       this._bauen();
-    } else if (this._ids?.some((id) => alt.states[id] !== hass.states[id])) {
+    } else if (alt.formatEntityState !== hass.formatEntityState || this._ids?.some((id) => alt.states[id] !== hass.states[id])) {
+      // Neue Werte, oder Home Assistant hat die Schreibweise nachgeliefert (Einheiten, Komma, "OK" statt "off")
       this._aktualisieren();
     }
   }
@@ -357,7 +412,8 @@ class SystempulsAnsicht extends HTMLElement {
     this._schalter = () => this._schalten();
     document.addEventListener("visibilitychange", this._schalter);
     RUHIG.addEventListener("change", this._schalter);
-    this._uhr = setInterval(() => !document.hidden && this._aktualisieren(), 30000); // Laufzeiten
+    // Laufzeiten. Ohne Verbindung bleibt alles stehen, sonst liefe die Kurve mit dem letzten Wert weiter
+    this._uhr = setInterval(() => !document.hidden && this._hass?.connected !== false && this._aktualisieren(), 30000);
     if (this._hass && !this._gebaut) this._bauen();
   }
 
@@ -390,6 +446,7 @@ class SystempulsAnsicht extends HTMLElement {
   }
 
   async _bauen() {
+    if (!listenDa(this._hass)) return; // sonst hieße es so lange, es sei noch kein Modul da
     const id = this._design;
     const lauf = (this._baulauf = {});
     let design;
@@ -439,6 +496,9 @@ class SystempulsAnsicht extends HTMLElement {
     p.textContent = uebersetze(this._hass, de, en);
     this.shadowRoot.replaceChildren(p);
     this._gebaut = false;
+    this._neu = null;
+    this._takte = [];
+    this._schalten();
   }
 
   /** Element mit data-w="ram.belegt" füllen; data-f="zahl" lässt die Einheit weg. */
@@ -455,6 +515,12 @@ class SystempulsAnsicht extends HTMLElement {
     const werte = (this._werte = d || lies(this._hass));
     this._neu(werte);
     for (const el of this._el.querySelectorAll("[data-w]")) this._fuellen(el);
+    // Vorlesehilfen sollen nicht nur den Namen nennen, sondern auch den Wert
+    const texte = new Map(werte.alle.map((w) => [w.id, `${w.name}: ${w.text}`]));
+    for (const el of this._el.querySelectorAll("[data-id]")) {
+      const text = texte.get(el.dataset.id);
+      if (text && el.getAttribute("aria-label") !== text) el.setAttribute("aria-label", text);
+    }
     if (RUHIG.matches) for (const takt of this._takte) takt(0, 0);
   }
 
@@ -485,6 +551,12 @@ class SystempulsAnsicht extends HTMLElement {
       zahl: (v, stellen) => zahl(hass(), v, stellen),
       prozent: (v, stellen) => prozent(hass(), v, stellen),
       stufe,
+      /** Satz zur Lage: Meldungen und Ausfälle, sonst der Text für "alles in Ordnung". */
+      lage: (d, gut) => {
+        const teile = d.meldungen.map((m) => `${m.name} ${m.text}`.trim());
+        if (d.stumm.length) teile.push(`${d.stumm.join(", ")}: ${t("kein Signal", "no signal")}`);
+        return teile.join(", ") || gut;
+      },
       anteil,
       mbit,
       gib,
@@ -502,12 +574,23 @@ class SystempulsAnsicht extends HTMLElement {
         el.setAttribute("aria-label", w.name);
         return el;
       },
+      /** Gibt es eine Laufzeit von "rechner" oder "ha"? Zählt auch, wenn sie gerade fehlt. */
+      kennt: (d, wer) => d.laufzeit[`${wer}_start`] || d.laufzeit[`${wer}_laufzeit`],
+      /**
+       * Anschlüsse mit diesem Wert, die man zusammenzählen darf: Was über hassio, docker0 oder ein VLAN
+       * läuft, steckt schon in der echten Netzwerkkarte.
+       */
+      leitungen: (d, art) => {
+        const alle = d.netzwerk.filter((n) => n[art]);
+        const echt = alle.filter((n) => !rang("netzwerk", n.kennung));
+        return echt.length ? echt : alle;
+      },
       /** Millisekunden seit dem Start von "rechner" oder "ha". */
       seit: (d, wer) => {
         const start = d.laufzeit[`${wer}_start`];
         if (start?.ok) return Date.now() - Date.parse(start.v);
         const lauf = d.laufzeit[`${wer}_laufzeit`];
-        const std = { min: 1 / 60, h: 1, d: 24, w: 168 }[lauf?.einheit] ?? 1;
+        const std = STUNDEN[lauf?.einheit] ?? 1;
         return lauf?.ok ? lauf.v * std * 36e5 : null;
       },
       /** "3 Tage 6 Std." in der Sprache des Benutzers */
@@ -520,7 +603,8 @@ class SystempulsAnsicht extends HTMLElement {
       },
       /**
        * Die letzte Stunde eines Werts, wie Home Assistant sie aufgezeichnet hat. lesen(n) gibt
-       * n Mittelwerte zurück; null heißt: kein Messwert, die Stelle bleibt leer.
+       * n Mittelwerte zurück; null heißt: kein Messwert, die Stelle bleibt leer. haStart ist die
+       * Entität "HA gestartet".
        */
       verlauf: (w, haStart, fertig) => {
         let punkte = [];
@@ -530,10 +614,6 @@ class SystempulsAnsicht extends HTMLElement {
         Promise.resolve(hass().callWS?.(frage))
           .then((antwort) => {
             const alt = (antwort?.[w.id] || []).map((z) => [z.lu * 1000, z.s === "" || Number.isNaN(Number(z.s)) ? null : Number(z.s)]);
-            // Solange Home Assistant aus war, gab es keine Messung
-            const an = haStart?.ok ? Date.parse(haStart.v) : 0;
-            const i = alt.findLastIndex(([zeit]) => zeit < an);
-            if (i >= 0 && an - alt[i][0] > 9e4) alt.splice(i + 1, 0, [alt[i][0] + 6e4, null]);
             punkte = [...alt, ...punkte];
             fertig();
           })
@@ -547,9 +627,12 @@ class SystempulsAnsicht extends HTMLElement {
             const jetzt = Date.now();
             const breite = stunde / n;
             const felder = Array.from({ length: n }, () => [0, 0]);
+            // Solange Home Assistant aus war, gab es keine Messung: Der letzte Wert davor gilt noch eine Minute
+            const an = Date.parse(hass().states[haStart?.id]?.state) || 0;
             punkte.forEach(([ab, v], i) => {
               if (v == null) return;
-              const bis = punkte[i + 1]?.[0] ?? jetzt;
+              let bis = punkte[i + 1]?.[0] ?? jetzt;
+              if (an - ab > 9e4 && bis >= an) bis = ab + 6e4;
               for (let k = Math.max(0, Math.floor((ab - jetzt + stunde) / breite)); k < n; k++) {
                 const anfang = jetzt - stunde + k * breite;
                 if (anfang >= bis) break;
@@ -561,8 +644,10 @@ class SystempulsAnsicht extends HTMLElement {
           },
         };
       },
-      datum: (w, angaben) =>
-        w == null ? "–" : new Date(typeof w === "object" ? w.v : w).toLocaleString(code, { hourCycle: "h23", ...angaben }),
+      datum: (w, angaben) => {
+        const zeit = typeof w === "object" ? w?.v : w;
+        return zeit == null ? "–" : new Date(zeit).toLocaleString(code, { hourCycle: "h23", ...angaben });
+      },
     };
     return this._api_;
   }
@@ -663,8 +748,10 @@ class SystempulsSeite extends HTMLElement {
   }
 
   set panel(panel) {
-    this._vorgabe = panel.config?.design || "klar";
-    let design = this._vorgabe;
+    let design = panel.config?.design || "klar";
+    // Home Assistant setzt das nach jedem Neustart erneut. Ein hier gewähltes Design bleibt dann stehen
+    if (design === this._vorgabe) return;
+    this._vorgabe = design;
     try {
       // Wird in den Optionen ein anderes Design eingestellt, gilt das wieder überall
       const [fuer, gemerkt] = (localStorage.getItem(GEWAEHLT) || "").split(">");
