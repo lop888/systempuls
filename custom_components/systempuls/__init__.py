@@ -6,7 +6,8 @@ from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import device_registry as dr, entity_registry as er
 
-from .const import CONF_WERTE, DOMAIN
+from . import board
+from .const import BOARD_AUS, CONF_BOARD, CONF_WERTE, DOMAIN
 from .coordinator import SystempulsCoordinator, SystempulsEntry, speicher
 
 PLATFORMS = [Platform.BINARY_SENSOR, Platform.SENSOR]
@@ -27,16 +28,21 @@ async def async_setup_entry(hass: HomeAssistant, entry: SystempulsEntry) -> bool
     _abgewaehlte_entfernen(hass, entry)
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     entry.async_on_unload(entry.add_update_listener(_neu_laden))
+    await board.async_zeigen(hass, entry.options.get(CONF_BOARD, BOARD_AUS))
     return True
 
 
 async def async_unload_entry(hass: HomeAssistant, entry: SystempulsEntry) -> bool:
     if ok := await hass.config_entries.async_unload_platforms(entry, PLATFORMS):
         await entry.runtime_data.abschliessen()
+        # Beim Neuladen bleibt das Board stehen, sonst springt eine offene Seite weg
+        if entry.disabled_by:
+            board.async_entfernen(hass)
     return ok
 
 
 async def async_remove_entry(hass: HomeAssistant, entry: SystempulsEntry) -> None:
+    board.async_entfernen(hass)
     await speicher(hass, entry.entry_id).async_remove()
 
 

@@ -1,0 +1,480 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Systempuls",
+        "description": "Температура, диск и сеть начинаются с датчика процессора, диска, на котором работает Home Assistant, и интерфейса с маршрутом по умолчанию. Модули и значения можно добавить, изменить или удалить в любое время.",
+        "data": {
+          "name": "Название",
+          "intervall": "Опрашивать каждые",
+          "module": "Модули",
+          "board": "Табло"
+        },
+        "data_description": {
+          "board": "Показывает выбранные значения на странице в боковой панели. Там же можно в любой момент сменить оформление."
+        }
+      }
+    },
+    "abort": {
+      "already_configured": "Этот компьютер уже настроен.",
+      "nicht_unterstuetzt": "В этой системе нет доступных для чтения значений (только Linux)."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Настройки",
+        "data": {
+          "intervall": "Опрашивать каждые",
+          "board": "Табло"
+        },
+        "data_description": {
+          "board": "Показывает выбранные значения на странице в боковой панели. Там же можно в любой момент сменить оформление."
+        }
+      }
+    }
+  },
+  "config_subentries": {
+    "ram": {
+      "entry_type": "Модуль RAM",
+      "initiate_flow": {
+        "user": "Добавить модуль RAM",
+        "reconfigure": "Выбрать значения"
+      },
+      "step": {
+        "user": {
+          "title": "Модуль RAM",
+          "description": "Объектами становятся только отмеченные значения.",
+          "data": {
+            "werte": "Значения"
+          }
+        },
+        "reconfigure": {
+          "title": "Модуль RAM",
+          "description": "Снятие отметки удаляет объект, установка создаёт его.",
+          "data": {
+            "werte": "Значения"
+          }
+        }
+      },
+      "error": {
+        "nichts_gewaehlt": "Отметьте хотя бы одно значение."
+      },
+      "abort": {
+        "already_configured": "Этот модуль уже добавлен.",
+        "reconfigure_successful": "Выбор сохранён.",
+        "nicht_unterstuetzt": "Это оборудование не предоставляет таких значений.",
+        "alle_vergeben": "Всё найденное уже используется.",
+        "alle_fuehler_vergeben": "Все найденные датчики уже используются."
+      }
+    },
+    "cpu": {
+      "entry_type": "Модуль CPU",
+      "initiate_flow": {
+        "user": "Добавить модуль CPU",
+        "reconfigure": "Выбрать значения"
+      },
+      "step": {
+        "user": {
+          "title": "Модуль CPU",
+          "description": "Объектами становятся только отмеченные значения.",
+          "data": {
+            "werte": "Значения"
+          }
+        },
+        "reconfigure": {
+          "title": "Модуль CPU",
+          "description": "Снятие отметки удаляет объект, установка создаёт его.",
+          "data": {
+            "werte": "Значения"
+          }
+        }
+      },
+      "error": {
+        "nichts_gewaehlt": "Отметьте хотя бы одно значение."
+      },
+      "abort": {
+        "already_configured": "Этот модуль уже добавлен.",
+        "reconfigure_successful": "Выбор сохранён.",
+        "nicht_unterstuetzt": "Это оборудование не предоставляет таких значений.",
+        "alle_vergeben": "Всё найденное уже используется.",
+        "alle_fuehler_vergeben": "Все найденные датчики уже используются."
+      }
+    },
+    "temperatur": {
+      "entry_type": "Модуль Температура",
+      "initiate_flow": {
+        "user": "Добавить модуль Температура",
+        "reconfigure": "Выбрать значения"
+      },
+      "step": {
+        "user": {
+          "title": "Модуль Температура",
+          "description": "Объектами становятся только отмеченные значения. Для датчиков процессора «Сейчас» означает среднее с последнего обновления.",
+          "data": {
+            "fuehler": "Датчик",
+            "werte": "Значения"
+          }
+        },
+        "reconfigure": {
+          "title": "Модуль Температура",
+          "description": "Снятие отметки удаляет объект, установка создаёт его. Для датчиков процессора «Сейчас» означает среднее с последнего обновления.",
+          "data": {
+            "fuehler": "Датчик",
+            "werte": "Значения"
+          }
+        }
+      },
+      "error": {
+        "nichts_gewaehlt": "Отметьте хотя бы одно значение.",
+        "fuehler_weg": "Этот датчик больше недоступен. Выберите другой."
+      },
+      "abort": {
+        "already_configured": "Этот модуль уже добавлен.",
+        "reconfigure_successful": "Выбор сохранён.",
+        "nicht_unterstuetzt": "Это оборудование не предоставляет таких значений.",
+        "alle_vergeben": "Всё найденное уже используется.",
+        "alle_fuehler_vergeben": "Все найденные датчики уже используются."
+      }
+    },
+    "datentraeger": {
+      "entry_type": "Модуль Диск",
+      "initiate_flow": {
+        "user": "Добавить модуль Диск",
+        "reconfigure": "Выбрать значения"
+      },
+      "step": {
+        "user": {
+          "title": "Модуль Диск",
+          "data": {
+            "ziel": "Накопитель"
+          }
+        },
+        "werte": {
+          "title": "Модуль Диск {ziel}",
+          "description": "Объектами становятся только отмеченные значения.",
+          "data": {
+            "werte": "Значения"
+          }
+        },
+        "reconfigure": {
+          "title": "Модуль Диск {ziel}",
+          "description": "Снятие отметки удаляет объект, установка создаёт его.",
+          "data": {
+            "werte": "Значения"
+          }
+        }
+      },
+      "error": {
+        "nichts_gewaehlt": "Отметьте хотя бы одно значение."
+      },
+      "abort": {
+        "already_configured": "Этот модуль уже добавлен.",
+        "reconfigure_successful": "Выбор сохранён.",
+        "nicht_unterstuetzt": "Это оборудование не предоставляет таких значений.",
+        "alle_vergeben": "Всё найденное уже используется.",
+        "alle_fuehler_vergeben": "Все найденные датчики уже используются."
+      }
+    },
+    "netzwerk": {
+      "entry_type": "Модуль Сеть",
+      "initiate_flow": {
+        "user": "Добавить модуль Сеть",
+        "reconfigure": "Выбрать значения"
+      },
+      "step": {
+        "user": {
+          "title": "Модуль Сеть",
+          "data": {
+            "ziel": "Интерфейс"
+          }
+        },
+        "werte": {
+          "title": "Модуль Сеть {ziel}",
+          "description": "Объектами становятся только отмеченные значения.",
+          "data": {
+            "werte": "Значения"
+          }
+        },
+        "reconfigure": {
+          "title": "Модуль Сеть {ziel}",
+          "description": "Снятие отметки удаляет объект, установка создаёт его.",
+          "data": {
+            "werte": "Значения"
+          }
+        }
+      },
+      "error": {
+        "nichts_gewaehlt": "Отметьте хотя бы одно значение."
+      },
+      "abort": {
+        "already_configured": "Этот модуль уже добавлен.",
+        "reconfigure_successful": "Выбор сохранён.",
+        "nicht_unterstuetzt": "Это оборудование не предоставляет таких значений.",
+        "alle_vergeben": "Всё найденное уже используется.",
+        "alle_fuehler_vergeben": "Все найденные датчики уже используются."
+      }
+    },
+    "laufzeit": {
+      "entry_type": "Модуль Время работы",
+      "initiate_flow": {
+        "user": "Добавить модуль Время работы",
+        "reconfigure": "Выбрать значения"
+      },
+      "step": {
+        "user": {
+          "title": "Модуль Время работы",
+          "description": "Объектами становятся только отмеченные значения.",
+          "data": {
+            "werte": "Значения"
+          }
+        },
+        "reconfigure": {
+          "title": "Модуль Время работы",
+          "description": "Снятие отметки удаляет объект, установка создаёт его.",
+          "data": {
+            "werte": "Значения"
+          }
+        }
+      },
+      "error": {
+        "nichts_gewaehlt": "Отметьте хотя бы одно значение."
+      },
+      "abort": {
+        "already_configured": "Этот модуль уже добавлен.",
+        "reconfigure_successful": "Выбор сохранён.",
+        "nicht_unterstuetzt": "Это оборудование не предоставляет таких значений.",
+        "alle_vergeben": "Всё найденное уже используется.",
+        "alle_fuehler_vergeben": "Все найденные датчики уже используются."
+      }
+    }
+  },
+  "selector": {
+    "module": {
+      "options": {
+        "ram": "RAM",
+        "cpu": "CPU",
+        "temperatur": "Температура",
+        "datentraeger": "Диск",
+        "netzwerk": "Сеть",
+        "laufzeit": "Время работы"
+      }
+    },
+    "werte_ram": {
+      "options": {
+        "gesamt": "Всего",
+        "belegt": "Занято",
+        "belegt_prozent": "Занято в процентах",
+        "verfuegbar": "Доступно",
+        "verfuegbar_prozent": "Доступно в процентах",
+        "frei": "Свободно",
+        "frei_prozent": "Свободно в процентах",
+        "swap_gesamt": "Swap всего",
+        "swap_belegt": "Swap занято",
+        "swap_belegt_prozent": "Swap занято в процентах"
+      }
+    },
+    "werte_cpu": {
+      "options": {
+        "auslastung": "Загрузка",
+        "auslastung_kern": "Загрузка на ядро",
+        "load_1": "Load 1 min",
+        "load_5": "Load 5 min",
+        "load_15": "Load 15 min",
+        "load_prozent": "Load относительно ядер",
+        "kerne": "Ядра",
+        "takt": "Частота"
+      }
+    },
+    "werte_temperatur": {
+      "options": {
+        "aktuell": "Сейчас",
+        "max_7_tage": "Макс 7 дней",
+        "min_7_tage": "Мин 7 дней"
+      }
+    },
+    "werte_datentraeger": {
+      "options": {
+        "gesamt": "Всего",
+        "belegt": "Занято",
+        "belegt_prozent": "Занято в процентах",
+        "frei": "Свободно",
+        "frei_prozent": "Свободно в процентах",
+        "lesen": "Скорость чтения",
+        "schreiben": "Скорость записи",
+        "gelesen_gesamt": "Прочитано всего",
+        "geschrieben_gesamt": "Записано всего",
+        "auslastung": "Загрузка"
+      }
+    },
+    "werte_netzwerk": {
+      "options": {
+        "empfangen": "Приём",
+        "senden": "Отправка",
+        "empfangen_gesamt": "Принято всего",
+        "gesendet_gesamt": "Отправлено всего",
+        "link": "Скорость соединения",
+        "empfangen_prozent": "Приём в процентах",
+        "senden_prozent": "Отправка в процентах"
+      }
+    },
+    "werte_laufzeit": {
+      "options": {
+        "rechner_start": "Запуск компьютера",
+        "ha_start": "Запуск HA",
+        "rechner_laufzeit": "Время работы компьютера",
+        "ha_laufzeit": "Время работы HA",
+        "unsauber_beendet": "Некорректное завершение"
+      }
+    },
+    "board": {
+      "options": {
+        "aus": "Без табло",
+        "klar": "Простой",
+        "vital": "Кардиомонитор",
+        "armaturen": "Приборная панель",
+        "tafel": "Табло отправления",
+        "plan": "Чертёж",
+        "zeitung": "Газета",
+        "terminal": "Терминал",
+        "aquarium": "Аквариум",
+        "karte": "Только как карточка для собственных панелей"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "ram_gesamt": {
+        "name": "Всего"
+      },
+      "ram_belegt": {
+        "name": "Занято"
+      },
+      "ram_belegt_prozent": {
+        "name": "Занято в процентах"
+      },
+      "ram_verfuegbar": {
+        "name": "Доступно"
+      },
+      "ram_verfuegbar_prozent": {
+        "name": "Доступно в процентах"
+      },
+      "ram_frei": {
+        "name": "Свободно"
+      },
+      "ram_frei_prozent": {
+        "name": "Свободно в процентах"
+      },
+      "ram_swap_gesamt": {
+        "name": "Swap всего"
+      },
+      "ram_swap_belegt": {
+        "name": "Swap занято"
+      },
+      "ram_swap_belegt_prozent": {
+        "name": "Swap занято в процентах"
+      },
+      "cpu_auslastung": {
+        "name": "Загрузка"
+      },
+      "cpu_auslastung_kern": {
+        "name": "Загрузка ядра {kern}"
+      },
+      "cpu_load_1": {
+        "name": "Load 1 min"
+      },
+      "cpu_load_5": {
+        "name": "Load 5 min"
+      },
+      "cpu_load_15": {
+        "name": "Load 15 min"
+      },
+      "cpu_load_prozent": {
+        "name": "Load относительно ядер"
+      },
+      "cpu_kerne": {
+        "name": "Ядра"
+      },
+      "cpu_takt": {
+        "name": "Частота"
+      },
+      "temperatur_aktuell": {
+        "name": "Сейчас"
+      },
+      "temperatur_max_7_tage": {
+        "name": "Макс 7 дней"
+      },
+      "temperatur_min_7_tage": {
+        "name": "Мин 7 дней"
+      },
+      "datentraeger_gesamt": {
+        "name": "Всего"
+      },
+      "datentraeger_belegt": {
+        "name": "Занято"
+      },
+      "datentraeger_belegt_prozent": {
+        "name": "Занято в процентах"
+      },
+      "datentraeger_frei": {
+        "name": "Свободно"
+      },
+      "datentraeger_frei_prozent": {
+        "name": "Свободно в процентах"
+      },
+      "datentraeger_lesen": {
+        "name": "Скорость чтения"
+      },
+      "datentraeger_schreiben": {
+        "name": "Скорость записи"
+      },
+      "datentraeger_gelesen_gesamt": {
+        "name": "Прочитано всего"
+      },
+      "datentraeger_geschrieben_gesamt": {
+        "name": "Записано всего"
+      },
+      "datentraeger_auslastung": {
+        "name": "Загрузка"
+      },
+      "netzwerk_empfangen": {
+        "name": "Приём"
+      },
+      "netzwerk_senden": {
+        "name": "Отправка"
+      },
+      "netzwerk_empfangen_gesamt": {
+        "name": "Принято всего"
+      },
+      "netzwerk_gesendet_gesamt": {
+        "name": "Отправлено всего"
+      },
+      "netzwerk_link": {
+        "name": "Скорость соединения"
+      },
+      "netzwerk_empfangen_prozent": {
+        "name": "Приём в процентах"
+      },
+      "netzwerk_senden_prozent": {
+        "name": "Отправка в процентах"
+      },
+      "laufzeit_rechner_start": {
+        "name": "Запуск компьютера"
+      },
+      "laufzeit_ha_start": {
+        "name": "Запуск HA"
+      },
+      "laufzeit_rechner_laufzeit": {
+        "name": "Время работы компьютера"
+      },
+      "laufzeit_ha_laufzeit": {
+        "name": "Время работы HA"
+      }
+    },
+    "binary_sensor": {
+      "laufzeit_unsauber_beendet": {
+        "name": "Некорректное завершение"
+      }
+    }
+  }
+}

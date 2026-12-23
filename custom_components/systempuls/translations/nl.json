@@ -1,0 +1,480 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Systempuls",
+        "description": "Temperatuur, schijf en netwerk beginnen met de CPU-sensor, de schijf waarop Home Assistant draait en de interface met de standaardroute. Modules en waarden kun je altijd toevoegen, wijzigen of verwijderen.",
+        "data": {
+          "name": "Naam",
+          "intervall": "Opvragen elke",
+          "module": "Modules",
+          "board": "Bord"
+        },
+        "data_description": {
+          "board": "Toont je gekozen waarden op een pagina in de zijbalk. Het ontwerp kun je daar altijd wisselen."
+        }
+      }
+    },
+    "abort": {
+      "already_configured": "Deze computer is al ingesteld.",
+      "nicht_unterstuetzt": "Geen leesbare waarden op dit systeem (alleen Linux)."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Instellingen",
+        "data": {
+          "intervall": "Opvragen elke",
+          "board": "Bord"
+        },
+        "data_description": {
+          "board": "Toont je gekozen waarden op een pagina in de zijbalk. Het ontwerp kun je daar altijd wisselen."
+        }
+      }
+    }
+  },
+  "config_subentries": {
+    "ram": {
+      "entry_type": "Module RAM",
+      "initiate_flow": {
+        "user": "Module RAM toevoegen",
+        "reconfigure": "Waarden kiezen"
+      },
+      "step": {
+        "user": {
+          "title": "Module RAM",
+          "description": "Alleen aangevinkte waarden worden entiteiten.",
+          "data": {
+            "werte": "Waarden"
+          }
+        },
+        "reconfigure": {
+          "title": "Module RAM",
+          "description": "Uitvinken verwijdert de entiteit, aanvinken maakt ze aan.",
+          "data": {
+            "werte": "Waarden"
+          }
+        }
+      },
+      "error": {
+        "nichts_gewaehlt": "Vink minstens één waarde aan."
+      },
+      "abort": {
+        "already_configured": "Deze module is al toegevoegd.",
+        "reconfigure_successful": "Keuze opgeslagen.",
+        "nicht_unterstuetzt": "Deze hardware levert zulke waarden niet.",
+        "alle_vergeben": "Alles wat gevonden is, wordt al gebruikt.",
+        "alle_fuehler_vergeben": "Alle gevonden sensoren worden al gebruikt."
+      }
+    },
+    "cpu": {
+      "entry_type": "Module CPU",
+      "initiate_flow": {
+        "user": "Module CPU toevoegen",
+        "reconfigure": "Waarden kiezen"
+      },
+      "step": {
+        "user": {
+          "title": "Module CPU",
+          "description": "Alleen aangevinkte waarden worden entiteiten.",
+          "data": {
+            "werte": "Waarden"
+          }
+        },
+        "reconfigure": {
+          "title": "Module CPU",
+          "description": "Uitvinken verwijdert de entiteit, aanvinken maakt ze aan.",
+          "data": {
+            "werte": "Waarden"
+          }
+        }
+      },
+      "error": {
+        "nichts_gewaehlt": "Vink minstens één waarde aan."
+      },
+      "abort": {
+        "already_configured": "Deze module is al toegevoegd.",
+        "reconfigure_successful": "Keuze opgeslagen.",
+        "nicht_unterstuetzt": "Deze hardware levert zulke waarden niet.",
+        "alle_vergeben": "Alles wat gevonden is, wordt al gebruikt.",
+        "alle_fuehler_vergeben": "Alle gevonden sensoren worden al gebruikt."
+      }
+    },
+    "temperatur": {
+      "entry_type": "Module Temperatuur",
+      "initiate_flow": {
+        "user": "Module Temperatuur toevoegen",
+        "reconfigure": "Waarden kiezen"
+      },
+      "step": {
+        "user": {
+          "title": "Module Temperatuur",
+          "description": "Alleen aangevinkte waarden worden entiteiten. Bij CPU-sensoren is ‘Actueel’ het gemiddelde sinds de vorige update.",
+          "data": {
+            "fuehler": "Sensor",
+            "werte": "Waarden"
+          }
+        },
+        "reconfigure": {
+          "title": "Module Temperatuur",
+          "description": "Uitvinken verwijdert de entiteit, aanvinken maakt ze aan. Bij CPU-sensoren is ‘Actueel’ het gemiddelde sinds de vorige update.",
+          "data": {
+            "fuehler": "Sensor",
+            "werte": "Waarden"
+          }
+        }
+      },
+      "error": {
+        "nichts_gewaehlt": "Vink minstens één waarde aan.",
+        "fuehler_weg": "Deze sensor is niet meer beschikbaar. Kies een andere."
+      },
+      "abort": {
+        "already_configured": "Deze module is al toegevoegd.",
+        "reconfigure_successful": "Keuze opgeslagen.",
+        "nicht_unterstuetzt": "Deze hardware levert zulke waarden niet.",
+        "alle_vergeben": "Alles wat gevonden is, wordt al gebruikt.",
+        "alle_fuehler_vergeben": "Alle gevonden sensoren worden al gebruikt."
+      }
+    },
+    "datentraeger": {
+      "entry_type": "Module Schijf",
+      "initiate_flow": {
+        "user": "Module Schijf toevoegen",
+        "reconfigure": "Waarden kiezen"
+      },
+      "step": {
+        "user": {
+          "title": "Module Schijf",
+          "data": {
+            "ziel": "Schijfstation"
+          }
+        },
+        "werte": {
+          "title": "Module Schijf {ziel}",
+          "description": "Alleen aangevinkte waarden worden entiteiten.",
+          "data": {
+            "werte": "Waarden"
+          }
+        },
+        "reconfigure": {
+          "title": "Module Schijf {ziel}",
+          "description": "Uitvinken verwijdert de entiteit, aanvinken maakt ze aan.",
+          "data": {
+            "werte": "Waarden"
+          }
+        }
+      },
+      "error": {
+        "nichts_gewaehlt": "Vink minstens één waarde aan."
+      },
+      "abort": {
+        "already_configured": "Deze module is al toegevoegd.",
+        "reconfigure_successful": "Keuze opgeslagen.",
+        "nicht_unterstuetzt": "Deze hardware levert zulke waarden niet.",
+        "alle_vergeben": "Alles wat gevonden is, wordt al gebruikt.",
+        "alle_fuehler_vergeben": "Alle gevonden sensoren worden al gebruikt."
+      }
+    },
+    "netzwerk": {
+      "entry_type": "Module Netwerk",
+      "initiate_flow": {
+        "user": "Module Netwerk toevoegen",
+        "reconfigure": "Waarden kiezen"
+      },
+      "step": {
+        "user": {
+          "title": "Module Netwerk",
+          "data": {
+            "ziel": "Interface"
+          }
+        },
+        "werte": {
+          "title": "Module Netwerk {ziel}",
+          "description": "Alleen aangevinkte waarden worden entiteiten.",
+          "data": {
+            "werte": "Waarden"
+          }
+        },
+        "reconfigure": {
+          "title": "Module Netwerk {ziel}",
+          "description": "Uitvinken verwijdert de entiteit, aanvinken maakt ze aan.",
+          "data": {
+            "werte": "Waarden"
+          }
+        }
+      },
+      "error": {
+        "nichts_gewaehlt": "Vink minstens één waarde aan."
+      },
+      "abort": {
+        "already_configured": "Deze module is al toegevoegd.",
+        "reconfigure_successful": "Keuze opgeslagen.",
+        "nicht_unterstuetzt": "Deze hardware levert zulke waarden niet.",
+        "alle_vergeben": "Alles wat gevonden is, wordt al gebruikt.",
+        "alle_fuehler_vergeben": "Alle gevonden sensoren worden al gebruikt."
+      }
+    },
+    "laufzeit": {
+      "entry_type": "Module Bedrijfstijd",
+      "initiate_flow": {
+        "user": "Module Bedrijfstijd toevoegen",
+        "reconfigure": "Waarden kiezen"
+      },
+      "step": {
+        "user": {
+          "title": "Module Bedrijfstijd",
+          "description": "Alleen aangevinkte waarden worden entiteiten.",
+          "data": {
+            "werte": "Waarden"
+          }
+        },
+        "reconfigure": {
+          "title": "Module Bedrijfstijd",
+          "description": "Uitvinken verwijdert de entiteit, aanvinken maakt ze aan.",
+          "data": {
+            "werte": "Waarden"
+          }
+        }
+      },
+      "error": {
+        "nichts_gewaehlt": "Vink minstens één waarde aan."
+      },
+      "abort": {
+        "already_configured": "Deze module is al toegevoegd.",
+        "reconfigure_successful": "Keuze opgeslagen.",
+        "nicht_unterstuetzt": "Deze hardware levert zulke waarden niet.",
+        "alle_vergeben": "Alles wat gevonden is, wordt al gebruikt.",
+        "alle_fuehler_vergeben": "Alle gevonden sensoren worden al gebruikt."
+      }
+    }
+  },
+  "selector": {
+    "module": {
+      "options": {
+        "ram": "RAM",
+        "cpu": "CPU",
+        "temperatur": "Temperatuur",
+        "datentraeger": "Schijf",
+        "netzwerk": "Netwerk",
+        "laufzeit": "Bedrijfstijd"
+      }
+    },
+    "werte_ram": {
+      "options": {
+        "gesamt": "Totaal",
+        "belegt": "Gebruikt",
+        "belegt_prozent": "Gebruikt procent",
+        "verfuegbar": "Beschikbaar",
+        "verfuegbar_prozent": "Beschikbaar procent",
+        "frei": "Vrij",
+        "frei_prozent": "Vrij procent",
+        "swap_gesamt": "Swap totaal",
+        "swap_belegt": "Swap gebruikt",
+        "swap_belegt_prozent": "Swap gebruikt procent"
+      }
+    },
+    "werte_cpu": {
+      "options": {
+        "auslastung": "Belasting",
+        "auslastung_kern": "Belasting per kern",
+        "load_1": "Load 1 min",
+        "load_5": "Load 5 min",
+        "load_15": "Load 15 min",
+        "load_prozent": "Load ten opzichte van kernen",
+        "kerne": "Kernen",
+        "takt": "Kloksnelheid"
+      }
+    },
+    "werte_temperatur": {
+      "options": {
+        "aktuell": "Actueel",
+        "max_7_tage": "Max 7 dagen",
+        "min_7_tage": "Min 7 dagen"
+      }
+    },
+    "werte_datentraeger": {
+      "options": {
+        "gesamt": "Totaal",
+        "belegt": "Gebruikt",
+        "belegt_prozent": "Gebruikt procent",
+        "frei": "Vrij",
+        "frei_prozent": "Vrij procent",
+        "lesen": "Leessnelheid",
+        "schreiben": "Schrijfsnelheid",
+        "gelesen_gesamt": "Totaal gelezen",
+        "geschrieben_gesamt": "Totaal geschreven",
+        "auslastung": "Belasting"
+      }
+    },
+    "werte_netzwerk": {
+      "options": {
+        "empfangen": "Ontvangen",
+        "senden": "Verzenden",
+        "empfangen_gesamt": "Totaal ontvangen",
+        "gesendet_gesamt": "Totaal verzonden",
+        "link": "Linksnelheid",
+        "empfangen_prozent": "Ontvangen procent",
+        "senden_prozent": "Verzenden procent"
+      }
+    },
+    "werte_laufzeit": {
+      "options": {
+        "rechner_start": "Computer gestart",
+        "ha_start": "HA gestart",
+        "rechner_laufzeit": "Bedrijfstijd computer",
+        "ha_laufzeit": "Bedrijfstijd HA",
+        "unsauber_beendet": "Niet netjes afgesloten"
+      }
+    },
+    "board": {
+      "options": {
+        "aus": "Geen bord",
+        "klar": "Eenvoudig",
+        "vital": "Patiëntmonitor",
+        "armaturen": "Instrumentenpaneel",
+        "tafel": "Vertrekbord",
+        "plan": "Blauwdruk",
+        "zeitung": "Krant",
+        "terminal": "Terminal",
+        "aquarium": "Aquarium",
+        "karte": "Alleen als kaart voor je eigen dashboards"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "ram_gesamt": {
+        "name": "Totaal"
+      },
+      "ram_belegt": {
+        "name": "Gebruikt"
+      },
+      "ram_belegt_prozent": {
+        "name": "Gebruikt procent"
+      },
+      "ram_verfuegbar": {
+        "name": "Beschikbaar"
+      },
+      "ram_verfuegbar_prozent": {
+        "name": "Beschikbaar procent"
+      },
+      "ram_frei": {
+        "name": "Vrij"
+      },
+      "ram_frei_prozent": {
+        "name": "Vrij procent"
+      },
+      "ram_swap_gesamt": {
+        "name": "Swap totaal"
+      },
+      "ram_swap_belegt": {
+        "name": "Swap gebruikt"
+      },
+      "ram_swap_belegt_prozent": {
+        "name": "Swap gebruikt procent"
+      },
+      "cpu_auslastung": {
+        "name": "Belasting"
+      },
+      "cpu_auslastung_kern": {
+        "name": "Belasting kern {kern}"
+      },
+      "cpu_load_1": {
+        "name": "Load 1 min"
+      },
+      "cpu_load_5": {
+        "name": "Load 5 min"
+      },
+      "cpu_load_15": {
+        "name": "Load 15 min"
+      },
+      "cpu_load_prozent": {
+        "name": "Load ten opzichte van kernen"
+      },
+      "cpu_kerne": {
+        "name": "Kernen"
+      },
+      "cpu_takt": {
+        "name": "Kloksnelheid"
+      },
+      "temperatur_aktuell": {
+        "name": "Actueel"
+      },
+      "temperatur_max_7_tage": {
+        "name": "Max 7 dagen"
+      },
+      "temperatur_min_7_tage": {
+        "name": "Min 7 dagen"
+      },
+      "datentraeger_gesamt": {
+        "name": "Totaal"
+      },
+      "datentraeger_belegt": {
+        "name": "Gebruikt"
+      },
+      "datentraeger_belegt_prozent": {
+        "name": "Gebruikt procent"
+      },
+      "datentraeger_frei": {
+        "name": "Vrij"
+      },
+      "datentraeger_frei_prozent": {
+        "name": "Vrij procent"
+      },
+      "datentraeger_lesen": {
+        "name": "Leessnelheid"
+      },
+      "datentraeger_schreiben": {
+        "name": "Schrijfsnelheid"
+      },
+      "datentraeger_gelesen_gesamt": {
+        "name": "Totaal gelezen"
+      },
+      "datentraeger_geschrieben_gesamt": {
+        "name": "Totaal geschreven"
+      },
+      "datentraeger_auslastung": {
+        "name": "Belasting"
+      },
+      "netzwerk_empfangen": {
+        "name": "Ontvangen"
+      },
+      "netzwerk_senden": {
+        "name": "Verzenden"
+      },
+      "netzwerk_empfangen_gesamt": {
+        "name": "Totaal ontvangen"
+      },
+      "netzwerk_gesendet_gesamt": {
+        "name": "Totaal verzonden"
+      },
+      "netzwerk_link": {
+        "name": "Linksnelheid"
+      },
+      "netzwerk_empfangen_prozent": {
+        "name": "Ontvangen procent"
+      },
+      "netzwerk_senden_prozent": {
+        "name": "Verzenden procent"
+      },
+      "laufzeit_rechner_start": {
+        "name": "Computer gestart"
+      },
+      "laufzeit_ha_start": {
+        "name": "HA gestart"
+      },
+      "laufzeit_rechner_laufzeit": {
+        "name": "Bedrijfstijd computer"
+      },
+      "laufzeit_ha_laufzeit": {
+        "name": "Bedrijfstijd HA"
+      }
+    },
+    "binary_sensor": {
+      "laufzeit_unsauber_beendet": {
+        "name": "Niet netjes afgesloten"
+      }
+    }
+  }
+}

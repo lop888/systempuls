@@ -1,0 +1,480 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Systempuls",
+        "description": "Temperatuur, ketas ja võrk alustavad protsessori anduri, Home Assistanti ketta ja vaikemarsruudi võrguliidesega. Mooduleid ja väärtusi saab igal ajal lisada, muuta või eemaldada.",
+        "data": {
+          "name": "Nimi",
+          "intervall": "Päringu intervall",
+          "module": "Moodulid",
+          "board": "Tabloo"
+        },
+        "data_description": {
+          "board": "Näitab valitud väärtusi külgriba lehel. Kujundust saab seal igal ajal vahetada."
+        }
+      }
+    },
+    "abort": {
+      "already_configured": "See arvuti on juba seadistatud.",
+      "nicht_unterstuetzt": "Selles süsteemis pole loetavaid väärtusi (ainult Linux)."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Seaded",
+        "data": {
+          "intervall": "Päringu intervall",
+          "board": "Tabloo"
+        },
+        "data_description": {
+          "board": "Näitab valitud väärtusi külgriba lehel. Kujundust saab seal igal ajal vahetada."
+        }
+      }
+    }
+  },
+  "config_subentries": {
+    "ram": {
+      "entry_type": "Moodul RAM",
+      "initiate_flow": {
+        "user": "Lisa moodul RAM",
+        "reconfigure": "Vali väärtused"
+      },
+      "step": {
+        "user": {
+          "title": "Moodul RAM",
+          "description": "Ainult märgitud väärtustest saavad olemid.",
+          "data": {
+            "werte": "Väärtused"
+          }
+        },
+        "reconfigure": {
+          "title": "Moodul RAM",
+          "description": "Märke eemaldamine kustutab olemi, märkimine loob selle.",
+          "data": {
+            "werte": "Väärtused"
+          }
+        }
+      },
+      "error": {
+        "nichts_gewaehlt": "Märgi vähemalt üks väärtus."
+      },
+      "abort": {
+        "already_configured": "See moodul on juba lisatud.",
+        "reconfigure_successful": "Valik salvestatud.",
+        "nicht_unterstuetzt": "See riistvara selliseid väärtusi ei paku.",
+        "alle_vergeben": "Kõik leitu on juba kasutusel.",
+        "alle_fuehler_vergeben": "Kõik leitud andurid on juba kasutusel."
+      }
+    },
+    "cpu": {
+      "entry_type": "Moodul CPU",
+      "initiate_flow": {
+        "user": "Lisa moodul CPU",
+        "reconfigure": "Vali väärtused"
+      },
+      "step": {
+        "user": {
+          "title": "Moodul CPU",
+          "description": "Ainult märgitud väärtustest saavad olemid.",
+          "data": {
+            "werte": "Väärtused"
+          }
+        },
+        "reconfigure": {
+          "title": "Moodul CPU",
+          "description": "Märke eemaldamine kustutab olemi, märkimine loob selle.",
+          "data": {
+            "werte": "Väärtused"
+          }
+        }
+      },
+      "error": {
+        "nichts_gewaehlt": "Märgi vähemalt üks väärtus."
+      },
+      "abort": {
+        "already_configured": "See moodul on juba lisatud.",
+        "reconfigure_successful": "Valik salvestatud.",
+        "nicht_unterstuetzt": "See riistvara selliseid väärtusi ei paku.",
+        "alle_vergeben": "Kõik leitu on juba kasutusel.",
+        "alle_fuehler_vergeben": "Kõik leitud andurid on juba kasutusel."
+      }
+    },
+    "temperatur": {
+      "entry_type": "Moodul Temperatuur",
+      "initiate_flow": {
+        "user": "Lisa moodul Temperatuur",
+        "reconfigure": "Vali väärtused"
+      },
+      "step": {
+        "user": {
+          "title": "Moodul Temperatuur",
+          "description": "Ainult märgitud väärtustest saavad olemid. Protsessori andurite puhul on „Praegune“ keskmine alates viimasest uuendusest.",
+          "data": {
+            "fuehler": "Andur",
+            "werte": "Väärtused"
+          }
+        },
+        "reconfigure": {
+          "title": "Moodul Temperatuur",
+          "description": "Märke eemaldamine kustutab olemi, märkimine loob selle. Protsessori andurite puhul on „Praegune“ keskmine alates viimasest uuendusest.",
+          "data": {
+            "fuehler": "Andur",
+            "werte": "Väärtused"
+          }
+        }
+      },
+      "error": {
+        "nichts_gewaehlt": "Märgi vähemalt üks väärtus.",
+        "fuehler_weg": "See andur pole enam saadaval. Vali mõni teine."
+      },
+      "abort": {
+        "already_configured": "See moodul on juba lisatud.",
+        "reconfigure_successful": "Valik salvestatud.",
+        "nicht_unterstuetzt": "See riistvara selliseid väärtusi ei paku.",
+        "alle_vergeben": "Kõik leitu on juba kasutusel.",
+        "alle_fuehler_vergeben": "Kõik leitud andurid on juba kasutusel."
+      }
+    },
+    "datentraeger": {
+      "entry_type": "Moodul Ketas",
+      "initiate_flow": {
+        "user": "Lisa moodul Ketas",
+        "reconfigure": "Vali väärtused"
+      },
+      "step": {
+        "user": {
+          "title": "Moodul Ketas",
+          "data": {
+            "ziel": "Kettaseade"
+          }
+        },
+        "werte": {
+          "title": "Moodul Ketas {ziel}",
+          "description": "Ainult märgitud väärtustest saavad olemid.",
+          "data": {
+            "werte": "Väärtused"
+          }
+        },
+        "reconfigure": {
+          "title": "Moodul Ketas {ziel}",
+          "description": "Märke eemaldamine kustutab olemi, märkimine loob selle.",
+          "data": {
+            "werte": "Väärtused"
+          }
+        }
+      },
+      "error": {
+        "nichts_gewaehlt": "Märgi vähemalt üks väärtus."
+      },
+      "abort": {
+        "already_configured": "See moodul on juba lisatud.",
+        "reconfigure_successful": "Valik salvestatud.",
+        "nicht_unterstuetzt": "See riistvara selliseid väärtusi ei paku.",
+        "alle_vergeben": "Kõik leitu on juba kasutusel.",
+        "alle_fuehler_vergeben": "Kõik leitud andurid on juba kasutusel."
+      }
+    },
+    "netzwerk": {
+      "entry_type": "Moodul Võrk",
+      "initiate_flow": {
+        "user": "Lisa moodul Võrk",
+        "reconfigure": "Vali väärtused"
+      },
+      "step": {
+        "user": {
+          "title": "Moodul Võrk",
+          "data": {
+            "ziel": "Võrguliides"
+          }
+        },
+        "werte": {
+          "title": "Moodul Võrk {ziel}",
+          "description": "Ainult märgitud väärtustest saavad olemid.",
+          "data": {
+            "werte": "Väärtused"
+          }
+        },
+        "reconfigure": {
+          "title": "Moodul Võrk {ziel}",
+          "description": "Märke eemaldamine kustutab olemi, märkimine loob selle.",
+          "data": {
+            "werte": "Väärtused"
+          }
+        }
+      },
+      "error": {
+        "nichts_gewaehlt": "Märgi vähemalt üks väärtus."
+      },
+      "abort": {
+        "already_configured": "See moodul on juba lisatud.",
+        "reconfigure_successful": "Valik salvestatud.",
+        "nicht_unterstuetzt": "See riistvara selliseid väärtusi ei paku.",
+        "alle_vergeben": "Kõik leitu on juba kasutusel.",
+        "alle_fuehler_vergeben": "Kõik leitud andurid on juba kasutusel."
+      }
+    },
+    "laufzeit": {
+      "entry_type": "Moodul Tööaeg",
+      "initiate_flow": {
+        "user": "Lisa moodul Tööaeg",
+        "reconfigure": "Vali väärtused"
+      },
+      "step": {
+        "user": {
+          "title": "Moodul Tööaeg",
+          "description": "Ainult märgitud väärtustest saavad olemid.",
+          "data": {
+            "werte": "Väärtused"
+          }
+        },
+        "reconfigure": {
+          "title": "Moodul Tööaeg",
+          "description": "Märke eemaldamine kustutab olemi, märkimine loob selle.",
+          "data": {
+            "werte": "Väärtused"
+          }
+        }
+      },
+      "error": {
+        "nichts_gewaehlt": "Märgi vähemalt üks väärtus."
+      },
+      "abort": {
+        "already_configured": "See moodul on juba lisatud.",
+        "reconfigure_successful": "Valik salvestatud.",
+        "nicht_unterstuetzt": "See riistvara selliseid väärtusi ei paku.",
+        "alle_vergeben": "Kõik leitu on juba kasutusel.",
+        "alle_fuehler_vergeben": "Kõik leitud andurid on juba kasutusel."
+      }
+    }
+  },
+  "selector": {
+    "module": {
+      "options": {
+        "ram": "RAM",
+        "cpu": "CPU",
+        "temperatur": "Temperatuur",
+        "datentraeger": "Ketas",
+        "netzwerk": "Võrk",
+        "laufzeit": "Tööaeg"
+      }
+    },
+    "werte_ram": {
+      "options": {
+        "gesamt": "Kokku",
+        "belegt": "Kasutusel",
+        "belegt_prozent": "Kasutusel protsentides",
+        "verfuegbar": "Saadaval",
+        "verfuegbar_prozent": "Saadaval protsentides",
+        "frei": "Vaba",
+        "frei_prozent": "Vaba protsentides",
+        "swap_gesamt": "Swap kokku",
+        "swap_belegt": "Swap kasutusel",
+        "swap_belegt_prozent": "Swap kasutusel protsentides"
+      }
+    },
+    "werte_cpu": {
+      "options": {
+        "auslastung": "Hõivatus",
+        "auslastung_kern": "Hõivatus tuuma kohta",
+        "load_1": "Load 1 min",
+        "load_5": "Load 5 min",
+        "load_15": "Load 15 min",
+        "load_prozent": "Load tuumade suhtes",
+        "kerne": "Tuumad",
+        "takt": "Taktsagedus"
+      }
+    },
+    "werte_temperatur": {
+      "options": {
+        "aktuell": "Praegune",
+        "max_7_tage": "Maks 7 päeva",
+        "min_7_tage": "Min 7 päeva"
+      }
+    },
+    "werte_datentraeger": {
+      "options": {
+        "gesamt": "Kokku",
+        "belegt": "Kasutusel",
+        "belegt_prozent": "Kasutusel protsentides",
+        "frei": "Vaba",
+        "frei_prozent": "Vaba protsentides",
+        "lesen": "Lugemiskiirus",
+        "schreiben": "Kirjutamiskiirus",
+        "gelesen_gesamt": "Loetud kokku",
+        "geschrieben_gesamt": "Kirjutatud kokku",
+        "auslastung": "Hõivatus"
+      }
+    },
+    "werte_netzwerk": {
+      "options": {
+        "empfangen": "Vastuvõtt",
+        "senden": "Saatmine",
+        "empfangen_gesamt": "Vastu võetud kokku",
+        "gesendet_gesamt": "Saadetud kokku",
+        "link": "Ühenduse kiirus",
+        "empfangen_prozent": "Vastuvõtt protsentides",
+        "senden_prozent": "Saatmine protsentides"
+      }
+    },
+    "werte_laufzeit": {
+      "options": {
+        "rechner_start": "Arvuti käivitatud",
+        "ha_start": "HA käivitatud",
+        "rechner_laufzeit": "Arvuti tööaeg",
+        "ha_laufzeit": "HA tööaeg",
+        "unsauber_beendet": "Ebakorrektne sulgemine"
+      }
+    },
+    "board": {
+      "options": {
+        "aus": "Tablood pole",
+        "klar": "Lihtne",
+        "vital": "Patsiendimonitor",
+        "armaturen": "Armatuurlaud",
+        "tafel": "Väljumiste tabloo",
+        "plan": "Tehniline joonis",
+        "zeitung": "Ajaleht",
+        "terminal": "Terminal",
+        "aquarium": "Akvaarium",
+        "karte": "Ainult kaardina sinu enda vaadete jaoks"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "ram_gesamt": {
+        "name": "Kokku"
+      },
+      "ram_belegt": {
+        "name": "Kasutusel"
+      },
+      "ram_belegt_prozent": {
+        "name": "Kasutusel protsentides"
+      },
+      "ram_verfuegbar": {
+        "name": "Saadaval"
+      },
+      "ram_verfuegbar_prozent": {
+        "name": "Saadaval protsentides"
+      },
+      "ram_frei": {
+        "name": "Vaba"
+      },
+      "ram_frei_prozent": {
+        "name": "Vaba protsentides"
+      },
+      "ram_swap_gesamt": {
+        "name": "Swap kokku"
+      },
+      "ram_swap_belegt": {
+        "name": "Swap kasutusel"
+      },
+      "ram_swap_belegt_prozent": {
+        "name": "Swap kasutusel protsentides"
+      },
+      "cpu_auslastung": {
+        "name": "Hõivatus"
+      },
+      "cpu_auslastung_kern": {
+        "name": "Hõivatus tuum {kern}"
+      },
+      "cpu_load_1": {
+        "name": "Load 1 min"
+      },
+      "cpu_load_5": {
+        "name": "Load 5 min"
+      },
+      "cpu_load_15": {
+        "name": "Load 15 min"
+      },
+      "cpu_load_prozent": {
+        "name": "Load tuumade suhtes"
+      },
+      "cpu_kerne": {
+        "name": "Tuumad"
+      },
+      "cpu_takt": {
+        "name": "Taktsagedus"
+      },
+      "temperatur_aktuell": {
+        "name": "Praegune"
+      },
+      "temperatur_max_7_tage": {
+        "name": "Maks 7 päeva"
+      },
+      "temperatur_min_7_tage": {
+        "name": "Min 7 päeva"
+      },
+      "datentraeger_gesamt": {
+        "name": "Kokku"
+      },
+      "datentraeger_belegt": {
+        "name": "Kasutusel"
+      },
+      "datentraeger_belegt_prozent": {
+        "name": "Kasutusel protsentides"
+      },
+      "datentraeger_frei": {
+        "name": "Vaba"
+      },
+      "datentraeger_frei_prozent": {
+        "name": "Vaba protsentides"
+      },
+      "datentraeger_lesen": {
+        "name": "Lugemiskiirus"
+      },
+      "datentraeger_schreiben": {
+        "name": "Kirjutamiskiirus"
+      },
+      "datentraeger_gelesen_gesamt": {
+        "name": "Loetud kokku"
+      },
+      "datentraeger_geschrieben_gesamt": {
+        "name": "Kirjutatud kokku"
+      },
+      "datentraeger_auslastung": {
+        "name": "Hõivatus"
+      },
+      "netzwerk_empfangen": {
+        "name": "Vastuvõtt"
+      },
+      "netzwerk_senden": {
+        "name": "Saatmine"
+      },
+      "netzwerk_empfangen_gesamt": {
+        "name": "Vastu võetud kokku"
+      },
+      "netzwerk_gesendet_gesamt": {
+        "name": "Saadetud kokku"
+      },
+      "netzwerk_link": {
+        "name": "Ühenduse kiirus"
+      },
+      "netzwerk_empfangen_prozent": {
+        "name": "Vastuvõtt protsentides"
+      },
+      "netzwerk_senden_prozent": {
+        "name": "Saatmine protsentides"
+      },
+      "laufzeit_rechner_start": {
+        "name": "Arvuti käivitatud"
+      },
+      "laufzeit_ha_start": {
+        "name": "HA käivitatud"
+      },
+      "laufzeit_rechner_laufzeit": {
+        "name": "Arvuti tööaeg"
+      },
+      "laufzeit_ha_laufzeit": {
+        "name": "HA tööaeg"
+      }
+    },
+    "binary_sensor": {
+      "laufzeit_unsauber_beendet": {
+        "name": "Ebakorrektne sulgemine"
+      }
+    }
+  }
+}

@@ -1,0 +1,480 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Systempuls",
+        "description": "A hőmérséklet, a lemez és a hálózat a processzor érzékelőjével, a Home Assistant meghajtójával és az alapértelmezett útvonal csatolójával indul. Modulok és értékek bármikor hozzáadhatók, módosíthatók vagy eltávolíthatók.",
+        "data": {
+          "name": "Név",
+          "intervall": "Lekérdezési időköz",
+          "module": "Modulok",
+          "board": "Tábla"
+        },
+        "data_description": {
+          "board": "A kiválasztott értékeket mutatja az oldalsáv egyik oldalán. A megjelenés ott bármikor átváltható."
+        }
+      }
+    },
+    "abort": {
+      "already_configured": "Ez a számítógép már be van állítva.",
+      "nicht_unterstuetzt": "Nincsenek olvasható értékek ezen a rendszeren (csak Linux)."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Beállítások",
+        "data": {
+          "intervall": "Lekérdezési időköz",
+          "board": "Tábla"
+        },
+        "data_description": {
+          "board": "A kiválasztott értékeket mutatja az oldalsáv egyik oldalán. A megjelenés ott bármikor átváltható."
+        }
+      }
+    }
+  },
+  "config_subentries": {
+    "ram": {
+      "entry_type": "RAM modul",
+      "initiate_flow": {
+        "user": "RAM modul hozzáadása",
+        "reconfigure": "Értékek kiválasztása"
+      },
+      "step": {
+        "user": {
+          "title": "RAM modul",
+          "description": "Csak a bejelölt értékekből lesz entitás.",
+          "data": {
+            "werte": "Értékek"
+          }
+        },
+        "reconfigure": {
+          "title": "RAM modul",
+          "description": "A jelölés törlése eltávolítja az entitást, a bejelölés létrehozza.",
+          "data": {
+            "werte": "Értékek"
+          }
+        }
+      },
+      "error": {
+        "nichts_gewaehlt": "Jelölj be legalább egy értéket."
+      },
+      "abort": {
+        "already_configured": "Ez a modul már hozzá van adva.",
+        "reconfigure_successful": "Kiválasztás mentve.",
+        "nicht_unterstuetzt": "Ez a hardver nem ad ilyen értékeket.",
+        "alle_vergeben": "Minden megtalált elem már használatban van.",
+        "alle_fuehler_vergeben": "Minden megtalált érzékelő már használatban van."
+      }
+    },
+    "cpu": {
+      "entry_type": "CPU modul",
+      "initiate_flow": {
+        "user": "CPU modul hozzáadása",
+        "reconfigure": "Értékek kiválasztása"
+      },
+      "step": {
+        "user": {
+          "title": "CPU modul",
+          "description": "Csak a bejelölt értékekből lesz entitás.",
+          "data": {
+            "werte": "Értékek"
+          }
+        },
+        "reconfigure": {
+          "title": "CPU modul",
+          "description": "A jelölés törlése eltávolítja az entitást, a bejelölés létrehozza.",
+          "data": {
+            "werte": "Értékek"
+          }
+        }
+      },
+      "error": {
+        "nichts_gewaehlt": "Jelölj be legalább egy értéket."
+      },
+      "abort": {
+        "already_configured": "Ez a modul már hozzá van adva.",
+        "reconfigure_successful": "Kiválasztás mentve.",
+        "nicht_unterstuetzt": "Ez a hardver nem ad ilyen értékeket.",
+        "alle_vergeben": "Minden megtalált elem már használatban van.",
+        "alle_fuehler_vergeben": "Minden megtalált érzékelő már használatban van."
+      }
+    },
+    "temperatur": {
+      "entry_type": "Hőmérséklet modul",
+      "initiate_flow": {
+        "user": "Hőmérséklet modul hozzáadása",
+        "reconfigure": "Értékek kiválasztása"
+      },
+      "step": {
+        "user": {
+          "title": "Hőmérséklet modul",
+          "description": "Csak a bejelölt értékekből lesz entitás. A processzor érzékelőinél az „Aktuális” a legutóbbi frissítés óta mért átlag.",
+          "data": {
+            "fuehler": "Érzékelő",
+            "werte": "Értékek"
+          }
+        },
+        "reconfigure": {
+          "title": "Hőmérséklet modul",
+          "description": "A jelölés törlése eltávolítja az entitást, a bejelölés létrehozza. A processzor érzékelőinél az „Aktuális” a legutóbbi frissítés óta mért átlag.",
+          "data": {
+            "fuehler": "Érzékelő",
+            "werte": "Értékek"
+          }
+        }
+      },
+      "error": {
+        "nichts_gewaehlt": "Jelölj be legalább egy értéket.",
+        "fuehler_weg": "Ez az érzékelő már nem elérhető. Válassz másikat."
+      },
+      "abort": {
+        "already_configured": "Ez a modul már hozzá van adva.",
+        "reconfigure_successful": "Kiválasztás mentve.",
+        "nicht_unterstuetzt": "Ez a hardver nem ad ilyen értékeket.",
+        "alle_vergeben": "Minden megtalált elem már használatban van.",
+        "alle_fuehler_vergeben": "Minden megtalált érzékelő már használatban van."
+      }
+    },
+    "datentraeger": {
+      "entry_type": "Lemez modul",
+      "initiate_flow": {
+        "user": "Lemez modul hozzáadása",
+        "reconfigure": "Értékek kiválasztása"
+      },
+      "step": {
+        "user": {
+          "title": "Lemez modul",
+          "data": {
+            "ziel": "Meghajtó"
+          }
+        },
+        "werte": {
+          "title": "Lemez modul {ziel}",
+          "description": "Csak a bejelölt értékekből lesz entitás.",
+          "data": {
+            "werte": "Értékek"
+          }
+        },
+        "reconfigure": {
+          "title": "Lemez modul {ziel}",
+          "description": "A jelölés törlése eltávolítja az entitást, a bejelölés létrehozza.",
+          "data": {
+            "werte": "Értékek"
+          }
+        }
+      },
+      "error": {
+        "nichts_gewaehlt": "Jelölj be legalább egy értéket."
+      },
+      "abort": {
+        "already_configured": "Ez a modul már hozzá van adva.",
+        "reconfigure_successful": "Kiválasztás mentve.",
+        "nicht_unterstuetzt": "Ez a hardver nem ad ilyen értékeket.",
+        "alle_vergeben": "Minden megtalált elem már használatban van.",
+        "alle_fuehler_vergeben": "Minden megtalált érzékelő már használatban van."
+      }
+    },
+    "netzwerk": {
+      "entry_type": "Hálózat modul",
+      "initiate_flow": {
+        "user": "Hálózat modul hozzáadása",
+        "reconfigure": "Értékek kiválasztása"
+      },
+      "step": {
+        "user": {
+          "title": "Hálózat modul",
+          "data": {
+            "ziel": "Hálózati csatoló"
+          }
+        },
+        "werte": {
+          "title": "Hálózat modul {ziel}",
+          "description": "Csak a bejelölt értékekből lesz entitás.",
+          "data": {
+            "werte": "Értékek"
+          }
+        },
+        "reconfigure": {
+          "title": "Hálózat modul {ziel}",
+          "description": "A jelölés törlése eltávolítja az entitást, a bejelölés létrehozza.",
+          "data": {
+            "werte": "Értékek"
+          }
+        }
+      },
+      "error": {
+        "nichts_gewaehlt": "Jelölj be legalább egy értéket."
+      },
+      "abort": {
+        "already_configured": "Ez a modul már hozzá van adva.",
+        "reconfigure_successful": "Kiválasztás mentve.",
+        "nicht_unterstuetzt": "Ez a hardver nem ad ilyen értékeket.",
+        "alle_vergeben": "Minden megtalált elem már használatban van.",
+        "alle_fuehler_vergeben": "Minden megtalált érzékelő már használatban van."
+      }
+    },
+    "laufzeit": {
+      "entry_type": "Üzemidő modul",
+      "initiate_flow": {
+        "user": "Üzemidő modul hozzáadása",
+        "reconfigure": "Értékek kiválasztása"
+      },
+      "step": {
+        "user": {
+          "title": "Üzemidő modul",
+          "description": "Csak a bejelölt értékekből lesz entitás.",
+          "data": {
+            "werte": "Értékek"
+          }
+        },
+        "reconfigure": {
+          "title": "Üzemidő modul",
+          "description": "A jelölés törlése eltávolítja az entitást, a bejelölés létrehozza.",
+          "data": {
+            "werte": "Értékek"
+          }
+        }
+      },
+      "error": {
+        "nichts_gewaehlt": "Jelölj be legalább egy értéket."
+      },
+      "abort": {
+        "already_configured": "Ez a modul már hozzá van adva.",
+        "reconfigure_successful": "Kiválasztás mentve.",
+        "nicht_unterstuetzt": "Ez a hardver nem ad ilyen értékeket.",
+        "alle_vergeben": "Minden megtalált elem már használatban van.",
+        "alle_fuehler_vergeben": "Minden megtalált érzékelő már használatban van."
+      }
+    }
+  },
+  "selector": {
+    "module": {
+      "options": {
+        "ram": "RAM",
+        "cpu": "CPU",
+        "temperatur": "Hőmérséklet",
+        "datentraeger": "Lemez",
+        "netzwerk": "Hálózat",
+        "laufzeit": "Üzemidő"
+      }
+    },
+    "werte_ram": {
+      "options": {
+        "gesamt": "Összesen",
+        "belegt": "Foglalt",
+        "belegt_prozent": "Foglalt százalékban",
+        "verfuegbar": "Elérhető",
+        "verfuegbar_prozent": "Elérhető százalékban",
+        "frei": "Szabad",
+        "frei_prozent": "Szabad százalékban",
+        "swap_gesamt": "Swap összesen",
+        "swap_belegt": "Swap foglalt",
+        "swap_belegt_prozent": "Swap foglalt százalékban"
+      }
+    },
+    "werte_cpu": {
+      "options": {
+        "auslastung": "Kihasználtság",
+        "auslastung_kern": "Kihasználtság magonként",
+        "load_1": "Load 1 min",
+        "load_5": "Load 5 min",
+        "load_15": "Load 15 min",
+        "load_prozent": "Load a magokhoz képest",
+        "kerne": "Magok",
+        "takt": "Órajel"
+      }
+    },
+    "werte_temperatur": {
+      "options": {
+        "aktuell": "Aktuális",
+        "max_7_tage": "Max 7 nap",
+        "min_7_tage": "Min 7 nap"
+      }
+    },
+    "werte_datentraeger": {
+      "options": {
+        "gesamt": "Összesen",
+        "belegt": "Foglalt",
+        "belegt_prozent": "Foglalt százalékban",
+        "frei": "Szabad",
+        "frei_prozent": "Szabad százalékban",
+        "lesen": "Olvasási sebesség",
+        "schreiben": "Írási sebesség",
+        "gelesen_gesamt": "Összes olvasott",
+        "geschrieben_gesamt": "Összes írt",
+        "auslastung": "Kihasználtság"
+      }
+    },
+    "werte_netzwerk": {
+      "options": {
+        "empfangen": "Fogadás",
+        "senden": "Küldés",
+        "empfangen_gesamt": "Összes fogadott",
+        "gesendet_gesamt": "Összes küldött",
+        "link": "Kapcsolat sebessége",
+        "empfangen_prozent": "Fogadás százalékban",
+        "senden_prozent": "Küldés százalékban"
+      }
+    },
+    "werte_laufzeit": {
+      "options": {
+        "rechner_start": "Számítógép indítva",
+        "ha_start": "HA indítva",
+        "rechner_laufzeit": "Számítógép üzemideje",
+        "ha_laufzeit": "HA üzemideje",
+        "unsauber_beendet": "Szabálytalan leállás"
+      }
+    },
+    "board": {
+      "options": {
+        "aus": "Nincs tábla",
+        "klar": "Egyszerű",
+        "vital": "Betegmonitor",
+        "armaturen": "Műszerfal",
+        "tafel": "Indulási tábla",
+        "plan": "Műszaki rajz",
+        "zeitung": "Újság",
+        "terminal": "Terminál",
+        "aquarium": "Akvárium",
+        "karte": "Csak kártyaként a saját irányítópultokhoz"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "ram_gesamt": {
+        "name": "Összesen"
+      },
+      "ram_belegt": {
+        "name": "Foglalt"
+      },
+      "ram_belegt_prozent": {
+        "name": "Foglalt százalékban"
+      },
+      "ram_verfuegbar": {
+        "name": "Elérhető"
+      },
+      "ram_verfuegbar_prozent": {
+        "name": "Elérhető százalékban"
+      },
+      "ram_frei": {
+        "name": "Szabad"
+      },
+      "ram_frei_prozent": {
+        "name": "Szabad százalékban"
+      },
+      "ram_swap_gesamt": {
+        "name": "Swap összesen"
+      },
+      "ram_swap_belegt": {
+        "name": "Swap foglalt"
+      },
+      "ram_swap_belegt_prozent": {
+        "name": "Swap foglalt százalékban"
+      },
+      "cpu_auslastung": {
+        "name": "Kihasználtság"
+      },
+      "cpu_auslastung_kern": {
+        "name": "Kihasználtság {kern}. mag"
+      },
+      "cpu_load_1": {
+        "name": "Load 1 min"
+      },
+      "cpu_load_5": {
+        "name": "Load 5 min"
+      },
+      "cpu_load_15": {
+        "name": "Load 15 min"
+      },
+      "cpu_load_prozent": {
+        "name": "Load a magokhoz képest"
+      },
+      "cpu_kerne": {
+        "name": "Magok"
+      },
+      "cpu_takt": {
+        "name": "Órajel"
+      },
+      "temperatur_aktuell": {
+        "name": "Aktuális"
+      },
+      "temperatur_max_7_tage": {
+        "name": "Max 7 nap"
+      },
+      "temperatur_min_7_tage": {
+        "name": "Min 7 nap"
+      },
+      "datentraeger_gesamt": {
+        "name": "Összesen"
+      },
+      "datentraeger_belegt": {
+        "name": "Foglalt"
+      },
+      "datentraeger_belegt_prozent": {
+        "name": "Foglalt százalékban"
+      },
+      "datentraeger_frei": {
+        "name": "Szabad"
+      },
+      "datentraeger_frei_prozent": {
+        "name": "Szabad százalékban"
+      },
+      "datentraeger_lesen": {
+        "name": "Olvasási sebesség"
+      },
+      "datentraeger_schreiben": {
+        "name": "Írási sebesség"
+      },
+      "datentraeger_gelesen_gesamt": {
+        "name": "Összes olvasott"
+      },
+      "datentraeger_geschrieben_gesamt": {
+        "name": "Összes írt"
+      },
+      "datentraeger_auslastung": {
+        "name": "Kihasználtság"
+      },
+      "netzwerk_empfangen": {
+        "name": "Fogadás"
+      },
+      "netzwerk_senden": {
+        "name": "Küldés"
+      },
+      "netzwerk_empfangen_gesamt": {
+        "name": "Összes fogadott"
+      },
+      "netzwerk_gesendet_gesamt": {
+        "name": "Összes küldött"
+      },
+      "netzwerk_link": {
+        "name": "Kapcsolat sebessége"
+      },
+      "netzwerk_empfangen_prozent": {
+        "name": "Fogadás százalékban"
+      },
+      "netzwerk_senden_prozent": {
+        "name": "Küldés százalékban"
+      },
+      "laufzeit_rechner_start": {
+        "name": "Számítógép indítva"
+      },
+      "laufzeit_ha_start": {
+        "name": "HA indítva"
+      },
+      "laufzeit_rechner_laufzeit": {
+        "name": "Számítógép üzemideje"
+      },
+      "laufzeit_ha_laufzeit": {
+        "name": "HA üzemideje"
+      }
+    },
+    "binary_sensor": {
+      "laufzeit_unsauber_beendet": {
+        "name": "Szabálytalan leállás"
+      }
+    }
+  }
+}

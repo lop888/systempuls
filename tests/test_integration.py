@@ -8,10 +8,10 @@ import time
 from datetime import timedelta
 
 import pytest
-
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.const import EVENT_HOMEASSISTANT_STOP
-from homeassistant.helpers import device_registry as dr, entity_registry as er
+from homeassistant.helpers import device_registry as dr
+from homeassistant.helpers import entity_registry as er
 from homeassistant.setup import async_setup_component
 
 from custom_components.systempuls import coordinator as koordinator
@@ -360,13 +360,19 @@ async def test_formulare_fuer_die_oberflaeche(hass, rechner, hass_client) -> Non
         return await antwort.json()
 
     f = await senden("flow", {"handler": DOMAIN})
-    assert {x["name"] for x in f["data_schema"]} == {"name", "intervall", "module"}
+    assert {x["name"] for x in f["data_schema"]} == {
+        "name",
+        "intervall",
+        "module",
+        "board",
+    }
     f = await senden(
         f"flow/{f['flow_id']}", {"name": "Test", "intervall": 30, "module": []}
     )
     entry = hass.config_entries.async_entries(DOMAIN)[0]
 
     f = await senden("options/flow", {"handler": entry.entry_id})
+    assert {x["name"] for x in f["data_schema"]} == {"intervall", "board"}
     await senden(f"options/flow/{f['flow_id']}", {"intervall": 60})
     assert entry.runtime_data.update_interval.total_seconds() == 60
 
@@ -477,7 +483,10 @@ async def test_unsauber_beendet(hass, rechner, monkeypatch, hass_storage) -> Non
     [
         ("de", "sensor.ha_server_ram_belegt", "HA-Server Laufzeit"),
         ("en", "sensor.ha_server_ram_used", "HA-Server Uptime"),
-        ("fr", "sensor.ha_server_ram_used", "HA-Server Uptime"),
+        ("fr", "sensor.ha_server_ram_utilise", "HA-Server Temps de fonctionnement"),
+        # Bei nichtlateinischer Schrift nimmt Home Assistant für die IDs Englisch
+        ("bg", "sensor.ha_server_ram_used", "HA-Server Време на работа"),
+        ("ja", "sensor.ha_server_ram_used", "HA-Server Uptime"),
     ],
 )
 async def test_namen_in_der_sprache_der_anlage(

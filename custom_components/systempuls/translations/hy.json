@@ -1,0 +1,480 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Systempuls",
+        "description": "Ջերմաստիճանը, սկավառակը և ցանցը սկսվում են պրոցեսորի սենսորով, այն սկավառակով, որի վրա աշխատում է Home Assistant-ը, և լռելյայն երթուղու ինտերֆեյսով։ Մոդուլներն ու արժեքները կարելի է ցանկացած պահի ավելացնել, փոխել կամ հեռացնել։",
+        "data": {
+          "name": "Անուն",
+          "intervall": "Հարցում ամեն",
+          "module": "Մոդուլներ",
+          "board": "Տախտակ"
+        },
+        "data_description": {
+          "board": "Ցույց է տալիս ընտրված արժեքները կողագոտու էջում։ Այնտեղ ձևավորումը կարելի է փոխել ցանկացած պահի։"
+        }
+      }
+    },
+    "abort": {
+      "already_configured": "Այս համակարգիչն արդեն կարգավորված է։",
+      "nicht_unterstuetzt": "Այս համակարգում ընթեռնելի արժեքներ չկան (միայն Linux)։"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Կարգավորումներ",
+        "data": {
+          "intervall": "Հարցում ամեն",
+          "board": "Տախտակ"
+        },
+        "data_description": {
+          "board": "Ցույց է տալիս ընտրված արժեքները կողագոտու էջում։ Այնտեղ ձևավորումը կարելի է փոխել ցանկացած պահի։"
+        }
+      }
+    }
+  },
+  "config_subentries": {
+    "ram": {
+      "entry_type": "Մոդուլ RAM",
+      "initiate_flow": {
+        "user": "Ավելացնել մոդուլ RAM",
+        "reconfigure": "Ընտրել արժեքներ"
+      },
+      "step": {
+        "user": {
+          "title": "Մոդուլ RAM",
+          "description": "Միայն նշված արժեքներն են դառնում տարրեր։",
+          "data": {
+            "werte": "Արժեքներ"
+          }
+        },
+        "reconfigure": {
+          "title": "Մոդուլ RAM",
+          "description": "Նշումը հանելը հեռացնում է տարրը, նշելը ստեղծում է այն։",
+          "data": {
+            "werte": "Արժեքներ"
+          }
+        }
+      },
+      "error": {
+        "nichts_gewaehlt": "Նշեք առնվազն մեկ արժեք։"
+      },
+      "abort": {
+        "already_configured": "Այս մոդուլն արդեն ավելացված է։",
+        "reconfigure_successful": "Ընտրությունը պահպանված է։",
+        "nicht_unterstuetzt": "Այս սարքավորումը նման արժեքներ չի տալիս։",
+        "alle_vergeben": "Գտնված ամեն ինչ արդեն օգտագործվում է։",
+        "alle_fuehler_vergeben": "Գտնված բոլոր սենսորներն արդեն օգտագործվում են։"
+      }
+    },
+    "cpu": {
+      "entry_type": "Մոդուլ CPU",
+      "initiate_flow": {
+        "user": "Ավելացնել մոդուլ CPU",
+        "reconfigure": "Ընտրել արժեքներ"
+      },
+      "step": {
+        "user": {
+          "title": "Մոդուլ CPU",
+          "description": "Միայն նշված արժեքներն են դառնում տարրեր։",
+          "data": {
+            "werte": "Արժեքներ"
+          }
+        },
+        "reconfigure": {
+          "title": "Մոդուլ CPU",
+          "description": "Նշումը հանելը հեռացնում է տարրը, նշելը ստեղծում է այն։",
+          "data": {
+            "werte": "Արժեքներ"
+          }
+        }
+      },
+      "error": {
+        "nichts_gewaehlt": "Նշեք առնվազն մեկ արժեք։"
+      },
+      "abort": {
+        "already_configured": "Այս մոդուլն արդեն ավելացված է։",
+        "reconfigure_successful": "Ընտրությունը պահպանված է։",
+        "nicht_unterstuetzt": "Այս սարքավորումը նման արժեքներ չի տալիս։",
+        "alle_vergeben": "Գտնված ամեն ինչ արդեն օգտագործվում է։",
+        "alle_fuehler_vergeben": "Գտնված բոլոր սենսորներն արդեն օգտագործվում են։"
+      }
+    },
+    "temperatur": {
+      "entry_type": "Մոդուլ Ջերմաստիճան",
+      "initiate_flow": {
+        "user": "Ավելացնել մոդուլ Ջերմաստիճան",
+        "reconfigure": "Ընտրել արժեքներ"
+      },
+      "step": {
+        "user": {
+          "title": "Մոդուլ Ջերմաստիճան",
+          "description": "Միայն նշված արժեքներն են դառնում տարրեր։ Պրոցեսորի սենսորների դեպքում «Ընթացիկ» նշանակում է միջինը վերջին թարմացումից ի վեր։",
+          "data": {
+            "fuehler": "Սենսոր",
+            "werte": "Արժեքներ"
+          }
+        },
+        "reconfigure": {
+          "title": "Մոդուլ Ջերմաստիճան",
+          "description": "Նշումը հանելը հեռացնում է տարրը, նշելը ստեղծում է այն։ Պրոցեսորի սենսորների դեպքում «Ընթացիկ» նշանակում է միջինը վերջին թարմացումից ի վեր։",
+          "data": {
+            "fuehler": "Սենսոր",
+            "werte": "Արժեքներ"
+          }
+        }
+      },
+      "error": {
+        "nichts_gewaehlt": "Նշեք առնվազն մեկ արժեք։",
+        "fuehler_weg": "Այս սենսորն այլևս հասանելի չէ։ Ընտրեք ուրիշը։"
+      },
+      "abort": {
+        "already_configured": "Այս մոդուլն արդեն ավելացված է։",
+        "reconfigure_successful": "Ընտրությունը պահպանված է։",
+        "nicht_unterstuetzt": "Այս սարքավորումը նման արժեքներ չի տալիս։",
+        "alle_vergeben": "Գտնված ամեն ինչ արդեն օգտագործվում է։",
+        "alle_fuehler_vergeben": "Գտնված բոլոր սենսորներն արդեն օգտագործվում են։"
+      }
+    },
+    "datentraeger": {
+      "entry_type": "Մոդուլ Սկավառակ",
+      "initiate_flow": {
+        "user": "Ավելացնել մոդուլ Սկավառակ",
+        "reconfigure": "Ընտրել արժեքներ"
+      },
+      "step": {
+        "user": {
+          "title": "Մոդուլ Սկավառակ",
+          "data": {
+            "ziel": "Կրիչ"
+          }
+        },
+        "werte": {
+          "title": "Մոդուլ Սկավառակ {ziel}",
+          "description": "Միայն նշված արժեքներն են դառնում տարրեր։",
+          "data": {
+            "werte": "Արժեքներ"
+          }
+        },
+        "reconfigure": {
+          "title": "Մոդուլ Սկավառակ {ziel}",
+          "description": "Նշումը հանելը հեռացնում է տարրը, նշելը ստեղծում է այն։",
+          "data": {
+            "werte": "Արժեքներ"
+          }
+        }
+      },
+      "error": {
+        "nichts_gewaehlt": "Նշեք առնվազն մեկ արժեք։"
+      },
+      "abort": {
+        "already_configured": "Այս մոդուլն արդեն ավելացված է։",
+        "reconfigure_successful": "Ընտրությունը պահպանված է։",
+        "nicht_unterstuetzt": "Այս սարքավորումը նման արժեքներ չի տալիս։",
+        "alle_vergeben": "Գտնված ամեն ինչ արդեն օգտագործվում է։",
+        "alle_fuehler_vergeben": "Գտնված բոլոր սենսորներն արդեն օգտագործվում են։"
+      }
+    },
+    "netzwerk": {
+      "entry_type": "Մոդուլ Ցանց",
+      "initiate_flow": {
+        "user": "Ավելացնել մոդուլ Ցանց",
+        "reconfigure": "Ընտրել արժեքներ"
+      },
+      "step": {
+        "user": {
+          "title": "Մոդուլ Ցանց",
+          "data": {
+            "ziel": "Ինտերֆեյս"
+          }
+        },
+        "werte": {
+          "title": "Մոդուլ Ցանց {ziel}",
+          "description": "Միայն նշված արժեքներն են դառնում տարրեր։",
+          "data": {
+            "werte": "Արժեքներ"
+          }
+        },
+        "reconfigure": {
+          "title": "Մոդուլ Ցանց {ziel}",
+          "description": "Նշումը հանելը հեռացնում է տարրը, նշելը ստեղծում է այն։",
+          "data": {
+            "werte": "Արժեքներ"
+          }
+        }
+      },
+      "error": {
+        "nichts_gewaehlt": "Նշեք առնվազն մեկ արժեք։"
+      },
+      "abort": {
+        "already_configured": "Այս մոդուլն արդեն ավելացված է։",
+        "reconfigure_successful": "Ընտրությունը պահպանված է։",
+        "nicht_unterstuetzt": "Այս սարքավորումը նման արժեքներ չի տալիս։",
+        "alle_vergeben": "Գտնված ամեն ինչ արդեն օգտագործվում է։",
+        "alle_fuehler_vergeben": "Գտնված բոլոր սենսորներն արդեն օգտագործվում են։"
+      }
+    },
+    "laufzeit": {
+      "entry_type": "Մոդուլ Աշխատանքի ժամանակ",
+      "initiate_flow": {
+        "user": "Ավելացնել մոդուլ Աշխատանքի ժամանակ",
+        "reconfigure": "Ընտրել արժեքներ"
+      },
+      "step": {
+        "user": {
+          "title": "Մոդուլ Աշխատանքի ժամանակ",
+          "description": "Միայն նշված արժեքներն են դառնում տարրեր։",
+          "data": {
+            "werte": "Արժեքներ"
+          }
+        },
+        "reconfigure": {
+          "title": "Մոդուլ Աշխատանքի ժամանակ",
+          "description": "Նշումը հանելը հեռացնում է տարրը, նշելը ստեղծում է այն։",
+          "data": {
+            "werte": "Արժեքներ"
+          }
+        }
+      },
+      "error": {
+        "nichts_gewaehlt": "Նշեք առնվազն մեկ արժեք։"
+      },
+      "abort": {
+        "already_configured": "Այս մոդուլն արդեն ավելացված է։",
+        "reconfigure_successful": "Ընտրությունը պահպանված է։",
+        "nicht_unterstuetzt": "Այս սարքավորումը նման արժեքներ չի տալիս։",
+        "alle_vergeben": "Գտնված ամեն ինչ արդեն օգտագործվում է։",
+        "alle_fuehler_vergeben": "Գտնված բոլոր սենսորներն արդեն օգտագործվում են։"
+      }
+    }
+  },
+  "selector": {
+    "module": {
+      "options": {
+        "ram": "RAM",
+        "cpu": "CPU",
+        "temperatur": "Ջերմաստիճան",
+        "datentraeger": "Սկավառակ",
+        "netzwerk": "Ցանց",
+        "laufzeit": "Աշխատանքի ժամանակ"
+      }
+    },
+    "werte_ram": {
+      "options": {
+        "gesamt": "Ընդհանուր",
+        "belegt": "Զբաղված",
+        "belegt_prozent": "Զբաղված տոկոսով",
+        "verfuegbar": "Հասանելի",
+        "verfuegbar_prozent": "Հասանելի տոկոսով",
+        "frei": "Ազատ",
+        "frei_prozent": "Ազատ տոկոսով",
+        "swap_gesamt": "Swap ընդհանուր",
+        "swap_belegt": "Swap զբաղված",
+        "swap_belegt_prozent": "Swap զբաղված տոկոսով"
+      }
+    },
+    "werte_cpu": {
+      "options": {
+        "auslastung": "Բեռնվածություն",
+        "auslastung_kern": "Բեռնվածություն ըստ միջուկի",
+        "load_1": "Load 1 min",
+        "load_5": "Load 5 min",
+        "load_15": "Load 15 min",
+        "load_prozent": "Load միջուկների համեմատ",
+        "kerne": "Միջուկներ",
+        "takt": "Տակտ"
+      }
+    },
+    "werte_temperatur": {
+      "options": {
+        "aktuell": "Ընթացիկ",
+        "max_7_tage": "Առավելագույնը 7 օր",
+        "min_7_tage": "Նվազագույնը 7 օր"
+      }
+    },
+    "werte_datentraeger": {
+      "options": {
+        "gesamt": "Ընդհանուր",
+        "belegt": "Զբաղված",
+        "belegt_prozent": "Զբաղված տոկոսով",
+        "frei": "Ազատ",
+        "frei_prozent": "Ազատ տոկոսով",
+        "lesen": "Ընթերցման արագություն",
+        "schreiben": "Գրման արագություն",
+        "gelesen_gesamt": "Ընդհանուր ընթերցված",
+        "geschrieben_gesamt": "Ընդհանուր գրված",
+        "auslastung": "Բեռնվածություն"
+      }
+    },
+    "werte_netzwerk": {
+      "options": {
+        "empfangen": "Ստացում",
+        "senden": "Ուղարկում",
+        "empfangen_gesamt": "Ընդհանուր ստացված",
+        "gesendet_gesamt": "Ընդհանուր ուղարկված",
+        "link": "Կապի արագություն",
+        "empfangen_prozent": "Ստացում տոկոսով",
+        "senden_prozent": "Ուղարկում տոկոսով"
+      }
+    },
+    "werte_laufzeit": {
+      "options": {
+        "rechner_start": "Համակարգչի մեկնարկ",
+        "ha_start": "HA-ի մեկնարկ",
+        "rechner_laufzeit": "Համակարգչի աշխատանքի ժամանակ",
+        "ha_laufzeit": "HA-ի աշխատանքի ժամանակ",
+        "unsauber_beendet": "Սխալ անջատում"
+      }
+    },
+    "board": {
+      "options": {
+        "aus": "Առանց տախտակի",
+        "klar": "Պարզ",
+        "vital": "Հիվանդի մոնիտոր",
+        "armaturen": "Մեքենայի վահանակ",
+        "tafel": "Մեկնումների տախտակ",
+        "plan": "Տեխնիկական գծագիր",
+        "zeitung": "Թերթ",
+        "terminal": "Տերմինալ",
+        "aquarium": "Ակվարիում",
+        "karte": "Միայն որպես քարտ սեփական վահանակների համար"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "ram_gesamt": {
+        "name": "Ընդհանուր"
+      },
+      "ram_belegt": {
+        "name": "Զբաղված"
+      },
+      "ram_belegt_prozent": {
+        "name": "Զբաղված տոկոսով"
+      },
+      "ram_verfuegbar": {
+        "name": "Հասանելի"
+      },
+      "ram_verfuegbar_prozent": {
+        "name": "Հասանելի տոկոսով"
+      },
+      "ram_frei": {
+        "name": "Ազատ"
+      },
+      "ram_frei_prozent": {
+        "name": "Ազատ տոկոսով"
+      },
+      "ram_swap_gesamt": {
+        "name": "Swap ընդհանուր"
+      },
+      "ram_swap_belegt": {
+        "name": "Swap զբաղված"
+      },
+      "ram_swap_belegt_prozent": {
+        "name": "Swap զբաղված տոկոսով"
+      },
+      "cpu_auslastung": {
+        "name": "Բեռնվածություն"
+      },
+      "cpu_auslastung_kern": {
+        "name": "Բեռնվածություն միջուկ {kern}"
+      },
+      "cpu_load_1": {
+        "name": "Load 1 min"
+      },
+      "cpu_load_5": {
+        "name": "Load 5 min"
+      },
+      "cpu_load_15": {
+        "name": "Load 15 min"
+      },
+      "cpu_load_prozent": {
+        "name": "Load միջուկների համեմատ"
+      },
+      "cpu_kerne": {
+        "name": "Միջուկներ"
+      },
+      "cpu_takt": {
+        "name": "Տակտ"
+      },
+      "temperatur_aktuell": {
+        "name": "Ընթացիկ"
+      },
+      "temperatur_max_7_tage": {
+        "name": "Առավելագույնը 7 օր"
+      },
+      "temperatur_min_7_tage": {
+        "name": "Նվազագույնը 7 օր"
+      },
+      "datentraeger_gesamt": {
+        "name": "Ընդհանուր"
+      },
+      "datentraeger_belegt": {
+        "name": "Զբաղված"
+      },
+      "datentraeger_belegt_prozent": {
+        "name": "Զբաղված տոկոսով"
+      },
+      "datentraeger_frei": {
+        "name": "Ազատ"
+      },
+      "datentraeger_frei_prozent": {
+        "name": "Ազատ տոկոսով"
+      },
+      "datentraeger_lesen": {
+        "name": "Ընթերցման արագություն"
+      },
+      "datentraeger_schreiben": {
+        "name": "Գրման արագություն"
+      },
+      "datentraeger_gelesen_gesamt": {
+        "name": "Ընդհանուր ընթերցված"
+      },
+      "datentraeger_geschrieben_gesamt": {
+        "name": "Ընդհանուր գրված"
+      },
+      "datentraeger_auslastung": {
+        "name": "Բեռնվածություն"
+      },
+      "netzwerk_empfangen": {
+        "name": "Ստացում"
+      },
+      "netzwerk_senden": {
+        "name": "Ուղարկում"
+      },
+      "netzwerk_empfangen_gesamt": {
+        "name": "Ընդհանուր ստացված"
+      },
+      "netzwerk_gesendet_gesamt": {
+        "name": "Ընդհանուր ուղարկված"
+      },
+      "netzwerk_link": {
+        "name": "Կապի արագություն"
+      },
+      "netzwerk_empfangen_prozent": {
+        "name": "Ստացում տոկոսով"
+      },
+      "netzwerk_senden_prozent": {
+        "name": "Ուղարկում տոկոսով"
+      },
+      "laufzeit_rechner_start": {
+        "name": "Համակարգչի մեկնարկ"
+      },
+      "laufzeit_ha_start": {
+        "name": "HA-ի մեկնարկ"
+      },
+      "laufzeit_rechner_laufzeit": {
+        "name": "Համակարգչի աշխատանքի ժամանակ"
+      },
+      "laufzeit_ha_laufzeit": {
+        "name": "HA-ի աշխատանքի ժամանակ"
+      }
+    },
+    "binary_sensor": {
+      "laufzeit_unsauber_beendet": {
+        "name": "Սխալ անջատում"
+      }
+    }
+  }
+}

@@ -7,7 +7,11 @@
         "data": {
           "name": "Name",
           "intervall": "Poll every",
-          "module": "Modules"
+          "module": "Modules",
+          "board": "Board"
+        },
+        "data_description": {
+          "board": "Shows your docked values on a page in the sidebar. You can switch the design there at any time."
         }
       }
     },
@@ -19,9 +23,13 @@
   "options": {
     "step": {
       "init": {
-        "title": "Polling",
+        "title": "Settings",
         "data": {
-          "intervall": "Poll every"
+          "intervall": "Poll every",
+          "board": "Board"
+        },
+        "data_description": {
+          "board": "Shows your docked values on a page in the sidebar. You can switch the design there at any time."
         }
       }
     }
@@ -317,6 +325,20 @@
         "rechner_laufzeit": "Host uptime",
         "ha_laufzeit": "HA uptime",
         "unsauber_beendet": "Unclean shutdown"
+      }
+    },
+    "board": {
+      "options": {
+        "aus": "No board",
+        "klar": "Plain",
+        "vital": "Vital signs",
+        "armaturen": "Car dials",
+        "tafel": "Departure board",
+        "plan": "Blueprint",
+        "zeitung": "Newspaper",
+        "terminal": "Terminal",
+        "aquarium": "Aquarium",
+        "karte": "Only as a card for your own dashboards"
       }
     }
   },

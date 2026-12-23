@@ -8,7 +8,7 @@ from homeassistant.config_entries import ConfigSubentry
 from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
-from .const import CONF_ZIEL, DOMAIN
+from .const import CONF_FUEHLER, CONF_ZIEL, DOMAIN
 from .coordinator import SystempulsCoordinator
 from .werte import Wert
 
@@ -39,6 +39,8 @@ class SystempulsEntity(CoordinatorEntity[SystempulsCoordinator]):
             name=f"{entry.title} {sub.title}",
             manufacturer="Systempuls",
             model=sub.title,
+            # Woran das Modul hängt; das Board bildet daraus kurze Namen
+            hw_version=sub.data.get(CONF_ZIEL) or sub.data.get(CONF_FUEHLER),
             via_device_id=coordinator.geraet_id,
         )
 

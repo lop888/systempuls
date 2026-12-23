@@ -1,0 +1,480 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Systempuls",
+        "description": "Temperatura, disk in omrežje se začnejo s senzorjem procesorja, pogonom, na katerem teče Home Assistant, in vmesnikom s privzeto potjo. Module in vrednosti lahko kadar koli dodate, spremenite ali odstranite.",
+        "data": {
+          "name": "Ime",
+          "intervall": "Odčitaj vsakih",
+          "module": "Moduli",
+          "board": "Tabla"
+        },
+        "data_description": {
+          "board": "Prikaže izbrane vrednosti na strani v stranski vrstici. Videz lahko tam kadar koli zamenjate."
+        }
+      }
+    },
+    "abort": {
+      "already_configured": "Ta računalnik je že nastavljen.",
+      "nicht_unterstuetzt": "V tem sistemu ni berljivih vrednosti (samo Linux)."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Nastavitve",
+        "data": {
+          "intervall": "Odčitaj vsakih",
+          "board": "Tabla"
+        },
+        "data_description": {
+          "board": "Prikaže izbrane vrednosti na strani v stranski vrstici. Videz lahko tam kadar koli zamenjate."
+        }
+      }
+    }
+  },
+  "config_subentries": {
+    "ram": {
+      "entry_type": "Modul RAM",
+      "initiate_flow": {
+        "user": "Dodaj modul RAM",
+        "reconfigure": "Izberi vrednosti"
+      },
+      "step": {
+        "user": {
+          "title": "Modul RAM",
+          "description": "Samo označene vrednosti postanejo entitete.",
+          "data": {
+            "werte": "Vrednosti"
+          }
+        },
+        "reconfigure": {
+          "title": "Modul RAM",
+          "description": "Če oznako odstranite, se entiteta izbriše, če jo dodate, se ustvari.",
+          "data": {
+            "werte": "Vrednosti"
+          }
+        }
+      },
+      "error": {
+        "nichts_gewaehlt": "Označite vsaj eno vrednost."
+      },
+      "abort": {
+        "already_configured": "Ta modul je že dodan.",
+        "reconfigure_successful": "Izbira je shranjena.",
+        "nicht_unterstuetzt": "Ta strojna oprema ne ponuja takih vrednosti.",
+        "alle_vergeben": "Vse najdeno je že v uporabi.",
+        "alle_fuehler_vergeben": "Vsi najdeni senzorji so že v uporabi."
+      }
+    },
+    "cpu": {
+      "entry_type": "Modul CPU",
+      "initiate_flow": {
+        "user": "Dodaj modul CPU",
+        "reconfigure": "Izberi vrednosti"
+      },
+      "step": {
+        "user": {
+          "title": "Modul CPU",
+          "description": "Samo označene vrednosti postanejo entitete.",
+          "data": {
+            "werte": "Vrednosti"
+          }
+        },
+        "reconfigure": {
+          "title": "Modul CPU",
+          "description": "Če oznako odstranite, se entiteta izbriše, če jo dodate, se ustvari.",
+          "data": {
+            "werte": "Vrednosti"
+          }
+        }
+      },
+      "error": {
+        "nichts_gewaehlt": "Označite vsaj eno vrednost."
+      },
+      "abort": {
+        "already_configured": "Ta modul je že dodan.",
+        "reconfigure_successful": "Izbira je shranjena.",
+        "nicht_unterstuetzt": "Ta strojna oprema ne ponuja takih vrednosti.",
+        "alle_vergeben": "Vse najdeno je že v uporabi.",
+        "alle_fuehler_vergeben": "Vsi najdeni senzorji so že v uporabi."
+      }
+    },
+    "temperatur": {
+      "entry_type": "Modul Temperatura",
+      "initiate_flow": {
+        "user": "Dodaj modul Temperatura",
+        "reconfigure": "Izberi vrednosti"
+      },
+      "step": {
+        "user": {
+          "title": "Modul Temperatura",
+          "description": "Samo označene vrednosti postanejo entitete. Pri senzorjih procesorja je »Trenutno« povprečje od zadnje posodobitve.",
+          "data": {
+            "fuehler": "Senzor",
+            "werte": "Vrednosti"
+          }
+        },
+        "reconfigure": {
+          "title": "Modul Temperatura",
+          "description": "Če oznako odstranite, se entiteta izbriše, če jo dodate, se ustvari. Pri senzorjih procesorja je »Trenutno« povprečje od zadnje posodobitve.",
+          "data": {
+            "fuehler": "Senzor",
+            "werte": "Vrednosti"
+          }
+        }
+      },
+      "error": {
+        "nichts_gewaehlt": "Označite vsaj eno vrednost.",
+        "fuehler_weg": "Ta senzor ni več na voljo. Izberite drugega."
+      },
+      "abort": {
+        "already_configured": "Ta modul je že dodan.",
+        "reconfigure_successful": "Izbira je shranjena.",
+        "nicht_unterstuetzt": "Ta strojna oprema ne ponuja takih vrednosti.",
+        "alle_vergeben": "Vse najdeno je že v uporabi.",
+        "alle_fuehler_vergeben": "Vsi najdeni senzorji so že v uporabi."
+      }
+    },
+    "datentraeger": {
+      "entry_type": "Modul Disk",
+      "initiate_flow": {
+        "user": "Dodaj modul Disk",
+        "reconfigure": "Izberi vrednosti"
+      },
+      "step": {
+        "user": {
+          "title": "Modul Disk",
+          "data": {
+            "ziel": "Pogon"
+          }
+        },
+        "werte": {
+          "title": "Modul Disk {ziel}",
+          "description": "Samo označene vrednosti postanejo entitete.",
+          "data": {
+            "werte": "Vrednosti"
+          }
+        },
+        "reconfigure": {
+          "title": "Modul Disk {ziel}",
+          "description": "Če oznako odstranite, se entiteta izbriše, če jo dodate, se ustvari.",
+          "data": {
+            "werte": "Vrednosti"
+          }
+        }
+      },
+      "error": {
+        "nichts_gewaehlt": "Označite vsaj eno vrednost."
+      },
+      "abort": {
+        "already_configured": "Ta modul je že dodan.",
+        "reconfigure_successful": "Izbira je shranjena.",
+        "nicht_unterstuetzt": "Ta strojna oprema ne ponuja takih vrednosti.",
+        "alle_vergeben": "Vse najdeno je že v uporabi.",
+        "alle_fuehler_vergeben": "Vsi najdeni senzorji so že v uporabi."
+      }
+    },
+    "netzwerk": {
+      "entry_type": "Modul Omrežje",
+      "initiate_flow": {
+        "user": "Dodaj modul Omrežje",
+        "reconfigure": "Izberi vrednosti"
+      },
+      "step": {
+        "user": {
+          "title": "Modul Omrežje",
+          "data": {
+            "ziel": "Vmesnik"
+          }
+        },
+        "werte": {
+          "title": "Modul Omrežje {ziel}",
+          "description": "Samo označene vrednosti postanejo entitete.",
+          "data": {
+            "werte": "Vrednosti"
+          }
+        },
+        "reconfigure": {
+          "title": "Modul Omrežje {ziel}",
+          "description": "Če oznako odstranite, se entiteta izbriše, če jo dodate, se ustvari.",
+          "data": {
+            "werte": "Vrednosti"
+          }
+        }
+      },
+      "error": {
+        "nichts_gewaehlt": "Označite vsaj eno vrednost."
+      },
+      "abort": {
+        "already_configured": "Ta modul je že dodan.",
+        "reconfigure_successful": "Izbira je shranjena.",
+        "nicht_unterstuetzt": "Ta strojna oprema ne ponuja takih vrednosti.",
+        "alle_vergeben": "Vse najdeno je že v uporabi.",
+        "alle_fuehler_vergeben": "Vsi najdeni senzorji so že v uporabi."
+      }
+    },
+    "laufzeit": {
+      "entry_type": "Modul Čas delovanja",
+      "initiate_flow": {
+        "user": "Dodaj modul Čas delovanja",
+        "reconfigure": "Izberi vrednosti"
+      },
+      "step": {
+        "user": {
+          "title": "Modul Čas delovanja",
+          "description": "Samo označene vrednosti postanejo entitete.",
+          "data": {
+            "werte": "Vrednosti"
+          }
+        },
+        "reconfigure": {
+          "title": "Modul Čas delovanja",
+          "description": "Če oznako odstranite, se entiteta izbriše, če jo dodate, se ustvari.",
+          "data": {
+            "werte": "Vrednosti"
+          }
+        }
+      },
+      "error": {
+        "nichts_gewaehlt": "Označite vsaj eno vrednost."
+      },
+      "abort": {
+        "already_configured": "Ta modul je že dodan.",
+        "reconfigure_successful": "Izbira je shranjena.",
+        "nicht_unterstuetzt": "Ta strojna oprema ne ponuja takih vrednosti.",
+        "alle_vergeben": "Vse najdeno je že v uporabi.",
+        "alle_fuehler_vergeben": "Vsi najdeni senzorji so že v uporabi."
+      }
+    }
+  },
+  "selector": {
+    "module": {
+      "options": {
+        "ram": "RAM",
+        "cpu": "CPU",
+        "temperatur": "Temperatura",
+        "datentraeger": "Disk",
+        "netzwerk": "Omrežje",
+        "laufzeit": "Čas delovanja"
+      }
+    },
+    "werte_ram": {
+      "options": {
+        "gesamt": "Skupaj",
+        "belegt": "Zasedeno",
+        "belegt_prozent": "Zasedeno v odstotkih",
+        "verfuegbar": "Na voljo",
+        "verfuegbar_prozent": "Na voljo v odstotkih",
+        "frei": "Prosto",
+        "frei_prozent": "Prosto v odstotkih",
+        "swap_gesamt": "Swap skupaj",
+        "swap_belegt": "Swap zasedeno",
+        "swap_belegt_prozent": "Swap zasedeno v odstotkih"
+      }
+    },
+    "werte_cpu": {
+      "options": {
+        "auslastung": "Obremenitev",
+        "auslastung_kern": "Obremenitev na jedro",
+        "load_1": "Load 1 min",
+        "load_5": "Load 5 min",
+        "load_15": "Load 15 min",
+        "load_prozent": "Load glede na jedra",
+        "kerne": "Jedra",
+        "takt": "Takt"
+      }
+    },
+    "werte_temperatur": {
+      "options": {
+        "aktuell": "Trenutno",
+        "max_7_tage": "Najv 7 dni",
+        "min_7_tage": "Najn 7 dni"
+      }
+    },
+    "werte_datentraeger": {
+      "options": {
+        "gesamt": "Skupaj",
+        "belegt": "Zasedeno",
+        "belegt_prozent": "Zasedeno v odstotkih",
+        "frei": "Prosto",
+        "frei_prozent": "Prosto v odstotkih",
+        "lesen": "Hitrost branja",
+        "schreiben": "Hitrost pisanja",
+        "gelesen_gesamt": "Prebrano skupaj",
+        "geschrieben_gesamt": "Zapisano skupaj",
+        "auslastung": "Obremenitev"
+      }
+    },
+    "werte_netzwerk": {
+      "options": {
+        "empfangen": "Prejemanje",
+        "senden": "Pošiljanje",
+        "empfangen_gesamt": "Prejeto skupaj",
+        "gesendet_gesamt": "Poslano skupaj",
+        "link": "Hitrost povezave",
+        "empfangen_prozent": "Prejemanje v odstotkih",
+        "senden_prozent": "Pošiljanje v odstotkih"
+      }
+    },
+    "werte_laufzeit": {
+      "options": {
+        "rechner_start": "Zagon računalnika",
+        "ha_start": "Zagon HA",
+        "rechner_laufzeit": "Čas delovanja računalnika",
+        "ha_laufzeit": "Čas delovanja HA",
+        "unsauber_beendet": "Nepravilna zaustavitev"
+      }
+    },
+    "board": {
+      "options": {
+        "aus": "Brez table",
+        "klar": "Preprosto",
+        "vital": "Monitor bolnika",
+        "armaturen": "Armaturna plošča",
+        "tafel": "Tabla odhodov",
+        "plan": "Tehnični načrt",
+        "zeitung": "Časopis",
+        "terminal": "Terminal",
+        "aquarium": "Akvarij",
+        "karte": "Samo kot kartica za lastne nadzorne plošče"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "ram_gesamt": {
+        "name": "Skupaj"
+      },
+      "ram_belegt": {
+        "name": "Zasedeno"
+      },
+      "ram_belegt_prozent": {
+        "name": "Zasedeno v odstotkih"
+      },
+      "ram_verfuegbar": {
+        "name": "Na voljo"
+      },
+      "ram_verfuegbar_prozent": {
+        "name": "Na voljo v odstotkih"
+      },
+      "ram_frei": {
+        "name": "Prosto"
+      },
+      "ram_frei_prozent": {
+        "name": "Prosto v odstotkih"
+      },
+      "ram_swap_gesamt": {
+        "name": "Swap skupaj"
+      },
+      "ram_swap_belegt": {
+        "name": "Swap zasedeno"
+      },
+      "ram_swap_belegt_prozent": {
+        "name": "Swap zasedeno v odstotkih"
+      },
+      "cpu_auslastung": {
+        "name": "Obremenitev"
+      },
+      "cpu_auslastung_kern": {
+        "name": "Obremenitev jedra {kern}"
+      },
+      "cpu_load_1": {
+        "name": "Load 1 min"
+      },
+      "cpu_load_5": {
+        "name": "Load 5 min"
+      },
+      "cpu_load_15": {
+        "name": "Load 15 min"
+      },
+      "cpu_load_prozent": {
+        "name": "Load glede na jedra"
+      },
+      "cpu_kerne": {
+        "name": "Jedra"
+      },
+      "cpu_takt": {
+        "name": "Takt"
+      },
+      "temperatur_aktuell": {
+        "name": "Trenutno"
+      },
+      "temperatur_max_7_tage": {
+        "name": "Najv 7 dni"
+      },
+      "temperatur_min_7_tage": {
+        "name": "Najn 7 dni"
+      },
+      "datentraeger_gesamt": {
+        "name": "Skupaj"
+      },
+      "datentraeger_belegt": {
+        "name": "Zasedeno"
+      },
+      "datentraeger_belegt_prozent": {
+        "name": "Zasedeno v odstotkih"
+      },
+      "datentraeger_frei": {
+        "name": "Prosto"
+      },
+      "datentraeger_frei_prozent": {
+        "name": "Prosto v odstotkih"
+      },
+      "datentraeger_lesen": {
+        "name": "Hitrost branja"
+      },
+      "datentraeger_schreiben": {
+        "name": "Hitrost pisanja"
+      },
+      "datentraeger_gelesen_gesamt": {
+        "name": "Prebrano skupaj"
+      },
+      "datentraeger_geschrieben_gesamt": {
+        "name": "Zapisano skupaj"
+      },
+      "datentraeger_auslastung": {
+        "name": "Obremenitev"
+      },
+      "netzwerk_empfangen": {
+        "name": "Prejemanje"
+      },
+      "netzwerk_senden": {
+        "name": "Pošiljanje"
+      },
+      "netzwerk_empfangen_gesamt": {
+        "name": "Prejeto skupaj"
+      },
+      "netzwerk_gesendet_gesamt": {
+        "name": "Poslano skupaj"
+      },
+      "netzwerk_link": {
+        "name": "Hitrost povezave"
+      },
+      "netzwerk_empfangen_prozent": {
+        "name": "Prejemanje v odstotkih"
+      },
+      "netzwerk_senden_prozent": {
+        "name": "Pošiljanje v odstotkih"
+      },
+      "laufzeit_rechner_start": {
+        "name": "Zagon računalnika"
+      },
+      "laufzeit_ha_start": {
+        "name": "Zagon HA"
+      },
+      "laufzeit_rechner_laufzeit": {
+        "name": "Čas delovanja računalnika"
+      },
+      "laufzeit_ha_laufzeit": {
+        "name": "Čas delovanja HA"
+      }
+    },
+    "binary_sensor": {
+      "laufzeit_unsauber_beendet": {
+        "name": "Nepravilna zaustavitev"
+      }
+    }
+  }
+}

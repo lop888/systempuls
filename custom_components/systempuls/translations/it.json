@@ -1,0 +1,480 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Systempuls",
+        "description": "Temperatura, disco e rete iniziano con il sensore della CPU, l’unità su cui gira Home Assistant e l’interfaccia con la rotta predefinita. Moduli e valori si possono aggiungere, modificare o rimuovere in qualsiasi momento.",
+        "data": {
+          "name": "Nome",
+          "intervall": "Interroga ogni",
+          "module": "Moduli",
+          "board": "Pannello"
+        },
+        "data_description": {
+          "board": "Mostra i valori scelti su una pagina nella barra laterale. Lì puoi cambiare stile in qualsiasi momento."
+        }
+      }
+    },
+    "abort": {
+      "already_configured": "Questo computer è già configurato.",
+      "nicht_unterstuetzt": "Nessun valore leggibile su questo sistema (solo Linux)."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Impostazioni",
+        "data": {
+          "intervall": "Interroga ogni",
+          "board": "Pannello"
+        },
+        "data_description": {
+          "board": "Mostra i valori scelti su una pagina nella barra laterale. Lì puoi cambiare stile in qualsiasi momento."
+        }
+      }
+    }
+  },
+  "config_subentries": {
+    "ram": {
+      "entry_type": "Modulo RAM",
+      "initiate_flow": {
+        "user": "Aggiungi modulo RAM",
+        "reconfigure": "Scegli i valori"
+      },
+      "step": {
+        "user": {
+          "title": "Modulo RAM",
+          "description": "Solo i valori selezionati diventano entità.",
+          "data": {
+            "werte": "Valori"
+          }
+        },
+        "reconfigure": {
+          "title": "Modulo RAM",
+          "description": "Togliendo la spunta l’entità viene rimossa, mettendola viene creata.",
+          "data": {
+            "werte": "Valori"
+          }
+        }
+      },
+      "error": {
+        "nichts_gewaehlt": "Seleziona almeno un valore."
+      },
+      "abort": {
+        "already_configured": "Questo modulo è già stato aggiunto.",
+        "reconfigure_successful": "Selezione salvata.",
+        "nicht_unterstuetzt": "Questo hardware non fornisce tali valori.",
+        "alle_vergeben": "Tutto ciò che è stato trovato è già in uso.",
+        "alle_fuehler_vergeben": "Tutti i sensori trovati sono già in uso."
+      }
+    },
+    "cpu": {
+      "entry_type": "Modulo CPU",
+      "initiate_flow": {
+        "user": "Aggiungi modulo CPU",
+        "reconfigure": "Scegli i valori"
+      },
+      "step": {
+        "user": {
+          "title": "Modulo CPU",
+          "description": "Solo i valori selezionati diventano entità.",
+          "data": {
+            "werte": "Valori"
+          }
+        },
+        "reconfigure": {
+          "title": "Modulo CPU",
+          "description": "Togliendo la spunta l’entità viene rimossa, mettendola viene creata.",
+          "data": {
+            "werte": "Valori"
+          }
+        }
+      },
+      "error": {
+        "nichts_gewaehlt": "Seleziona almeno un valore."
+      },
+      "abort": {
+        "already_configured": "Questo modulo è già stato aggiunto.",
+        "reconfigure_successful": "Selezione salvata.",
+        "nicht_unterstuetzt": "Questo hardware non fornisce tali valori.",
+        "alle_vergeben": "Tutto ciò che è stato trovato è già in uso.",
+        "alle_fuehler_vergeben": "Tutti i sensori trovati sono già in uso."
+      }
+    },
+    "temperatur": {
+      "entry_type": "Modulo Temperatura",
+      "initiate_flow": {
+        "user": "Aggiungi modulo Temperatura",
+        "reconfigure": "Scegli i valori"
+      },
+      "step": {
+        "user": {
+          "title": "Modulo Temperatura",
+          "description": "Solo i valori selezionati diventano entità. Per i sensori della CPU, «Attuale» è la media dall’ultimo aggiornamento.",
+          "data": {
+            "fuehler": "Sensore",
+            "werte": "Valori"
+          }
+        },
+        "reconfigure": {
+          "title": "Modulo Temperatura",
+          "description": "Togliendo la spunta l’entità viene rimossa, mettendola viene creata. Per i sensori della CPU, «Attuale» è la media dall’ultimo aggiornamento.",
+          "data": {
+            "fuehler": "Sensore",
+            "werte": "Valori"
+          }
+        }
+      },
+      "error": {
+        "nichts_gewaehlt": "Seleziona almeno un valore.",
+        "fuehler_weg": "Questo sensore non è più disponibile. Scegline un altro."
+      },
+      "abort": {
+        "already_configured": "Questo modulo è già stato aggiunto.",
+        "reconfigure_successful": "Selezione salvata.",
+        "nicht_unterstuetzt": "Questo hardware non fornisce tali valori.",
+        "alle_vergeben": "Tutto ciò che è stato trovato è già in uso.",
+        "alle_fuehler_vergeben": "Tutti i sensori trovati sono già in uso."
+      }
+    },
+    "datentraeger": {
+      "entry_type": "Modulo Disco",
+      "initiate_flow": {
+        "user": "Aggiungi modulo Disco",
+        "reconfigure": "Scegli i valori"
+      },
+      "step": {
+        "user": {
+          "title": "Modulo Disco",
+          "data": {
+            "ziel": "Unità"
+          }
+        },
+        "werte": {
+          "title": "Modulo Disco {ziel}",
+          "description": "Solo i valori selezionati diventano entità.",
+          "data": {
+            "werte": "Valori"
+          }
+        },
+        "reconfigure": {
+          "title": "Modulo Disco {ziel}",
+          "description": "Togliendo la spunta l’entità viene rimossa, mettendola viene creata.",
+          "data": {
+            "werte": "Valori"
+          }
+        }
+      },
+      "error": {
+        "nichts_gewaehlt": "Seleziona almeno un valore."
+      },
+      "abort": {
+        "already_configured": "Questo modulo è già stato aggiunto.",
+        "reconfigure_successful": "Selezione salvata.",
+        "nicht_unterstuetzt": "Questo hardware non fornisce tali valori.",
+        "alle_vergeben": "Tutto ciò che è stato trovato è già in uso.",
+        "alle_fuehler_vergeben": "Tutti i sensori trovati sono già in uso."
+      }
+    },
+    "netzwerk": {
+      "entry_type": "Modulo Rete",
+      "initiate_flow": {
+        "user": "Aggiungi modulo Rete",
+        "reconfigure": "Scegli i valori"
+      },
+      "step": {
+        "user": {
+          "title": "Modulo Rete",
+          "data": {
+            "ziel": "Interfaccia"
+          }
+        },
+        "werte": {
+          "title": "Modulo Rete {ziel}",
+          "description": "Solo i valori selezionati diventano entità.",
+          "data": {
+            "werte": "Valori"
+          }
+        },
+        "reconfigure": {
+          "title": "Modulo Rete {ziel}",
+          "description": "Togliendo la spunta l’entità viene rimossa, mettendola viene creata.",
+          "data": {
+            "werte": "Valori"
+          }
+        }
+      },
+      "error": {
+        "nichts_gewaehlt": "Seleziona almeno un valore."
+      },
+      "abort": {
+        "already_configured": "Questo modulo è già stato aggiunto.",
+        "reconfigure_successful": "Selezione salvata.",
+        "nicht_unterstuetzt": "Questo hardware non fornisce tali valori.",
+        "alle_vergeben": "Tutto ciò che è stato trovato è già in uso.",
+        "alle_fuehler_vergeben": "Tutti i sensori trovati sono già in uso."
+      }
+    },
+    "laufzeit": {
+      "entry_type": "Modulo Tempo di attività",
+      "initiate_flow": {
+        "user": "Aggiungi modulo Tempo di attività",
+        "reconfigure": "Scegli i valori"
+      },
+      "step": {
+        "user": {
+          "title": "Modulo Tempo di attività",
+          "description": "Solo i valori selezionati diventano entità.",
+          "data": {
+            "werte": "Valori"
+          }
+        },
+        "reconfigure": {
+          "title": "Modulo Tempo di attività",
+          "description": "Togliendo la spunta l’entità viene rimossa, mettendola viene creata.",
+          "data": {
+            "werte": "Valori"
+          }
+        }
+      },
+      "error": {
+        "nichts_gewaehlt": "Seleziona almeno un valore."
+      },
+      "abort": {
+        "already_configured": "Questo modulo è già stato aggiunto.",
+        "reconfigure_successful": "Selezione salvata.",
+        "nicht_unterstuetzt": "Questo hardware non fornisce tali valori.",
+        "alle_vergeben": "Tutto ciò che è stato trovato è già in uso.",
+        "alle_fuehler_vergeben": "Tutti i sensori trovati sono già in uso."
+      }
+    }
+  },
+  "selector": {
+    "module": {
+      "options": {
+        "ram": "RAM",
+        "cpu": "CPU",
+        "temperatur": "Temperatura",
+        "datentraeger": "Disco",
+        "netzwerk": "Rete",
+        "laufzeit": "Tempo di attività"
+      }
+    },
+    "werte_ram": {
+      "options": {
+        "gesamt": "Totale",
+        "belegt": "Usato",
+        "belegt_prozent": "Usato in percentuale",
+        "verfuegbar": "Disponibile",
+        "verfuegbar_prozent": "Disponibile in percentuale",
+        "frei": "Libero",
+        "frei_prozent": "Libero in percentuale",
+        "swap_gesamt": "Swap totale",
+        "swap_belegt": "Swap usato",
+        "swap_belegt_prozent": "Swap usato in percentuale"
+      }
+    },
+    "werte_cpu": {
+      "options": {
+        "auslastung": "Utilizzo",
+        "auslastung_kern": "Utilizzo per core",
+        "load_1": "Load 1 min",
+        "load_5": "Load 5 min",
+        "load_15": "Load 15 min",
+        "load_prozent": "Load rispetto ai core",
+        "kerne": "Core",
+        "takt": "Frequenza"
+      }
+    },
+    "werte_temperatur": {
+      "options": {
+        "aktuell": "Attuale",
+        "max_7_tage": "Max 7 giorni",
+        "min_7_tage": "Min 7 giorni"
+      }
+    },
+    "werte_datentraeger": {
+      "options": {
+        "gesamt": "Totale",
+        "belegt": "Usato",
+        "belegt_prozent": "Usato in percentuale",
+        "frei": "Libero",
+        "frei_prozent": "Libero in percentuale",
+        "lesen": "Velocità di lettura",
+        "schreiben": "Velocità di scrittura",
+        "gelesen_gesamt": "Totale letto",
+        "geschrieben_gesamt": "Totale scritto",
+        "auslastung": "Utilizzo"
+      }
+    },
+    "werte_netzwerk": {
+      "options": {
+        "empfangen": "Ricezione",
+        "senden": "Invio",
+        "empfangen_gesamt": "Totale ricevuto",
+        "gesendet_gesamt": "Totale inviato",
+        "link": "Velocità di collegamento",
+        "empfangen_prozent": "Ricezione in percentuale",
+        "senden_prozent": "Invio in percentuale"
+      }
+    },
+    "werte_laufzeit": {
+      "options": {
+        "rechner_start": "Avvio del computer",
+        "ha_start": "Avvio di HA",
+        "rechner_laufzeit": "Tempo di attività del computer",
+        "ha_laufzeit": "Tempo di attività di HA",
+        "unsauber_beendet": "Arresto anomalo"
+      }
+    },
+    "board": {
+      "options": {
+        "aus": "Nessun pannello",
+        "klar": "Semplice",
+        "vital": "Monitor paziente",
+        "armaturen": "Cruscotto",
+        "tafel": "Tabellone partenze",
+        "plan": "Disegno tecnico",
+        "zeitung": "Giornale",
+        "terminal": "Terminale",
+        "aquarium": "Acquario",
+        "karte": "Solo come scheda per le tue plance"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "ram_gesamt": {
+        "name": "Totale"
+      },
+      "ram_belegt": {
+        "name": "Usato"
+      },
+      "ram_belegt_prozent": {
+        "name": "Usato in percentuale"
+      },
+      "ram_verfuegbar": {
+        "name": "Disponibile"
+      },
+      "ram_verfuegbar_prozent": {
+        "name": "Disponibile in percentuale"
+      },
+      "ram_frei": {
+        "name": "Libero"
+      },
+      "ram_frei_prozent": {
+        "name": "Libero in percentuale"
+      },
+      "ram_swap_gesamt": {
+        "name": "Swap totale"
+      },
+      "ram_swap_belegt": {
+        "name": "Swap usato"
+      },
+      "ram_swap_belegt_prozent": {
+        "name": "Swap usato in percentuale"
+      },
+      "cpu_auslastung": {
+        "name": "Utilizzo"
+      },
+      "cpu_auslastung_kern": {
+        "name": "Utilizzo core {kern}"
+      },
+      "cpu_load_1": {
+        "name": "Load 1 min"
+      },
+      "cpu_load_5": {
+        "name": "Load 5 min"
+      },
+      "cpu_load_15": {
+        "name": "Load 15 min"
+      },
+      "cpu_load_prozent": {
+        "name": "Load rispetto ai core"
+      },
+      "cpu_kerne": {
+        "name": "Core"
+      },
+      "cpu_takt": {
+        "name": "Frequenza"
+      },
+      "temperatur_aktuell": {
+        "name": "Attuale"
+      },
+      "temperatur_max_7_tage": {
+        "name": "Max 7 giorni"
+      },
+      "temperatur_min_7_tage": {
+        "name": "Min 7 giorni"
+      },
+      "datentraeger_gesamt": {
+        "name": "Totale"
+      },
+      "datentraeger_belegt": {
+        "name": "Usato"
+      },
+      "datentraeger_belegt_prozent": {
+        "name": "Usato in percentuale"
+      },
+      "datentraeger_frei": {
+        "name": "Libero"
+      },
+      "datentraeger_frei_prozent": {
+        "name": "Libero in percentuale"
+      },
+      "datentraeger_lesen": {
+        "name": "Velocità di lettura"
+      },
+      "datentraeger_schreiben": {
+        "name": "Velocità di scrittura"
+      },
+      "datentraeger_gelesen_gesamt": {
+        "name": "Totale letto"
+      },
+      "datentraeger_geschrieben_gesamt": {
+        "name": "Totale scritto"
+      },
+      "datentraeger_auslastung": {
+        "name": "Utilizzo"
+      },
+      "netzwerk_empfangen": {
+        "name": "Ricezione"
+      },
+      "netzwerk_senden": {
+        "name": "Invio"
+      },
+      "netzwerk_empfangen_gesamt": {
+        "name": "Totale ricevuto"
+      },
+      "netzwerk_gesendet_gesamt": {
+        "name": "Totale inviato"
+      },
+      "netzwerk_link": {
+        "name": "Velocità di collegamento"
+      },
+      "netzwerk_empfangen_prozent": {
+        "name": "Ricezione in percentuale"
+      },
+      "netzwerk_senden_prozent": {
+        "name": "Invio in percentuale"
+      },
+      "laufzeit_rechner_start": {
+        "name": "Avvio del computer"
+      },
+      "laufzeit_ha_start": {
+        "name": "Avvio di HA"
+      },
+      "laufzeit_rechner_laufzeit": {
+        "name": "Tempo di attività del computer"
+      },
+      "laufzeit_ha_laufzeit": {
+        "name": "Tempo di attività di HA"
+      }
+    },
+    "binary_sensor": {
+      "laufzeit_unsauber_beendet": {
+        "name": "Arresto anomalo"
+      }
+    }
+  }
+}

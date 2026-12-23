@@ -1,0 +1,480 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Systempuls",
+        "description": "Η θερμοκρασία, ο δίσκος και το δίκτυο ξεκινούν με τον αισθητήρα του επεξεργαστή, τον δίσκο όπου εκτελείται το Home Assistant και τη διεπαφή με την προεπιλεγμένη διαδρομή. Ενότητες και τιμές μπορούν να προστεθούν, να αλλάξουν ή να αφαιρεθούν οποτεδήποτε.",
+        "data": {
+          "name": "Όνομα",
+          "intervall": "Ανάγνωση κάθε",
+          "module": "Ενότητες",
+          "board": "Πίνακας"
+        },
+        "data_description": {
+          "board": "Εμφανίζει τις επιλεγμένες τιμές σε μια σελίδα στην πλαϊνή μπάρα. Εκεί μπορείτε να αλλάξετε τη σχεδίαση οποτεδήποτε."
+        }
+      }
+    },
+    "abort": {
+      "already_configured": "Αυτός ο υπολογιστής έχει ήδη ρυθμιστεί.",
+      "nicht_unterstuetzt": "Δεν υπάρχουν αναγνώσιμες τιμές σε αυτό το σύστημα (μόνο Linux)."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Ρυθμίσεις",
+        "data": {
+          "intervall": "Ανάγνωση κάθε",
+          "board": "Πίνακας"
+        },
+        "data_description": {
+          "board": "Εμφανίζει τις επιλεγμένες τιμές σε μια σελίδα στην πλαϊνή μπάρα. Εκεί μπορείτε να αλλάξετε τη σχεδίαση οποτεδήποτε."
+        }
+      }
+    }
+  },
+  "config_subentries": {
+    "ram": {
+      "entry_type": "Ενότητα RAM",
+      "initiate_flow": {
+        "user": "Προσθήκη ενότητας RAM",
+        "reconfigure": "Επιλογή τιμών"
+      },
+      "step": {
+        "user": {
+          "title": "Ενότητα RAM",
+          "description": "Μόνο οι επιλεγμένες τιμές γίνονται οντότητες.",
+          "data": {
+            "werte": "Τιμές"
+          }
+        },
+        "reconfigure": {
+          "title": "Ενότητα RAM",
+          "description": "Η αποεπιλογή αφαιρεί την οντότητα, η επιλογή τη δημιουργεί.",
+          "data": {
+            "werte": "Τιμές"
+          }
+        }
+      },
+      "error": {
+        "nichts_gewaehlt": "Επιλέξτε τουλάχιστον μία τιμή."
+      },
+      "abort": {
+        "already_configured": "Αυτή η ενότητα έχει ήδη προστεθεί.",
+        "reconfigure_successful": "Η επιλογή αποθηκεύτηκε.",
+        "nicht_unterstuetzt": "Αυτό το υλικό δεν παρέχει τέτοιες τιμές.",
+        "alle_vergeben": "Ό,τι βρέθηκε χρησιμοποιείται ήδη.",
+        "alle_fuehler_vergeben": "Όλοι οι αισθητήρες που βρέθηκαν χρησιμοποιούνται ήδη."
+      }
+    },
+    "cpu": {
+      "entry_type": "Ενότητα CPU",
+      "initiate_flow": {
+        "user": "Προσθήκη ενότητας CPU",
+        "reconfigure": "Επιλογή τιμών"
+      },
+      "step": {
+        "user": {
+          "title": "Ενότητα CPU",
+          "description": "Μόνο οι επιλεγμένες τιμές γίνονται οντότητες.",
+          "data": {
+            "werte": "Τιμές"
+          }
+        },
+        "reconfigure": {
+          "title": "Ενότητα CPU",
+          "description": "Η αποεπιλογή αφαιρεί την οντότητα, η επιλογή τη δημιουργεί.",
+          "data": {
+            "werte": "Τιμές"
+          }
+        }
+      },
+      "error": {
+        "nichts_gewaehlt": "Επιλέξτε τουλάχιστον μία τιμή."
+      },
+      "abort": {
+        "already_configured": "Αυτή η ενότητα έχει ήδη προστεθεί.",
+        "reconfigure_successful": "Η επιλογή αποθηκεύτηκε.",
+        "nicht_unterstuetzt": "Αυτό το υλικό δεν παρέχει τέτοιες τιμές.",
+        "alle_vergeben": "Ό,τι βρέθηκε χρησιμοποιείται ήδη.",
+        "alle_fuehler_vergeben": "Όλοι οι αισθητήρες που βρέθηκαν χρησιμοποιούνται ήδη."
+      }
+    },
+    "temperatur": {
+      "entry_type": "Ενότητα Θερμοκρασία",
+      "initiate_flow": {
+        "user": "Προσθήκη ενότητας Θερμοκρασία",
+        "reconfigure": "Επιλογή τιμών"
+      },
+      "step": {
+        "user": {
+          "title": "Ενότητα Θερμοκρασία",
+          "description": "Μόνο οι επιλεγμένες τιμές γίνονται οντότητες. Στους αισθητήρες του επεξεργαστή, «Τρέχουσα» είναι ο μέσος όρος από την τελευταία ενημέρωση.",
+          "data": {
+            "fuehler": "Αισθητήρας",
+            "werte": "Τιμές"
+          }
+        },
+        "reconfigure": {
+          "title": "Ενότητα Θερμοκρασία",
+          "description": "Η αποεπιλογή αφαιρεί την οντότητα, η επιλογή τη δημιουργεί. Στους αισθητήρες του επεξεργαστή, «Τρέχουσα» είναι ο μέσος όρος από την τελευταία ενημέρωση.",
+          "data": {
+            "fuehler": "Αισθητήρας",
+            "werte": "Τιμές"
+          }
+        }
+      },
+      "error": {
+        "nichts_gewaehlt": "Επιλέξτε τουλάχιστον μία τιμή.",
+        "fuehler_weg": "Αυτός ο αισθητήρας δεν είναι πλέον διαθέσιμος. Επιλέξτε άλλον."
+      },
+      "abort": {
+        "already_configured": "Αυτή η ενότητα έχει ήδη προστεθεί.",
+        "reconfigure_successful": "Η επιλογή αποθηκεύτηκε.",
+        "nicht_unterstuetzt": "Αυτό το υλικό δεν παρέχει τέτοιες τιμές.",
+        "alle_vergeben": "Ό,τι βρέθηκε χρησιμοποιείται ήδη.",
+        "alle_fuehler_vergeben": "Όλοι οι αισθητήρες που βρέθηκαν χρησιμοποιούνται ήδη."
+      }
+    },
+    "datentraeger": {
+      "entry_type": "Ενότητα Δίσκος",
+      "initiate_flow": {
+        "user": "Προσθήκη ενότητας Δίσκος",
+        "reconfigure": "Επιλογή τιμών"
+      },
+      "step": {
+        "user": {
+          "title": "Ενότητα Δίσκος",
+          "data": {
+            "ziel": "Μονάδα δίσκου"
+          }
+        },
+        "werte": {
+          "title": "Ενότητα Δίσκος {ziel}",
+          "description": "Μόνο οι επιλεγμένες τιμές γίνονται οντότητες.",
+          "data": {
+            "werte": "Τιμές"
+          }
+        },
+        "reconfigure": {
+          "title": "Ενότητα Δίσκος {ziel}",
+          "description": "Η αποεπιλογή αφαιρεί την οντότητα, η επιλογή τη δημιουργεί.",
+          "data": {
+            "werte": "Τιμές"
+          }
+        }
+      },
+      "error": {
+        "nichts_gewaehlt": "Επιλέξτε τουλάχιστον μία τιμή."
+      },
+      "abort": {
+        "already_configured": "Αυτή η ενότητα έχει ήδη προστεθεί.",
+        "reconfigure_successful": "Η επιλογή αποθηκεύτηκε.",
+        "nicht_unterstuetzt": "Αυτό το υλικό δεν παρέχει τέτοιες τιμές.",
+        "alle_vergeben": "Ό,τι βρέθηκε χρησιμοποιείται ήδη.",
+        "alle_fuehler_vergeben": "Όλοι οι αισθητήρες που βρέθηκαν χρησιμοποιούνται ήδη."
+      }
+    },
+    "netzwerk": {
+      "entry_type": "Ενότητα Δίκτυο",
+      "initiate_flow": {
+        "user": "Προσθήκη ενότητας Δίκτυο",
+        "reconfigure": "Επιλογή τιμών"
+      },
+      "step": {
+        "user": {
+          "title": "Ενότητα Δίκτυο",
+          "data": {
+            "ziel": "Διεπαφή"
+          }
+        },
+        "werte": {
+          "title": "Ενότητα Δίκτυο {ziel}",
+          "description": "Μόνο οι επιλεγμένες τιμές γίνονται οντότητες.",
+          "data": {
+            "werte": "Τιμές"
+          }
+        },
+        "reconfigure": {
+          "title": "Ενότητα Δίκτυο {ziel}",
+          "description": "Η αποεπιλογή αφαιρεί την οντότητα, η επιλογή τη δημιουργεί.",
+          "data": {
+            "werte": "Τιμές"
+          }
+        }
+      },
+      "error": {
+        "nichts_gewaehlt": "Επιλέξτε τουλάχιστον μία τιμή."
+      },
+      "abort": {
+        "already_configured": "Αυτή η ενότητα έχει ήδη προστεθεί.",
+        "reconfigure_successful": "Η επιλογή αποθηκεύτηκε.",
+        "nicht_unterstuetzt": "Αυτό το υλικό δεν παρέχει τέτοιες τιμές.",
+        "alle_vergeben": "Ό,τι βρέθηκε χρησιμοποιείται ήδη.",
+        "alle_fuehler_vergeben": "Όλοι οι αισθητήρες που βρέθηκαν χρησιμοποιούνται ήδη."
+      }
+    },
+    "laufzeit": {
+      "entry_type": "Ενότητα Χρόνος λειτουργίας",
+      "initiate_flow": {
+        "user": "Προσθήκη ενότητας Χρόνος λειτουργίας",
+        "reconfigure": "Επιλογή τιμών"
+      },
+      "step": {
+        "user": {
+          "title": "Ενότητα Χρόνος λειτουργίας",
+          "description": "Μόνο οι επιλεγμένες τιμές γίνονται οντότητες.",
+          "data": {
+            "werte": "Τιμές"
+          }
+        },
+        "reconfigure": {
+          "title": "Ενότητα Χρόνος λειτουργίας",
+          "description": "Η αποεπιλογή αφαιρεί την οντότητα, η επιλογή τη δημιουργεί.",
+          "data": {
+            "werte": "Τιμές"
+          }
+        }
+      },
+      "error": {
+        "nichts_gewaehlt": "Επιλέξτε τουλάχιστον μία τιμή."
+      },
+      "abort": {
+        "already_configured": "Αυτή η ενότητα έχει ήδη προστεθεί.",
+        "reconfigure_successful": "Η επιλογή αποθηκεύτηκε.",
+        "nicht_unterstuetzt": "Αυτό το υλικό δεν παρέχει τέτοιες τιμές.",
+        "alle_vergeben": "Ό,τι βρέθηκε χρησιμοποιείται ήδη.",
+        "alle_fuehler_vergeben": "Όλοι οι αισθητήρες που βρέθηκαν χρησιμοποιούνται ήδη."
+      }
+    }
+  },
+  "selector": {
+    "module": {
+      "options": {
+        "ram": "RAM",
+        "cpu": "CPU",
+        "temperatur": "Θερμοκρασία",
+        "datentraeger": "Δίσκος",
+        "netzwerk": "Δίκτυο",
+        "laufzeit": "Χρόνος λειτουργίας"
+      }
+    },
+    "werte_ram": {
+      "options": {
+        "gesamt": "Σύνολο",
+        "belegt": "Κατειλημμένο",
+        "belegt_prozent": "Κατειλημμένο σε ποσοστό",
+        "verfuegbar": "Διαθέσιμο",
+        "verfuegbar_prozent": "Διαθέσιμο σε ποσοστό",
+        "frei": "Ελεύθερο",
+        "frei_prozent": "Ελεύθερο σε ποσοστό",
+        "swap_gesamt": "Swap σύνολο",
+        "swap_belegt": "Swap κατειλημμένο",
+        "swap_belegt_prozent": "Swap κατειλημμένο σε ποσοστό"
+      }
+    },
+    "werte_cpu": {
+      "options": {
+        "auslastung": "Χρήση",
+        "auslastung_kern": "Χρήση ανά πυρήνα",
+        "load_1": "Load 1 min",
+        "load_5": "Load 5 min",
+        "load_15": "Load 15 min",
+        "load_prozent": "Load σε σχέση με τους πυρήνες",
+        "kerne": "Πυρήνες",
+        "takt": "Συχνότητα"
+      }
+    },
+    "werte_temperatur": {
+      "options": {
+        "aktuell": "Τρέχουσα",
+        "max_7_tage": "Μέγ 7 ημέρες",
+        "min_7_tage": "Ελάχ 7 ημέρες"
+      }
+    },
+    "werte_datentraeger": {
+      "options": {
+        "gesamt": "Σύνολο",
+        "belegt": "Κατειλημμένο",
+        "belegt_prozent": "Κατειλημμένο σε ποσοστό",
+        "frei": "Ελεύθερο",
+        "frei_prozent": "Ελεύθερο σε ποσοστό",
+        "lesen": "Ταχύτητα ανάγνωσης",
+        "schreiben": "Ταχύτητα εγγραφής",
+        "gelesen_gesamt": "Σύνολο ανάγνωσης",
+        "geschrieben_gesamt": "Σύνολο εγγραφής",
+        "auslastung": "Χρήση"
+      }
+    },
+    "werte_netzwerk": {
+      "options": {
+        "empfangen": "Λήψη",
+        "senden": "Αποστολή",
+        "empfangen_gesamt": "Σύνολο λήψης",
+        "gesendet_gesamt": "Σύνολο αποστολής",
+        "link": "Ταχύτητα σύνδεσης",
+        "empfangen_prozent": "Λήψη σε ποσοστό",
+        "senden_prozent": "Αποστολή σε ποσοστό"
+      }
+    },
+    "werte_laufzeit": {
+      "options": {
+        "rechner_start": "Εκκίνηση υπολογιστή",
+        "ha_start": "Εκκίνηση HA",
+        "rechner_laufzeit": "Χρόνος λειτουργίας υπολογιστή",
+        "ha_laufzeit": "Χρόνος λειτουργίας HA",
+        "unsauber_beendet": "Μη ομαλός τερματισμός"
+      }
+    },
+    "board": {
+      "options": {
+        "aus": "Χωρίς πίνακα",
+        "klar": "Απλό",
+        "vital": "Μόνιτορ ασθενούς",
+        "armaturen": "Ταμπλό αυτοκινήτου",
+        "tafel": "Πίνακας αναχωρήσεων",
+        "plan": "Τεχνικό σχέδιο",
+        "zeitung": "Εφημερίδα",
+        "terminal": "Τερματικό",
+        "aquarium": "Ενυδρείο",
+        "karte": "Μόνο ως κάρτα για τα δικά σας ταμπλό"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "ram_gesamt": {
+        "name": "Σύνολο"
+      },
+      "ram_belegt": {
+        "name": "Κατειλημμένο"
+      },
+      "ram_belegt_prozent": {
+        "name": "Κατειλημμένο σε ποσοστό"
+      },
+      "ram_verfuegbar": {
+        "name": "Διαθέσιμο"
+      },
+      "ram_verfuegbar_prozent": {
+        "name": "Διαθέσιμο σε ποσοστό"
+      },
+      "ram_frei": {
+        "name": "Ελεύθερο"
+      },
+      "ram_frei_prozent": {
+        "name": "Ελεύθερο σε ποσοστό"
+      },
+      "ram_swap_gesamt": {
+        "name": "Swap σύνολο"
+      },
+      "ram_swap_belegt": {
+        "name": "Swap κατειλημμένο"
+      },
+      "ram_swap_belegt_prozent": {
+        "name": "Swap κατειλημμένο σε ποσοστό"
+      },
+      "cpu_auslastung": {
+        "name": "Χρήση"
+      },
+      "cpu_auslastung_kern": {
+        "name": "Χρήση πυρήνα {kern}"
+      },
+      "cpu_load_1": {
+        "name": "Load 1 min"
+      },
+      "cpu_load_5": {
+        "name": "Load 5 min"
+      },
+      "cpu_load_15": {
+        "name": "Load 15 min"
+      },
+      "cpu_load_prozent": {
+        "name": "Load σε σχέση με τους πυρήνες"
+      },
+      "cpu_kerne": {
+        "name": "Πυρήνες"
+      },
+      "cpu_takt": {
+        "name": "Συχνότητα"
+      },
+      "temperatur_aktuell": {
+        "name": "Τρέχουσα"
+      },
+      "temperatur_max_7_tage": {
+        "name": "Μέγ 7 ημέρες"
+      },
+      "temperatur_min_7_tage": {
+        "name": "Ελάχ 7 ημέρες"
+      },
+      "datentraeger_gesamt": {
+        "name": "Σύνολο"
+      },
+      "datentraeger_belegt": {
+        "name": "Κατειλημμένο"
+      },
+      "datentraeger_belegt_prozent": {
+        "name": "Κατειλημμένο σε ποσοστό"
+      },
+      "datentraeger_frei": {
+        "name": "Ελεύθερο"
+      },
+      "datentraeger_frei_prozent": {
+        "name": "Ελεύθερο σε ποσοστό"
+      },
+      "datentraeger_lesen": {
+        "name": "Ταχύτητα ανάγνωσης"
+      },
+      "datentraeger_schreiben": {
+        "name": "Ταχύτητα εγγραφής"
+      },
+      "datentraeger_gelesen_gesamt": {
+        "name": "Σύνολο ανάγνωσης"
+      },
+      "datentraeger_geschrieben_gesamt": {
+        "name": "Σύνολο εγγραφής"
+      },
+      "datentraeger_auslastung": {
+        "name": "Χρήση"
+      },
+      "netzwerk_empfangen": {
+        "name": "Λήψη"
+      },
+      "netzwerk_senden": {
+        "name": "Αποστολή"
+      },
+      "netzwerk_empfangen_gesamt": {
+        "name": "Σύνολο λήψης"
+      },
+      "netzwerk_gesendet_gesamt": {
+        "name": "Σύνολο αποστολής"
+      },
+      "netzwerk_link": {
+        "name": "Ταχύτητα σύνδεσης"
+      },
+      "netzwerk_empfangen_prozent": {
+        "name": "Λήψη σε ποσοστό"
+      },
+      "netzwerk_senden_prozent": {
+        "name": "Αποστολή σε ποσοστό"
+      },
+      "laufzeit_rechner_start": {
+        "name": "Εκκίνηση υπολογιστή"
+      },
+      "laufzeit_ha_start": {
+        "name": "Εκκίνηση HA"
+      },
+      "laufzeit_rechner_laufzeit": {
+        "name": "Χρόνος λειτουργίας υπολογιστή"
+      },
+      "laufzeit_ha_laufzeit": {
+        "name": "Χρόνος λειτουργίας HA"
+      }
+    },
+    "binary_sensor": {
+      "laufzeit_unsauber_beendet": {
+        "name": "Μη ομαλός τερματισμός"
+      }
+    }
+  }
+}

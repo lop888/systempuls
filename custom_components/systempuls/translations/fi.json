@@ -1,0 +1,480 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Systempuls",
+        "description": "Lämpötila, levy ja verkko aloittavat prosessorin anturilla, Home Assistantin levyllä ja oletusreitin verkkoliitännällä. Moduuleja ja arvoja voi lisätä, muuttaa ja poistaa milloin tahansa.",
+        "data": {
+          "name": "Nimi",
+          "intervall": "Kyselyväli",
+          "module": "Moduulit",
+          "board": "Taulu"
+        },
+        "data_description": {
+          "board": "Näyttää valitut arvot sivupalkin sivulla. Ulkoasun voi vaihtaa siellä milloin tahansa."
+        }
+      }
+    },
+    "abort": {
+      "already_configured": "Tämä tietokone on jo määritetty.",
+      "nicht_unterstuetzt": "Tässä järjestelmässä ei ole luettavia arvoja (vain Linux)."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Asetukset",
+        "data": {
+          "intervall": "Kyselyväli",
+          "board": "Taulu"
+        },
+        "data_description": {
+          "board": "Näyttää valitut arvot sivupalkin sivulla. Ulkoasun voi vaihtaa siellä milloin tahansa."
+        }
+      }
+    }
+  },
+  "config_subentries": {
+    "ram": {
+      "entry_type": "Moduuli RAM",
+      "initiate_flow": {
+        "user": "Lisää moduuli RAM",
+        "reconfigure": "Valitse arvot"
+      },
+      "step": {
+        "user": {
+          "title": "Moduuli RAM",
+          "description": "Vain valituista arvoista tulee entiteettejä.",
+          "data": {
+            "werte": "Arvot"
+          }
+        },
+        "reconfigure": {
+          "title": "Moduuli RAM",
+          "description": "Valinnan poistaminen poistaa entiteetin, valitseminen luo sen.",
+          "data": {
+            "werte": "Arvot"
+          }
+        }
+      },
+      "error": {
+        "nichts_gewaehlt": "Valitse vähintään yksi arvo."
+      },
+      "abort": {
+        "already_configured": "Tämä moduuli on jo lisätty.",
+        "reconfigure_successful": "Valinta tallennettu.",
+        "nicht_unterstuetzt": "Tämä laitteisto ei tarjoa tällaisia arvoja.",
+        "alle_vergeben": "Kaikki löydetty on jo käytössä.",
+        "alle_fuehler_vergeben": "Kaikki löydetyt anturit ovat jo käytössä."
+      }
+    },
+    "cpu": {
+      "entry_type": "Moduuli CPU",
+      "initiate_flow": {
+        "user": "Lisää moduuli CPU",
+        "reconfigure": "Valitse arvot"
+      },
+      "step": {
+        "user": {
+          "title": "Moduuli CPU",
+          "description": "Vain valituista arvoista tulee entiteettejä.",
+          "data": {
+            "werte": "Arvot"
+          }
+        },
+        "reconfigure": {
+          "title": "Moduuli CPU",
+          "description": "Valinnan poistaminen poistaa entiteetin, valitseminen luo sen.",
+          "data": {
+            "werte": "Arvot"
+          }
+        }
+      },
+      "error": {
+        "nichts_gewaehlt": "Valitse vähintään yksi arvo."
+      },
+      "abort": {
+        "already_configured": "Tämä moduuli on jo lisätty.",
+        "reconfigure_successful": "Valinta tallennettu.",
+        "nicht_unterstuetzt": "Tämä laitteisto ei tarjoa tällaisia arvoja.",
+        "alle_vergeben": "Kaikki löydetty on jo käytössä.",
+        "alle_fuehler_vergeben": "Kaikki löydetyt anturit ovat jo käytössä."
+      }
+    },
+    "temperatur": {
+      "entry_type": "Moduuli Lämpötila",
+      "initiate_flow": {
+        "user": "Lisää moduuli Lämpötila",
+        "reconfigure": "Valitse arvot"
+      },
+      "step": {
+        "user": {
+          "title": "Moduuli Lämpötila",
+          "description": "Vain valituista arvoista tulee entiteettejä. Prosessorin antureilla ”Nykyinen” on keskiarvo edellisestä päivityksestä lähtien.",
+          "data": {
+            "fuehler": "Anturi",
+            "werte": "Arvot"
+          }
+        },
+        "reconfigure": {
+          "title": "Moduuli Lämpötila",
+          "description": "Valinnan poistaminen poistaa entiteetin, valitseminen luo sen. Prosessorin antureilla ”Nykyinen” on keskiarvo edellisestä päivityksestä lähtien.",
+          "data": {
+            "fuehler": "Anturi",
+            "werte": "Arvot"
+          }
+        }
+      },
+      "error": {
+        "nichts_gewaehlt": "Valitse vähintään yksi arvo.",
+        "fuehler_weg": "Tämä anturi ei ole enää käytettävissä. Valitse toinen."
+      },
+      "abort": {
+        "already_configured": "Tämä moduuli on jo lisätty.",
+        "reconfigure_successful": "Valinta tallennettu.",
+        "nicht_unterstuetzt": "Tämä laitteisto ei tarjoa tällaisia arvoja.",
+        "alle_vergeben": "Kaikki löydetty on jo käytössä.",
+        "alle_fuehler_vergeben": "Kaikki löydetyt anturit ovat jo käytössä."
+      }
+    },
+    "datentraeger": {
+      "entry_type": "Moduuli Levy",
+      "initiate_flow": {
+        "user": "Lisää moduuli Levy",
+        "reconfigure": "Valitse arvot"
+      },
+      "step": {
+        "user": {
+          "title": "Moduuli Levy",
+          "data": {
+            "ziel": "Asema"
+          }
+        },
+        "werte": {
+          "title": "Moduuli Levy {ziel}",
+          "description": "Vain valituista arvoista tulee entiteettejä.",
+          "data": {
+            "werte": "Arvot"
+          }
+        },
+        "reconfigure": {
+          "title": "Moduuli Levy {ziel}",
+          "description": "Valinnan poistaminen poistaa entiteetin, valitseminen luo sen.",
+          "data": {
+            "werte": "Arvot"
+          }
+        }
+      },
+      "error": {
+        "nichts_gewaehlt": "Valitse vähintään yksi arvo."
+      },
+      "abort": {
+        "already_configured": "Tämä moduuli on jo lisätty.",
+        "reconfigure_successful": "Valinta tallennettu.",
+        "nicht_unterstuetzt": "Tämä laitteisto ei tarjoa tällaisia arvoja.",
+        "alle_vergeben": "Kaikki löydetty on jo käytössä.",
+        "alle_fuehler_vergeben": "Kaikki löydetyt anturit ovat jo käytössä."
+      }
+    },
+    "netzwerk": {
+      "entry_type": "Moduuli Verkko",
+      "initiate_flow": {
+        "user": "Lisää moduuli Verkko",
+        "reconfigure": "Valitse arvot"
+      },
+      "step": {
+        "user": {
+          "title": "Moduuli Verkko",
+          "data": {
+            "ziel": "Verkkoliitäntä"
+          }
+        },
+        "werte": {
+          "title": "Moduuli Verkko {ziel}",
+          "description": "Vain valituista arvoista tulee entiteettejä.",
+          "data": {
+            "werte": "Arvot"
+          }
+        },
+        "reconfigure": {
+          "title": "Moduuli Verkko {ziel}",
+          "description": "Valinnan poistaminen poistaa entiteetin, valitseminen luo sen.",
+          "data": {
+            "werte": "Arvot"
+          }
+        }
+      },
+      "error": {
+        "nichts_gewaehlt": "Valitse vähintään yksi arvo."
+      },
+      "abort": {
+        "already_configured": "Tämä moduuli on jo lisätty.",
+        "reconfigure_successful": "Valinta tallennettu.",
+        "nicht_unterstuetzt": "Tämä laitteisto ei tarjoa tällaisia arvoja.",
+        "alle_vergeben": "Kaikki löydetty on jo käytössä.",
+        "alle_fuehler_vergeben": "Kaikki löydetyt anturit ovat jo käytössä."
+      }
+    },
+    "laufzeit": {
+      "entry_type": "Moduuli Käyntiaika",
+      "initiate_flow": {
+        "user": "Lisää moduuli Käyntiaika",
+        "reconfigure": "Valitse arvot"
+      },
+      "step": {
+        "user": {
+          "title": "Moduuli Käyntiaika",
+          "description": "Vain valituista arvoista tulee entiteettejä.",
+          "data": {
+            "werte": "Arvot"
+          }
+        },
+        "reconfigure": {
+          "title": "Moduuli Käyntiaika",
+          "description": "Valinnan poistaminen poistaa entiteetin, valitseminen luo sen.",
+          "data": {
+            "werte": "Arvot"
+          }
+        }
+      },
+      "error": {
+        "nichts_gewaehlt": "Valitse vähintään yksi arvo."
+      },
+      "abort": {
+        "already_configured": "Tämä moduuli on jo lisätty.",
+        "reconfigure_successful": "Valinta tallennettu.",
+        "nicht_unterstuetzt": "Tämä laitteisto ei tarjoa tällaisia arvoja.",
+        "alle_vergeben": "Kaikki löydetty on jo käytössä.",
+        "alle_fuehler_vergeben": "Kaikki löydetyt anturit ovat jo käytössä."
+      }
+    }
+  },
+  "selector": {
+    "module": {
+      "options": {
+        "ram": "RAM",
+        "cpu": "CPU",
+        "temperatur": "Lämpötila",
+        "datentraeger": "Levy",
+        "netzwerk": "Verkko",
+        "laufzeit": "Käyntiaika"
+      }
+    },
+    "werte_ram": {
+      "options": {
+        "gesamt": "Yhteensä",
+        "belegt": "Käytetty",
+        "belegt_prozent": "Käytetty prosentteina",
+        "verfuegbar": "Käytettävissä",
+        "verfuegbar_prozent": "Käytettävissä prosentteina",
+        "frei": "Vapaa",
+        "frei_prozent": "Vapaa prosentteina",
+        "swap_gesamt": "Swap yhteensä",
+        "swap_belegt": "Swap käytetty",
+        "swap_belegt_prozent": "Swap käytetty prosentteina"
+      }
+    },
+    "werte_cpu": {
+      "options": {
+        "auslastung": "Kuormitus",
+        "auslastung_kern": "Kuormitus ydintä kohti",
+        "load_1": "Load 1 min",
+        "load_5": "Load 5 min",
+        "load_15": "Load 15 min",
+        "load_prozent": "Load suhteessa ytimiin",
+        "kerne": "Ytimet",
+        "takt": "Kellotaajuus"
+      }
+    },
+    "werte_temperatur": {
+      "options": {
+        "aktuell": "Nykyinen",
+        "max_7_tage": "Maks 7 päivää",
+        "min_7_tage": "Min 7 päivää"
+      }
+    },
+    "werte_datentraeger": {
+      "options": {
+        "gesamt": "Yhteensä",
+        "belegt": "Käytetty",
+        "belegt_prozent": "Käytetty prosentteina",
+        "frei": "Vapaa",
+        "frei_prozent": "Vapaa prosentteina",
+        "lesen": "Lukunopeus",
+        "schreiben": "Kirjoitusnopeus",
+        "gelesen_gesamt": "Luettu yhteensä",
+        "geschrieben_gesamt": "Kirjoitettu yhteensä",
+        "auslastung": "Kuormitus"
+      }
+    },
+    "werte_netzwerk": {
+      "options": {
+        "empfangen": "Vastaanotto",
+        "senden": "Lähetys",
+        "empfangen_gesamt": "Vastaanotettu yhteensä",
+        "gesendet_gesamt": "Lähetetty yhteensä",
+        "link": "Yhteysnopeus",
+        "empfangen_prozent": "Vastaanotto prosentteina",
+        "senden_prozent": "Lähetys prosentteina"
+      }
+    },
+    "werte_laufzeit": {
+      "options": {
+        "rechner_start": "Tietokone käynnistetty",
+        "ha_start": "HA käynnistetty",
+        "rechner_laufzeit": "Tietokoneen käyntiaika",
+        "ha_laufzeit": "HA:n käyntiaika",
+        "unsauber_beendet": "Virheellinen sammutus"
+      }
+    },
+    "board": {
+      "options": {
+        "aus": "Ei taulua",
+        "klar": "Selkeä",
+        "vital": "Potilasmonitori",
+        "armaturen": "Auton mittaristo",
+        "tafel": "Lähtötaulu",
+        "plan": "Rakennepiirustus",
+        "zeitung": "Sanomalehti",
+        "terminal": "Pääte",
+        "aquarium": "Akvaario",
+        "karte": "Vain korttina omille kojelaudoille"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "ram_gesamt": {
+        "name": "Yhteensä"
+      },
+      "ram_belegt": {
+        "name": "Käytetty"
+      },
+      "ram_belegt_prozent": {
+        "name": "Käytetty prosentteina"
+      },
+      "ram_verfuegbar": {
+        "name": "Käytettävissä"
+      },
+      "ram_verfuegbar_prozent": {
+        "name": "Käytettävissä prosentteina"
+      },
+      "ram_frei": {
+        "name": "Vapaa"
+      },
+      "ram_frei_prozent": {
+        "name": "Vapaa prosentteina"
+      },
+      "ram_swap_gesamt": {
+        "name": "Swap yhteensä"
+      },
+      "ram_swap_belegt": {
+        "name": "Swap käytetty"
+      },
+      "ram_swap_belegt_prozent": {
+        "name": "Swap käytetty prosentteina"
+      },
+      "cpu_auslastung": {
+        "name": "Kuormitus"
+      },
+      "cpu_auslastung_kern": {
+        "name": "Kuormitus ydin {kern}"
+      },
+      "cpu_load_1": {
+        "name": "Load 1 min"
+      },
+      "cpu_load_5": {
+        "name": "Load 5 min"
+      },
+      "cpu_load_15": {
+        "name": "Load 15 min"
+      },
+      "cpu_load_prozent": {
+        "name": "Load suhteessa ytimiin"
+      },
+      "cpu_kerne": {
+        "name": "Ytimet"
+      },
+      "cpu_takt": {
+        "name": "Kellotaajuus"
+      },
+      "temperatur_aktuell": {
+        "name": "Nykyinen"
+      },
+      "temperatur_max_7_tage": {
+        "name": "Maks 7 päivää"
+      },
+      "temperatur_min_7_tage": {
+        "name": "Min 7 päivää"
+      },
+      "datentraeger_gesamt": {
+        "name": "Yhteensä"
+      },
+      "datentraeger_belegt": {
+        "name": "Käytetty"
+      },
+      "datentraeger_belegt_prozent": {
+        "name": "Käytetty prosentteina"
+      },
+      "datentraeger_frei": {
+        "name": "Vapaa"
+      },
+      "datentraeger_frei_prozent": {
+        "name": "Vapaa prosentteina"
+      },
+      "datentraeger_lesen": {
+        "name": "Lukunopeus"
+      },
+      "datentraeger_schreiben": {
+        "name": "Kirjoitusnopeus"
+      },
+      "datentraeger_gelesen_gesamt": {
+        "name": "Luettu yhteensä"
+      },
+      "datentraeger_geschrieben_gesamt": {
+        "name": "Kirjoitettu yhteensä"
+      },
+      "datentraeger_auslastung": {
+        "name": "Kuormitus"
+      },
+      "netzwerk_empfangen": {
+        "name": "Vastaanotto"
+      },
+      "netzwerk_senden": {
+        "name": "Lähetys"
+      },
+      "netzwerk_empfangen_gesamt": {
+        "name": "Vastaanotettu yhteensä"
+      },
+      "netzwerk_gesendet_gesamt": {
+        "name": "Lähetetty yhteensä"
+      },
+      "netzwerk_link": {
+        "name": "Yhteysnopeus"
+      },
+      "netzwerk_empfangen_prozent": {
+        "name": "Vastaanotto prosentteina"
+      },
+      "netzwerk_senden_prozent": {
+        "name": "Lähetys prosentteina"
+      },
+      "laufzeit_rechner_start": {
+        "name": "Tietokone käynnistetty"
+      },
+      "laufzeit_ha_start": {
+        "name": "HA käynnistetty"
+      },
+      "laufzeit_rechner_laufzeit": {
+        "name": "Tietokoneen käyntiaika"
+      },
+      "laufzeit_ha_laufzeit": {
+        "name": "HA:n käyntiaika"
+      }
+    },
+    "binary_sensor": {
+      "laufzeit_unsauber_beendet": {
+        "name": "Virheellinen sammutus"
+      }
+    }
+  }
+}

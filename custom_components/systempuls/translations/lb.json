@@ -1,0 +1,480 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Systempuls",
+        "description": "Temperatur, Disk an Netzwierk fänke mam CPU-Sensor, dem Lafwierk vun Home Assistant an dem Uschloss mat der Standardroute un. Moduler a Wäerter kënnen zu all Moment dobäigesat, geännert oder ewechgeholl ginn.",
+        "data": {
+          "name": "Numm",
+          "intervall": "Offroen all",
+          "module": "Moduler",
+          "board": "Tableau"
+        },
+        "data_description": {
+          "board": "Weist deng ausgewielte Wäerter op enger Säit an der Säiteleescht. Den Design kanns du do zu all Moment wiesselen."
+        }
+      }
+    },
+    "abort": {
+      "already_configured": "Dëse Rechner ass schonn ageriicht.",
+      "nicht_unterstuetzt": "Keng liesbar Wäerter op dësem System (nëmme Linux)."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Astellungen",
+        "data": {
+          "intervall": "Offroen all",
+          "board": "Tableau"
+        },
+        "data_description": {
+          "board": "Weist deng ausgewielte Wäerter op enger Säit an der Säiteleescht. Den Design kanns du do zu all Moment wiesselen."
+        }
+      }
+    }
+  },
+  "config_subentries": {
+    "ram": {
+      "entry_type": "Modul RAM",
+      "initiate_flow": {
+        "user": "Modul RAM dobäisetzen",
+        "reconfigure": "Wäerter auswielen"
+      },
+      "step": {
+        "user": {
+          "title": "Modul RAM",
+          "description": "Nëmmen ugekräizte Wäerter ginn zu Entitéiten.",
+          "data": {
+            "werte": "Wäerter"
+          }
+        },
+        "reconfigure": {
+          "title": "Modul RAM",
+          "description": "D’Kräiz ewechhuele läscht d’Entitéit, ukräizen erstellt se.",
+          "data": {
+            "werte": "Wäerter"
+          }
+        }
+      },
+      "error": {
+        "nichts_gewaehlt": "Kräiz op d’mannst ee Wäert un."
+      },
+      "abort": {
+        "already_configured": "Dëse Modul ass schonn dobäigesat.",
+        "reconfigure_successful": "Auswiel gespäichert.",
+        "nicht_unterstuetzt": "Dës Hardware liwwert keng esou Wäerter.",
+        "alle_vergeben": "Alles wat fonnt gouf, gëtt scho benotzt.",
+        "alle_fuehler_vergeben": "All fonnt Sensore gi scho benotzt."
+      }
+    },
+    "cpu": {
+      "entry_type": "Modul CPU",
+      "initiate_flow": {
+        "user": "Modul CPU dobäisetzen",
+        "reconfigure": "Wäerter auswielen"
+      },
+      "step": {
+        "user": {
+          "title": "Modul CPU",
+          "description": "Nëmmen ugekräizte Wäerter ginn zu Entitéiten.",
+          "data": {
+            "werte": "Wäerter"
+          }
+        },
+        "reconfigure": {
+          "title": "Modul CPU",
+          "description": "D’Kräiz ewechhuele läscht d’Entitéit, ukräizen erstellt se.",
+          "data": {
+            "werte": "Wäerter"
+          }
+        }
+      },
+      "error": {
+        "nichts_gewaehlt": "Kräiz op d’mannst ee Wäert un."
+      },
+      "abort": {
+        "already_configured": "Dëse Modul ass schonn dobäigesat.",
+        "reconfigure_successful": "Auswiel gespäichert.",
+        "nicht_unterstuetzt": "Dës Hardware liwwert keng esou Wäerter.",
+        "alle_vergeben": "Alles wat fonnt gouf, gëtt scho benotzt.",
+        "alle_fuehler_vergeben": "All fonnt Sensore gi scho benotzt."
+      }
+    },
+    "temperatur": {
+      "entry_type": "Modul Temperatur",
+      "initiate_flow": {
+        "user": "Modul Temperatur dobäisetzen",
+        "reconfigure": "Wäerter auswielen"
+      },
+      "step": {
+        "user": {
+          "title": "Modul Temperatur",
+          "description": "Nëmmen ugekräizte Wäerter ginn zu Entitéiten. Bei CPU-Sensoren ass „Aktuell“ den Duerchschnëtt zënter der leschter Aktualiséierung.",
+          "data": {
+            "fuehler": "Sensor",
+            "werte": "Wäerter"
+          }
+        },
+        "reconfigure": {
+          "title": "Modul Temperatur",
+          "description": "D’Kräiz ewechhuele läscht d’Entitéit, ukräizen erstellt se. Bei CPU-Sensoren ass „Aktuell“ den Duerchschnëtt zënter der leschter Aktualiséierung.",
+          "data": {
+            "fuehler": "Sensor",
+            "werte": "Wäerter"
+          }
+        }
+      },
+      "error": {
+        "nichts_gewaehlt": "Kräiz op d’mannst ee Wäert un.",
+        "fuehler_weg": "Dëse Sensor ass net méi disponibel. Wiel w.e.g. en aneren."
+      },
+      "abort": {
+        "already_configured": "Dëse Modul ass schonn dobäigesat.",
+        "reconfigure_successful": "Auswiel gespäichert.",
+        "nicht_unterstuetzt": "Dës Hardware liwwert keng esou Wäerter.",
+        "alle_vergeben": "Alles wat fonnt gouf, gëtt scho benotzt.",
+        "alle_fuehler_vergeben": "All fonnt Sensore gi scho benotzt."
+      }
+    },
+    "datentraeger": {
+      "entry_type": "Modul Disk",
+      "initiate_flow": {
+        "user": "Modul Disk dobäisetzen",
+        "reconfigure": "Wäerter auswielen"
+      },
+      "step": {
+        "user": {
+          "title": "Modul Disk",
+          "data": {
+            "ziel": "Lafwierk"
+          }
+        },
+        "werte": {
+          "title": "Modul Disk {ziel}",
+          "description": "Nëmmen ugekräizte Wäerter ginn zu Entitéiten.",
+          "data": {
+            "werte": "Wäerter"
+          }
+        },
+        "reconfigure": {
+          "title": "Modul Disk {ziel}",
+          "description": "D’Kräiz ewechhuele läscht d’Entitéit, ukräizen erstellt se.",
+          "data": {
+            "werte": "Wäerter"
+          }
+        }
+      },
+      "error": {
+        "nichts_gewaehlt": "Kräiz op d’mannst ee Wäert un."
+      },
+      "abort": {
+        "already_configured": "Dëse Modul ass schonn dobäigesat.",
+        "reconfigure_successful": "Auswiel gespäichert.",
+        "nicht_unterstuetzt": "Dës Hardware liwwert keng esou Wäerter.",
+        "alle_vergeben": "Alles wat fonnt gouf, gëtt scho benotzt.",
+        "alle_fuehler_vergeben": "All fonnt Sensore gi scho benotzt."
+      }
+    },
+    "netzwerk": {
+      "entry_type": "Modul Netzwierk",
+      "initiate_flow": {
+        "user": "Modul Netzwierk dobäisetzen",
+        "reconfigure": "Wäerter auswielen"
+      },
+      "step": {
+        "user": {
+          "title": "Modul Netzwierk",
+          "data": {
+            "ziel": "Uschloss"
+          }
+        },
+        "werte": {
+          "title": "Modul Netzwierk {ziel}",
+          "description": "Nëmmen ugekräizte Wäerter ginn zu Entitéiten.",
+          "data": {
+            "werte": "Wäerter"
+          }
+        },
+        "reconfigure": {
+          "title": "Modul Netzwierk {ziel}",
+          "description": "D’Kräiz ewechhuele läscht d’Entitéit, ukräizen erstellt se.",
+          "data": {
+            "werte": "Wäerter"
+          }
+        }
+      },
+      "error": {
+        "nichts_gewaehlt": "Kräiz op d’mannst ee Wäert un."
+      },
+      "abort": {
+        "already_configured": "Dëse Modul ass schonn dobäigesat.",
+        "reconfigure_successful": "Auswiel gespäichert.",
+        "nicht_unterstuetzt": "Dës Hardware liwwert keng esou Wäerter.",
+        "alle_vergeben": "Alles wat fonnt gouf, gëtt scho benotzt.",
+        "alle_fuehler_vergeben": "All fonnt Sensore gi scho benotzt."
+      }
+    },
+    "laufzeit": {
+      "entry_type": "Modul Lafzäit",
+      "initiate_flow": {
+        "user": "Modul Lafzäit dobäisetzen",
+        "reconfigure": "Wäerter auswielen"
+      },
+      "step": {
+        "user": {
+          "title": "Modul Lafzäit",
+          "description": "Nëmmen ugekräizte Wäerter ginn zu Entitéiten.",
+          "data": {
+            "werte": "Wäerter"
+          }
+        },
+        "reconfigure": {
+          "title": "Modul Lafzäit",
+          "description": "D’Kräiz ewechhuele läscht d’Entitéit, ukräizen erstellt se.",
+          "data": {
+            "werte": "Wäerter"
+          }
+        }
+      },
+      "error": {
+        "nichts_gewaehlt": "Kräiz op d’mannst ee Wäert un."
+      },
+      "abort": {
+        "already_configured": "Dëse Modul ass schonn dobäigesat.",
+        "reconfigure_successful": "Auswiel gespäichert.",
+        "nicht_unterstuetzt": "Dës Hardware liwwert keng esou Wäerter.",
+        "alle_vergeben": "Alles wat fonnt gouf, gëtt scho benotzt.",
+        "alle_fuehler_vergeben": "All fonnt Sensore gi scho benotzt."
+      }
+    }
+  },
+  "selector": {
+    "module": {
+      "options": {
+        "ram": "RAM",
+        "cpu": "CPU",
+        "temperatur": "Temperatur",
+        "datentraeger": "Disk",
+        "netzwerk": "Netzwierk",
+        "laufzeit": "Lafzäit"
+      }
+    },
+    "werte_ram": {
+      "options": {
+        "gesamt": "Total",
+        "belegt": "Benotzt",
+        "belegt_prozent": "Benotzt Prozent",
+        "verfuegbar": "Disponibel",
+        "verfuegbar_prozent": "Disponibel Prozent",
+        "frei": "Fräi",
+        "frei_prozent": "Fräi Prozent",
+        "swap_gesamt": "Swap total",
+        "swap_belegt": "Swap benotzt",
+        "swap_belegt_prozent": "Swap benotzt Prozent"
+      }
+    },
+    "werte_cpu": {
+      "options": {
+        "auslastung": "Auslaaschtung",
+        "auslastung_kern": "Auslaaschtung pro Kär",
+        "load_1": "Load 1 min",
+        "load_5": "Load 5 min",
+        "load_15": "Load 15 min",
+        "load_prozent": "Load am Verhältnis zu de Kären",
+        "kerne": "Kären",
+        "takt": "Takt"
+      }
+    },
+    "werte_temperatur": {
+      "options": {
+        "aktuell": "Aktuell",
+        "max_7_tage": "Max 7 Deeg",
+        "min_7_tage": "Min 7 Deeg"
+      }
+    },
+    "werte_datentraeger": {
+      "options": {
+        "gesamt": "Total",
+        "belegt": "Benotzt",
+        "belegt_prozent": "Benotzt Prozent",
+        "frei": "Fräi",
+        "frei_prozent": "Fräi Prozent",
+        "lesen": "Liesgeschwindegkeet",
+        "schreiben": "Schreifgeschwindegkeet",
+        "gelesen_gesamt": "Gelies total",
+        "geschrieben_gesamt": "Geschriwwen total",
+        "auslastung": "Auslaaschtung"
+      }
+    },
+    "werte_netzwerk": {
+      "options": {
+        "empfangen": "Empfänken",
+        "senden": "Schécken",
+        "empfangen_gesamt": "Empfaange total",
+        "gesendet_gesamt": "Geschéckt total",
+        "link": "Linkgeschwindegkeet",
+        "empfangen_prozent": "Empfänken Prozent",
+        "senden_prozent": "Schécken Prozent"
+      }
+    },
+    "werte_laufzeit": {
+      "options": {
+        "rechner_start": "Rechner gestart",
+        "ha_start": "HA gestart",
+        "rechner_laufzeit": "Lafzäit Rechner",
+        "ha_laufzeit": "Lafzäit HA",
+        "unsauber_beendet": "Onpropper ausgemaach"
+      }
+    },
+    "board": {
+      "options": {
+        "aus": "Keen Tableau",
+        "klar": "Einfach",
+        "vital": "Patientemonitor",
+        "armaturen": "Armaturebriet",
+        "tafel": "Ofaartstafel",
+        "plan": "Blopaus",
+        "zeitung": "Zeitung",
+        "terminal": "Terminal",
+        "aquarium": "Aquarium",
+        "karte": "Nëmmen als Kaart fir deng eegen Tableauen"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "ram_gesamt": {
+        "name": "Total"
+      },
+      "ram_belegt": {
+        "name": "Benotzt"
+      },
+      "ram_belegt_prozent": {
+        "name": "Benotzt Prozent"
+      },
+      "ram_verfuegbar": {
+        "name": "Disponibel"
+      },
+      "ram_verfuegbar_prozent": {
+        "name": "Disponibel Prozent"
+      },
+      "ram_frei": {
+        "name": "Fräi"
+      },
+      "ram_frei_prozent": {
+        "name": "Fräi Prozent"
+      },
+      "ram_swap_gesamt": {
+        "name": "Swap total"
+      },
+      "ram_swap_belegt": {
+        "name": "Swap benotzt"
+      },
+      "ram_swap_belegt_prozent": {
+        "name": "Swap benotzt Prozent"
+      },
+      "cpu_auslastung": {
+        "name": "Auslaaschtung"
+      },
+      "cpu_auslastung_kern": {
+        "name": "Auslaaschtung Kär {kern}"
+      },
+      "cpu_load_1": {
+        "name": "Load 1 min"
+      },
+      "cpu_load_5": {
+        "name": "Load 5 min"
+      },
+      "cpu_load_15": {
+        "name": "Load 15 min"
+      },
+      "cpu_load_prozent": {
+        "name": "Load am Verhältnis zu de Kären"
+      },
+      "cpu_kerne": {
+        "name": "Kären"
+      },
+      "cpu_takt": {
+        "name": "Takt"
+      },
+      "temperatur_aktuell": {
+        "name": "Aktuell"
+      },
+      "temperatur_max_7_tage": {
+        "name": "Max 7 Deeg"
+      },
+      "temperatur_min_7_tage": {
+        "name": "Min 7 Deeg"
+      },
+      "datentraeger_gesamt": {
+        "name": "Total"
+      },
+      "datentraeger_belegt": {
+        "name": "Benotzt"
+      },
+      "datentraeger_belegt_prozent": {
+        "name": "Benotzt Prozent"
+      },
+      "datentraeger_frei": {
+        "name": "Fräi"
+      },
+      "datentraeger_frei_prozent": {
+        "name": "Fräi Prozent"
+      },
+      "datentraeger_lesen": {
+        "name": "Liesgeschwindegkeet"
+      },
+      "datentraeger_schreiben": {
+        "name": "Schreifgeschwindegkeet"
+      },
+      "datentraeger_gelesen_gesamt": {
+        "name": "Gelies total"
+      },
+      "datentraeger_geschrieben_gesamt": {
+        "name": "Geschriwwen total"
+      },
+      "datentraeger_auslastung": {
+        "name": "Auslaaschtung"
+      },
+      "netzwerk_empfangen": {
+        "name": "Empfänken"
+      },
+      "netzwerk_senden": {
+        "name": "Schécken"
+      },
+      "netzwerk_empfangen_gesamt": {
+        "name": "Empfaange total"
+      },
+      "netzwerk_gesendet_gesamt": {
+        "name": "Geschéckt total"
+      },
+      "netzwerk_link": {
+        "name": "Linkgeschwindegkeet"
+      },
+      "netzwerk_empfangen_prozent": {
+        "name": "Empfänken Prozent"
+      },
+      "netzwerk_senden_prozent": {
+        "name": "Schécken Prozent"
+      },
+      "laufzeit_rechner_start": {
+        "name": "Rechner gestart"
+      },
+      "laufzeit_ha_start": {
+        "name": "HA gestart"
+      },
+      "laufzeit_rechner_laufzeit": {
+        "name": "Lafzäit Rechner"
+      },
+      "laufzeit_ha_laufzeit": {
+        "name": "Lafzäit HA"
+      }
+    },
+    "binary_sensor": {
+      "laufzeit_unsauber_beendet": {
+        "name": "Onpropper ausgemaach"
+      }
+    }
+  }
+}

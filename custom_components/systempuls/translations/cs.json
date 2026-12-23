@@ -1,0 +1,480 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Systempuls",
+        "description": "Teplota, disk a síť začínají senzorem procesoru, diskem, na kterém běží Home Assistant, a rozhraním s výchozí trasou. Moduly a hodnoty lze kdykoli přidat, změnit nebo odebrat.",
+        "data": {
+          "name": "Název",
+          "intervall": "Načítat každých",
+          "module": "Moduly",
+          "board": "Tabule"
+        },
+        "data_description": {
+          "board": "Zobrazí vybrané hodnoty na stránce v postranním panelu. Vzhled tam lze kdykoli změnit."
+        }
+      }
+    },
+    "abort": {
+      "already_configured": "Tento počítač je již nastaven.",
+      "nicht_unterstuetzt": "V tomto systému nejsou žádné čitelné hodnoty (pouze Linux)."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Nastavení",
+        "data": {
+          "intervall": "Načítat každých",
+          "board": "Tabule"
+        },
+        "data_description": {
+          "board": "Zobrazí vybrané hodnoty na stránce v postranním panelu. Vzhled tam lze kdykoli změnit."
+        }
+      }
+    }
+  },
+  "config_subentries": {
+    "ram": {
+      "entry_type": "Modul RAM",
+      "initiate_flow": {
+        "user": "Přidat modul RAM",
+        "reconfigure": "Vybrat hodnoty"
+      },
+      "step": {
+        "user": {
+          "title": "Modul RAM",
+          "description": "Entitami se stanou jen zaškrtnuté hodnoty.",
+          "data": {
+            "werte": "Hodnoty"
+          }
+        },
+        "reconfigure": {
+          "title": "Modul RAM",
+          "description": "Zrušení zaškrtnutí entitu odebere, zaškrtnutí ji vytvoří.",
+          "data": {
+            "werte": "Hodnoty"
+          }
+        }
+      },
+      "error": {
+        "nichts_gewaehlt": "Zaškrtněte alespoň jednu hodnotu."
+      },
+      "abort": {
+        "already_configured": "Tento modul je již přidán.",
+        "reconfigure_successful": "Výběr uložen.",
+        "nicht_unterstuetzt": "Tento hardware takové hodnoty neposkytuje.",
+        "alle_vergeben": "Vše nalezené se již používá.",
+        "alle_fuehler_vergeben": "Všechny nalezené senzory se již používají."
+      }
+    },
+    "cpu": {
+      "entry_type": "Modul CPU",
+      "initiate_flow": {
+        "user": "Přidat modul CPU",
+        "reconfigure": "Vybrat hodnoty"
+      },
+      "step": {
+        "user": {
+          "title": "Modul CPU",
+          "description": "Entitami se stanou jen zaškrtnuté hodnoty.",
+          "data": {
+            "werte": "Hodnoty"
+          }
+        },
+        "reconfigure": {
+          "title": "Modul CPU",
+          "description": "Zrušení zaškrtnutí entitu odebere, zaškrtnutí ji vytvoří.",
+          "data": {
+            "werte": "Hodnoty"
+          }
+        }
+      },
+      "error": {
+        "nichts_gewaehlt": "Zaškrtněte alespoň jednu hodnotu."
+      },
+      "abort": {
+        "already_configured": "Tento modul je již přidán.",
+        "reconfigure_successful": "Výběr uložen.",
+        "nicht_unterstuetzt": "Tento hardware takové hodnoty neposkytuje.",
+        "alle_vergeben": "Vše nalezené se již používá.",
+        "alle_fuehler_vergeben": "Všechny nalezené senzory se již používají."
+      }
+    },
+    "temperatur": {
+      "entry_type": "Modul Teplota",
+      "initiate_flow": {
+        "user": "Přidat modul Teplota",
+        "reconfigure": "Vybrat hodnoty"
+      },
+      "step": {
+        "user": {
+          "title": "Modul Teplota",
+          "description": "Entitami se stanou jen zaškrtnuté hodnoty. U senzorů procesoru je „Aktuální“ průměr od poslední aktualizace.",
+          "data": {
+            "fuehler": "Senzor",
+            "werte": "Hodnoty"
+          }
+        },
+        "reconfigure": {
+          "title": "Modul Teplota",
+          "description": "Zrušení zaškrtnutí entitu odebere, zaškrtnutí ji vytvoří. U senzorů procesoru je „Aktuální“ průměr od poslední aktualizace.",
+          "data": {
+            "fuehler": "Senzor",
+            "werte": "Hodnoty"
+          }
+        }
+      },
+      "error": {
+        "nichts_gewaehlt": "Zaškrtněte alespoň jednu hodnotu.",
+        "fuehler_weg": "Tento senzor již není dostupný. Vyberte prosím jiný."
+      },
+      "abort": {
+        "already_configured": "Tento modul je již přidán.",
+        "reconfigure_successful": "Výběr uložen.",
+        "nicht_unterstuetzt": "Tento hardware takové hodnoty neposkytuje.",
+        "alle_vergeben": "Vše nalezené se již používá.",
+        "alle_fuehler_vergeben": "Všechny nalezené senzory se již používají."
+      }
+    },
+    "datentraeger": {
+      "entry_type": "Modul Disk",
+      "initiate_flow": {
+        "user": "Přidat modul Disk",
+        "reconfigure": "Vybrat hodnoty"
+      },
+      "step": {
+        "user": {
+          "title": "Modul Disk",
+          "data": {
+            "ziel": "Jednotka"
+          }
+        },
+        "werte": {
+          "title": "Modul Disk {ziel}",
+          "description": "Entitami se stanou jen zaškrtnuté hodnoty.",
+          "data": {
+            "werte": "Hodnoty"
+          }
+        },
+        "reconfigure": {
+          "title": "Modul Disk {ziel}",
+          "description": "Zrušení zaškrtnutí entitu odebere, zaškrtnutí ji vytvoří.",
+          "data": {
+            "werte": "Hodnoty"
+          }
+        }
+      },
+      "error": {
+        "nichts_gewaehlt": "Zaškrtněte alespoň jednu hodnotu."
+      },
+      "abort": {
+        "already_configured": "Tento modul je již přidán.",
+        "reconfigure_successful": "Výběr uložen.",
+        "nicht_unterstuetzt": "Tento hardware takové hodnoty neposkytuje.",
+        "alle_vergeben": "Vše nalezené se již používá.",
+        "alle_fuehler_vergeben": "Všechny nalezené senzory se již používají."
+      }
+    },
+    "netzwerk": {
+      "entry_type": "Modul Síť",
+      "initiate_flow": {
+        "user": "Přidat modul Síť",
+        "reconfigure": "Vybrat hodnoty"
+      },
+      "step": {
+        "user": {
+          "title": "Modul Síť",
+          "data": {
+            "ziel": "Rozhraní"
+          }
+        },
+        "werte": {
+          "title": "Modul Síť {ziel}",
+          "description": "Entitami se stanou jen zaškrtnuté hodnoty.",
+          "data": {
+            "werte": "Hodnoty"
+          }
+        },
+        "reconfigure": {
+          "title": "Modul Síť {ziel}",
+          "description": "Zrušení zaškrtnutí entitu odebere, zaškrtnutí ji vytvoří.",
+          "data": {
+            "werte": "Hodnoty"
+          }
+        }
+      },
+      "error": {
+        "nichts_gewaehlt": "Zaškrtněte alespoň jednu hodnotu."
+      },
+      "abort": {
+        "already_configured": "Tento modul je již přidán.",
+        "reconfigure_successful": "Výběr uložen.",
+        "nicht_unterstuetzt": "Tento hardware takové hodnoty neposkytuje.",
+        "alle_vergeben": "Vše nalezené se již používá.",
+        "alle_fuehler_vergeben": "Všechny nalezené senzory se již používají."
+      }
+    },
+    "laufzeit": {
+      "entry_type": "Modul Doba běhu",
+      "initiate_flow": {
+        "user": "Přidat modul Doba běhu",
+        "reconfigure": "Vybrat hodnoty"
+      },
+      "step": {
+        "user": {
+          "title": "Modul Doba běhu",
+          "description": "Entitami se stanou jen zaškrtnuté hodnoty.",
+          "data": {
+            "werte": "Hodnoty"
+          }
+        },
+        "reconfigure": {
+          "title": "Modul Doba běhu",
+          "description": "Zrušení zaškrtnutí entitu odebere, zaškrtnutí ji vytvoří.",
+          "data": {
+            "werte": "Hodnoty"
+          }
+        }
+      },
+      "error": {
+        "nichts_gewaehlt": "Zaškrtněte alespoň jednu hodnotu."
+      },
+      "abort": {
+        "already_configured": "Tento modul je již přidán.",
+        "reconfigure_successful": "Výběr uložen.",
+        "nicht_unterstuetzt": "Tento hardware takové hodnoty neposkytuje.",
+        "alle_vergeben": "Vše nalezené se již používá.",
+        "alle_fuehler_vergeben": "Všechny nalezené senzory se již používají."
+      }
+    }
+  },
+  "selector": {
+    "module": {
+      "options": {
+        "ram": "RAM",
+        "cpu": "CPU",
+        "temperatur": "Teplota",
+        "datentraeger": "Disk",
+        "netzwerk": "Síť",
+        "laufzeit": "Doba běhu"
+      }
+    },
+    "werte_ram": {
+      "options": {
+        "gesamt": "Celkem",
+        "belegt": "Použito",
+        "belegt_prozent": "Použito v procentech",
+        "verfuegbar": "Dostupné",
+        "verfuegbar_prozent": "Dostupné v procentech",
+        "frei": "Volné",
+        "frei_prozent": "Volné v procentech",
+        "swap_gesamt": "Swap celkem",
+        "swap_belegt": "Swap použito",
+        "swap_belegt_prozent": "Swap použito v procentech"
+      }
+    },
+    "werte_cpu": {
+      "options": {
+        "auslastung": "Využití",
+        "auslastung_kern": "Využití na jádro",
+        "load_1": "Load 1 min",
+        "load_5": "Load 5 min",
+        "load_15": "Load 15 min",
+        "load_prozent": "Load vzhledem k jádrům",
+        "kerne": "Jádra",
+        "takt": "Takt"
+      }
+    },
+    "werte_temperatur": {
+      "options": {
+        "aktuell": "Aktuální",
+        "max_7_tage": "Max 7 dní",
+        "min_7_tage": "Min 7 dní"
+      }
+    },
+    "werte_datentraeger": {
+      "options": {
+        "gesamt": "Celkem",
+        "belegt": "Použito",
+        "belegt_prozent": "Použito v procentech",
+        "frei": "Volné",
+        "frei_prozent": "Volné v procentech",
+        "lesen": "Rychlost čtení",
+        "schreiben": "Rychlost zápisu",
+        "gelesen_gesamt": "Přečteno celkem",
+        "geschrieben_gesamt": "Zapsáno celkem",
+        "auslastung": "Využití"
+      }
+    },
+    "werte_netzwerk": {
+      "options": {
+        "empfangen": "Příjem",
+        "senden": "Odesílání",
+        "empfangen_gesamt": "Přijato celkem",
+        "gesendet_gesamt": "Odesláno celkem",
+        "link": "Rychlost linky",
+        "empfangen_prozent": "Příjem v procentech",
+        "senden_prozent": "Odesílání v procentech"
+      }
+    },
+    "werte_laufzeit": {
+      "options": {
+        "rechner_start": "Spuštění počítače",
+        "ha_start": "Spuštění HA",
+        "rechner_laufzeit": "Doba běhu počítače",
+        "ha_laufzeit": "Doba běhu HA",
+        "unsauber_beendet": "Nekorektní ukončení"
+      }
+    },
+    "board": {
+      "options": {
+        "aus": "Bez tabule",
+        "klar": "Jednoduchý",
+        "vital": "Monitor pacienta",
+        "armaturen": "Palubní deska",
+        "tafel": "Tabule odjezdů",
+        "plan": "Technický výkres",
+        "zeitung": "Noviny",
+        "terminal": "Terminál",
+        "aquarium": "Akvárium",
+        "karte": "Pouze jako karta pro vlastní ovládací panely"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "ram_gesamt": {
+        "name": "Celkem"
+      },
+      "ram_belegt": {
+        "name": "Použito"
+      },
+      "ram_belegt_prozent": {
+        "name": "Použito v procentech"
+      },
+      "ram_verfuegbar": {
+        "name": "Dostupné"
+      },
+      "ram_verfuegbar_prozent": {
+        "name": "Dostupné v procentech"
+      },
+      "ram_frei": {
+        "name": "Volné"
+      },
+      "ram_frei_prozent": {
+        "name": "Volné v procentech"
+      },
+      "ram_swap_gesamt": {
+        "name": "Swap celkem"
+      },
+      "ram_swap_belegt": {
+        "name": "Swap použito"
+      },
+      "ram_swap_belegt_prozent": {
+        "name": "Swap použito v procentech"
+      },
+      "cpu_auslastung": {
+        "name": "Využití"
+      },
+      "cpu_auslastung_kern": {
+        "name": "Využití jádra {kern}"
+      },
+      "cpu_load_1": {
+        "name": "Load 1 min"
+      },
+      "cpu_load_5": {
+        "name": "Load 5 min"
+      },
+      "cpu_load_15": {
+        "name": "Load 15 min"
+      },
+      "cpu_load_prozent": {
+        "name": "Load vzhledem k jádrům"
+      },
+      "cpu_kerne": {
+        "name": "Jádra"
+      },
+      "cpu_takt": {
+        "name": "Takt"
+      },
+      "temperatur_aktuell": {
+        "name": "Aktuální"
+      },
+      "temperatur_max_7_tage": {
+        "name": "Max 7 dní"
+      },
+      "temperatur_min_7_tage": {
+        "name": "Min 7 dní"
+      },
+      "datentraeger_gesamt": {
+        "name": "Celkem"
+      },
+      "datentraeger_belegt": {
+        "name": "Použito"
+      },
+      "datentraeger_belegt_prozent": {
+        "name": "Použito v procentech"
+      },
+      "datentraeger_frei": {
+        "name": "Volné"
+      },
+      "datentraeger_frei_prozent": {
+        "name": "Volné v procentech"
+      },
+      "datentraeger_lesen": {
+        "name": "Rychlost čtení"
+      },
+      "datentraeger_schreiben": {
+        "name": "Rychlost zápisu"
+      },
+      "datentraeger_gelesen_gesamt": {
+        "name": "Přečteno celkem"
+      },
+      "datentraeger_geschrieben_gesamt": {
+        "name": "Zapsáno celkem"
+      },
+      "datentraeger_auslastung": {
+        "name": "Využití"
+      },
+      "netzwerk_empfangen": {
+        "name": "Příjem"
+      },
+      "netzwerk_senden": {
+        "name": "Odesílání"
+      },
+      "netzwerk_empfangen_gesamt": {
+        "name": "Přijato celkem"
+      },
+      "netzwerk_gesendet_gesamt": {
+        "name": "Odesláno celkem"
+      },
+      "netzwerk_link": {
+        "name": "Rychlost linky"
+      },
+      "netzwerk_empfangen_prozent": {
+        "name": "Příjem v procentech"
+      },
+      "netzwerk_senden_prozent": {
+        "name": "Odesílání v procentech"
+      },
+      "laufzeit_rechner_start": {
+        "name": "Spuštění počítače"
+      },
+      "laufzeit_ha_start": {
+        "name": "Spuštění HA"
+      },
+      "laufzeit_rechner_laufzeit": {
+        "name": "Doba běhu počítače"
+      },
+      "laufzeit_ha_laufzeit": {
+        "name": "Doba běhu HA"
+      }
+    },
+    "binary_sensor": {
+      "laufzeit_unsauber_beendet": {
+        "name": "Nekorektní ukončení"
+      }
+    }
+  }
+}

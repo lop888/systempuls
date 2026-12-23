@@ -1,0 +1,480 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Systempuls",
+        "description": "Tenperatura, diskoa eta sarea prozesadorearen sentsorearekin, Home Assistant exekutatzen den unitatearekin eta lehenetsitako bidearen interfazearekin hasten dira. Moduluak eta balioak edonoiz gehitu, aldatu edo ken daitezke.",
+        "data": {
+          "name": "Izena",
+          "intervall": "Irakurketa-tartea",
+          "module": "Moduluak",
+          "board": "Panela"
+        },
+        "data_description": {
+          "board": "Hautatutako balioak alboko barrako orri batean erakusten ditu. Diseinua bertan alda dezakezu edonoiz."
+        }
+      }
+    },
+    "abort": {
+      "already_configured": "Ordenagailu hau konfiguratuta dago jada.",
+      "nicht_unterstuetzt": "Ez dago balio irakurgarririk sistema honetan (Linux soilik)."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Ezarpenak",
+        "data": {
+          "intervall": "Irakurketa-tartea",
+          "board": "Panela"
+        },
+        "data_description": {
+          "board": "Hautatutako balioak alboko barrako orri batean erakusten ditu. Diseinua bertan alda dezakezu edonoiz."
+        }
+      }
+    }
+  },
+  "config_subentries": {
+    "ram": {
+      "entry_type": "RAM modulua",
+      "initiate_flow": {
+        "user": "Gehitu RAM modulua",
+        "reconfigure": "Hautatu balioak"
+      },
+      "step": {
+        "user": {
+          "title": "RAM modulua",
+          "description": "Markatutako balioak bakarrik bihurtzen dira entitate.",
+          "data": {
+            "werte": "Balioak"
+          }
+        },
+        "reconfigure": {
+          "title": "RAM modulua",
+          "description": "Marka kentzeak entitatea ezabatzen du, markatzeak sortu.",
+          "data": {
+            "werte": "Balioak"
+          }
+        }
+      },
+      "error": {
+        "nichts_gewaehlt": "Markatu gutxienez balio bat."
+      },
+      "abort": {
+        "already_configured": "Modulu hau gehituta dago jada.",
+        "reconfigure_successful": "Hautapena gorde da.",
+        "nicht_unterstuetzt": "Hardware honek ez du horrelako baliorik ematen.",
+        "alle_vergeben": "Aurkitutako guztia erabiltzen ari da jada.",
+        "alle_fuehler_vergeben": "Aurkitutako sentsore guztiak erabiltzen ari dira jada."
+      }
+    },
+    "cpu": {
+      "entry_type": "CPU modulua",
+      "initiate_flow": {
+        "user": "Gehitu CPU modulua",
+        "reconfigure": "Hautatu balioak"
+      },
+      "step": {
+        "user": {
+          "title": "CPU modulua",
+          "description": "Markatutako balioak bakarrik bihurtzen dira entitate.",
+          "data": {
+            "werte": "Balioak"
+          }
+        },
+        "reconfigure": {
+          "title": "CPU modulua",
+          "description": "Marka kentzeak entitatea ezabatzen du, markatzeak sortu.",
+          "data": {
+            "werte": "Balioak"
+          }
+        }
+      },
+      "error": {
+        "nichts_gewaehlt": "Markatu gutxienez balio bat."
+      },
+      "abort": {
+        "already_configured": "Modulu hau gehituta dago jada.",
+        "reconfigure_successful": "Hautapena gorde da.",
+        "nicht_unterstuetzt": "Hardware honek ez du horrelako baliorik ematen.",
+        "alle_vergeben": "Aurkitutako guztia erabiltzen ari da jada.",
+        "alle_fuehler_vergeben": "Aurkitutako sentsore guztiak erabiltzen ari dira jada."
+      }
+    },
+    "temperatur": {
+      "entry_type": "Tenperatura modulua",
+      "initiate_flow": {
+        "user": "Gehitu Tenperatura modulua",
+        "reconfigure": "Hautatu balioak"
+      },
+      "step": {
+        "user": {
+          "title": "Tenperatura modulua",
+          "description": "Markatutako balioak bakarrik bihurtzen dira entitate. Prozesadorearen sentsoreetan, «Unekoa» azken eguneratzetik izandako batezbestekoa da.",
+          "data": {
+            "fuehler": "Sentsorea",
+            "werte": "Balioak"
+          }
+        },
+        "reconfigure": {
+          "title": "Tenperatura modulua",
+          "description": "Marka kentzeak entitatea ezabatzen du, markatzeak sortu. Prozesadorearen sentsoreetan, «Unekoa» azken eguneratzetik izandako batezbestekoa da.",
+          "data": {
+            "fuehler": "Sentsorea",
+            "werte": "Balioak"
+          }
+        }
+      },
+      "error": {
+        "nichts_gewaehlt": "Markatu gutxienez balio bat.",
+        "fuehler_weg": "Sentsore hau ez dago erabilgarri jada. Aukeratu beste bat."
+      },
+      "abort": {
+        "already_configured": "Modulu hau gehituta dago jada.",
+        "reconfigure_successful": "Hautapena gorde da.",
+        "nicht_unterstuetzt": "Hardware honek ez du horrelako baliorik ematen.",
+        "alle_vergeben": "Aurkitutako guztia erabiltzen ari da jada.",
+        "alle_fuehler_vergeben": "Aurkitutako sentsore guztiak erabiltzen ari dira jada."
+      }
+    },
+    "datentraeger": {
+      "entry_type": "Diskoa modulua",
+      "initiate_flow": {
+        "user": "Gehitu Diskoa modulua",
+        "reconfigure": "Hautatu balioak"
+      },
+      "step": {
+        "user": {
+          "title": "Diskoa modulua",
+          "data": {
+            "ziel": "Disko-unitatea"
+          }
+        },
+        "werte": {
+          "title": "Diskoa modulua {ziel}",
+          "description": "Markatutako balioak bakarrik bihurtzen dira entitate.",
+          "data": {
+            "werte": "Balioak"
+          }
+        },
+        "reconfigure": {
+          "title": "Diskoa modulua {ziel}",
+          "description": "Marka kentzeak entitatea ezabatzen du, markatzeak sortu.",
+          "data": {
+            "werte": "Balioak"
+          }
+        }
+      },
+      "error": {
+        "nichts_gewaehlt": "Markatu gutxienez balio bat."
+      },
+      "abort": {
+        "already_configured": "Modulu hau gehituta dago jada.",
+        "reconfigure_successful": "Hautapena gorde da.",
+        "nicht_unterstuetzt": "Hardware honek ez du horrelako baliorik ematen.",
+        "alle_vergeben": "Aurkitutako guztia erabiltzen ari da jada.",
+        "alle_fuehler_vergeben": "Aurkitutako sentsore guztiak erabiltzen ari dira jada."
+      }
+    },
+    "netzwerk": {
+      "entry_type": "Sarea modulua",
+      "initiate_flow": {
+        "user": "Gehitu Sarea modulua",
+        "reconfigure": "Hautatu balioak"
+      },
+      "step": {
+        "user": {
+          "title": "Sarea modulua",
+          "data": {
+            "ziel": "Interfazea"
+          }
+        },
+        "werte": {
+          "title": "Sarea modulua {ziel}",
+          "description": "Markatutako balioak bakarrik bihurtzen dira entitate.",
+          "data": {
+            "werte": "Balioak"
+          }
+        },
+        "reconfigure": {
+          "title": "Sarea modulua {ziel}",
+          "description": "Marka kentzeak entitatea ezabatzen du, markatzeak sortu.",
+          "data": {
+            "werte": "Balioak"
+          }
+        }
+      },
+      "error": {
+        "nichts_gewaehlt": "Markatu gutxienez balio bat."
+      },
+      "abort": {
+        "already_configured": "Modulu hau gehituta dago jada.",
+        "reconfigure_successful": "Hautapena gorde da.",
+        "nicht_unterstuetzt": "Hardware honek ez du horrelako baliorik ematen.",
+        "alle_vergeben": "Aurkitutako guztia erabiltzen ari da jada.",
+        "alle_fuehler_vergeben": "Aurkitutako sentsore guztiak erabiltzen ari dira jada."
+      }
+    },
+    "laufzeit": {
+      "entry_type": "Funtzionamendu-denbora modulua",
+      "initiate_flow": {
+        "user": "Gehitu Funtzionamendu-denbora modulua",
+        "reconfigure": "Hautatu balioak"
+      },
+      "step": {
+        "user": {
+          "title": "Funtzionamendu-denbora modulua",
+          "description": "Markatutako balioak bakarrik bihurtzen dira entitate.",
+          "data": {
+            "werte": "Balioak"
+          }
+        },
+        "reconfigure": {
+          "title": "Funtzionamendu-denbora modulua",
+          "description": "Marka kentzeak entitatea ezabatzen du, markatzeak sortu.",
+          "data": {
+            "werte": "Balioak"
+          }
+        }
+      },
+      "error": {
+        "nichts_gewaehlt": "Markatu gutxienez balio bat."
+      },
+      "abort": {
+        "already_configured": "Modulu hau gehituta dago jada.",
+        "reconfigure_successful": "Hautapena gorde da.",
+        "nicht_unterstuetzt": "Hardware honek ez du horrelako baliorik ematen.",
+        "alle_vergeben": "Aurkitutako guztia erabiltzen ari da jada.",
+        "alle_fuehler_vergeben": "Aurkitutako sentsore guztiak erabiltzen ari dira jada."
+      }
+    }
+  },
+  "selector": {
+    "module": {
+      "options": {
+        "ram": "RAM",
+        "cpu": "CPU",
+        "temperatur": "Tenperatura",
+        "datentraeger": "Diskoa",
+        "netzwerk": "Sarea",
+        "laufzeit": "Funtzionamendu-denbora"
+      }
+    },
+    "werte_ram": {
+      "options": {
+        "gesamt": "Guztira",
+        "belegt": "Erabilita",
+        "belegt_prozent": "Erabilita ehunekotan",
+        "verfuegbar": "Erabilgarri",
+        "verfuegbar_prozent": "Erabilgarri ehunekotan",
+        "frei": "Libre",
+        "frei_prozent": "Libre ehunekotan",
+        "swap_gesamt": "Swap guztira",
+        "swap_belegt": "Swap erabilita",
+        "swap_belegt_prozent": "Swap erabilita ehunekotan"
+      }
+    },
+    "werte_cpu": {
+      "options": {
+        "auslastung": "Erabilera",
+        "auslastung_kern": "Erabilera nukleoko",
+        "load_1": "Load 1 min",
+        "load_5": "Load 5 min",
+        "load_15": "Load 15 min",
+        "load_prozent": "Load nukleoekiko",
+        "kerne": "Nukleoak",
+        "takt": "Maiztasuna"
+      }
+    },
+    "werte_temperatur": {
+      "options": {
+        "aktuell": "Unekoa",
+        "max_7_tage": "Max 7 egun",
+        "min_7_tage": "Min 7 egun"
+      }
+    },
+    "werte_datentraeger": {
+      "options": {
+        "gesamt": "Guztira",
+        "belegt": "Erabilita",
+        "belegt_prozent": "Erabilita ehunekotan",
+        "frei": "Libre",
+        "frei_prozent": "Libre ehunekotan",
+        "lesen": "Irakurtze-abiadura",
+        "schreiben": "Idazte-abiadura",
+        "gelesen_gesamt": "Irakurrita guztira",
+        "geschrieben_gesamt": "Idatzita guztira",
+        "auslastung": "Erabilera"
+      }
+    },
+    "werte_netzwerk": {
+      "options": {
+        "empfangen": "Jasotzen",
+        "senden": "Bidaltzen",
+        "empfangen_gesamt": "Jasota guztira",
+        "gesendet_gesamt": "Bidalita guztira",
+        "link": "Estekaren abiadura",
+        "empfangen_prozent": "Jasotzen ehunekotan",
+        "senden_prozent": "Bidaltzen ehunekotan"
+      }
+    },
+    "werte_laufzeit": {
+      "options": {
+        "rechner_start": "Ordenagailua abiarazita",
+        "ha_start": "HA abiarazita",
+        "rechner_laufzeit": "Ordenagailuaren funtzionamendu-denbora",
+        "ha_laufzeit": "HAren funtzionamendu-denbora",
+        "unsauber_beendet": "Itzaltze okerra"
+      }
+    },
+    "board": {
+      "options": {
+        "aus": "Panelik ez",
+        "klar": "Soila",
+        "vital": "Pazientearen monitorea",
+        "armaturen": "Autoko panela",
+        "tafel": "Irteeren panela",
+        "plan": "Marrazki teknikoa",
+        "zeitung": "Egunkaria",
+        "terminal": "Terminala",
+        "aquarium": "Akuarioa",
+        "karte": "Zure aginte-paneletarako txartel gisa bakarrik"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "ram_gesamt": {
+        "name": "Guztira"
+      },
+      "ram_belegt": {
+        "name": "Erabilita"
+      },
+      "ram_belegt_prozent": {
+        "name": "Erabilita ehunekotan"
+      },
+      "ram_verfuegbar": {
+        "name": "Erabilgarri"
+      },
+      "ram_verfuegbar_prozent": {
+        "name": "Erabilgarri ehunekotan"
+      },
+      "ram_frei": {
+        "name": "Libre"
+      },
+      "ram_frei_prozent": {
+        "name": "Libre ehunekotan"
+      },
+      "ram_swap_gesamt": {
+        "name": "Swap guztira"
+      },
+      "ram_swap_belegt": {
+        "name": "Swap erabilita"
+      },
+      "ram_swap_belegt_prozent": {
+        "name": "Swap erabilita ehunekotan"
+      },
+      "cpu_auslastung": {
+        "name": "Erabilera"
+      },
+      "cpu_auslastung_kern": {
+        "name": "Erabilera {kern}. nukleoa"
+      },
+      "cpu_load_1": {
+        "name": "Load 1 min"
+      },
+      "cpu_load_5": {
+        "name": "Load 5 min"
+      },
+      "cpu_load_15": {
+        "name": "Load 15 min"
+      },
+      "cpu_load_prozent": {
+        "name": "Load nukleoekiko"
+      },
+      "cpu_kerne": {
+        "name": "Nukleoak"
+      },
+      "cpu_takt": {
+        "name": "Maiztasuna"
+      },
+      "temperatur_aktuell": {
+        "name": "Unekoa"
+      },
+      "temperatur_max_7_tage": {
+        "name": "Max 7 egun"
+      },
+      "temperatur_min_7_tage": {
+        "name": "Min 7 egun"
+      },
+      "datentraeger_gesamt": {
+        "name": "Guztira"
+      },
+      "datentraeger_belegt": {
+        "name": "Erabilita"
+      },
+      "datentraeger_belegt_prozent": {
+        "name": "Erabilita ehunekotan"
+      },
+      "datentraeger_frei": {
+        "name": "Libre"
+      },
+      "datentraeger_frei_prozent": {
+        "name": "Libre ehunekotan"
+      },
+      "datentraeger_lesen": {
+        "name": "Irakurtze-abiadura"
+      },
+      "datentraeger_schreiben": {
+        "name": "Idazte-abiadura"
+      },
+      "datentraeger_gelesen_gesamt": {
+        "name": "Irakurrita guztira"
+      },
+      "datentraeger_geschrieben_gesamt": {
+        "name": "Idatzita guztira"
+      },
+      "datentraeger_auslastung": {
+        "name": "Erabilera"
+      },
+      "netzwerk_empfangen": {
+        "name": "Jasotzen"
+      },
+      "netzwerk_senden": {
+        "name": "Bidaltzen"
+      },
+      "netzwerk_empfangen_gesamt": {
+        "name": "Jasota guztira"
+      },
+      "netzwerk_gesendet_gesamt": {
+        "name": "Bidalita guztira"
+      },
+      "netzwerk_link": {
+        "name": "Estekaren abiadura"
+      },
+      "netzwerk_empfangen_prozent": {
+        "name": "Jasotzen ehunekotan"
+      },
+      "netzwerk_senden_prozent": {
+        "name": "Bidaltzen ehunekotan"
+      },
+      "laufzeit_rechner_start": {
+        "name": "Ordenagailua abiarazita"
+      },
+      "laufzeit_ha_start": {
+        "name": "HA abiarazita"
+      },
+      "laufzeit_rechner_laufzeit": {
+        "name": "Ordenagailuaren funtzionamendu-denbora"
+      },
+      "laufzeit_ha_laufzeit": {
+        "name": "HAren funtzionamendu-denbora"
+      }
+    },
+    "binary_sensor": {
+      "laufzeit_unsauber_beendet": {
+        "name": "Itzaltze okerra"
+      }
+    }
+  }
+}

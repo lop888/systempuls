@@ -1,0 +1,480 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Systempuls",
+        "description": "Температура, диск і мережа починаються з датчика процесора, диска, на якому працює Home Assistant, та інтерфейсу з типовим маршрутом. Модулі й значення можна будь-коли додати, змінити або вилучити.",
+        "data": {
+          "name": "Назва",
+          "intervall": "Опитувати кожні",
+          "module": "Модулі",
+          "board": "Табло"
+        },
+        "data_description": {
+          "board": "Показує вибрані значення на сторінці в бічній панелі. Там само можна будь-коли змінити оформлення."
+        }
+      }
+    },
+    "abort": {
+      "already_configured": "Цей комп’ютер уже налаштовано.",
+      "nicht_unterstuetzt": "У цій системі немає доступних для читання значень (лише Linux)."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Налаштування",
+        "data": {
+          "intervall": "Опитувати кожні",
+          "board": "Табло"
+        },
+        "data_description": {
+          "board": "Показує вибрані значення на сторінці в бічній панелі. Там само можна будь-коли змінити оформлення."
+        }
+      }
+    }
+  },
+  "config_subentries": {
+    "ram": {
+      "entry_type": "Модуль RAM",
+      "initiate_flow": {
+        "user": "Додати модуль RAM",
+        "reconfigure": "Вибрати значення"
+      },
+      "step": {
+        "user": {
+          "title": "Модуль RAM",
+          "description": "Сутностями стають лише позначені значення.",
+          "data": {
+            "werte": "Значення"
+          }
+        },
+        "reconfigure": {
+          "title": "Модуль RAM",
+          "description": "Зняття позначки вилучає сутність, встановлення створює її.",
+          "data": {
+            "werte": "Значення"
+          }
+        }
+      },
+      "error": {
+        "nichts_gewaehlt": "Позначте принаймні одне значення."
+      },
+      "abort": {
+        "already_configured": "Цей модуль уже додано.",
+        "reconfigure_successful": "Вибір збережено.",
+        "nicht_unterstuetzt": "Це обладнання не надає таких значень.",
+        "alle_vergeben": "Усе знайдене вже використовується.",
+        "alle_fuehler_vergeben": "Усі знайдені датчики вже використовуються."
+      }
+    },
+    "cpu": {
+      "entry_type": "Модуль CPU",
+      "initiate_flow": {
+        "user": "Додати модуль CPU",
+        "reconfigure": "Вибрати значення"
+      },
+      "step": {
+        "user": {
+          "title": "Модуль CPU",
+          "description": "Сутностями стають лише позначені значення.",
+          "data": {
+            "werte": "Значення"
+          }
+        },
+        "reconfigure": {
+          "title": "Модуль CPU",
+          "description": "Зняття позначки вилучає сутність, встановлення створює її.",
+          "data": {
+            "werte": "Значення"
+          }
+        }
+      },
+      "error": {
+        "nichts_gewaehlt": "Позначте принаймні одне значення."
+      },
+      "abort": {
+        "already_configured": "Цей модуль уже додано.",
+        "reconfigure_successful": "Вибір збережено.",
+        "nicht_unterstuetzt": "Це обладнання не надає таких значень.",
+        "alle_vergeben": "Усе знайдене вже використовується.",
+        "alle_fuehler_vergeben": "Усі знайдені датчики вже використовуються."
+      }
+    },
+    "temperatur": {
+      "entry_type": "Модуль Температура",
+      "initiate_flow": {
+        "user": "Додати модуль Температура",
+        "reconfigure": "Вибрати значення"
+      },
+      "step": {
+        "user": {
+          "title": "Модуль Температура",
+          "description": "Сутностями стають лише позначені значення. Для датчиків процесора «Зараз» означає середнє з останнього оновлення.",
+          "data": {
+            "fuehler": "Датчик",
+            "werte": "Значення"
+          }
+        },
+        "reconfigure": {
+          "title": "Модуль Температура",
+          "description": "Зняття позначки вилучає сутність, встановлення створює її. Для датчиків процесора «Зараз» означає середнє з останнього оновлення.",
+          "data": {
+            "fuehler": "Датчик",
+            "werte": "Значення"
+          }
+        }
+      },
+      "error": {
+        "nichts_gewaehlt": "Позначте принаймні одне значення.",
+        "fuehler_weg": "Цей датчик більше недоступний. Виберіть інший."
+      },
+      "abort": {
+        "already_configured": "Цей модуль уже додано.",
+        "reconfigure_successful": "Вибір збережено.",
+        "nicht_unterstuetzt": "Це обладнання не надає таких значень.",
+        "alle_vergeben": "Усе знайдене вже використовується.",
+        "alle_fuehler_vergeben": "Усі знайдені датчики вже використовуються."
+      }
+    },
+    "datentraeger": {
+      "entry_type": "Модуль Диск",
+      "initiate_flow": {
+        "user": "Додати модуль Диск",
+        "reconfigure": "Вибрати значення"
+      },
+      "step": {
+        "user": {
+          "title": "Модуль Диск",
+          "data": {
+            "ziel": "Накопичувач"
+          }
+        },
+        "werte": {
+          "title": "Модуль Диск {ziel}",
+          "description": "Сутностями стають лише позначені значення.",
+          "data": {
+            "werte": "Значення"
+          }
+        },
+        "reconfigure": {
+          "title": "Модуль Диск {ziel}",
+          "description": "Зняття позначки вилучає сутність, встановлення створює її.",
+          "data": {
+            "werte": "Значення"
+          }
+        }
+      },
+      "error": {
+        "nichts_gewaehlt": "Позначте принаймні одне значення."
+      },
+      "abort": {
+        "already_configured": "Цей модуль уже додано.",
+        "reconfigure_successful": "Вибір збережено.",
+        "nicht_unterstuetzt": "Це обладнання не надає таких значень.",
+        "alle_vergeben": "Усе знайдене вже використовується.",
+        "alle_fuehler_vergeben": "Усі знайдені датчики вже використовуються."
+      }
+    },
+    "netzwerk": {
+      "entry_type": "Модуль Мережа",
+      "initiate_flow": {
+        "user": "Додати модуль Мережа",
+        "reconfigure": "Вибрати значення"
+      },
+      "step": {
+        "user": {
+          "title": "Модуль Мережа",
+          "data": {
+            "ziel": "Інтерфейс"
+          }
+        },
+        "werte": {
+          "title": "Модуль Мережа {ziel}",
+          "description": "Сутностями стають лише позначені значення.",
+          "data": {
+            "werte": "Значення"
+          }
+        },
+        "reconfigure": {
+          "title": "Модуль Мережа {ziel}",
+          "description": "Зняття позначки вилучає сутність, встановлення створює її.",
+          "data": {
+            "werte": "Значення"
+          }
+        }
+      },
+      "error": {
+        "nichts_gewaehlt": "Позначте принаймні одне значення."
+      },
+      "abort": {
+        "already_configured": "Цей модуль уже додано.",
+        "reconfigure_successful": "Вибір збережено.",
+        "nicht_unterstuetzt": "Це обладнання не надає таких значень.",
+        "alle_vergeben": "Усе знайдене вже використовується.",
+        "alle_fuehler_vergeben": "Усі знайдені датчики вже використовуються."
+      }
+    },
+    "laufzeit": {
+      "entry_type": "Модуль Час роботи",
+      "initiate_flow": {
+        "user": "Додати модуль Час роботи",
+        "reconfigure": "Вибрати значення"
+      },
+      "step": {
+        "user": {
+          "title": "Модуль Час роботи",
+          "description": "Сутностями стають лише позначені значення.",
+          "data": {
+            "werte": "Значення"
+          }
+        },
+        "reconfigure": {
+          "title": "Модуль Час роботи",
+          "description": "Зняття позначки вилучає сутність, встановлення створює її.",
+          "data": {
+            "werte": "Значення"
+          }
+        }
+      },
+      "error": {
+        "nichts_gewaehlt": "Позначте принаймні одне значення."
+      },
+      "abort": {
+        "already_configured": "Цей модуль уже додано.",
+        "reconfigure_successful": "Вибір збережено.",
+        "nicht_unterstuetzt": "Це обладнання не надає таких значень.",
+        "alle_vergeben": "Усе знайдене вже використовується.",
+        "alle_fuehler_vergeben": "Усі знайдені датчики вже використовуються."
+      }
+    }
+  },
+  "selector": {
+    "module": {
+      "options": {
+        "ram": "RAM",
+        "cpu": "CPU",
+        "temperatur": "Температура",
+        "datentraeger": "Диск",
+        "netzwerk": "Мережа",
+        "laufzeit": "Час роботи"
+      }
+    },
+    "werte_ram": {
+      "options": {
+        "gesamt": "Усього",
+        "belegt": "Зайнято",
+        "belegt_prozent": "Зайнято у відсотках",
+        "verfuegbar": "Доступно",
+        "verfuegbar_prozent": "Доступно у відсотках",
+        "frei": "Вільно",
+        "frei_prozent": "Вільно у відсотках",
+        "swap_gesamt": "Swap усього",
+        "swap_belegt": "Swap зайнято",
+        "swap_belegt_prozent": "Swap зайнято у відсотках"
+      }
+    },
+    "werte_cpu": {
+      "options": {
+        "auslastung": "Завантаження",
+        "auslastung_kern": "Завантаження на ядро",
+        "load_1": "Load 1 min",
+        "load_5": "Load 5 min",
+        "load_15": "Load 15 min",
+        "load_prozent": "Load відносно ядер",
+        "kerne": "Ядра",
+        "takt": "Частота"
+      }
+    },
+    "werte_temperatur": {
+      "options": {
+        "aktuell": "Зараз",
+        "max_7_tage": "Макс 7 днів",
+        "min_7_tage": "Мін 7 днів"
+      }
+    },
+    "werte_datentraeger": {
+      "options": {
+        "gesamt": "Усього",
+        "belegt": "Зайнято",
+        "belegt_prozent": "Зайнято у відсотках",
+        "frei": "Вільно",
+        "frei_prozent": "Вільно у відсотках",
+        "lesen": "Швидкість читання",
+        "schreiben": "Швидкість запису",
+        "gelesen_gesamt": "Прочитано всього",
+        "geschrieben_gesamt": "Записано всього",
+        "auslastung": "Завантаження"
+      }
+    },
+    "werte_netzwerk": {
+      "options": {
+        "empfangen": "Приймання",
+        "senden": "Надсилання",
+        "empfangen_gesamt": "Прийнято всього",
+        "gesendet_gesamt": "Надіслано всього",
+        "link": "Швидкість з’єднання",
+        "empfangen_prozent": "Приймання у відсотках",
+        "senden_prozent": "Надсилання у відсотках"
+      }
+    },
+    "werte_laufzeit": {
+      "options": {
+        "rechner_start": "Запуск комп’ютера",
+        "ha_start": "Запуск HA",
+        "rechner_laufzeit": "Час роботи комп’ютера",
+        "ha_laufzeit": "Час роботи HA",
+        "unsauber_beendet": "Некоректне завершення"
+      }
+    },
+    "board": {
+      "options": {
+        "aus": "Без табло",
+        "klar": "Простий",
+        "vital": "Кардіомонітор",
+        "armaturen": "Панель приладів",
+        "tafel": "Табло відправлень",
+        "plan": "Креслення",
+        "zeitung": "Газета",
+        "terminal": "Термінал",
+        "aquarium": "Акваріум",
+        "karte": "Лише як картка для власних панелей"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "ram_gesamt": {
+        "name": "Усього"
+      },
+      "ram_belegt": {
+        "name": "Зайнято"
+      },
+      "ram_belegt_prozent": {
+        "name": "Зайнято у відсотках"
+      },
+      "ram_verfuegbar": {
+        "name": "Доступно"
+      },
+      "ram_verfuegbar_prozent": {
+        "name": "Доступно у відсотках"
+      },
+      "ram_frei": {
+        "name": "Вільно"
+      },
+      "ram_frei_prozent": {
+        "name": "Вільно у відсотках"
+      },
+      "ram_swap_gesamt": {
+        "name": "Swap усього"
+      },
+      "ram_swap_belegt": {
+        "name": "Swap зайнято"
+      },
+      "ram_swap_belegt_prozent": {
+        "name": "Swap зайнято у відсотках"
+      },
+      "cpu_auslastung": {
+        "name": "Завантаження"
+      },
+      "cpu_auslastung_kern": {
+        "name": "Завантаження ядра {kern}"
+      },
+      "cpu_load_1": {
+        "name": "Load 1 min"
+      },
+      "cpu_load_5": {
+        "name": "Load 5 min"
+      },
+      "cpu_load_15": {
+        "name": "Load 15 min"
+      },
+      "cpu_load_prozent": {
+        "name": "Load відносно ядер"
+      },
+      "cpu_kerne": {
+        "name": "Ядра"
+      },
+      "cpu_takt": {
+        "name": "Частота"
+      },
+      "temperatur_aktuell": {
+        "name": "Зараз"
+      },
+      "temperatur_max_7_tage": {
+        "name": "Макс 7 днів"
+      },
+      "temperatur_min_7_tage": {
+        "name": "Мін 7 днів"
+      },
+      "datentraeger_gesamt": {
+        "name": "Усього"
+      },
+      "datentraeger_belegt": {
+        "name": "Зайнято"
+      },
+      "datentraeger_belegt_prozent": {
+        "name": "Зайнято у відсотках"
+      },
+      "datentraeger_frei": {
+        "name": "Вільно"
+      },
+      "datentraeger_frei_prozent": {
+        "name": "Вільно у відсотках"
+      },
+      "datentraeger_lesen": {
+        "name": "Швидкість читання"
+      },
+      "datentraeger_schreiben": {
+        "name": "Швидкість запису"
+      },
+      "datentraeger_gelesen_gesamt": {
+        "name": "Прочитано всього"
+      },
+      "datentraeger_geschrieben_gesamt": {
+        "name": "Записано всього"
+      },
+      "datentraeger_auslastung": {
+        "name": "Завантаження"
+      },
+      "netzwerk_empfangen": {
+        "name": "Приймання"
+      },
+      "netzwerk_senden": {
+        "name": "Надсилання"
+      },
+      "netzwerk_empfangen_gesamt": {
+        "name": "Прийнято всього"
+      },
+      "netzwerk_gesendet_gesamt": {
+        "name": "Надіслано всього"
+      },
+      "netzwerk_link": {
+        "name": "Швидкість з’єднання"
+      },
+      "netzwerk_empfangen_prozent": {
+        "name": "Приймання у відсотках"
+      },
+      "netzwerk_senden_prozent": {
+        "name": "Надсилання у відсотках"
+      },
+      "laufzeit_rechner_start": {
+        "name": "Запуск комп’ютера"
+      },
+      "laufzeit_ha_start": {
+        "name": "Запуск HA"
+      },
+      "laufzeit_rechner_laufzeit": {
+        "name": "Час роботи комп’ютера"
+      },
+      "laufzeit_ha_laufzeit": {
+        "name": "Час роботи HA"
+      }
+    },
+    "binary_sensor": {
+      "laufzeit_unsauber_beendet": {
+        "name": "Некоректне завершення"
+      }
+    }
+  }
+}

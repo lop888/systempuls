@@ -1,0 +1,480 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Systempuls",
+        "description": "Temperatuer, skiif en netwurk begjinne mei de CPU-sensor, de skiif dêr’t Home Assistant op draait en de ynterface mei de standertrûte. Modules en wearden kinne altyd tafoege, feroare of fuorthelle wurde.",
+        "data": {
+          "name": "Namme",
+          "intervall": "Opfreegje elke",
+          "module": "Modules",
+          "board": "Boerd"
+        },
+        "data_description": {
+          "board": "Lit jo keazen wearden sjen op in side yn de sydbalke. It ûntwerp kinne jo dêr altyd wikselje."
+        }
+      }
+    },
+    "abort": {
+      "already_configured": "Dizze kompjûter is al ynsteld.",
+      "nicht_unterstuetzt": "Gjin lêsbere wearden op dit systeem (allinnich Linux)."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Ynstellingen",
+        "data": {
+          "intervall": "Opfreegje elke",
+          "board": "Boerd"
+        },
+        "data_description": {
+          "board": "Lit jo keazen wearden sjen op in side yn de sydbalke. It ûntwerp kinne jo dêr altyd wikselje."
+        }
+      }
+    }
+  },
+  "config_subentries": {
+    "ram": {
+      "entry_type": "Module RAM",
+      "initiate_flow": {
+        "user": "Module RAM tafoegje",
+        "reconfigure": "Wearden kieze"
+      },
+      "step": {
+        "user": {
+          "title": "Module RAM",
+          "description": "Allinnich oanfinkte wearden wurde entiteiten.",
+          "data": {
+            "werte": "Wearden"
+          }
+        },
+        "reconfigure": {
+          "title": "Module RAM",
+          "description": "Útfinke hellet de entiteit fuort, oanfinke makket him oan.",
+          "data": {
+            "werte": "Wearden"
+          }
+        }
+      },
+      "error": {
+        "nichts_gewaehlt": "Finkje op syn minst ien wearde oan."
+      },
+      "abort": {
+        "already_configured": "Dizze module is al tafoege.",
+        "reconfigure_successful": "Kar bewarre.",
+        "nicht_unterstuetzt": "Dizze hardware leveret sokke wearden net.",
+        "alle_vergeben": "Alles wat fûn is, wurdt al brûkt.",
+        "alle_fuehler_vergeben": "Alle fûne sensoren wurde al brûkt."
+      }
+    },
+    "cpu": {
+      "entry_type": "Module CPU",
+      "initiate_flow": {
+        "user": "Module CPU tafoegje",
+        "reconfigure": "Wearden kieze"
+      },
+      "step": {
+        "user": {
+          "title": "Module CPU",
+          "description": "Allinnich oanfinkte wearden wurde entiteiten.",
+          "data": {
+            "werte": "Wearden"
+          }
+        },
+        "reconfigure": {
+          "title": "Module CPU",
+          "description": "Útfinke hellet de entiteit fuort, oanfinke makket him oan.",
+          "data": {
+            "werte": "Wearden"
+          }
+        }
+      },
+      "error": {
+        "nichts_gewaehlt": "Finkje op syn minst ien wearde oan."
+      },
+      "abort": {
+        "already_configured": "Dizze module is al tafoege.",
+        "reconfigure_successful": "Kar bewarre.",
+        "nicht_unterstuetzt": "Dizze hardware leveret sokke wearden net.",
+        "alle_vergeben": "Alles wat fûn is, wurdt al brûkt.",
+        "alle_fuehler_vergeben": "Alle fûne sensoren wurde al brûkt."
+      }
+    },
+    "temperatur": {
+      "entry_type": "Module Temperatuer",
+      "initiate_flow": {
+        "user": "Module Temperatuer tafoegje",
+        "reconfigure": "Wearden kieze"
+      },
+      "step": {
+        "user": {
+          "title": "Module Temperatuer",
+          "description": "Allinnich oanfinkte wearden wurde entiteiten. By CPU-sensoren is ‘Aktueel’ it gemiddelde sûnt de foarige fernijing.",
+          "data": {
+            "fuehler": "Sensor",
+            "werte": "Wearden"
+          }
+        },
+        "reconfigure": {
+          "title": "Module Temperatuer",
+          "description": "Útfinke hellet de entiteit fuort, oanfinke makket him oan. By CPU-sensoren is ‘Aktueel’ it gemiddelde sûnt de foarige fernijing.",
+          "data": {
+            "fuehler": "Sensor",
+            "werte": "Wearden"
+          }
+        }
+      },
+      "error": {
+        "nichts_gewaehlt": "Finkje op syn minst ien wearde oan.",
+        "fuehler_weg": "Dizze sensor is net mear beskikber. Kies in oaren."
+      },
+      "abort": {
+        "already_configured": "Dizze module is al tafoege.",
+        "reconfigure_successful": "Kar bewarre.",
+        "nicht_unterstuetzt": "Dizze hardware leveret sokke wearden net.",
+        "alle_vergeben": "Alles wat fûn is, wurdt al brûkt.",
+        "alle_fuehler_vergeben": "Alle fûne sensoren wurde al brûkt."
+      }
+    },
+    "datentraeger": {
+      "entry_type": "Module Skiif",
+      "initiate_flow": {
+        "user": "Module Skiif tafoegje",
+        "reconfigure": "Wearden kieze"
+      },
+      "step": {
+        "user": {
+          "title": "Module Skiif",
+          "data": {
+            "ziel": "Skiifstasjon"
+          }
+        },
+        "werte": {
+          "title": "Module Skiif {ziel}",
+          "description": "Allinnich oanfinkte wearden wurde entiteiten.",
+          "data": {
+            "werte": "Wearden"
+          }
+        },
+        "reconfigure": {
+          "title": "Module Skiif {ziel}",
+          "description": "Útfinke hellet de entiteit fuort, oanfinke makket him oan.",
+          "data": {
+            "werte": "Wearden"
+          }
+        }
+      },
+      "error": {
+        "nichts_gewaehlt": "Finkje op syn minst ien wearde oan."
+      },
+      "abort": {
+        "already_configured": "Dizze module is al tafoege.",
+        "reconfigure_successful": "Kar bewarre.",
+        "nicht_unterstuetzt": "Dizze hardware leveret sokke wearden net.",
+        "alle_vergeben": "Alles wat fûn is, wurdt al brûkt.",
+        "alle_fuehler_vergeben": "Alle fûne sensoren wurde al brûkt."
+      }
+    },
+    "netzwerk": {
+      "entry_type": "Module Netwurk",
+      "initiate_flow": {
+        "user": "Module Netwurk tafoegje",
+        "reconfigure": "Wearden kieze"
+      },
+      "step": {
+        "user": {
+          "title": "Module Netwurk",
+          "data": {
+            "ziel": "Ynterface"
+          }
+        },
+        "werte": {
+          "title": "Module Netwurk {ziel}",
+          "description": "Allinnich oanfinkte wearden wurde entiteiten.",
+          "data": {
+            "werte": "Wearden"
+          }
+        },
+        "reconfigure": {
+          "title": "Module Netwurk {ziel}",
+          "description": "Útfinke hellet de entiteit fuort, oanfinke makket him oan.",
+          "data": {
+            "werte": "Wearden"
+          }
+        }
+      },
+      "error": {
+        "nichts_gewaehlt": "Finkje op syn minst ien wearde oan."
+      },
+      "abort": {
+        "already_configured": "Dizze module is al tafoege.",
+        "reconfigure_successful": "Kar bewarre.",
+        "nicht_unterstuetzt": "Dizze hardware leveret sokke wearden net.",
+        "alle_vergeben": "Alles wat fûn is, wurdt al brûkt.",
+        "alle_fuehler_vergeben": "Alle fûne sensoren wurde al brûkt."
+      }
+    },
+    "laufzeit": {
+      "entry_type": "Module Bedriuwstiid",
+      "initiate_flow": {
+        "user": "Module Bedriuwstiid tafoegje",
+        "reconfigure": "Wearden kieze"
+      },
+      "step": {
+        "user": {
+          "title": "Module Bedriuwstiid",
+          "description": "Allinnich oanfinkte wearden wurde entiteiten.",
+          "data": {
+            "werte": "Wearden"
+          }
+        },
+        "reconfigure": {
+          "title": "Module Bedriuwstiid",
+          "description": "Útfinke hellet de entiteit fuort, oanfinke makket him oan.",
+          "data": {
+            "werte": "Wearden"
+          }
+        }
+      },
+      "error": {
+        "nichts_gewaehlt": "Finkje op syn minst ien wearde oan."
+      },
+      "abort": {
+        "already_configured": "Dizze module is al tafoege.",
+        "reconfigure_successful": "Kar bewarre.",
+        "nicht_unterstuetzt": "Dizze hardware leveret sokke wearden net.",
+        "alle_vergeben": "Alles wat fûn is, wurdt al brûkt.",
+        "alle_fuehler_vergeben": "Alle fûne sensoren wurde al brûkt."
+      }
+    }
+  },
+  "selector": {
+    "module": {
+      "options": {
+        "ram": "RAM",
+        "cpu": "CPU",
+        "temperatur": "Temperatuer",
+        "datentraeger": "Skiif",
+        "netzwerk": "Netwurk",
+        "laufzeit": "Bedriuwstiid"
+      }
+    },
+    "werte_ram": {
+      "options": {
+        "gesamt": "Totaal",
+        "belegt": "Brûkt",
+        "belegt_prozent": "Brûkt persint",
+        "verfuegbar": "Beskikber",
+        "verfuegbar_prozent": "Beskikber persint",
+        "frei": "Frij",
+        "frei_prozent": "Frij persint",
+        "swap_gesamt": "Swap totaal",
+        "swap_belegt": "Swap brûkt",
+        "swap_belegt_prozent": "Swap brûkt persint"
+      }
+    },
+    "werte_cpu": {
+      "options": {
+        "auslastung": "Belêsting",
+        "auslastung_kern": "Belêsting per kearn",
+        "load_1": "Load 1 min",
+        "load_5": "Load 5 min",
+        "load_15": "Load 15 min",
+        "load_prozent": "Load yn ferhâlding ta kearnen",
+        "kerne": "Kearnen",
+        "takt": "Kloksnelheid"
+      }
+    },
+    "werte_temperatur": {
+      "options": {
+        "aktuell": "Aktueel",
+        "max_7_tage": "Max 7 dagen",
+        "min_7_tage": "Min 7 dagen"
+      }
+    },
+    "werte_datentraeger": {
+      "options": {
+        "gesamt": "Totaal",
+        "belegt": "Brûkt",
+        "belegt_prozent": "Brûkt persint",
+        "frei": "Frij",
+        "frei_prozent": "Frij persint",
+        "lesen": "Lêssnelheid",
+        "schreiben": "Skriuwsnelheid",
+        "gelesen_gesamt": "Totaal lêzen",
+        "geschrieben_gesamt": "Totaal skreaun",
+        "auslastung": "Belêsting"
+      }
+    },
+    "werte_netzwerk": {
+      "options": {
+        "empfangen": "Ûntfange",
+        "senden": "Ferstjoere",
+        "empfangen_gesamt": "Totaal ûntfongen",
+        "gesendet_gesamt": "Totaal ferstjoerd",
+        "link": "Linksnelheid",
+        "empfangen_prozent": "Ûntfange persint",
+        "senden_prozent": "Ferstjoere persint"
+      }
+    },
+    "werte_laufzeit": {
+      "options": {
+        "rechner_start": "Kompjûter start",
+        "ha_start": "HA start",
+        "rechner_laufzeit": "Bedriuwstiid kompjûter",
+        "ha_laufzeit": "Bedriuwstiid HA",
+        "unsauber_beendet": "Net goed ôfsluten"
+      }
+    },
+    "board": {
+      "options": {
+        "aus": "Gjin boerd",
+        "klar": "Ienfâldich",
+        "vital": "Pasjintemonitor",
+        "armaturen": "Ynstruminteboerd",
+        "tafel": "Fertrekboerd",
+        "plan": "Boutekening",
+        "zeitung": "Krante",
+        "terminal": "Terminal",
+        "aquarium": "Akwarium",
+        "karte": "Allinnich as kaart foar jo eigen dashboerden"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "ram_gesamt": {
+        "name": "Totaal"
+      },
+      "ram_belegt": {
+        "name": "Brûkt"
+      },
+      "ram_belegt_prozent": {
+        "name": "Brûkt persint"
+      },
+      "ram_verfuegbar": {
+        "name": "Beskikber"
+      },
+      "ram_verfuegbar_prozent": {
+        "name": "Beskikber persint"
+      },
+      "ram_frei": {
+        "name": "Frij"
+      },
+      "ram_frei_prozent": {
+        "name": "Frij persint"
+      },
+      "ram_swap_gesamt": {
+        "name": "Swap totaal"
+      },
+      "ram_swap_belegt": {
+        "name": "Swap brûkt"
+      },
+      "ram_swap_belegt_prozent": {
+        "name": "Swap brûkt persint"
+      },
+      "cpu_auslastung": {
+        "name": "Belêsting"
+      },
+      "cpu_auslastung_kern": {
+        "name": "Belêsting kearn {kern}"
+      },
+      "cpu_load_1": {
+        "name": "Load 1 min"
+      },
+      "cpu_load_5": {
+        "name": "Load 5 min"
+      },
+      "cpu_load_15": {
+        "name": "Load 15 min"
+      },
+      "cpu_load_prozent": {
+        "name": "Load yn ferhâlding ta kearnen"
+      },
+      "cpu_kerne": {
+        "name": "Kearnen"
+      },
+      "cpu_takt": {
+        "name": "Kloksnelheid"
+      },
+      "temperatur_aktuell": {
+        "name": "Aktueel"
+      },
+      "temperatur_max_7_tage": {
+        "name": "Max 7 dagen"
+      },
+      "temperatur_min_7_tage": {
+        "name": "Min 7 dagen"
+      },
+      "datentraeger_gesamt": {
+        "name": "Totaal"
+      },
+      "datentraeger_belegt": {
+        "name": "Brûkt"
+      },
+      "datentraeger_belegt_prozent": {
+        "name": "Brûkt persint"
+      },
+      "datentraeger_frei": {
+        "name": "Frij"
+      },
+      "datentraeger_frei_prozent": {
+        "name": "Frij persint"
+      },
+      "datentraeger_lesen": {
+        "name": "Lêssnelheid"
+      },
+      "datentraeger_schreiben": {
+        "name": "Skriuwsnelheid"
+      },
+      "datentraeger_gelesen_gesamt": {
+        "name": "Totaal lêzen"
+      },
+      "datentraeger_geschrieben_gesamt": {
+        "name": "Totaal skreaun"
+      },
+      "datentraeger_auslastung": {
+        "name": "Belêsting"
+      },
+      "netzwerk_empfangen": {
+        "name": "Ûntfange"
+      },
+      "netzwerk_senden": {
+        "name": "Ferstjoere"
+      },
+      "netzwerk_empfangen_gesamt": {
+        "name": "Totaal ûntfongen"
+      },
+      "netzwerk_gesendet_gesamt": {
+        "name": "Totaal ferstjoerd"
+      },
+      "netzwerk_link": {
+        "name": "Linksnelheid"
+      },
+      "netzwerk_empfangen_prozent": {
+        "name": "Ûntfange persint"
+      },
+      "netzwerk_senden_prozent": {
+        "name": "Ferstjoere persint"
+      },
+      "laufzeit_rechner_start": {
+        "name": "Kompjûter start"
+      },
+      "laufzeit_ha_start": {
+        "name": "HA start"
+      },
+      "laufzeit_rechner_laufzeit": {
+        "name": "Bedriuwstiid kompjûter"
+      },
+      "laufzeit_ha_laufzeit": {
+        "name": "Bedriuwstiid HA"
+      }
+    },
+    "binary_sensor": {
+      "laufzeit_unsauber_beendet": {
+        "name": "Net goed ôfsluten"
+      }
+    }
+  }
+}

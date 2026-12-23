@@ -1,0 +1,480 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Systempuls",
+        "description": "Hitastig, diskur og net byrja með skynjara örgjörvans, drifinu sem Home Assistant keyrir á og netkortinu með sjálfgefnu leiðinni. Módúlum og gildum má bæta við, breyta eða eyða hvenær sem er.",
+        "data": {
+          "name": "Nafn",
+          "intervall": "Uppfærslutíðni",
+          "module": "Módúlar",
+          "board": "Tafla"
+        },
+        "data_description": {
+          "board": "Sýnir valin gildi á síðu í hliðarstikunni. Þar má skipta um útlit hvenær sem er."
+        }
+      }
+    },
+    "abort": {
+      "already_configured": "Þessi tölva er þegar uppsett.",
+      "nicht_unterstuetzt": "Engin læsileg gildi á þessu kerfi (aðeins Linux)."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Stillingar",
+        "data": {
+          "intervall": "Uppfærslutíðni",
+          "board": "Tafla"
+        },
+        "data_description": {
+          "board": "Sýnir valin gildi á síðu í hliðarstikunni. Þar má skipta um útlit hvenær sem er."
+        }
+      }
+    }
+  },
+  "config_subentries": {
+    "ram": {
+      "entry_type": "Módúll RAM",
+      "initiate_flow": {
+        "user": "Bæta við módúl: RAM",
+        "reconfigure": "Velja gildi"
+      },
+      "step": {
+        "user": {
+          "title": "Módúll RAM",
+          "description": "Aðeins merkt gildi verða að einingum.",
+          "data": {
+            "werte": "Gildi"
+          }
+        },
+        "reconfigure": {
+          "title": "Módúll RAM",
+          "description": "Ef hakið er fjarlægt hverfur einingin, ef hakað er við verður hún til.",
+          "data": {
+            "werte": "Gildi"
+          }
+        }
+      },
+      "error": {
+        "nichts_gewaehlt": "Hakaðu við að minnsta kosti eitt gildi."
+      },
+      "abort": {
+        "already_configured": "Þessum módúl hefur þegar verið bætt við.",
+        "reconfigure_successful": "Val vistað.",
+        "nicht_unterstuetzt": "Þessi vélbúnaður gefur ekki slík gildi.",
+        "alle_vergeben": "Allt sem fannst er þegar í notkun.",
+        "alle_fuehler_vergeben": "Allir skynjarar sem fundust eru þegar í notkun."
+      }
+    },
+    "cpu": {
+      "entry_type": "Módúll CPU",
+      "initiate_flow": {
+        "user": "Bæta við módúl: CPU",
+        "reconfigure": "Velja gildi"
+      },
+      "step": {
+        "user": {
+          "title": "Módúll CPU",
+          "description": "Aðeins merkt gildi verða að einingum.",
+          "data": {
+            "werte": "Gildi"
+          }
+        },
+        "reconfigure": {
+          "title": "Módúll CPU",
+          "description": "Ef hakið er fjarlægt hverfur einingin, ef hakað er við verður hún til.",
+          "data": {
+            "werte": "Gildi"
+          }
+        }
+      },
+      "error": {
+        "nichts_gewaehlt": "Hakaðu við að minnsta kosti eitt gildi."
+      },
+      "abort": {
+        "already_configured": "Þessum módúl hefur þegar verið bætt við.",
+        "reconfigure_successful": "Val vistað.",
+        "nicht_unterstuetzt": "Þessi vélbúnaður gefur ekki slík gildi.",
+        "alle_vergeben": "Allt sem fannst er þegar í notkun.",
+        "alle_fuehler_vergeben": "Allir skynjarar sem fundust eru þegar í notkun."
+      }
+    },
+    "temperatur": {
+      "entry_type": "Módúll Hitastig",
+      "initiate_flow": {
+        "user": "Bæta við módúl: Hitastig",
+        "reconfigure": "Velja gildi"
+      },
+      "step": {
+        "user": {
+          "title": "Módúll Hitastig",
+          "description": "Aðeins merkt gildi verða að einingum. Fyrir skynjara örgjörvans er „Núverandi“ meðaltalið frá síðustu uppfærslu.",
+          "data": {
+            "fuehler": "Skynjari",
+            "werte": "Gildi"
+          }
+        },
+        "reconfigure": {
+          "title": "Módúll Hitastig",
+          "description": "Ef hakið er fjarlægt hverfur einingin, ef hakað er við verður hún til. Fyrir skynjara örgjörvans er „Núverandi“ meðaltalið frá síðustu uppfærslu.",
+          "data": {
+            "fuehler": "Skynjari",
+            "werte": "Gildi"
+          }
+        }
+      },
+      "error": {
+        "nichts_gewaehlt": "Hakaðu við að minnsta kosti eitt gildi.",
+        "fuehler_weg": "Þessi skynjari er ekki lengur tiltækur. Veldu annan."
+      },
+      "abort": {
+        "already_configured": "Þessum módúl hefur þegar verið bætt við.",
+        "reconfigure_successful": "Val vistað.",
+        "nicht_unterstuetzt": "Þessi vélbúnaður gefur ekki slík gildi.",
+        "alle_vergeben": "Allt sem fannst er þegar í notkun.",
+        "alle_fuehler_vergeben": "Allir skynjarar sem fundust eru þegar í notkun."
+      }
+    },
+    "datentraeger": {
+      "entry_type": "Módúll Diskur",
+      "initiate_flow": {
+        "user": "Bæta við módúl: Diskur",
+        "reconfigure": "Velja gildi"
+      },
+      "step": {
+        "user": {
+          "title": "Módúll Diskur",
+          "data": {
+            "ziel": "Drif"
+          }
+        },
+        "werte": {
+          "title": "Módúll Diskur {ziel}",
+          "description": "Aðeins merkt gildi verða að einingum.",
+          "data": {
+            "werte": "Gildi"
+          }
+        },
+        "reconfigure": {
+          "title": "Módúll Diskur {ziel}",
+          "description": "Ef hakið er fjarlægt hverfur einingin, ef hakað er við verður hún til.",
+          "data": {
+            "werte": "Gildi"
+          }
+        }
+      },
+      "error": {
+        "nichts_gewaehlt": "Hakaðu við að minnsta kosti eitt gildi."
+      },
+      "abort": {
+        "already_configured": "Þessum módúl hefur þegar verið bætt við.",
+        "reconfigure_successful": "Val vistað.",
+        "nicht_unterstuetzt": "Þessi vélbúnaður gefur ekki slík gildi.",
+        "alle_vergeben": "Allt sem fannst er þegar í notkun.",
+        "alle_fuehler_vergeben": "Allir skynjarar sem fundust eru þegar í notkun."
+      }
+    },
+    "netzwerk": {
+      "entry_type": "Módúll Net",
+      "initiate_flow": {
+        "user": "Bæta við módúl: Net",
+        "reconfigure": "Velja gildi"
+      },
+      "step": {
+        "user": {
+          "title": "Módúll Net",
+          "data": {
+            "ziel": "Netkort"
+          }
+        },
+        "werte": {
+          "title": "Módúll Net {ziel}",
+          "description": "Aðeins merkt gildi verða að einingum.",
+          "data": {
+            "werte": "Gildi"
+          }
+        },
+        "reconfigure": {
+          "title": "Módúll Net {ziel}",
+          "description": "Ef hakið er fjarlægt hverfur einingin, ef hakað er við verður hún til.",
+          "data": {
+            "werte": "Gildi"
+          }
+        }
+      },
+      "error": {
+        "nichts_gewaehlt": "Hakaðu við að minnsta kosti eitt gildi."
+      },
+      "abort": {
+        "already_configured": "Þessum módúl hefur þegar verið bætt við.",
+        "reconfigure_successful": "Val vistað.",
+        "nicht_unterstuetzt": "Þessi vélbúnaður gefur ekki slík gildi.",
+        "alle_vergeben": "Allt sem fannst er þegar í notkun.",
+        "alle_fuehler_vergeben": "Allir skynjarar sem fundust eru þegar í notkun."
+      }
+    },
+    "laufzeit": {
+      "entry_type": "Módúll Gangtími",
+      "initiate_flow": {
+        "user": "Bæta við módúl: Gangtími",
+        "reconfigure": "Velja gildi"
+      },
+      "step": {
+        "user": {
+          "title": "Módúll Gangtími",
+          "description": "Aðeins merkt gildi verða að einingum.",
+          "data": {
+            "werte": "Gildi"
+          }
+        },
+        "reconfigure": {
+          "title": "Módúll Gangtími",
+          "description": "Ef hakið er fjarlægt hverfur einingin, ef hakað er við verður hún til.",
+          "data": {
+            "werte": "Gildi"
+          }
+        }
+      },
+      "error": {
+        "nichts_gewaehlt": "Hakaðu við að minnsta kosti eitt gildi."
+      },
+      "abort": {
+        "already_configured": "Þessum módúl hefur þegar verið bætt við.",
+        "reconfigure_successful": "Val vistað.",
+        "nicht_unterstuetzt": "Þessi vélbúnaður gefur ekki slík gildi.",
+        "alle_vergeben": "Allt sem fannst er þegar í notkun.",
+        "alle_fuehler_vergeben": "Allir skynjarar sem fundust eru þegar í notkun."
+      }
+    }
+  },
+  "selector": {
+    "module": {
+      "options": {
+        "ram": "RAM",
+        "cpu": "CPU",
+        "temperatur": "Hitastig",
+        "datentraeger": "Diskur",
+        "netzwerk": "Net",
+        "laufzeit": "Gangtími"
+      }
+    },
+    "werte_ram": {
+      "options": {
+        "gesamt": "Samtals",
+        "belegt": "Notað",
+        "belegt_prozent": "Notað í prósentum",
+        "verfuegbar": "Tiltækt",
+        "verfuegbar_prozent": "Tiltækt í prósentum",
+        "frei": "Laust",
+        "frei_prozent": "Laust í prósentum",
+        "swap_gesamt": "Swap samtals",
+        "swap_belegt": "Swap notað",
+        "swap_belegt_prozent": "Swap notað í prósentum"
+      }
+    },
+    "werte_cpu": {
+      "options": {
+        "auslastung": "Álag",
+        "auslastung_kern": "Álag á hvern kjarna",
+        "load_1": "Load 1 min",
+        "load_5": "Load 5 min",
+        "load_15": "Load 15 min",
+        "load_prozent": "Load miðað við kjarna",
+        "kerne": "Kjarnar",
+        "takt": "Klukkutíðni"
+      }
+    },
+    "werte_temperatur": {
+      "options": {
+        "aktuell": "Núverandi",
+        "max_7_tage": "Hámark 7 dagar",
+        "min_7_tage": "Lágmark 7 dagar"
+      }
+    },
+    "werte_datentraeger": {
+      "options": {
+        "gesamt": "Samtals",
+        "belegt": "Notað",
+        "belegt_prozent": "Notað í prósentum",
+        "frei": "Laust",
+        "frei_prozent": "Laust í prósentum",
+        "lesen": "Leshraði",
+        "schreiben": "Skrifhraði",
+        "gelesen_gesamt": "Lesið samtals",
+        "geschrieben_gesamt": "Skrifað samtals",
+        "auslastung": "Álag"
+      }
+    },
+    "werte_netzwerk": {
+      "options": {
+        "empfangen": "Móttaka",
+        "senden": "Sending",
+        "empfangen_gesamt": "Móttekið samtals",
+        "gesendet_gesamt": "Sent samtals",
+        "link": "Tengihraði",
+        "empfangen_prozent": "Móttaka í prósentum",
+        "senden_prozent": "Sending í prósentum"
+      }
+    },
+    "werte_laufzeit": {
+      "options": {
+        "rechner_start": "Tölva ræst",
+        "ha_start": "HA ræst",
+        "rechner_laufzeit": "Gangtími tölvu",
+        "ha_laufzeit": "Gangtími HA",
+        "unsauber_beendet": "Ekki rétt lokað"
+      }
+    },
+    "board": {
+      "options": {
+        "aus": "Engin tafla",
+        "klar": "Einfalt",
+        "vital": "Lífsmarkamælir",
+        "armaturen": "Mælaborð",
+        "tafel": "Brottfarartafla",
+        "plan": "Teikning",
+        "zeitung": "Dagblað",
+        "terminal": "Útstöð",
+        "aquarium": "Fiskabúr",
+        "karte": "Aðeins sem spjald fyrir þín eigin skjáborð"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "ram_gesamt": {
+        "name": "Samtals"
+      },
+      "ram_belegt": {
+        "name": "Notað"
+      },
+      "ram_belegt_prozent": {
+        "name": "Notað í prósentum"
+      },
+      "ram_verfuegbar": {
+        "name": "Tiltækt"
+      },
+      "ram_verfuegbar_prozent": {
+        "name": "Tiltækt í prósentum"
+      },
+      "ram_frei": {
+        "name": "Laust"
+      },
+      "ram_frei_prozent": {
+        "name": "Laust í prósentum"
+      },
+      "ram_swap_gesamt": {
+        "name": "Swap samtals"
+      },
+      "ram_swap_belegt": {
+        "name": "Swap notað"
+      },
+      "ram_swap_belegt_prozent": {
+        "name": "Swap notað í prósentum"
+      },
+      "cpu_auslastung": {
+        "name": "Álag"
+      },
+      "cpu_auslastung_kern": {
+        "name": "Álag kjarni {kern}"
+      },
+      "cpu_load_1": {
+        "name": "Load 1 min"
+      },
+      "cpu_load_5": {
+        "name": "Load 5 min"
+      },
+      "cpu_load_15": {
+        "name": "Load 15 min"
+      },
+      "cpu_load_prozent": {
+        "name": "Load miðað við kjarna"
+      },
+      "cpu_kerne": {
+        "name": "Kjarnar"
+      },
+      "cpu_takt": {
+        "name": "Klukkutíðni"
+      },
+      "temperatur_aktuell": {
+        "name": "Núverandi"
+      },
+      "temperatur_max_7_tage": {
+        "name": "Hámark 7 dagar"
+      },
+      "temperatur_min_7_tage": {
+        "name": "Lágmark 7 dagar"
+      },
+      "datentraeger_gesamt": {
+        "name": "Samtals"
+      },
+      "datentraeger_belegt": {
+        "name": "Notað"
+      },
+      "datentraeger_belegt_prozent": {
+        "name": "Notað í prósentum"
+      },
+      "datentraeger_frei": {
+        "name": "Laust"
+      },
+      "datentraeger_frei_prozent": {
+        "name": "Laust í prósentum"
+      },
+      "datentraeger_lesen": {
+        "name": "Leshraði"
+      },
+      "datentraeger_schreiben": {
+        "name": "Skrifhraði"
+      },
+      "datentraeger_gelesen_gesamt": {
+        "name": "Lesið samtals"
+      },
+      "datentraeger_geschrieben_gesamt": {
+        "name": "Skrifað samtals"
+      },
+      "datentraeger_auslastung": {
+        "name": "Álag"
+      },
+      "netzwerk_empfangen": {
+        "name": "Móttaka"
+      },
+      "netzwerk_senden": {
+        "name": "Sending"
+      },
+      "netzwerk_empfangen_gesamt": {
+        "name": "Móttekið samtals"
+      },
+      "netzwerk_gesendet_gesamt": {
+        "name": "Sent samtals"
+      },
+      "netzwerk_link": {
+        "name": "Tengihraði"
+      },
+      "netzwerk_empfangen_prozent": {
+        "name": "Móttaka í prósentum"
+      },
+      "netzwerk_senden_prozent": {
+        "name": "Sending í prósentum"
+      },
+      "laufzeit_rechner_start": {
+        "name": "Tölva ræst"
+      },
+      "laufzeit_ha_start": {
+        "name": "HA ræst"
+      },
+      "laufzeit_rechner_laufzeit": {
+        "name": "Gangtími tölvu"
+      },
+      "laufzeit_ha_laufzeit": {
+        "name": "Gangtími HA"
+      }
+    },
+    "binary_sensor": {
+      "laufzeit_unsauber_beendet": {
+        "name": "Ekki rétt lokað"
+      }
+    }
+  }
+}

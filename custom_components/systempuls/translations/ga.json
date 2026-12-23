@@ -1,0 +1,480 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Systempuls",
+        "description": "Tosaíonn teocht, diosca agus líonra le braiteoir an phróiseálaí, an tiomántán ar a ritheann Home Assistant agus an comhéadan leis an mbealach réamhshocraithe. Is féidir modúil agus luachanna a chur leis, a athrú nó a bhaint am ar bith.",
+        "data": {
+          "name": "Ainm",
+          "intervall": "Léigh gach",
+          "module": "Modúil",
+          "board": "Clár"
+        },
+        "data_description": {
+          "board": "Taispeánann sé na luachanna roghnaithe ar leathanach sa bharra taoibh. Is féidir an dearadh a athrú ansin am ar bith."
+        }
+      }
+    },
+    "abort": {
+      "already_configured": "Tá an ríomhaire seo socraithe cheana.",
+      "nicht_unterstuetzt": "Níl luachanna inléite ar an gcóras seo (Linux amháin)."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Socruithe",
+        "data": {
+          "intervall": "Léigh gach",
+          "board": "Clár"
+        },
+        "data_description": {
+          "board": "Taispeánann sé na luachanna roghnaithe ar leathanach sa bharra taoibh. Is féidir an dearadh a athrú ansin am ar bith."
+        }
+      }
+    }
+  },
+  "config_subentries": {
+    "ram": {
+      "entry_type": "Modúl RAM",
+      "initiate_flow": {
+        "user": "Cuir modúl RAM leis",
+        "reconfigure": "Roghnaigh luachanna"
+      },
+      "step": {
+        "user": {
+          "title": "Modúl RAM",
+          "description": "Ní dhéantar eintitis ach de luachanna ticeáilte.",
+          "data": {
+            "werte": "Luachanna"
+          }
+        },
+        "reconfigure": {
+          "title": "Modúl RAM",
+          "description": "Baintear an t-eintiteas nuair a bhaintear an tic, cruthaítear é nuair a chuirtear tic leis.",
+          "data": {
+            "werte": "Luachanna"
+          }
+        }
+      },
+      "error": {
+        "nichts_gewaehlt": "Ticeáil luach amháin ar a laghad."
+      },
+      "abort": {
+        "already_configured": "Tá an modúl seo curtha leis cheana.",
+        "reconfigure_successful": "Rogha sábháilte.",
+        "nicht_unterstuetzt": "Ní thugann an crua-earra seo luachanna mar sin.",
+        "alle_vergeben": "Tá gach rud a aimsíodh in úsáid cheana.",
+        "alle_fuehler_vergeben": "Tá gach braiteoir a aimsíodh in úsáid cheana."
+      }
+    },
+    "cpu": {
+      "entry_type": "Modúl CPU",
+      "initiate_flow": {
+        "user": "Cuir modúl CPU leis",
+        "reconfigure": "Roghnaigh luachanna"
+      },
+      "step": {
+        "user": {
+          "title": "Modúl CPU",
+          "description": "Ní dhéantar eintitis ach de luachanna ticeáilte.",
+          "data": {
+            "werte": "Luachanna"
+          }
+        },
+        "reconfigure": {
+          "title": "Modúl CPU",
+          "description": "Baintear an t-eintiteas nuair a bhaintear an tic, cruthaítear é nuair a chuirtear tic leis.",
+          "data": {
+            "werte": "Luachanna"
+          }
+        }
+      },
+      "error": {
+        "nichts_gewaehlt": "Ticeáil luach amháin ar a laghad."
+      },
+      "abort": {
+        "already_configured": "Tá an modúl seo curtha leis cheana.",
+        "reconfigure_successful": "Rogha sábháilte.",
+        "nicht_unterstuetzt": "Ní thugann an crua-earra seo luachanna mar sin.",
+        "alle_vergeben": "Tá gach rud a aimsíodh in úsáid cheana.",
+        "alle_fuehler_vergeben": "Tá gach braiteoir a aimsíodh in úsáid cheana."
+      }
+    },
+    "temperatur": {
+      "entry_type": "Modúl Teocht",
+      "initiate_flow": {
+        "user": "Cuir modúl Teocht leis",
+        "reconfigure": "Roghnaigh luachanna"
+      },
+      "step": {
+        "user": {
+          "title": "Modúl Teocht",
+          "description": "Ní dhéantar eintitis ach de luachanna ticeáilte. I gcás bhraiteoirí an phróiseálaí, is é “Reatha” an meán ón nuashonrú deireanach.",
+          "data": {
+            "fuehler": "Braiteoir",
+            "werte": "Luachanna"
+          }
+        },
+        "reconfigure": {
+          "title": "Modúl Teocht",
+          "description": "Baintear an t-eintiteas nuair a bhaintear an tic, cruthaítear é nuair a chuirtear tic leis. I gcás bhraiteoirí an phróiseálaí, is é “Reatha” an meán ón nuashonrú deireanach.",
+          "data": {
+            "fuehler": "Braiteoir",
+            "werte": "Luachanna"
+          }
+        }
+      },
+      "error": {
+        "nichts_gewaehlt": "Ticeáil luach amháin ar a laghad.",
+        "fuehler_weg": "Níl an braiteoir seo ar fáil a thuilleadh. Roghnaigh ceann eile."
+      },
+      "abort": {
+        "already_configured": "Tá an modúl seo curtha leis cheana.",
+        "reconfigure_successful": "Rogha sábháilte.",
+        "nicht_unterstuetzt": "Ní thugann an crua-earra seo luachanna mar sin.",
+        "alle_vergeben": "Tá gach rud a aimsíodh in úsáid cheana.",
+        "alle_fuehler_vergeben": "Tá gach braiteoir a aimsíodh in úsáid cheana."
+      }
+    },
+    "datentraeger": {
+      "entry_type": "Modúl Diosca",
+      "initiate_flow": {
+        "user": "Cuir modúl Diosca leis",
+        "reconfigure": "Roghnaigh luachanna"
+      },
+      "step": {
+        "user": {
+          "title": "Modúl Diosca",
+          "data": {
+            "ziel": "Tiomántán"
+          }
+        },
+        "werte": {
+          "title": "Modúl Diosca {ziel}",
+          "description": "Ní dhéantar eintitis ach de luachanna ticeáilte.",
+          "data": {
+            "werte": "Luachanna"
+          }
+        },
+        "reconfigure": {
+          "title": "Modúl Diosca {ziel}",
+          "description": "Baintear an t-eintiteas nuair a bhaintear an tic, cruthaítear é nuair a chuirtear tic leis.",
+          "data": {
+            "werte": "Luachanna"
+          }
+        }
+      },
+      "error": {
+        "nichts_gewaehlt": "Ticeáil luach amháin ar a laghad."
+      },
+      "abort": {
+        "already_configured": "Tá an modúl seo curtha leis cheana.",
+        "reconfigure_successful": "Rogha sábháilte.",
+        "nicht_unterstuetzt": "Ní thugann an crua-earra seo luachanna mar sin.",
+        "alle_vergeben": "Tá gach rud a aimsíodh in úsáid cheana.",
+        "alle_fuehler_vergeben": "Tá gach braiteoir a aimsíodh in úsáid cheana."
+      }
+    },
+    "netzwerk": {
+      "entry_type": "Modúl Líonra",
+      "initiate_flow": {
+        "user": "Cuir modúl Líonra leis",
+        "reconfigure": "Roghnaigh luachanna"
+      },
+      "step": {
+        "user": {
+          "title": "Modúl Líonra",
+          "data": {
+            "ziel": "Comhéadan"
+          }
+        },
+        "werte": {
+          "title": "Modúl Líonra {ziel}",
+          "description": "Ní dhéantar eintitis ach de luachanna ticeáilte.",
+          "data": {
+            "werte": "Luachanna"
+          }
+        },
+        "reconfigure": {
+          "title": "Modúl Líonra {ziel}",
+          "description": "Baintear an t-eintiteas nuair a bhaintear an tic, cruthaítear é nuair a chuirtear tic leis.",
+          "data": {
+            "werte": "Luachanna"
+          }
+        }
+      },
+      "error": {
+        "nichts_gewaehlt": "Ticeáil luach amháin ar a laghad."
+      },
+      "abort": {
+        "already_configured": "Tá an modúl seo curtha leis cheana.",
+        "reconfigure_successful": "Rogha sábháilte.",
+        "nicht_unterstuetzt": "Ní thugann an crua-earra seo luachanna mar sin.",
+        "alle_vergeben": "Tá gach rud a aimsíodh in úsáid cheana.",
+        "alle_fuehler_vergeben": "Tá gach braiteoir a aimsíodh in úsáid cheana."
+      }
+    },
+    "laufzeit": {
+      "entry_type": "Modúl Am reatha",
+      "initiate_flow": {
+        "user": "Cuir modúl Am reatha leis",
+        "reconfigure": "Roghnaigh luachanna"
+      },
+      "step": {
+        "user": {
+          "title": "Modúl Am reatha",
+          "description": "Ní dhéantar eintitis ach de luachanna ticeáilte.",
+          "data": {
+            "werte": "Luachanna"
+          }
+        },
+        "reconfigure": {
+          "title": "Modúl Am reatha",
+          "description": "Baintear an t-eintiteas nuair a bhaintear an tic, cruthaítear é nuair a chuirtear tic leis.",
+          "data": {
+            "werte": "Luachanna"
+          }
+        }
+      },
+      "error": {
+        "nichts_gewaehlt": "Ticeáil luach amháin ar a laghad."
+      },
+      "abort": {
+        "already_configured": "Tá an modúl seo curtha leis cheana.",
+        "reconfigure_successful": "Rogha sábháilte.",
+        "nicht_unterstuetzt": "Ní thugann an crua-earra seo luachanna mar sin.",
+        "alle_vergeben": "Tá gach rud a aimsíodh in úsáid cheana.",
+        "alle_fuehler_vergeben": "Tá gach braiteoir a aimsíodh in úsáid cheana."
+      }
+    }
+  },
+  "selector": {
+    "module": {
+      "options": {
+        "ram": "RAM",
+        "cpu": "CPU",
+        "temperatur": "Teocht",
+        "datentraeger": "Diosca",
+        "netzwerk": "Líonra",
+        "laufzeit": "Am reatha"
+      }
+    },
+    "werte_ram": {
+      "options": {
+        "gesamt": "Iomlán",
+        "belegt": "In úsáid",
+        "belegt_prozent": "In úsáid faoin gcéad",
+        "verfuegbar": "Ar fáil",
+        "verfuegbar_prozent": "Ar fáil faoin gcéad",
+        "frei": "Saor",
+        "frei_prozent": "Saor faoin gcéad",
+        "swap_gesamt": "Swap iomlán",
+        "swap_belegt": "Swap in úsáid",
+        "swap_belegt_prozent": "Swap in úsáid faoin gcéad"
+      }
+    },
+    "werte_cpu": {
+      "options": {
+        "auslastung": "Úsáid",
+        "auslastung_kern": "Úsáid de réir croíleacáin",
+        "load_1": "Load 1 min",
+        "load_5": "Load 5 min",
+        "load_15": "Load 15 min",
+        "load_prozent": "Load i gcoibhneas leis na croíleacáin",
+        "kerne": "Croíleacáin",
+        "takt": "Minicíocht"
+      }
+    },
+    "werte_temperatur": {
+      "options": {
+        "aktuell": "Reatha",
+        "max_7_tage": "Uasmhéid 7 lá",
+        "min_7_tage": "Íosmhéid 7 lá"
+      }
+    },
+    "werte_datentraeger": {
+      "options": {
+        "gesamt": "Iomlán",
+        "belegt": "In úsáid",
+        "belegt_prozent": "In úsáid faoin gcéad",
+        "frei": "Saor",
+        "frei_prozent": "Saor faoin gcéad",
+        "lesen": "Luas léite",
+        "schreiben": "Luas scríofa",
+        "gelesen_gesamt": "Iomlán léite",
+        "geschrieben_gesamt": "Iomlán scríofa",
+        "auslastung": "Úsáid"
+      }
+    },
+    "werte_netzwerk": {
+      "options": {
+        "empfangen": "Ag fáil",
+        "senden": "Ag seoladh",
+        "empfangen_gesamt": "Iomlán faighte",
+        "gesendet_gesamt": "Iomlán seolta",
+        "link": "Luas naisc",
+        "empfangen_prozent": "Ag fáil faoin gcéad",
+        "senden_prozent": "Ag seoladh faoin gcéad"
+      }
+    },
+    "werte_laufzeit": {
+      "options": {
+        "rechner_start": "Ríomhaire tosaithe",
+        "ha_start": "HA tosaithe",
+        "rechner_laufzeit": "Am reatha an ríomhaire",
+        "ha_laufzeit": "Am reatha HA",
+        "unsauber_beendet": "Múchadh míchuí"
+      }
+    },
+    "board": {
+      "options": {
+        "aus": "Gan chlár",
+        "klar": "Simplí",
+        "vital": "Monatóir othair",
+        "armaturen": "Painéal cairr",
+        "tafel": "Clár imeachtaí",
+        "plan": "Gormchló",
+        "zeitung": "Nuachtán",
+        "terminal": "Teirminéal",
+        "aquarium": "Uisceadán",
+        "karte": "Mar chárta amháin do do dheaiseanna féin"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "ram_gesamt": {
+        "name": "Iomlán"
+      },
+      "ram_belegt": {
+        "name": "In úsáid"
+      },
+      "ram_belegt_prozent": {
+        "name": "In úsáid faoin gcéad"
+      },
+      "ram_verfuegbar": {
+        "name": "Ar fáil"
+      },
+      "ram_verfuegbar_prozent": {
+        "name": "Ar fáil faoin gcéad"
+      },
+      "ram_frei": {
+        "name": "Saor"
+      },
+      "ram_frei_prozent": {
+        "name": "Saor faoin gcéad"
+      },
+      "ram_swap_gesamt": {
+        "name": "Swap iomlán"
+      },
+      "ram_swap_belegt": {
+        "name": "Swap in úsáid"
+      },
+      "ram_swap_belegt_prozent": {
+        "name": "Swap in úsáid faoin gcéad"
+      },
+      "cpu_auslastung": {
+        "name": "Úsáid"
+      },
+      "cpu_auslastung_kern": {
+        "name": "Úsáid croíleacán {kern}"
+      },
+      "cpu_load_1": {
+        "name": "Load 1 min"
+      },
+      "cpu_load_5": {
+        "name": "Load 5 min"
+      },
+      "cpu_load_15": {
+        "name": "Load 15 min"
+      },
+      "cpu_load_prozent": {
+        "name": "Load i gcoibhneas leis na croíleacáin"
+      },
+      "cpu_kerne": {
+        "name": "Croíleacáin"
+      },
+      "cpu_takt": {
+        "name": "Minicíocht"
+      },
+      "temperatur_aktuell": {
+        "name": "Reatha"
+      },
+      "temperatur_max_7_tage": {
+        "name": "Uasmhéid 7 lá"
+      },
+      "temperatur_min_7_tage": {
+        "name": "Íosmhéid 7 lá"
+      },
+      "datentraeger_gesamt": {
+        "name": "Iomlán"
+      },
+      "datentraeger_belegt": {
+        "name": "In úsáid"
+      },
+      "datentraeger_belegt_prozent": {
+        "name": "In úsáid faoin gcéad"
+      },
+      "datentraeger_frei": {
+        "name": "Saor"
+      },
+      "datentraeger_frei_prozent": {
+        "name": "Saor faoin gcéad"
+      },
+      "datentraeger_lesen": {
+        "name": "Luas léite"
+      },
+      "datentraeger_schreiben": {
+        "name": "Luas scríofa"
+      },
+      "datentraeger_gelesen_gesamt": {
+        "name": "Iomlán léite"
+      },
+      "datentraeger_geschrieben_gesamt": {
+        "name": "Iomlán scríofa"
+      },
+      "datentraeger_auslastung": {
+        "name": "Úsáid"
+      },
+      "netzwerk_empfangen": {
+        "name": "Ag fáil"
+      },
+      "netzwerk_senden": {
+        "name": "Ag seoladh"
+      },
+      "netzwerk_empfangen_gesamt": {
+        "name": "Iomlán faighte"
+      },
+      "netzwerk_gesendet_gesamt": {
+        "name": "Iomlán seolta"
+      },
+      "netzwerk_link": {
+        "name": "Luas naisc"
+      },
+      "netzwerk_empfangen_prozent": {
+        "name": "Ag fáil faoin gcéad"
+      },
+      "netzwerk_senden_prozent": {
+        "name": "Ag seoladh faoin gcéad"
+      },
+      "laufzeit_rechner_start": {
+        "name": "Ríomhaire tosaithe"
+      },
+      "laufzeit_ha_start": {
+        "name": "HA tosaithe"
+      },
+      "laufzeit_rechner_laufzeit": {
+        "name": "Am reatha an ríomhaire"
+      },
+      "laufzeit_ha_laufzeit": {
+        "name": "Am reatha HA"
+      }
+    },
+    "binary_sensor": {
+      "laufzeit_unsauber_beendet": {
+        "name": "Múchadh míchuí"
+      }
+    }
+  }
+}

@@ -1,0 +1,480 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Systempuls",
+        "description": "Temperatur, disk och nätverk börjar med CPU-sensorn, enheten som Home Assistant körs på och nätverkskortet med standardrutten. Moduler och värden kan när som helst läggas till, ändras eller tas bort.",
+        "data": {
+          "name": "Namn",
+          "intervall": "Läs av var",
+          "module": "Moduler",
+          "board": "Tavla"
+        },
+        "data_description": {
+          "board": "Visar dina valda värden på en sida i sidofältet. Du kan när som helst byta design där."
+        }
+      }
+    },
+    "abort": {
+      "already_configured": "Den här datorn är redan konfigurerad.",
+      "nicht_unterstuetzt": "Inga läsbara värden på det här systemet (endast Linux)."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Inställningar",
+        "data": {
+          "intervall": "Läs av var",
+          "board": "Tavla"
+        },
+        "data_description": {
+          "board": "Visar dina valda värden på en sida i sidofältet. Du kan när som helst byta design där."
+        }
+      }
+    }
+  },
+  "config_subentries": {
+    "ram": {
+      "entry_type": "Modul RAM",
+      "initiate_flow": {
+        "user": "Lägg till modulen RAM",
+        "reconfigure": "Välj värden"
+      },
+      "step": {
+        "user": {
+          "title": "Modul RAM",
+          "description": "Endast markerade värden blir entiteter.",
+          "data": {
+            "werte": "Värden"
+          }
+        },
+        "reconfigure": {
+          "title": "Modul RAM",
+          "description": "Avmarkerar du ett värde tas entiteten bort, markerar du det skapas den.",
+          "data": {
+            "werte": "Värden"
+          }
+        }
+      },
+      "error": {
+        "nichts_gewaehlt": "Markera minst ett värde."
+      },
+      "abort": {
+        "already_configured": "Den här modulen har redan lagts till.",
+        "reconfigure_successful": "Valet har sparats.",
+        "nicht_unterstuetzt": "Den här hårdvaran ger inga sådana värden.",
+        "alle_vergeben": "Allt som hittades används redan.",
+        "alle_fuehler_vergeben": "Alla sensorer som hittades används redan."
+      }
+    },
+    "cpu": {
+      "entry_type": "Modul CPU",
+      "initiate_flow": {
+        "user": "Lägg till modulen CPU",
+        "reconfigure": "Välj värden"
+      },
+      "step": {
+        "user": {
+          "title": "Modul CPU",
+          "description": "Endast markerade värden blir entiteter.",
+          "data": {
+            "werte": "Värden"
+          }
+        },
+        "reconfigure": {
+          "title": "Modul CPU",
+          "description": "Avmarkerar du ett värde tas entiteten bort, markerar du det skapas den.",
+          "data": {
+            "werte": "Värden"
+          }
+        }
+      },
+      "error": {
+        "nichts_gewaehlt": "Markera minst ett värde."
+      },
+      "abort": {
+        "already_configured": "Den här modulen har redan lagts till.",
+        "reconfigure_successful": "Valet har sparats.",
+        "nicht_unterstuetzt": "Den här hårdvaran ger inga sådana värden.",
+        "alle_vergeben": "Allt som hittades används redan.",
+        "alle_fuehler_vergeben": "Alla sensorer som hittades används redan."
+      }
+    },
+    "temperatur": {
+      "entry_type": "Modul Temperatur",
+      "initiate_flow": {
+        "user": "Lägg till modulen Temperatur",
+        "reconfigure": "Välj värden"
+      },
+      "step": {
+        "user": {
+          "title": "Modul Temperatur",
+          "description": "Endast markerade värden blir entiteter. För CPU-sensorer är ”Aktuell” medelvärdet sedan förra uppdateringen.",
+          "data": {
+            "fuehler": "Sensor",
+            "werte": "Värden"
+          }
+        },
+        "reconfigure": {
+          "title": "Modul Temperatur",
+          "description": "Avmarkerar du ett värde tas entiteten bort, markerar du det skapas den. För CPU-sensorer är ”Aktuell” medelvärdet sedan förra uppdateringen.",
+          "data": {
+            "fuehler": "Sensor",
+            "werte": "Värden"
+          }
+        }
+      },
+      "error": {
+        "nichts_gewaehlt": "Markera minst ett värde.",
+        "fuehler_weg": "Den här sensorn är inte längre tillgänglig. Välj en annan."
+      },
+      "abort": {
+        "already_configured": "Den här modulen har redan lagts till.",
+        "reconfigure_successful": "Valet har sparats.",
+        "nicht_unterstuetzt": "Den här hårdvaran ger inga sådana värden.",
+        "alle_vergeben": "Allt som hittades används redan.",
+        "alle_fuehler_vergeben": "Alla sensorer som hittades används redan."
+      }
+    },
+    "datentraeger": {
+      "entry_type": "Modul Disk",
+      "initiate_flow": {
+        "user": "Lägg till modulen Disk",
+        "reconfigure": "Välj värden"
+      },
+      "step": {
+        "user": {
+          "title": "Modul Disk",
+          "data": {
+            "ziel": "Lagringsenhet"
+          }
+        },
+        "werte": {
+          "title": "Modul Disk {ziel}",
+          "description": "Endast markerade värden blir entiteter.",
+          "data": {
+            "werte": "Värden"
+          }
+        },
+        "reconfigure": {
+          "title": "Modul Disk {ziel}",
+          "description": "Avmarkerar du ett värde tas entiteten bort, markerar du det skapas den.",
+          "data": {
+            "werte": "Värden"
+          }
+        }
+      },
+      "error": {
+        "nichts_gewaehlt": "Markera minst ett värde."
+      },
+      "abort": {
+        "already_configured": "Den här modulen har redan lagts till.",
+        "reconfigure_successful": "Valet har sparats.",
+        "nicht_unterstuetzt": "Den här hårdvaran ger inga sådana värden.",
+        "alle_vergeben": "Allt som hittades används redan.",
+        "alle_fuehler_vergeben": "Alla sensorer som hittades används redan."
+      }
+    },
+    "netzwerk": {
+      "entry_type": "Modul Nätverk",
+      "initiate_flow": {
+        "user": "Lägg till modulen Nätverk",
+        "reconfigure": "Välj värden"
+      },
+      "step": {
+        "user": {
+          "title": "Modul Nätverk",
+          "data": {
+            "ziel": "Nätverkskort"
+          }
+        },
+        "werte": {
+          "title": "Modul Nätverk {ziel}",
+          "description": "Endast markerade värden blir entiteter.",
+          "data": {
+            "werte": "Värden"
+          }
+        },
+        "reconfigure": {
+          "title": "Modul Nätverk {ziel}",
+          "description": "Avmarkerar du ett värde tas entiteten bort, markerar du det skapas den.",
+          "data": {
+            "werte": "Värden"
+          }
+        }
+      },
+      "error": {
+        "nichts_gewaehlt": "Markera minst ett värde."
+      },
+      "abort": {
+        "already_configured": "Den här modulen har redan lagts till.",
+        "reconfigure_successful": "Valet har sparats.",
+        "nicht_unterstuetzt": "Den här hårdvaran ger inga sådana värden.",
+        "alle_vergeben": "Allt som hittades används redan.",
+        "alle_fuehler_vergeben": "Alla sensorer som hittades används redan."
+      }
+    },
+    "laufzeit": {
+      "entry_type": "Modul Drifttid",
+      "initiate_flow": {
+        "user": "Lägg till modulen Drifttid",
+        "reconfigure": "Välj värden"
+      },
+      "step": {
+        "user": {
+          "title": "Modul Drifttid",
+          "description": "Endast markerade värden blir entiteter.",
+          "data": {
+            "werte": "Värden"
+          }
+        },
+        "reconfigure": {
+          "title": "Modul Drifttid",
+          "description": "Avmarkerar du ett värde tas entiteten bort, markerar du det skapas den.",
+          "data": {
+            "werte": "Värden"
+          }
+        }
+      },
+      "error": {
+        "nichts_gewaehlt": "Markera minst ett värde."
+      },
+      "abort": {
+        "already_configured": "Den här modulen har redan lagts till.",
+        "reconfigure_successful": "Valet har sparats.",
+        "nicht_unterstuetzt": "Den här hårdvaran ger inga sådana värden.",
+        "alle_vergeben": "Allt som hittades används redan.",
+        "alle_fuehler_vergeben": "Alla sensorer som hittades används redan."
+      }
+    }
+  },
+  "selector": {
+    "module": {
+      "options": {
+        "ram": "RAM",
+        "cpu": "CPU",
+        "temperatur": "Temperatur",
+        "datentraeger": "Disk",
+        "netzwerk": "Nätverk",
+        "laufzeit": "Drifttid"
+      }
+    },
+    "werte_ram": {
+      "options": {
+        "gesamt": "Totalt",
+        "belegt": "Använt",
+        "belegt_prozent": "Använt procent",
+        "verfuegbar": "Tillgängligt",
+        "verfuegbar_prozent": "Tillgängligt procent",
+        "frei": "Ledigt",
+        "frei_prozent": "Ledigt procent",
+        "swap_gesamt": "Swap totalt",
+        "swap_belegt": "Swap använt",
+        "swap_belegt_prozent": "Swap använt procent"
+      }
+    },
+    "werte_cpu": {
+      "options": {
+        "auslastung": "Belastning",
+        "auslastung_kern": "Belastning per kärna",
+        "load_1": "Load 1 min",
+        "load_5": "Load 5 min",
+        "load_15": "Load 15 min",
+        "load_prozent": "Load i förhållande till kärnor",
+        "kerne": "Kärnor",
+        "takt": "Klockfrekvens"
+      }
+    },
+    "werte_temperatur": {
+      "options": {
+        "aktuell": "Aktuell",
+        "max_7_tage": "Max 7 dagar",
+        "min_7_tage": "Min 7 dagar"
+      }
+    },
+    "werte_datentraeger": {
+      "options": {
+        "gesamt": "Totalt",
+        "belegt": "Använt",
+        "belegt_prozent": "Använt procent",
+        "frei": "Ledigt",
+        "frei_prozent": "Ledigt procent",
+        "lesen": "Läshastighet",
+        "schreiben": "Skrivhastighet",
+        "gelesen_gesamt": "Läst totalt",
+        "geschrieben_gesamt": "Skrivet totalt",
+        "auslastung": "Belastning"
+      }
+    },
+    "werte_netzwerk": {
+      "options": {
+        "empfangen": "Tar emot",
+        "senden": "Skickar",
+        "empfangen_gesamt": "Mottaget totalt",
+        "gesendet_gesamt": "Skickat totalt",
+        "link": "Länkhastighet",
+        "empfangen_prozent": "Tar emot procent",
+        "senden_prozent": "Skickar procent"
+      }
+    },
+    "werte_laufzeit": {
+      "options": {
+        "rechner_start": "Dator startad",
+        "ha_start": "HA startad",
+        "rechner_laufzeit": "Drifttid dator",
+        "ha_laufzeit": "Drifttid HA",
+        "unsauber_beendet": "Inte korrekt avslutat"
+      }
+    },
+    "board": {
+      "options": {
+        "aus": "Ingen tavla",
+        "klar": "Enkel",
+        "vital": "Patientmonitor",
+        "armaturen": "Instrumentpanel",
+        "tafel": "Avgångstavla",
+        "plan": "Ritning",
+        "zeitung": "Tidning",
+        "terminal": "Terminal",
+        "aquarium": "Akvarium",
+        "karte": "Endast som kort för dina egna kontrollpaneler"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "ram_gesamt": {
+        "name": "Totalt"
+      },
+      "ram_belegt": {
+        "name": "Använt"
+      },
+      "ram_belegt_prozent": {
+        "name": "Använt procent"
+      },
+      "ram_verfuegbar": {
+        "name": "Tillgängligt"
+      },
+      "ram_verfuegbar_prozent": {
+        "name": "Tillgängligt procent"
+      },
+      "ram_frei": {
+        "name": "Ledigt"
+      },
+      "ram_frei_prozent": {
+        "name": "Ledigt procent"
+      },
+      "ram_swap_gesamt": {
+        "name": "Swap totalt"
+      },
+      "ram_swap_belegt": {
+        "name": "Swap använt"
+      },
+      "ram_swap_belegt_prozent": {
+        "name": "Swap använt procent"
+      },
+      "cpu_auslastung": {
+        "name": "Belastning"
+      },
+      "cpu_auslastung_kern": {
+        "name": "Belastning kärna {kern}"
+      },
+      "cpu_load_1": {
+        "name": "Load 1 min"
+      },
+      "cpu_load_5": {
+        "name": "Load 5 min"
+      },
+      "cpu_load_15": {
+        "name": "Load 15 min"
+      },
+      "cpu_load_prozent": {
+        "name": "Load i förhållande till kärnor"
+      },
+      "cpu_kerne": {
+        "name": "Kärnor"
+      },
+      "cpu_takt": {
+        "name": "Klockfrekvens"
+      },
+      "temperatur_aktuell": {
+        "name": "Aktuell"
+      },
+      "temperatur_max_7_tage": {
+        "name": "Max 7 dagar"
+      },
+      "temperatur_min_7_tage": {
+        "name": "Min 7 dagar"
+      },
+      "datentraeger_gesamt": {
+        "name": "Totalt"
+      },
+      "datentraeger_belegt": {
+        "name": "Använt"
+      },
+      "datentraeger_belegt_prozent": {
+        "name": "Använt procent"
+      },
+      "datentraeger_frei": {
+        "name": "Ledigt"
+      },
+      "datentraeger_frei_prozent": {
+        "name": "Ledigt procent"
+      },
+      "datentraeger_lesen": {
+        "name": "Läshastighet"
+      },
+      "datentraeger_schreiben": {
+        "name": "Skrivhastighet"
+      },
+      "datentraeger_gelesen_gesamt": {
+        "name": "Läst totalt"
+      },
+      "datentraeger_geschrieben_gesamt": {
+        "name": "Skrivet totalt"
+      },
+      "datentraeger_auslastung": {
+        "name": "Belastning"
+      },
+      "netzwerk_empfangen": {
+        "name": "Tar emot"
+      },
+      "netzwerk_senden": {
+        "name": "Skickar"
+      },
+      "netzwerk_empfangen_gesamt": {
+        "name": "Mottaget totalt"
+      },
+      "netzwerk_gesendet_gesamt": {
+        "name": "Skickat totalt"
+      },
+      "netzwerk_link": {
+        "name": "Länkhastighet"
+      },
+      "netzwerk_empfangen_prozent": {
+        "name": "Tar emot procent"
+      },
+      "netzwerk_senden_prozent": {
+        "name": "Skickar procent"
+      },
+      "laufzeit_rechner_start": {
+        "name": "Dator startad"
+      },
+      "laufzeit_ha_start": {
+        "name": "HA startad"
+      },
+      "laufzeit_rechner_laufzeit": {
+        "name": "Drifttid dator"
+      },
+      "laufzeit_ha_laufzeit": {
+        "name": "Drifttid HA"
+      }
+    },
+    "binary_sensor": {
+      "laufzeit_unsauber_beendet": {
+        "name": "Inte korrekt avslutat"
+      }
+    }
+  }
+}

@@ -1,0 +1,480 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Systempuls",
+        "description": "Mae tymheredd, disg a rhwydwaith yn dechrau gyda synhwyrydd y prosesydd, y gyriant y mae Home Assistant yn rhedeg arno a’r rhyngwyneb â’r llwybr rhagosodedig. Gellir ychwanegu, newid neu dynnu modiwlau a gwerthoedd ar unrhyw adeg.",
+        "data": {
+          "name": "Enw",
+          "intervall": "Darllen bob",
+          "module": "Modiwlau",
+          "board": "Bwrdd"
+        },
+        "data_description": {
+          "board": "Yn dangos y gwerthoedd a ddewiswyd ar dudalen yn y bar ochr. Gallwch newid y dyluniad yno ar unrhyw adeg."
+        }
+      }
+    },
+    "abort": {
+      "already_configured": "Mae’r cyfrifiadur hwn eisoes wedi’i osod.",
+      "nicht_unterstuetzt": "Dim gwerthoedd darllenadwy ar y system hon (Linux yn unig)."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Gosodiadau",
+        "data": {
+          "intervall": "Darllen bob",
+          "board": "Bwrdd"
+        },
+        "data_description": {
+          "board": "Yn dangos y gwerthoedd a ddewiswyd ar dudalen yn y bar ochr. Gallwch newid y dyluniad yno ar unrhyw adeg."
+        }
+      }
+    }
+  },
+  "config_subentries": {
+    "ram": {
+      "entry_type": "Modiwl RAM",
+      "initiate_flow": {
+        "user": "Ychwanegu modiwl RAM",
+        "reconfigure": "Dewis gwerthoedd"
+      },
+      "step": {
+        "user": {
+          "title": "Modiwl RAM",
+          "description": "Dim ond gwerthoedd â thic sy’n dod yn endidau.",
+          "data": {
+            "werte": "Gwerthoedd"
+          }
+        },
+        "reconfigure": {
+          "title": "Modiwl RAM",
+          "description": "Mae tynnu’r tic yn dileu’r endid, mae ticio yn ei greu.",
+          "data": {
+            "werte": "Gwerthoedd"
+          }
+        }
+      },
+      "error": {
+        "nichts_gewaehlt": "Ticiwch o leiaf un gwerth."
+      },
+      "abort": {
+        "already_configured": "Mae’r modiwl hwn eisoes wedi’i ychwanegu.",
+        "reconfigure_successful": "Dewis wedi’i gadw.",
+        "nicht_unterstuetzt": "Nid yw’r caledwedd hwn yn darparu gwerthoedd o’r fath.",
+        "alle_vergeben": "Mae popeth a ganfuwyd eisoes yn cael ei ddefnyddio.",
+        "alle_fuehler_vergeben": "Mae pob synhwyrydd a ganfuwyd eisoes yn cael ei ddefnyddio."
+      }
+    },
+    "cpu": {
+      "entry_type": "Modiwl CPU",
+      "initiate_flow": {
+        "user": "Ychwanegu modiwl CPU",
+        "reconfigure": "Dewis gwerthoedd"
+      },
+      "step": {
+        "user": {
+          "title": "Modiwl CPU",
+          "description": "Dim ond gwerthoedd â thic sy’n dod yn endidau.",
+          "data": {
+            "werte": "Gwerthoedd"
+          }
+        },
+        "reconfigure": {
+          "title": "Modiwl CPU",
+          "description": "Mae tynnu’r tic yn dileu’r endid, mae ticio yn ei greu.",
+          "data": {
+            "werte": "Gwerthoedd"
+          }
+        }
+      },
+      "error": {
+        "nichts_gewaehlt": "Ticiwch o leiaf un gwerth."
+      },
+      "abort": {
+        "already_configured": "Mae’r modiwl hwn eisoes wedi’i ychwanegu.",
+        "reconfigure_successful": "Dewis wedi’i gadw.",
+        "nicht_unterstuetzt": "Nid yw’r caledwedd hwn yn darparu gwerthoedd o’r fath.",
+        "alle_vergeben": "Mae popeth a ganfuwyd eisoes yn cael ei ddefnyddio.",
+        "alle_fuehler_vergeben": "Mae pob synhwyrydd a ganfuwyd eisoes yn cael ei ddefnyddio."
+      }
+    },
+    "temperatur": {
+      "entry_type": "Modiwl Tymheredd",
+      "initiate_flow": {
+        "user": "Ychwanegu modiwl Tymheredd",
+        "reconfigure": "Dewis gwerthoedd"
+      },
+      "step": {
+        "user": {
+          "title": "Modiwl Tymheredd",
+          "description": "Dim ond gwerthoedd â thic sy’n dod yn endidau. Ar gyfer synwyryddion y prosesydd, “Cyfredol” yw’r cyfartaledd ers y diweddariad diwethaf.",
+          "data": {
+            "fuehler": "Synhwyrydd",
+            "werte": "Gwerthoedd"
+          }
+        },
+        "reconfigure": {
+          "title": "Modiwl Tymheredd",
+          "description": "Mae tynnu’r tic yn dileu’r endid, mae ticio yn ei greu. Ar gyfer synwyryddion y prosesydd, “Cyfredol” yw’r cyfartaledd ers y diweddariad diwethaf.",
+          "data": {
+            "fuehler": "Synhwyrydd",
+            "werte": "Gwerthoedd"
+          }
+        }
+      },
+      "error": {
+        "nichts_gewaehlt": "Ticiwch o leiaf un gwerth.",
+        "fuehler_weg": "Nid yw’r synhwyrydd hwn ar gael bellach. Dewiswch un arall."
+      },
+      "abort": {
+        "already_configured": "Mae’r modiwl hwn eisoes wedi’i ychwanegu.",
+        "reconfigure_successful": "Dewis wedi’i gadw.",
+        "nicht_unterstuetzt": "Nid yw’r caledwedd hwn yn darparu gwerthoedd o’r fath.",
+        "alle_vergeben": "Mae popeth a ganfuwyd eisoes yn cael ei ddefnyddio.",
+        "alle_fuehler_vergeben": "Mae pob synhwyrydd a ganfuwyd eisoes yn cael ei ddefnyddio."
+      }
+    },
+    "datentraeger": {
+      "entry_type": "Modiwl Disg",
+      "initiate_flow": {
+        "user": "Ychwanegu modiwl Disg",
+        "reconfigure": "Dewis gwerthoedd"
+      },
+      "step": {
+        "user": {
+          "title": "Modiwl Disg",
+          "data": {
+            "ziel": "Gyriant"
+          }
+        },
+        "werte": {
+          "title": "Modiwl Disg {ziel}",
+          "description": "Dim ond gwerthoedd â thic sy’n dod yn endidau.",
+          "data": {
+            "werte": "Gwerthoedd"
+          }
+        },
+        "reconfigure": {
+          "title": "Modiwl Disg {ziel}",
+          "description": "Mae tynnu’r tic yn dileu’r endid, mae ticio yn ei greu.",
+          "data": {
+            "werte": "Gwerthoedd"
+          }
+        }
+      },
+      "error": {
+        "nichts_gewaehlt": "Ticiwch o leiaf un gwerth."
+      },
+      "abort": {
+        "already_configured": "Mae’r modiwl hwn eisoes wedi’i ychwanegu.",
+        "reconfigure_successful": "Dewis wedi’i gadw.",
+        "nicht_unterstuetzt": "Nid yw’r caledwedd hwn yn darparu gwerthoedd o’r fath.",
+        "alle_vergeben": "Mae popeth a ganfuwyd eisoes yn cael ei ddefnyddio.",
+        "alle_fuehler_vergeben": "Mae pob synhwyrydd a ganfuwyd eisoes yn cael ei ddefnyddio."
+      }
+    },
+    "netzwerk": {
+      "entry_type": "Modiwl Rhwydwaith",
+      "initiate_flow": {
+        "user": "Ychwanegu modiwl Rhwydwaith",
+        "reconfigure": "Dewis gwerthoedd"
+      },
+      "step": {
+        "user": {
+          "title": "Modiwl Rhwydwaith",
+          "data": {
+            "ziel": "Rhyngwyneb"
+          }
+        },
+        "werte": {
+          "title": "Modiwl Rhwydwaith {ziel}",
+          "description": "Dim ond gwerthoedd â thic sy’n dod yn endidau.",
+          "data": {
+            "werte": "Gwerthoedd"
+          }
+        },
+        "reconfigure": {
+          "title": "Modiwl Rhwydwaith {ziel}",
+          "description": "Mae tynnu’r tic yn dileu’r endid, mae ticio yn ei greu.",
+          "data": {
+            "werte": "Gwerthoedd"
+          }
+        }
+      },
+      "error": {
+        "nichts_gewaehlt": "Ticiwch o leiaf un gwerth."
+      },
+      "abort": {
+        "already_configured": "Mae’r modiwl hwn eisoes wedi’i ychwanegu.",
+        "reconfigure_successful": "Dewis wedi’i gadw.",
+        "nicht_unterstuetzt": "Nid yw’r caledwedd hwn yn darparu gwerthoedd o’r fath.",
+        "alle_vergeben": "Mae popeth a ganfuwyd eisoes yn cael ei ddefnyddio.",
+        "alle_fuehler_vergeben": "Mae pob synhwyrydd a ganfuwyd eisoes yn cael ei ddefnyddio."
+      }
+    },
+    "laufzeit": {
+      "entry_type": "Modiwl Amser rhedeg",
+      "initiate_flow": {
+        "user": "Ychwanegu modiwl Amser rhedeg",
+        "reconfigure": "Dewis gwerthoedd"
+      },
+      "step": {
+        "user": {
+          "title": "Modiwl Amser rhedeg",
+          "description": "Dim ond gwerthoedd â thic sy’n dod yn endidau.",
+          "data": {
+            "werte": "Gwerthoedd"
+          }
+        },
+        "reconfigure": {
+          "title": "Modiwl Amser rhedeg",
+          "description": "Mae tynnu’r tic yn dileu’r endid, mae ticio yn ei greu.",
+          "data": {
+            "werte": "Gwerthoedd"
+          }
+        }
+      },
+      "error": {
+        "nichts_gewaehlt": "Ticiwch o leiaf un gwerth."
+      },
+      "abort": {
+        "already_configured": "Mae’r modiwl hwn eisoes wedi’i ychwanegu.",
+        "reconfigure_successful": "Dewis wedi’i gadw.",
+        "nicht_unterstuetzt": "Nid yw’r caledwedd hwn yn darparu gwerthoedd o’r fath.",
+        "alle_vergeben": "Mae popeth a ganfuwyd eisoes yn cael ei ddefnyddio.",
+        "alle_fuehler_vergeben": "Mae pob synhwyrydd a ganfuwyd eisoes yn cael ei ddefnyddio."
+      }
+    }
+  },
+  "selector": {
+    "module": {
+      "options": {
+        "ram": "RAM",
+        "cpu": "CPU",
+        "temperatur": "Tymheredd",
+        "datentraeger": "Disg",
+        "netzwerk": "Rhwydwaith",
+        "laufzeit": "Amser rhedeg"
+      }
+    },
+    "werte_ram": {
+      "options": {
+        "gesamt": "Cyfanswm",
+        "belegt": "Defnyddiwyd",
+        "belegt_prozent": "Defnyddiwyd y cant",
+        "verfuegbar": "Ar gael",
+        "verfuegbar_prozent": "Ar gael y cant",
+        "frei": "Rhydd",
+        "frei_prozent": "Rhydd y cant",
+        "swap_gesamt": "Swap cyfanswm",
+        "swap_belegt": "Swap defnyddiwyd",
+        "swap_belegt_prozent": "Swap defnyddiwyd y cant"
+      }
+    },
+    "werte_cpu": {
+      "options": {
+        "auslastung": "Defnydd",
+        "auslastung_kern": "Defnydd fesul craidd",
+        "load_1": "Load 1 min",
+        "load_5": "Load 5 min",
+        "load_15": "Load 15 min",
+        "load_prozent": "Load o gymharu â chreiddiau",
+        "kerne": "Creiddiau",
+        "takt": "Amledd"
+      }
+    },
+    "werte_temperatur": {
+      "options": {
+        "aktuell": "Cyfredol",
+        "max_7_tage": "Uchafswm 7 diwrnod",
+        "min_7_tage": "Isafswm 7 diwrnod"
+      }
+    },
+    "werte_datentraeger": {
+      "options": {
+        "gesamt": "Cyfanswm",
+        "belegt": "Defnyddiwyd",
+        "belegt_prozent": "Defnyddiwyd y cant",
+        "frei": "Rhydd",
+        "frei_prozent": "Rhydd y cant",
+        "lesen": "Cyflymder darllen",
+        "schreiben": "Cyflymder ysgrifennu",
+        "gelesen_gesamt": "Cyfanswm a ddarllenwyd",
+        "geschrieben_gesamt": "Cyfanswm a ysgrifennwyd",
+        "auslastung": "Defnydd"
+      }
+    },
+    "werte_netzwerk": {
+      "options": {
+        "empfangen": "Derbyn",
+        "senden": "Anfon",
+        "empfangen_gesamt": "Cyfanswm a dderbyniwyd",
+        "gesendet_gesamt": "Cyfanswm a anfonwyd",
+        "link": "Cyflymder cyswllt",
+        "empfangen_prozent": "Derbyn y cant",
+        "senden_prozent": "Anfon y cant"
+      }
+    },
+    "werte_laufzeit": {
+      "options": {
+        "rechner_start": "Cyfrifiadur wedi cychwyn",
+        "ha_start": "HA wedi cychwyn",
+        "rechner_laufzeit": "Amser rhedeg y cyfrifiadur",
+        "ha_laufzeit": "Amser rhedeg HA",
+        "unsauber_beendet": "Cau anghywir"
+      }
+    },
+    "board": {
+      "options": {
+        "aus": "Dim bwrdd",
+        "klar": "Syml",
+        "vital": "Monitor claf",
+        "armaturen": "Dangosfwrdd car",
+        "tafel": "Bwrdd ymadawiadau",
+        "plan": "Glasbrint",
+        "zeitung": "Papur newydd",
+        "terminal": "Terfynell",
+        "aquarium": "Acwariwm",
+        "karte": "Fel cerdyn yn unig ar gyfer eich byrddau dangos eich hun"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "ram_gesamt": {
+        "name": "Cyfanswm"
+      },
+      "ram_belegt": {
+        "name": "Defnyddiwyd"
+      },
+      "ram_belegt_prozent": {
+        "name": "Defnyddiwyd y cant"
+      },
+      "ram_verfuegbar": {
+        "name": "Ar gael"
+      },
+      "ram_verfuegbar_prozent": {
+        "name": "Ar gael y cant"
+      },
+      "ram_frei": {
+        "name": "Rhydd"
+      },
+      "ram_frei_prozent": {
+        "name": "Rhydd y cant"
+      },
+      "ram_swap_gesamt": {
+        "name": "Swap cyfanswm"
+      },
+      "ram_swap_belegt": {
+        "name": "Swap defnyddiwyd"
+      },
+      "ram_swap_belegt_prozent": {
+        "name": "Swap defnyddiwyd y cant"
+      },
+      "cpu_auslastung": {
+        "name": "Defnydd"
+      },
+      "cpu_auslastung_kern": {
+        "name": "Defnydd craidd {kern}"
+      },
+      "cpu_load_1": {
+        "name": "Load 1 min"
+      },
+      "cpu_load_5": {
+        "name": "Load 5 min"
+      },
+      "cpu_load_15": {
+        "name": "Load 15 min"
+      },
+      "cpu_load_prozent": {
+        "name": "Load o gymharu â chreiddiau"
+      },
+      "cpu_kerne": {
+        "name": "Creiddiau"
+      },
+      "cpu_takt": {
+        "name": "Amledd"
+      },
+      "temperatur_aktuell": {
+        "name": "Cyfredol"
+      },
+      "temperatur_max_7_tage": {
+        "name": "Uchafswm 7 diwrnod"
+      },
+      "temperatur_min_7_tage": {
+        "name": "Isafswm 7 diwrnod"
+      },
+      "datentraeger_gesamt": {
+        "name": "Cyfanswm"
+      },
+      "datentraeger_belegt": {
+        "name": "Defnyddiwyd"
+      },
+      "datentraeger_belegt_prozent": {
+        "name": "Defnyddiwyd y cant"
+      },
+      "datentraeger_frei": {
+        "name": "Rhydd"
+      },
+      "datentraeger_frei_prozent": {
+        "name": "Rhydd y cant"
+      },
+      "datentraeger_lesen": {
+        "name": "Cyflymder darllen"
+      },
+      "datentraeger_schreiben": {
+        "name": "Cyflymder ysgrifennu"
+      },
+      "datentraeger_gelesen_gesamt": {
+        "name": "Cyfanswm a ddarllenwyd"
+      },
+      "datentraeger_geschrieben_gesamt": {
+        "name": "Cyfanswm a ysgrifennwyd"
+      },
+      "datentraeger_auslastung": {
+        "name": "Defnydd"
+      },
+      "netzwerk_empfangen": {
+        "name": "Derbyn"
+      },
+      "netzwerk_senden": {
+        "name": "Anfon"
+      },
+      "netzwerk_empfangen_gesamt": {
+        "name": "Cyfanswm a dderbyniwyd"
+      },
+      "netzwerk_gesendet_gesamt": {
+        "name": "Cyfanswm a anfonwyd"
+      },
+      "netzwerk_link": {
+        "name": "Cyflymder cyswllt"
+      },
+      "netzwerk_empfangen_prozent": {
+        "name": "Derbyn y cant"
+      },
+      "netzwerk_senden_prozent": {
+        "name": "Anfon y cant"
+      },
+      "laufzeit_rechner_start": {
+        "name": "Cyfrifiadur wedi cychwyn"
+      },
+      "laufzeit_ha_start": {
+        "name": "HA wedi cychwyn"
+      },
+      "laufzeit_rechner_laufzeit": {
+        "name": "Amser rhedeg y cyfrifiadur"
+      },
+      "laufzeit_ha_laufzeit": {
+        "name": "Amser rhedeg HA"
+      }
+    },
+    "binary_sensor": {
+      "laufzeit_unsauber_beendet": {
+        "name": "Cau anghywir"
+      }
+    }
+  }
+}

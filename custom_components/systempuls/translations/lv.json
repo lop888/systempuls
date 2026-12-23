@@ -1,0 +1,480 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Systempuls",
+        "description": "Temperatūra, disks un tīkls sākas ar procesora sensoru, disku, kurā darbojas Home Assistant, un saskarni ar noklusējuma maršrutu. Moduļus un vērtības var jebkurā laikā pievienot, mainīt vai noņemt.",
+        "data": {
+          "name": "Nosaukums",
+          "intervall": "Nolasīt ik pēc",
+          "module": "Moduļi",
+          "board": "Tablo"
+        },
+        "data_description": {
+          "board": "Rāda izvēlētās vērtības lapā sānjoslā. Dizainu tur var mainīt jebkurā laikā."
+        }
+      }
+    },
+    "abort": {
+      "already_configured": "Šis dators jau ir iestatīts.",
+      "nicht_unterstuetzt": "Šajā sistēmā nav nolasāmu vērtību (tikai Linux)."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Iestatījumi",
+        "data": {
+          "intervall": "Nolasīt ik pēc",
+          "board": "Tablo"
+        },
+        "data_description": {
+          "board": "Rāda izvēlētās vērtības lapā sānjoslā. Dizainu tur var mainīt jebkurā laikā."
+        }
+      }
+    }
+  },
+  "config_subentries": {
+    "ram": {
+      "entry_type": "Modulis RAM",
+      "initiate_flow": {
+        "user": "Pievienot moduli RAM",
+        "reconfigure": "Izvēlēties vērtības"
+      },
+      "step": {
+        "user": {
+          "title": "Modulis RAM",
+          "description": "Par vienībām kļūst tikai atzīmētās vērtības.",
+          "data": {
+            "werte": "Vērtības"
+          }
+        },
+        "reconfigure": {
+          "title": "Modulis RAM",
+          "description": "Atzīmes noņemšana dzēš vienību, atzīmēšana to izveido.",
+          "data": {
+            "werte": "Vērtības"
+          }
+        }
+      },
+      "error": {
+        "nichts_gewaehlt": "Atzīmējiet vismaz vienu vērtību."
+      },
+      "abort": {
+        "already_configured": "Šis modulis jau ir pievienots.",
+        "reconfigure_successful": "Izvēle saglabāta.",
+        "nicht_unterstuetzt": "Šī aparatūra šādas vērtības nesniedz.",
+        "alle_vergeben": "Viss atrastais jau tiek izmantots.",
+        "alle_fuehler_vergeben": "Visi atrastie sensori jau tiek izmantoti."
+      }
+    },
+    "cpu": {
+      "entry_type": "Modulis CPU",
+      "initiate_flow": {
+        "user": "Pievienot moduli CPU",
+        "reconfigure": "Izvēlēties vērtības"
+      },
+      "step": {
+        "user": {
+          "title": "Modulis CPU",
+          "description": "Par vienībām kļūst tikai atzīmētās vērtības.",
+          "data": {
+            "werte": "Vērtības"
+          }
+        },
+        "reconfigure": {
+          "title": "Modulis CPU",
+          "description": "Atzīmes noņemšana dzēš vienību, atzīmēšana to izveido.",
+          "data": {
+            "werte": "Vērtības"
+          }
+        }
+      },
+      "error": {
+        "nichts_gewaehlt": "Atzīmējiet vismaz vienu vērtību."
+      },
+      "abort": {
+        "already_configured": "Šis modulis jau ir pievienots.",
+        "reconfigure_successful": "Izvēle saglabāta.",
+        "nicht_unterstuetzt": "Šī aparatūra šādas vērtības nesniedz.",
+        "alle_vergeben": "Viss atrastais jau tiek izmantots.",
+        "alle_fuehler_vergeben": "Visi atrastie sensori jau tiek izmantoti."
+      }
+    },
+    "temperatur": {
+      "entry_type": "Modulis Temperatūra",
+      "initiate_flow": {
+        "user": "Pievienot moduli Temperatūra",
+        "reconfigure": "Izvēlēties vērtības"
+      },
+      "step": {
+        "user": {
+          "title": "Modulis Temperatūra",
+          "description": "Par vienībām kļūst tikai atzīmētās vērtības. Procesora sensoriem „Pašreizējā” ir vidējā vērtība kopš pēdējās atjaunināšanas.",
+          "data": {
+            "fuehler": "Sensors",
+            "werte": "Vērtības"
+          }
+        },
+        "reconfigure": {
+          "title": "Modulis Temperatūra",
+          "description": "Atzīmes noņemšana dzēš vienību, atzīmēšana to izveido. Procesora sensoriem „Pašreizējā” ir vidējā vērtība kopš pēdējās atjaunināšanas.",
+          "data": {
+            "fuehler": "Sensors",
+            "werte": "Vērtības"
+          }
+        }
+      },
+      "error": {
+        "nichts_gewaehlt": "Atzīmējiet vismaz vienu vērtību.",
+        "fuehler_weg": "Šis sensors vairs nav pieejams. Izvēlieties citu."
+      },
+      "abort": {
+        "already_configured": "Šis modulis jau ir pievienots.",
+        "reconfigure_successful": "Izvēle saglabāta.",
+        "nicht_unterstuetzt": "Šī aparatūra šādas vērtības nesniedz.",
+        "alle_vergeben": "Viss atrastais jau tiek izmantots.",
+        "alle_fuehler_vergeben": "Visi atrastie sensori jau tiek izmantoti."
+      }
+    },
+    "datentraeger": {
+      "entry_type": "Modulis Disks",
+      "initiate_flow": {
+        "user": "Pievienot moduli Disks",
+        "reconfigure": "Izvēlēties vērtības"
+      },
+      "step": {
+        "user": {
+          "title": "Modulis Disks",
+          "data": {
+            "ziel": "Diska iekārta"
+          }
+        },
+        "werte": {
+          "title": "Modulis Disks {ziel}",
+          "description": "Par vienībām kļūst tikai atzīmētās vērtības.",
+          "data": {
+            "werte": "Vērtības"
+          }
+        },
+        "reconfigure": {
+          "title": "Modulis Disks {ziel}",
+          "description": "Atzīmes noņemšana dzēš vienību, atzīmēšana to izveido.",
+          "data": {
+            "werte": "Vērtības"
+          }
+        }
+      },
+      "error": {
+        "nichts_gewaehlt": "Atzīmējiet vismaz vienu vērtību."
+      },
+      "abort": {
+        "already_configured": "Šis modulis jau ir pievienots.",
+        "reconfigure_successful": "Izvēle saglabāta.",
+        "nicht_unterstuetzt": "Šī aparatūra šādas vērtības nesniedz.",
+        "alle_vergeben": "Viss atrastais jau tiek izmantots.",
+        "alle_fuehler_vergeben": "Visi atrastie sensori jau tiek izmantoti."
+      }
+    },
+    "netzwerk": {
+      "entry_type": "Modulis Tīkls",
+      "initiate_flow": {
+        "user": "Pievienot moduli Tīkls",
+        "reconfigure": "Izvēlēties vērtības"
+      },
+      "step": {
+        "user": {
+          "title": "Modulis Tīkls",
+          "data": {
+            "ziel": "Saskarne"
+          }
+        },
+        "werte": {
+          "title": "Modulis Tīkls {ziel}",
+          "description": "Par vienībām kļūst tikai atzīmētās vērtības.",
+          "data": {
+            "werte": "Vērtības"
+          }
+        },
+        "reconfigure": {
+          "title": "Modulis Tīkls {ziel}",
+          "description": "Atzīmes noņemšana dzēš vienību, atzīmēšana to izveido.",
+          "data": {
+            "werte": "Vērtības"
+          }
+        }
+      },
+      "error": {
+        "nichts_gewaehlt": "Atzīmējiet vismaz vienu vērtību."
+      },
+      "abort": {
+        "already_configured": "Šis modulis jau ir pievienots.",
+        "reconfigure_successful": "Izvēle saglabāta.",
+        "nicht_unterstuetzt": "Šī aparatūra šādas vērtības nesniedz.",
+        "alle_vergeben": "Viss atrastais jau tiek izmantots.",
+        "alle_fuehler_vergeben": "Visi atrastie sensori jau tiek izmantoti."
+      }
+    },
+    "laufzeit": {
+      "entry_type": "Modulis Darbības laiks",
+      "initiate_flow": {
+        "user": "Pievienot moduli Darbības laiks",
+        "reconfigure": "Izvēlēties vērtības"
+      },
+      "step": {
+        "user": {
+          "title": "Modulis Darbības laiks",
+          "description": "Par vienībām kļūst tikai atzīmētās vērtības.",
+          "data": {
+            "werte": "Vērtības"
+          }
+        },
+        "reconfigure": {
+          "title": "Modulis Darbības laiks",
+          "description": "Atzīmes noņemšana dzēš vienību, atzīmēšana to izveido.",
+          "data": {
+            "werte": "Vērtības"
+          }
+        }
+      },
+      "error": {
+        "nichts_gewaehlt": "Atzīmējiet vismaz vienu vērtību."
+      },
+      "abort": {
+        "already_configured": "Šis modulis jau ir pievienots.",
+        "reconfigure_successful": "Izvēle saglabāta.",
+        "nicht_unterstuetzt": "Šī aparatūra šādas vērtības nesniedz.",
+        "alle_vergeben": "Viss atrastais jau tiek izmantots.",
+        "alle_fuehler_vergeben": "Visi atrastie sensori jau tiek izmantoti."
+      }
+    }
+  },
+  "selector": {
+    "module": {
+      "options": {
+        "ram": "RAM",
+        "cpu": "CPU",
+        "temperatur": "Temperatūra",
+        "datentraeger": "Disks",
+        "netzwerk": "Tīkls",
+        "laufzeit": "Darbības laiks"
+      }
+    },
+    "werte_ram": {
+      "options": {
+        "gesamt": "Kopā",
+        "belegt": "Aizņemts",
+        "belegt_prozent": "Aizņemts procentos",
+        "verfuegbar": "Pieejams",
+        "verfuegbar_prozent": "Pieejams procentos",
+        "frei": "Brīvs",
+        "frei_prozent": "Brīvs procentos",
+        "swap_gesamt": "Swap kopā",
+        "swap_belegt": "Swap aizņemts",
+        "swap_belegt_prozent": "Swap aizņemts procentos"
+      }
+    },
+    "werte_cpu": {
+      "options": {
+        "auslastung": "Noslodze",
+        "auslastung_kern": "Noslodze uz kodolu",
+        "load_1": "Load 1 min",
+        "load_5": "Load 5 min",
+        "load_15": "Load 15 min",
+        "load_prozent": "Load attiecībā pret kodoliem",
+        "kerne": "Kodoli",
+        "takt": "Frekvence"
+      }
+    },
+    "werte_temperatur": {
+      "options": {
+        "aktuell": "Pašreizējā",
+        "max_7_tage": "Maks 7 dienas",
+        "min_7_tage": "Min 7 dienas"
+      }
+    },
+    "werte_datentraeger": {
+      "options": {
+        "gesamt": "Kopā",
+        "belegt": "Aizņemts",
+        "belegt_prozent": "Aizņemts procentos",
+        "frei": "Brīvs",
+        "frei_prozent": "Brīvs procentos",
+        "lesen": "Lasīšanas ātrums",
+        "schreiben": "Rakstīšanas ātrums",
+        "gelesen_gesamt": "Nolasīts kopā",
+        "geschrieben_gesamt": "Ierakstīts kopā",
+        "auslastung": "Noslodze"
+      }
+    },
+    "werte_netzwerk": {
+      "options": {
+        "empfangen": "Saņemšana",
+        "senden": "Sūtīšana",
+        "empfangen_gesamt": "Saņemts kopā",
+        "gesendet_gesamt": "Nosūtīts kopā",
+        "link": "Savienojuma ātrums",
+        "empfangen_prozent": "Saņemšana procentos",
+        "senden_prozent": "Sūtīšana procentos"
+      }
+    },
+    "werte_laufzeit": {
+      "options": {
+        "rechner_start": "Dators palaists",
+        "ha_start": "HA palaists",
+        "rechner_laufzeit": "Datora darbības laiks",
+        "ha_laufzeit": "HA darbības laiks",
+        "unsauber_beendet": "Nekorekta izslēgšana"
+      }
+    },
+    "board": {
+      "options": {
+        "aus": "Bez tablo",
+        "klar": "Vienkāršs",
+        "vital": "Pacienta monitors",
+        "armaturen": "Auto panelis",
+        "tafel": "Atiešanas tablo",
+        "plan": "Tehniskais rasējums",
+        "zeitung": "Avīze",
+        "terminal": "Terminālis",
+        "aquarium": "Akvārijs",
+        "karte": "Tikai kā kartīte saviem infopaneļiem"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "ram_gesamt": {
+        "name": "Kopā"
+      },
+      "ram_belegt": {
+        "name": "Aizņemts"
+      },
+      "ram_belegt_prozent": {
+        "name": "Aizņemts procentos"
+      },
+      "ram_verfuegbar": {
+        "name": "Pieejams"
+      },
+      "ram_verfuegbar_prozent": {
+        "name": "Pieejams procentos"
+      },
+      "ram_frei": {
+        "name": "Brīvs"
+      },
+      "ram_frei_prozent": {
+        "name": "Brīvs procentos"
+      },
+      "ram_swap_gesamt": {
+        "name": "Swap kopā"
+      },
+      "ram_swap_belegt": {
+        "name": "Swap aizņemts"
+      },
+      "ram_swap_belegt_prozent": {
+        "name": "Swap aizņemts procentos"
+      },
+      "cpu_auslastung": {
+        "name": "Noslodze"
+      },
+      "cpu_auslastung_kern": {
+        "name": "Noslodze kodols {kern}"
+      },
+      "cpu_load_1": {
+        "name": "Load 1 min"
+      },
+      "cpu_load_5": {
+        "name": "Load 5 min"
+      },
+      "cpu_load_15": {
+        "name": "Load 15 min"
+      },
+      "cpu_load_prozent": {
+        "name": "Load attiecībā pret kodoliem"
+      },
+      "cpu_kerne": {
+        "name": "Kodoli"
+      },
+      "cpu_takt": {
+        "name": "Frekvence"
+      },
+      "temperatur_aktuell": {
+        "name": "Pašreizējā"
+      },
+      "temperatur_max_7_tage": {
+        "name": "Maks 7 dienas"
+      },
+      "temperatur_min_7_tage": {
+        "name": "Min 7 dienas"
+      },
+      "datentraeger_gesamt": {
+        "name": "Kopā"
+      },
+      "datentraeger_belegt": {
+        "name": "Aizņemts"
+      },
+      "datentraeger_belegt_prozent": {
+        "name": "Aizņemts procentos"
+      },
+      "datentraeger_frei": {
+        "name": "Brīvs"
+      },
+      "datentraeger_frei_prozent": {
+        "name": "Brīvs procentos"
+      },
+      "datentraeger_lesen": {
+        "name": "Lasīšanas ātrums"
+      },
+      "datentraeger_schreiben": {
+        "name": "Rakstīšanas ātrums"
+      },
+      "datentraeger_gelesen_gesamt": {
+        "name": "Nolasīts kopā"
+      },
+      "datentraeger_geschrieben_gesamt": {
+        "name": "Ierakstīts kopā"
+      },
+      "datentraeger_auslastung": {
+        "name": "Noslodze"
+      },
+      "netzwerk_empfangen": {
+        "name": "Saņemšana"
+      },
+      "netzwerk_senden": {
+        "name": "Sūtīšana"
+      },
+      "netzwerk_empfangen_gesamt": {
+        "name": "Saņemts kopā"
+      },
+      "netzwerk_gesendet_gesamt": {
+        "name": "Nosūtīts kopā"
+      },
+      "netzwerk_link": {
+        "name": "Savienojuma ātrums"
+      },
+      "netzwerk_empfangen_prozent": {
+        "name": "Saņemšana procentos"
+      },
+      "netzwerk_senden_prozent": {
+        "name": "Sūtīšana procentos"
+      },
+      "laufzeit_rechner_start": {
+        "name": "Dators palaists"
+      },
+      "laufzeit_ha_start": {
+        "name": "HA palaists"
+      },
+      "laufzeit_rechner_laufzeit": {
+        "name": "Datora darbības laiks"
+      },
+      "laufzeit_ha_laufzeit": {
+        "name": "HA darbības laiks"
+      }
+    },
+    "binary_sensor": {
+      "laufzeit_unsauber_beendet": {
+        "name": "Nekorekta izslēgšana"
+      }
+    }
+  }
+}

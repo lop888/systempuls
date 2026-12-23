@@ -1,0 +1,480 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Systempuls",
+        "description": "Sıcaklık, disk ve ağ; işlemci sensörü, Home Assistant’ın çalıştığı sürücü ve varsayılan rotanın ağ arabirimiyle başlar. Modüller ve değerler istendiği zaman eklenebilir, değiştirilebilir veya kaldırılabilir.",
+        "data": {
+          "name": "Ad",
+          "intervall": "Sorgulama sıklığı",
+          "module": "Modüller",
+          "board": "Pano"
+        },
+        "data_description": {
+          "board": "Seçtiğiniz değerleri kenar çubuğundaki bir sayfada gösterir. Tasarımı orada istediğiniz zaman değiştirebilirsiniz."
+        }
+      }
+    },
+    "abort": {
+      "already_configured": "Bu bilgisayar zaten ayarlanmış.",
+      "nicht_unterstuetzt": "Bu sistemde okunabilir değer yok (yalnızca Linux)."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Ayarlar",
+        "data": {
+          "intervall": "Sorgulama sıklığı",
+          "board": "Pano"
+        },
+        "data_description": {
+          "board": "Seçtiğiniz değerleri kenar çubuğundaki bir sayfada gösterir. Tasarımı orada istediğiniz zaman değiştirebilirsiniz."
+        }
+      }
+    }
+  },
+  "config_subentries": {
+    "ram": {
+      "entry_type": "RAM modülü",
+      "initiate_flow": {
+        "user": "RAM modülü ekle",
+        "reconfigure": "Değerleri seç"
+      },
+      "step": {
+        "user": {
+          "title": "RAM modülü",
+          "description": "Yalnızca işaretli değerler varlık olur.",
+          "data": {
+            "werte": "Değerler"
+          }
+        },
+        "reconfigure": {
+          "title": "RAM modülü",
+          "description": "İşareti kaldırmak varlığı siler, işaretlemek oluşturur.",
+          "data": {
+            "werte": "Değerler"
+          }
+        }
+      },
+      "error": {
+        "nichts_gewaehlt": "En az bir değer işaretleyin."
+      },
+      "abort": {
+        "already_configured": "Bu modül zaten eklenmiş.",
+        "reconfigure_successful": "Seçim kaydedildi.",
+        "nicht_unterstuetzt": "Bu donanım böyle değerler sunmuyor.",
+        "alle_vergeben": "Bulunan her şey zaten kullanılıyor.",
+        "alle_fuehler_vergeben": "Bulunan tüm sensörler zaten kullanılıyor."
+      }
+    },
+    "cpu": {
+      "entry_type": "CPU modülü",
+      "initiate_flow": {
+        "user": "CPU modülü ekle",
+        "reconfigure": "Değerleri seç"
+      },
+      "step": {
+        "user": {
+          "title": "CPU modülü",
+          "description": "Yalnızca işaretli değerler varlık olur.",
+          "data": {
+            "werte": "Değerler"
+          }
+        },
+        "reconfigure": {
+          "title": "CPU modülü",
+          "description": "İşareti kaldırmak varlığı siler, işaretlemek oluşturur.",
+          "data": {
+            "werte": "Değerler"
+          }
+        }
+      },
+      "error": {
+        "nichts_gewaehlt": "En az bir değer işaretleyin."
+      },
+      "abort": {
+        "already_configured": "Bu modül zaten eklenmiş.",
+        "reconfigure_successful": "Seçim kaydedildi.",
+        "nicht_unterstuetzt": "Bu donanım böyle değerler sunmuyor.",
+        "alle_vergeben": "Bulunan her şey zaten kullanılıyor.",
+        "alle_fuehler_vergeben": "Bulunan tüm sensörler zaten kullanılıyor."
+      }
+    },
+    "temperatur": {
+      "entry_type": "Sıcaklık modülü",
+      "initiate_flow": {
+        "user": "Sıcaklık modülü ekle",
+        "reconfigure": "Değerleri seç"
+      },
+      "step": {
+        "user": {
+          "title": "Sıcaklık modülü",
+          "description": "Yalnızca işaretli değerler varlık olur. İşlemci sensörlerinde “Güncel”, son güncellemeden bu yana ortalamadır.",
+          "data": {
+            "fuehler": "Sensör",
+            "werte": "Değerler"
+          }
+        },
+        "reconfigure": {
+          "title": "Sıcaklık modülü",
+          "description": "İşareti kaldırmak varlığı siler, işaretlemek oluşturur. İşlemci sensörlerinde “Güncel”, son güncellemeden bu yana ortalamadır.",
+          "data": {
+            "fuehler": "Sensör",
+            "werte": "Değerler"
+          }
+        }
+      },
+      "error": {
+        "nichts_gewaehlt": "En az bir değer işaretleyin.",
+        "fuehler_weg": "Bu sensör artık kullanılamıyor. Lütfen başka bir tane seçin."
+      },
+      "abort": {
+        "already_configured": "Bu modül zaten eklenmiş.",
+        "reconfigure_successful": "Seçim kaydedildi.",
+        "nicht_unterstuetzt": "Bu donanım böyle değerler sunmuyor.",
+        "alle_vergeben": "Bulunan her şey zaten kullanılıyor.",
+        "alle_fuehler_vergeben": "Bulunan tüm sensörler zaten kullanılıyor."
+      }
+    },
+    "datentraeger": {
+      "entry_type": "Disk modülü",
+      "initiate_flow": {
+        "user": "Disk modülü ekle",
+        "reconfigure": "Değerleri seç"
+      },
+      "step": {
+        "user": {
+          "title": "Disk modülü",
+          "data": {
+            "ziel": "Sürücü"
+          }
+        },
+        "werte": {
+          "title": "Disk modülü {ziel}",
+          "description": "Yalnızca işaretli değerler varlık olur.",
+          "data": {
+            "werte": "Değerler"
+          }
+        },
+        "reconfigure": {
+          "title": "Disk modülü {ziel}",
+          "description": "İşareti kaldırmak varlığı siler, işaretlemek oluşturur.",
+          "data": {
+            "werte": "Değerler"
+          }
+        }
+      },
+      "error": {
+        "nichts_gewaehlt": "En az bir değer işaretleyin."
+      },
+      "abort": {
+        "already_configured": "Bu modül zaten eklenmiş.",
+        "reconfigure_successful": "Seçim kaydedildi.",
+        "nicht_unterstuetzt": "Bu donanım böyle değerler sunmuyor.",
+        "alle_vergeben": "Bulunan her şey zaten kullanılıyor.",
+        "alle_fuehler_vergeben": "Bulunan tüm sensörler zaten kullanılıyor."
+      }
+    },
+    "netzwerk": {
+      "entry_type": "Ağ modülü",
+      "initiate_flow": {
+        "user": "Ağ modülü ekle",
+        "reconfigure": "Değerleri seç"
+      },
+      "step": {
+        "user": {
+          "title": "Ağ modülü",
+          "data": {
+            "ziel": "Ağ arabirimi"
+          }
+        },
+        "werte": {
+          "title": "Ağ modülü {ziel}",
+          "description": "Yalnızca işaretli değerler varlık olur.",
+          "data": {
+            "werte": "Değerler"
+          }
+        },
+        "reconfigure": {
+          "title": "Ağ modülü {ziel}",
+          "description": "İşareti kaldırmak varlığı siler, işaretlemek oluşturur.",
+          "data": {
+            "werte": "Değerler"
+          }
+        }
+      },
+      "error": {
+        "nichts_gewaehlt": "En az bir değer işaretleyin."
+      },
+      "abort": {
+        "already_configured": "Bu modül zaten eklenmiş.",
+        "reconfigure_successful": "Seçim kaydedildi.",
+        "nicht_unterstuetzt": "Bu donanım böyle değerler sunmuyor.",
+        "alle_vergeben": "Bulunan her şey zaten kullanılıyor.",
+        "alle_fuehler_vergeben": "Bulunan tüm sensörler zaten kullanılıyor."
+      }
+    },
+    "laufzeit": {
+      "entry_type": "Çalışma süresi modülü",
+      "initiate_flow": {
+        "user": "Çalışma süresi modülü ekle",
+        "reconfigure": "Değerleri seç"
+      },
+      "step": {
+        "user": {
+          "title": "Çalışma süresi modülü",
+          "description": "Yalnızca işaretli değerler varlık olur.",
+          "data": {
+            "werte": "Değerler"
+          }
+        },
+        "reconfigure": {
+          "title": "Çalışma süresi modülü",
+          "description": "İşareti kaldırmak varlığı siler, işaretlemek oluşturur.",
+          "data": {
+            "werte": "Değerler"
+          }
+        }
+      },
+      "error": {
+        "nichts_gewaehlt": "En az bir değer işaretleyin."
+      },
+      "abort": {
+        "already_configured": "Bu modül zaten eklenmiş.",
+        "reconfigure_successful": "Seçim kaydedildi.",
+        "nicht_unterstuetzt": "Bu donanım böyle değerler sunmuyor.",
+        "alle_vergeben": "Bulunan her şey zaten kullanılıyor.",
+        "alle_fuehler_vergeben": "Bulunan tüm sensörler zaten kullanılıyor."
+      }
+    }
+  },
+  "selector": {
+    "module": {
+      "options": {
+        "ram": "RAM",
+        "cpu": "CPU",
+        "temperatur": "Sıcaklık",
+        "datentraeger": "Disk",
+        "netzwerk": "Ağ",
+        "laufzeit": "Çalışma süresi"
+      }
+    },
+    "werte_ram": {
+      "options": {
+        "gesamt": "Toplam",
+        "belegt": "Kullanılan",
+        "belegt_prozent": "Kullanılan (yüzde)",
+        "verfuegbar": "Kullanılabilir",
+        "verfuegbar_prozent": "Kullanılabilir (yüzde)",
+        "frei": "Boş",
+        "frei_prozent": "Boş (yüzde)",
+        "swap_gesamt": "Swap toplam",
+        "swap_belegt": "Swap kullanılan",
+        "swap_belegt_prozent": "Swap kullanılan (yüzde)"
+      }
+    },
+    "werte_cpu": {
+      "options": {
+        "auslastung": "Kullanım",
+        "auslastung_kern": "Çekirdek başına kullanım",
+        "load_1": "Load 1 min",
+        "load_5": "Load 5 min",
+        "load_15": "Load 15 min",
+        "load_prozent": "Çekirdeklere göre Load",
+        "kerne": "Çekirdekler",
+        "takt": "Saat hızı"
+      }
+    },
+    "werte_temperatur": {
+      "options": {
+        "aktuell": "Güncel",
+        "max_7_tage": "Maks 7 gün",
+        "min_7_tage": "Min 7 gün"
+      }
+    },
+    "werte_datentraeger": {
+      "options": {
+        "gesamt": "Toplam",
+        "belegt": "Kullanılan",
+        "belegt_prozent": "Kullanılan (yüzde)",
+        "frei": "Boş",
+        "frei_prozent": "Boş (yüzde)",
+        "lesen": "Okuma hızı",
+        "schreiben": "Yazma hızı",
+        "gelesen_gesamt": "Toplam okunan",
+        "geschrieben_gesamt": "Toplam yazılan",
+        "auslastung": "Kullanım"
+      }
+    },
+    "werte_netzwerk": {
+      "options": {
+        "empfangen": "Alma",
+        "senden": "Gönderme",
+        "empfangen_gesamt": "Toplam alınan",
+        "gesendet_gesamt": "Toplam gönderilen",
+        "link": "Bağlantı hızı",
+        "empfangen_prozent": "Alma (yüzde)",
+        "senden_prozent": "Gönderme (yüzde)"
+      }
+    },
+    "werte_laufzeit": {
+      "options": {
+        "rechner_start": "Bilgisayar başlatıldı",
+        "ha_start": "HA başlatıldı",
+        "rechner_laufzeit": "Bilgisayar çalışma süresi",
+        "ha_laufzeit": "HA çalışma süresi",
+        "unsauber_beendet": "Düzgün kapatılmadı"
+      }
+    },
+    "board": {
+      "options": {
+        "aus": "Pano yok",
+        "klar": "Sade",
+        "vital": "Hasta monitörü",
+        "armaturen": "Araba göstergeleri",
+        "tafel": "Kalkış panosu",
+        "plan": "Teknik çizim",
+        "zeitung": "Gazete",
+        "terminal": "Terminal",
+        "aquarium": "Akvaryum",
+        "karte": "Yalnızca kendi gösterge panelleriniz için kart olarak"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "ram_gesamt": {
+        "name": "Toplam"
+      },
+      "ram_belegt": {
+        "name": "Kullanılan"
+      },
+      "ram_belegt_prozent": {
+        "name": "Kullanılan (yüzde)"
+      },
+      "ram_verfuegbar": {
+        "name": "Kullanılabilir"
+      },
+      "ram_verfuegbar_prozent": {
+        "name": "Kullanılabilir (yüzde)"
+      },
+      "ram_frei": {
+        "name": "Boş"
+      },
+      "ram_frei_prozent": {
+        "name": "Boş (yüzde)"
+      },
+      "ram_swap_gesamt": {
+        "name": "Swap toplam"
+      },
+      "ram_swap_belegt": {
+        "name": "Swap kullanılan"
+      },
+      "ram_swap_belegt_prozent": {
+        "name": "Swap kullanılan (yüzde)"
+      },
+      "cpu_auslastung": {
+        "name": "Kullanım"
+      },
+      "cpu_auslastung_kern": {
+        "name": "Kullanım çekirdek {kern}"
+      },
+      "cpu_load_1": {
+        "name": "Load 1 min"
+      },
+      "cpu_load_5": {
+        "name": "Load 5 min"
+      },
+      "cpu_load_15": {
+        "name": "Load 15 min"
+      },
+      "cpu_load_prozent": {
+        "name": "Çekirdeklere göre Load"
+      },
+      "cpu_kerne": {
+        "name": "Çekirdekler"
+      },
+      "cpu_takt": {
+        "name": "Saat hızı"
+      },
+      "temperatur_aktuell": {
+        "name": "Güncel"
+      },
+      "temperatur_max_7_tage": {
+        "name": "Maks 7 gün"
+      },
+      "temperatur_min_7_tage": {
+        "name": "Min 7 gün"
+      },
+      "datentraeger_gesamt": {
+        "name": "Toplam"
+      },
+      "datentraeger_belegt": {
+        "name": "Kullanılan"
+      },
+      "datentraeger_belegt_prozent": {
+        "name": "Kullanılan (yüzde)"
+      },
+      "datentraeger_frei": {
+        "name": "Boş"
+      },
+      "datentraeger_frei_prozent": {
+        "name": "Boş (yüzde)"
+      },
+      "datentraeger_lesen": {
+        "name": "Okuma hızı"
+      },
+      "datentraeger_schreiben": {
+        "name": "Yazma hızı"
+      },
+      "datentraeger_gelesen_gesamt": {
+        "name": "Toplam okunan"
+      },
+      "datentraeger_geschrieben_gesamt": {
+        "name": "Toplam yazılan"
+      },
+      "datentraeger_auslastung": {
+        "name": "Kullanım"
+      },
+      "netzwerk_empfangen": {
+        "name": "Alma"
+      },
+      "netzwerk_senden": {
+        "name": "Gönderme"
+      },
+      "netzwerk_empfangen_gesamt": {
+        "name": "Toplam alınan"
+      },
+      "netzwerk_gesendet_gesamt": {
+        "name": "Toplam gönderilen"
+      },
+      "netzwerk_link": {
+        "name": "Bağlantı hızı"
+      },
+      "netzwerk_empfangen_prozent": {
+        "name": "Alma (yüzde)"
+      },
+      "netzwerk_senden_prozent": {
+        "name": "Gönderme (yüzde)"
+      },
+      "laufzeit_rechner_start": {
+        "name": "Bilgisayar başlatıldı"
+      },
+      "laufzeit_ha_start": {
+        "name": "HA başlatıldı"
+      },
+      "laufzeit_rechner_laufzeit": {
+        "name": "Bilgisayar çalışma süresi"
+      },
+      "laufzeit_ha_laufzeit": {
+        "name": "HA çalışma süresi"
+      }
+    },
+    "binary_sensor": {
+      "laufzeit_unsauber_beendet": {
+        "name": "Düzgün kapatılmadı"
+      }
+    }
+  }
+}

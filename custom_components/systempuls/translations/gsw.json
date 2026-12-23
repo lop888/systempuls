@@ -1,0 +1,480 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Systempuls",
+        "description": "Temperatur, Disk und Netzwärch fange mit em CPU-Sensor, em Laufwärch vo Home Assistant und em Aaschluss mit de Standardroute aa. Modul und Wärt chasch jederzyt zuefüege, ändere oder wägnäh.",
+        "data": {
+          "name": "Name",
+          "intervall": "Abfrage alli",
+          "module": "Modul",
+          "board": "Board"
+        },
+        "data_description": {
+          "board": "Zeigt dyni usgwählte Wärt uf ere Syte i de Sytelyschte. S Design chasch det jederzyt wächsle."
+        }
+      }
+    },
+    "abort": {
+      "already_configured": "De Rächner isch scho ygrichtet.",
+      "nicht_unterstuetzt": "Kei läsbari Wärt uf däm System (nume Linux)."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Istellige",
+        "data": {
+          "intervall": "Abfrage alli",
+          "board": "Board"
+        },
+        "data_description": {
+          "board": "Zeigt dyni usgwählte Wärt uf ere Syte i de Sytelyschte. S Design chasch det jederzyt wächsle."
+        }
+      }
+    }
+  },
+  "config_subentries": {
+    "ram": {
+      "entry_type": "Modul RAM",
+      "initiate_flow": {
+        "user": "Modul RAM zuefüege",
+        "reconfigure": "Wärt uswähle"
+      },
+      "step": {
+        "user": {
+          "title": "Modul RAM",
+          "description": "Nume aakrüzti Wärt wärde zu Entitäte.",
+          "data": {
+            "werte": "Wärt"
+          }
+        },
+        "reconfigure": {
+          "title": "Modul RAM",
+          "description": "S Chrüzli wägnäh löscht d Entität, s Chrüzli setze leit si aa.",
+          "data": {
+            "werte": "Wärt"
+          }
+        }
+      },
+      "error": {
+        "nichts_gewaehlt": "Chrüz mindeschtens ein Wärt aa."
+      },
+      "abort": {
+        "already_configured": "Das Modul isch scho debii.",
+        "reconfigure_successful": "Uswahl gspycheret.",
+        "nicht_unterstuetzt": "Die Hardware liferet kei settigi Wärt.",
+        "alle_vergeben": "Alles, wo gfunde worde isch, wird scho bruucht.",
+        "alle_fuehler_vergeben": "Alli gfundene Sensore wärde scho bruucht."
+      }
+    },
+    "cpu": {
+      "entry_type": "Modul CPU",
+      "initiate_flow": {
+        "user": "Modul CPU zuefüege",
+        "reconfigure": "Wärt uswähle"
+      },
+      "step": {
+        "user": {
+          "title": "Modul CPU",
+          "description": "Nume aakrüzti Wärt wärde zu Entitäte.",
+          "data": {
+            "werte": "Wärt"
+          }
+        },
+        "reconfigure": {
+          "title": "Modul CPU",
+          "description": "S Chrüzli wägnäh löscht d Entität, s Chrüzli setze leit si aa.",
+          "data": {
+            "werte": "Wärt"
+          }
+        }
+      },
+      "error": {
+        "nichts_gewaehlt": "Chrüz mindeschtens ein Wärt aa."
+      },
+      "abort": {
+        "already_configured": "Das Modul isch scho debii.",
+        "reconfigure_successful": "Uswahl gspycheret.",
+        "nicht_unterstuetzt": "Die Hardware liferet kei settigi Wärt.",
+        "alle_vergeben": "Alles, wo gfunde worde isch, wird scho bruucht.",
+        "alle_fuehler_vergeben": "Alli gfundene Sensore wärde scho bruucht."
+      }
+    },
+    "temperatur": {
+      "entry_type": "Modul Temperatur",
+      "initiate_flow": {
+        "user": "Modul Temperatur zuefüege",
+        "reconfigure": "Wärt uswähle"
+      },
+      "step": {
+        "user": {
+          "title": "Modul Temperatur",
+          "description": "Nume aakrüzti Wärt wärde zu Entitäte. Bi CPU-Sensore isch «Aktuell» s Mittel sit de letschte Aktualisierig.",
+          "data": {
+            "fuehler": "Sensor",
+            "werte": "Wärt"
+          }
+        },
+        "reconfigure": {
+          "title": "Modul Temperatur",
+          "description": "S Chrüzli wägnäh löscht d Entität, s Chrüzli setze leit si aa. Bi CPU-Sensore isch «Aktuell» s Mittel sit de letschte Aktualisierig.",
+          "data": {
+            "fuehler": "Sensor",
+            "werte": "Wärt"
+          }
+        }
+      },
+      "error": {
+        "nichts_gewaehlt": "Chrüz mindeschtens ein Wärt aa.",
+        "fuehler_weg": "Dä Sensor isch nümme verfüegbar. Bitte wähl en andere."
+      },
+      "abort": {
+        "already_configured": "Das Modul isch scho debii.",
+        "reconfigure_successful": "Uswahl gspycheret.",
+        "nicht_unterstuetzt": "Die Hardware liferet kei settigi Wärt.",
+        "alle_vergeben": "Alles, wo gfunde worde isch, wird scho bruucht.",
+        "alle_fuehler_vergeben": "Alli gfundene Sensore wärde scho bruucht."
+      }
+    },
+    "datentraeger": {
+      "entry_type": "Modul Disk",
+      "initiate_flow": {
+        "user": "Modul Disk zuefüege",
+        "reconfigure": "Wärt uswähle"
+      },
+      "step": {
+        "user": {
+          "title": "Modul Disk",
+          "data": {
+            "ziel": "Laufwärch"
+          }
+        },
+        "werte": {
+          "title": "Modul Disk {ziel}",
+          "description": "Nume aakrüzti Wärt wärde zu Entitäte.",
+          "data": {
+            "werte": "Wärt"
+          }
+        },
+        "reconfigure": {
+          "title": "Modul Disk {ziel}",
+          "description": "S Chrüzli wägnäh löscht d Entität, s Chrüzli setze leit si aa.",
+          "data": {
+            "werte": "Wärt"
+          }
+        }
+      },
+      "error": {
+        "nichts_gewaehlt": "Chrüz mindeschtens ein Wärt aa."
+      },
+      "abort": {
+        "already_configured": "Das Modul isch scho debii.",
+        "reconfigure_successful": "Uswahl gspycheret.",
+        "nicht_unterstuetzt": "Die Hardware liferet kei settigi Wärt.",
+        "alle_vergeben": "Alles, wo gfunde worde isch, wird scho bruucht.",
+        "alle_fuehler_vergeben": "Alli gfundene Sensore wärde scho bruucht."
+      }
+    },
+    "netzwerk": {
+      "entry_type": "Modul Netzwärch",
+      "initiate_flow": {
+        "user": "Modul Netzwärch zuefüege",
+        "reconfigure": "Wärt uswähle"
+      },
+      "step": {
+        "user": {
+          "title": "Modul Netzwärch",
+          "data": {
+            "ziel": "Aaschluss"
+          }
+        },
+        "werte": {
+          "title": "Modul Netzwärch {ziel}",
+          "description": "Nume aakrüzti Wärt wärde zu Entitäte.",
+          "data": {
+            "werte": "Wärt"
+          }
+        },
+        "reconfigure": {
+          "title": "Modul Netzwärch {ziel}",
+          "description": "S Chrüzli wägnäh löscht d Entität, s Chrüzli setze leit si aa.",
+          "data": {
+            "werte": "Wärt"
+          }
+        }
+      },
+      "error": {
+        "nichts_gewaehlt": "Chrüz mindeschtens ein Wärt aa."
+      },
+      "abort": {
+        "already_configured": "Das Modul isch scho debii.",
+        "reconfigure_successful": "Uswahl gspycheret.",
+        "nicht_unterstuetzt": "Die Hardware liferet kei settigi Wärt.",
+        "alle_vergeben": "Alles, wo gfunde worde isch, wird scho bruucht.",
+        "alle_fuehler_vergeben": "Alli gfundene Sensore wärde scho bruucht."
+      }
+    },
+    "laufzeit": {
+      "entry_type": "Modul Laufzyt",
+      "initiate_flow": {
+        "user": "Modul Laufzyt zuefüege",
+        "reconfigure": "Wärt uswähle"
+      },
+      "step": {
+        "user": {
+          "title": "Modul Laufzyt",
+          "description": "Nume aakrüzti Wärt wärde zu Entitäte.",
+          "data": {
+            "werte": "Wärt"
+          }
+        },
+        "reconfigure": {
+          "title": "Modul Laufzyt",
+          "description": "S Chrüzli wägnäh löscht d Entität, s Chrüzli setze leit si aa.",
+          "data": {
+            "werte": "Wärt"
+          }
+        }
+      },
+      "error": {
+        "nichts_gewaehlt": "Chrüz mindeschtens ein Wärt aa."
+      },
+      "abort": {
+        "already_configured": "Das Modul isch scho debii.",
+        "reconfigure_successful": "Uswahl gspycheret.",
+        "nicht_unterstuetzt": "Die Hardware liferet kei settigi Wärt.",
+        "alle_vergeben": "Alles, wo gfunde worde isch, wird scho bruucht.",
+        "alle_fuehler_vergeben": "Alli gfundene Sensore wärde scho bruucht."
+      }
+    }
+  },
+  "selector": {
+    "module": {
+      "options": {
+        "ram": "RAM",
+        "cpu": "CPU",
+        "temperatur": "Temperatur",
+        "datentraeger": "Disk",
+        "netzwerk": "Netzwärch",
+        "laufzeit": "Laufzyt"
+      }
+    },
+    "werte_ram": {
+      "options": {
+        "gesamt": "Total",
+        "belegt": "Bruucht",
+        "belegt_prozent": "Bruucht Prozänt",
+        "verfuegbar": "Verfüegbar",
+        "verfuegbar_prozent": "Verfüegbar Prozänt",
+        "frei": "Frei",
+        "frei_prozent": "Frei Prozänt",
+        "swap_gesamt": "Swap total",
+        "swap_belegt": "Swap bruucht",
+        "swap_belegt_prozent": "Swap bruucht Prozänt"
+      }
+    },
+    "werte_cpu": {
+      "options": {
+        "auslastung": "Uslaschtig",
+        "auslastung_kern": "Uslaschtig pro Chärn",
+        "load_1": "Load 1 min",
+        "load_5": "Load 5 min",
+        "load_15": "Load 15 min",
+        "load_prozent": "Load im Verhältnis zu de Chärn",
+        "kerne": "Chärn",
+        "takt": "Takt"
+      }
+    },
+    "werte_temperatur": {
+      "options": {
+        "aktuell": "Aktuell",
+        "max_7_tage": "Max 7 Täg",
+        "min_7_tage": "Min 7 Täg"
+      }
+    },
+    "werte_datentraeger": {
+      "options": {
+        "gesamt": "Total",
+        "belegt": "Bruucht",
+        "belegt_prozent": "Bruucht Prozänt",
+        "frei": "Frei",
+        "frei_prozent": "Frei Prozänt",
+        "lesen": "Läsgschwindigkeit",
+        "schreiben": "Schrybgschwindigkeit",
+        "gelesen_gesamt": "Gläse total",
+        "geschrieben_gesamt": "Gschribe total",
+        "auslastung": "Uslaschtig"
+      }
+    },
+    "werte_netzwerk": {
+      "options": {
+        "empfangen": "Empfange",
+        "senden": "Sände",
+        "empfangen_gesamt": "Empfange total",
+        "gesendet_gesamt": "Gsändet total",
+        "link": "Linkgschwindigkeit",
+        "empfangen_prozent": "Empfange Prozänt",
+        "senden_prozent": "Sände Prozänt"
+      }
+    },
+    "werte_laufzeit": {
+      "options": {
+        "rechner_start": "Rächner gstartet",
+        "ha_start": "HA gstartet",
+        "rechner_laufzeit": "Laufzyt Rächner",
+        "ha_laufzeit": "Laufzyt HA",
+        "unsauber_beendet": "Nid suuber beändet"
+      }
+    },
+    "board": {
+      "options": {
+        "aus": "Keis Board",
+        "klar": "Eifach",
+        "vital": "Vitalmonitor",
+        "armaturen": "Armaturebrätt",
+        "tafel": "Abfahrtstafele",
+        "plan": "Blaupause",
+        "zeitung": "Zytig",
+        "terminal": "Terminal",
+        "aquarium": "Aquarium",
+        "karte": "Nume als Charte für dyni eigete Dashboards"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "ram_gesamt": {
+        "name": "Total"
+      },
+      "ram_belegt": {
+        "name": "Bruucht"
+      },
+      "ram_belegt_prozent": {
+        "name": "Bruucht Prozänt"
+      },
+      "ram_verfuegbar": {
+        "name": "Verfüegbar"
+      },
+      "ram_verfuegbar_prozent": {
+        "name": "Verfüegbar Prozänt"
+      },
+      "ram_frei": {
+        "name": "Frei"
+      },
+      "ram_frei_prozent": {
+        "name": "Frei Prozänt"
+      },
+      "ram_swap_gesamt": {
+        "name": "Swap total"
+      },
+      "ram_swap_belegt": {
+        "name": "Swap bruucht"
+      },
+      "ram_swap_belegt_prozent": {
+        "name": "Swap bruucht Prozänt"
+      },
+      "cpu_auslastung": {
+        "name": "Uslaschtig"
+      },
+      "cpu_auslastung_kern": {
+        "name": "Uslaschtig Chärn {kern}"
+      },
+      "cpu_load_1": {
+        "name": "Load 1 min"
+      },
+      "cpu_load_5": {
+        "name": "Load 5 min"
+      },
+      "cpu_load_15": {
+        "name": "Load 15 min"
+      },
+      "cpu_load_prozent": {
+        "name": "Load im Verhältnis zu de Chärn"
+      },
+      "cpu_kerne": {
+        "name": "Chärn"
+      },
+      "cpu_takt": {
+        "name": "Takt"
+      },
+      "temperatur_aktuell": {
+        "name": "Aktuell"
+      },
+      "temperatur_max_7_tage": {
+        "name": "Max 7 Täg"
+      },
+      "temperatur_min_7_tage": {
+        "name": "Min 7 Täg"
+      },
+      "datentraeger_gesamt": {
+        "name": "Total"
+      },
+      "datentraeger_belegt": {
+        "name": "Bruucht"
+      },
+      "datentraeger_belegt_prozent": {
+        "name": "Bruucht Prozänt"
+      },
+      "datentraeger_frei": {
+        "name": "Frei"
+      },
+      "datentraeger_frei_prozent": {
+        "name": "Frei Prozänt"
+      },
+      "datentraeger_lesen": {
+        "name": "Läsgschwindigkeit"
+      },
+      "datentraeger_schreiben": {
+        "name": "Schrybgschwindigkeit"
+      },
+      "datentraeger_gelesen_gesamt": {
+        "name": "Gläse total"
+      },
+      "datentraeger_geschrieben_gesamt": {
+        "name": "Gschribe total"
+      },
+      "datentraeger_auslastung": {
+        "name": "Uslaschtig"
+      },
+      "netzwerk_empfangen": {
+        "name": "Empfange"
+      },
+      "netzwerk_senden": {
+        "name": "Sände"
+      },
+      "netzwerk_empfangen_gesamt": {
+        "name": "Empfange total"
+      },
+      "netzwerk_gesendet_gesamt": {
+        "name": "Gsändet total"
+      },
+      "netzwerk_link": {
+        "name": "Linkgschwindigkeit"
+      },
+      "netzwerk_empfangen_prozent": {
+        "name": "Empfange Prozänt"
+      },
+      "netzwerk_senden_prozent": {
+        "name": "Sände Prozänt"
+      },
+      "laufzeit_rechner_start": {
+        "name": "Rächner gstartet"
+      },
+      "laufzeit_ha_start": {
+        "name": "HA gstartet"
+      },
+      "laufzeit_rechner_laufzeit": {
+        "name": "Laufzyt Rächner"
+      },
+      "laufzeit_ha_laufzeit": {
+        "name": "Laufzyt HA"
+      }
+    },
+    "binary_sensor": {
+      "laufzeit_unsauber_beendet": {
+        "name": "Nid suuber beändet"
+      }
+    }
+  }
+}

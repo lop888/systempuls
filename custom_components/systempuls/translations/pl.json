@@ -1,0 +1,480 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Systempuls",
+        "description": "Temperatura, dysk i sieć zaczynają od czujnika procesora, dysku, na którym działa Home Assistant, i interfejsu z trasą domyślną. Moduły i wartości można w każdej chwili dodawać, zmieniać i usuwać.",
+        "data": {
+          "name": "Nazwa",
+          "intervall": "Odczyt co",
+          "module": "Moduły",
+          "board": "Tablica"
+        },
+        "data_description": {
+          "board": "Pokazuje wybrane wartości na stronie w pasku bocznym. Wygląd można tam w każdej chwili zmienić."
+        }
+      }
+    },
+    "abort": {
+      "already_configured": "Ten komputer jest już skonfigurowany.",
+      "nicht_unterstuetzt": "Brak możliwych do odczytu wartości w tym systemie (tylko Linux)."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Ustawienia",
+        "data": {
+          "intervall": "Odczyt co",
+          "board": "Tablica"
+        },
+        "data_description": {
+          "board": "Pokazuje wybrane wartości na stronie w pasku bocznym. Wygląd można tam w każdej chwili zmienić."
+        }
+      }
+    }
+  },
+  "config_subentries": {
+    "ram": {
+      "entry_type": "Moduł RAM",
+      "initiate_flow": {
+        "user": "Dodaj moduł RAM",
+        "reconfigure": "Wybierz wartości"
+      },
+      "step": {
+        "user": {
+          "title": "Moduł RAM",
+          "description": "Tylko zaznaczone wartości stają się encjami.",
+          "data": {
+            "werte": "Wartości"
+          }
+        },
+        "reconfigure": {
+          "title": "Moduł RAM",
+          "description": "Odznaczenie usuwa encję, zaznaczenie ją tworzy.",
+          "data": {
+            "werte": "Wartości"
+          }
+        }
+      },
+      "error": {
+        "nichts_gewaehlt": "Zaznacz co najmniej jedną wartość."
+      },
+      "abort": {
+        "already_configured": "Ten moduł jest już dodany.",
+        "reconfigure_successful": "Wybór zapisany.",
+        "nicht_unterstuetzt": "Ten sprzęt nie udostępnia takich wartości.",
+        "alle_vergeben": "Wszystko, co znaleziono, jest już używane.",
+        "alle_fuehler_vergeben": "Wszystkie znalezione czujniki są już używane."
+      }
+    },
+    "cpu": {
+      "entry_type": "Moduł CPU",
+      "initiate_flow": {
+        "user": "Dodaj moduł CPU",
+        "reconfigure": "Wybierz wartości"
+      },
+      "step": {
+        "user": {
+          "title": "Moduł CPU",
+          "description": "Tylko zaznaczone wartości stają się encjami.",
+          "data": {
+            "werte": "Wartości"
+          }
+        },
+        "reconfigure": {
+          "title": "Moduł CPU",
+          "description": "Odznaczenie usuwa encję, zaznaczenie ją tworzy.",
+          "data": {
+            "werte": "Wartości"
+          }
+        }
+      },
+      "error": {
+        "nichts_gewaehlt": "Zaznacz co najmniej jedną wartość."
+      },
+      "abort": {
+        "already_configured": "Ten moduł jest już dodany.",
+        "reconfigure_successful": "Wybór zapisany.",
+        "nicht_unterstuetzt": "Ten sprzęt nie udostępnia takich wartości.",
+        "alle_vergeben": "Wszystko, co znaleziono, jest już używane.",
+        "alle_fuehler_vergeben": "Wszystkie znalezione czujniki są już używane."
+      }
+    },
+    "temperatur": {
+      "entry_type": "Moduł Temperatura",
+      "initiate_flow": {
+        "user": "Dodaj moduł Temperatura",
+        "reconfigure": "Wybierz wartości"
+      },
+      "step": {
+        "user": {
+          "title": "Moduł Temperatura",
+          "description": "Tylko zaznaczone wartości stają się encjami. W przypadku czujników procesora „Aktualna” to średnia od ostatniej aktualizacji.",
+          "data": {
+            "fuehler": "Czujnik",
+            "werte": "Wartości"
+          }
+        },
+        "reconfigure": {
+          "title": "Moduł Temperatura",
+          "description": "Odznaczenie usuwa encję, zaznaczenie ją tworzy. W przypadku czujników procesora „Aktualna” to średnia od ostatniej aktualizacji.",
+          "data": {
+            "fuehler": "Czujnik",
+            "werte": "Wartości"
+          }
+        }
+      },
+      "error": {
+        "nichts_gewaehlt": "Zaznacz co najmniej jedną wartość.",
+        "fuehler_weg": "Ten czujnik nie jest już dostępny. Wybierz inny."
+      },
+      "abort": {
+        "already_configured": "Ten moduł jest już dodany.",
+        "reconfigure_successful": "Wybór zapisany.",
+        "nicht_unterstuetzt": "Ten sprzęt nie udostępnia takich wartości.",
+        "alle_vergeben": "Wszystko, co znaleziono, jest już używane.",
+        "alle_fuehler_vergeben": "Wszystkie znalezione czujniki są już używane."
+      }
+    },
+    "datentraeger": {
+      "entry_type": "Moduł Dysk",
+      "initiate_flow": {
+        "user": "Dodaj moduł Dysk",
+        "reconfigure": "Wybierz wartości"
+      },
+      "step": {
+        "user": {
+          "title": "Moduł Dysk",
+          "data": {
+            "ziel": "Napęd"
+          }
+        },
+        "werte": {
+          "title": "Moduł Dysk {ziel}",
+          "description": "Tylko zaznaczone wartości stają się encjami.",
+          "data": {
+            "werte": "Wartości"
+          }
+        },
+        "reconfigure": {
+          "title": "Moduł Dysk {ziel}",
+          "description": "Odznaczenie usuwa encję, zaznaczenie ją tworzy.",
+          "data": {
+            "werte": "Wartości"
+          }
+        }
+      },
+      "error": {
+        "nichts_gewaehlt": "Zaznacz co najmniej jedną wartość."
+      },
+      "abort": {
+        "already_configured": "Ten moduł jest już dodany.",
+        "reconfigure_successful": "Wybór zapisany.",
+        "nicht_unterstuetzt": "Ten sprzęt nie udostępnia takich wartości.",
+        "alle_vergeben": "Wszystko, co znaleziono, jest już używane.",
+        "alle_fuehler_vergeben": "Wszystkie znalezione czujniki są już używane."
+      }
+    },
+    "netzwerk": {
+      "entry_type": "Moduł Sieć",
+      "initiate_flow": {
+        "user": "Dodaj moduł Sieć",
+        "reconfigure": "Wybierz wartości"
+      },
+      "step": {
+        "user": {
+          "title": "Moduł Sieć",
+          "data": {
+            "ziel": "Interfejs"
+          }
+        },
+        "werte": {
+          "title": "Moduł Sieć {ziel}",
+          "description": "Tylko zaznaczone wartości stają się encjami.",
+          "data": {
+            "werte": "Wartości"
+          }
+        },
+        "reconfigure": {
+          "title": "Moduł Sieć {ziel}",
+          "description": "Odznaczenie usuwa encję, zaznaczenie ją tworzy.",
+          "data": {
+            "werte": "Wartości"
+          }
+        }
+      },
+      "error": {
+        "nichts_gewaehlt": "Zaznacz co najmniej jedną wartość."
+      },
+      "abort": {
+        "already_configured": "Ten moduł jest już dodany.",
+        "reconfigure_successful": "Wybór zapisany.",
+        "nicht_unterstuetzt": "Ten sprzęt nie udostępnia takich wartości.",
+        "alle_vergeben": "Wszystko, co znaleziono, jest już używane.",
+        "alle_fuehler_vergeben": "Wszystkie znalezione czujniki są już używane."
+      }
+    },
+    "laufzeit": {
+      "entry_type": "Moduł Czas pracy",
+      "initiate_flow": {
+        "user": "Dodaj moduł Czas pracy",
+        "reconfigure": "Wybierz wartości"
+      },
+      "step": {
+        "user": {
+          "title": "Moduł Czas pracy",
+          "description": "Tylko zaznaczone wartości stają się encjami.",
+          "data": {
+            "werte": "Wartości"
+          }
+        },
+        "reconfigure": {
+          "title": "Moduł Czas pracy",
+          "description": "Odznaczenie usuwa encję, zaznaczenie ją tworzy.",
+          "data": {
+            "werte": "Wartości"
+          }
+        }
+      },
+      "error": {
+        "nichts_gewaehlt": "Zaznacz co najmniej jedną wartość."
+      },
+      "abort": {
+        "already_configured": "Ten moduł jest już dodany.",
+        "reconfigure_successful": "Wybór zapisany.",
+        "nicht_unterstuetzt": "Ten sprzęt nie udostępnia takich wartości.",
+        "alle_vergeben": "Wszystko, co znaleziono, jest już używane.",
+        "alle_fuehler_vergeben": "Wszystkie znalezione czujniki są już używane."
+      }
+    }
+  },
+  "selector": {
+    "module": {
+      "options": {
+        "ram": "RAM",
+        "cpu": "CPU",
+        "temperatur": "Temperatura",
+        "datentraeger": "Dysk",
+        "netzwerk": "Sieć",
+        "laufzeit": "Czas pracy"
+      }
+    },
+    "werte_ram": {
+      "options": {
+        "gesamt": "Łącznie",
+        "belegt": "Zajęte",
+        "belegt_prozent": "Zajęte procentowo",
+        "verfuegbar": "Dostępne",
+        "verfuegbar_prozent": "Dostępne procentowo",
+        "frei": "Wolne",
+        "frei_prozent": "Wolne procentowo",
+        "swap_gesamt": "Swap łącznie",
+        "swap_belegt": "Swap zajęte",
+        "swap_belegt_prozent": "Swap zajęte procentowo"
+      }
+    },
+    "werte_cpu": {
+      "options": {
+        "auslastung": "Obciążenie",
+        "auslastung_kern": "Obciążenie na rdzeń",
+        "load_1": "Load 1 min",
+        "load_5": "Load 5 min",
+        "load_15": "Load 15 min",
+        "load_prozent": "Load względem rdzeni",
+        "kerne": "Rdzenie",
+        "takt": "Taktowanie"
+      }
+    },
+    "werte_temperatur": {
+      "options": {
+        "aktuell": "Aktualna",
+        "max_7_tage": "Maks 7 dni",
+        "min_7_tage": "Min 7 dni"
+      }
+    },
+    "werte_datentraeger": {
+      "options": {
+        "gesamt": "Łącznie",
+        "belegt": "Zajęte",
+        "belegt_prozent": "Zajęte procentowo",
+        "frei": "Wolne",
+        "frei_prozent": "Wolne procentowo",
+        "lesen": "Szybkość odczytu",
+        "schreiben": "Szybkość zapisu",
+        "gelesen_gesamt": "Odczytano łącznie",
+        "geschrieben_gesamt": "Zapisano łącznie",
+        "auslastung": "Obciążenie"
+      }
+    },
+    "werte_netzwerk": {
+      "options": {
+        "empfangen": "Odbieranie",
+        "senden": "Wysyłanie",
+        "empfangen_gesamt": "Odebrano łącznie",
+        "gesendet_gesamt": "Wysłano łącznie",
+        "link": "Prędkość łącza",
+        "empfangen_prozent": "Odbieranie procentowo",
+        "senden_prozent": "Wysyłanie procentowo"
+      }
+    },
+    "werte_laufzeit": {
+      "options": {
+        "rechner_start": "Start komputera",
+        "ha_start": "Start HA",
+        "rechner_laufzeit": "Czas pracy komputera",
+        "ha_laufzeit": "Czas pracy HA",
+        "unsauber_beendet": "Nieprawidłowe zamknięcie"
+      }
+    },
+    "board": {
+      "options": {
+        "aus": "Bez tablicy",
+        "klar": "Prosty",
+        "vital": "Kardiomonitor",
+        "armaturen": "Deska rozdzielcza",
+        "tafel": "Tablica odjazdów",
+        "plan": "Rysunek techniczny",
+        "zeitung": "Gazeta",
+        "terminal": "Terminal",
+        "aquarium": "Akwarium",
+        "karte": "Tylko jako karta na własnych panelach"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "ram_gesamt": {
+        "name": "Łącznie"
+      },
+      "ram_belegt": {
+        "name": "Zajęte"
+      },
+      "ram_belegt_prozent": {
+        "name": "Zajęte procentowo"
+      },
+      "ram_verfuegbar": {
+        "name": "Dostępne"
+      },
+      "ram_verfuegbar_prozent": {
+        "name": "Dostępne procentowo"
+      },
+      "ram_frei": {
+        "name": "Wolne"
+      },
+      "ram_frei_prozent": {
+        "name": "Wolne procentowo"
+      },
+      "ram_swap_gesamt": {
+        "name": "Swap łącznie"
+      },
+      "ram_swap_belegt": {
+        "name": "Swap zajęte"
+      },
+      "ram_swap_belegt_prozent": {
+        "name": "Swap zajęte procentowo"
+      },
+      "cpu_auslastung": {
+        "name": "Obciążenie"
+      },
+      "cpu_auslastung_kern": {
+        "name": "Obciążenie rdzenia {kern}"
+      },
+      "cpu_load_1": {
+        "name": "Load 1 min"
+      },
+      "cpu_load_5": {
+        "name": "Load 5 min"
+      },
+      "cpu_load_15": {
+        "name": "Load 15 min"
+      },
+      "cpu_load_prozent": {
+        "name": "Load względem rdzeni"
+      },
+      "cpu_kerne": {
+        "name": "Rdzenie"
+      },
+      "cpu_takt": {
+        "name": "Taktowanie"
+      },
+      "temperatur_aktuell": {
+        "name": "Aktualna"
+      },
+      "temperatur_max_7_tage": {
+        "name": "Maks 7 dni"
+      },
+      "temperatur_min_7_tage": {
+        "name": "Min 7 dni"
+      },
+      "datentraeger_gesamt": {
+        "name": "Łącznie"
+      },
+      "datentraeger_belegt": {
+        "name": "Zajęte"
+      },
+      "datentraeger_belegt_prozent": {
+        "name": "Zajęte procentowo"
+      },
+      "datentraeger_frei": {
+        "name": "Wolne"
+      },
+      "datentraeger_frei_prozent": {
+        "name": "Wolne procentowo"
+      },
+      "datentraeger_lesen": {
+        "name": "Szybkość odczytu"
+      },
+      "datentraeger_schreiben": {
+        "name": "Szybkość zapisu"
+      },
+      "datentraeger_gelesen_gesamt": {
+        "name": "Odczytano łącznie"
+      },
+      "datentraeger_geschrieben_gesamt": {
+        "name": "Zapisano łącznie"
+      },
+      "datentraeger_auslastung": {
+        "name": "Obciążenie"
+      },
+      "netzwerk_empfangen": {
+        "name": "Odbieranie"
+      },
+      "netzwerk_senden": {
+        "name": "Wysyłanie"
+      },
+      "netzwerk_empfangen_gesamt": {
+        "name": "Odebrano łącznie"
+      },
+      "netzwerk_gesendet_gesamt": {
+        "name": "Wysłano łącznie"
+      },
+      "netzwerk_link": {
+        "name": "Prędkość łącza"
+      },
+      "netzwerk_empfangen_prozent": {
+        "name": "Odbieranie procentowo"
+      },
+      "netzwerk_senden_prozent": {
+        "name": "Wysyłanie procentowo"
+      },
+      "laufzeit_rechner_start": {
+        "name": "Start komputera"
+      },
+      "laufzeit_ha_start": {
+        "name": "Start HA"
+      },
+      "laufzeit_rechner_laufzeit": {
+        "name": "Czas pracy komputera"
+      },
+      "laufzeit_ha_laufzeit": {
+        "name": "Czas pracy HA"
+      }
+    },
+    "binary_sensor": {
+      "laufzeit_unsauber_beendet": {
+        "name": "Nieprawidłowe zamknięcie"
+      }
+    }
+  }
+}

@@ -1,0 +1,480 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Systempuls",
+        "description": "Temperatura, disku dhe rrjeti fillojnë me sensorin e procesorit, diskun ku punon Home Assistant dhe ndërfaqen me rrugën e parazgjedhur. Modulet dhe vlerat mund të shtohen, ndryshohen ose hiqen në çdo kohë.",
+        "data": {
+          "name": "Emri",
+          "intervall": "Lexo çdo",
+          "module": "Modulet",
+          "board": "Tabela"
+        },
+        "data_description": {
+          "board": "Tregon vlerat e zgjedhura në një faqe në shiritin anësor. Atje mund ta ndryshosh pamjen në çdo kohë."
+        }
+      }
+    },
+    "abort": {
+      "already_configured": "Ky kompjuter është konfiguruar tashmë.",
+      "nicht_unterstuetzt": "Nuk ka vlera të lexueshme në këtë sistem (vetëm Linux)."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Cilësimet",
+        "data": {
+          "intervall": "Lexo çdo",
+          "board": "Tabela"
+        },
+        "data_description": {
+          "board": "Tregon vlerat e zgjedhura në një faqe në shiritin anësor. Atje mund ta ndryshosh pamjen në çdo kohë."
+        }
+      }
+    }
+  },
+  "config_subentries": {
+    "ram": {
+      "entry_type": "Moduli RAM",
+      "initiate_flow": {
+        "user": "Shto modulin RAM",
+        "reconfigure": "Zgjidh vlerat"
+      },
+      "step": {
+        "user": {
+          "title": "Moduli RAM",
+          "description": "Vetëm vlerat e shënuara bëhen entitete.",
+          "data": {
+            "werte": "Vlerat"
+          }
+        },
+        "reconfigure": {
+          "title": "Moduli RAM",
+          "description": "Heqja e shenjës e fshin entitetin, shënimi e krijon.",
+          "data": {
+            "werte": "Vlerat"
+          }
+        }
+      },
+      "error": {
+        "nichts_gewaehlt": "Shëno të paktën një vlerë."
+      },
+      "abort": {
+        "already_configured": "Ky modul është shtuar tashmë.",
+        "reconfigure_successful": "Zgjedhja u ruajt.",
+        "nicht_unterstuetzt": "Ky harduer nuk jep vlera të tilla.",
+        "alle_vergeben": "Gjithçka e gjetur është tashmë në përdorim.",
+        "alle_fuehler_vergeben": "Të gjithë sensorët e gjetur janë tashmë në përdorim."
+      }
+    },
+    "cpu": {
+      "entry_type": "Moduli CPU",
+      "initiate_flow": {
+        "user": "Shto modulin CPU",
+        "reconfigure": "Zgjidh vlerat"
+      },
+      "step": {
+        "user": {
+          "title": "Moduli CPU",
+          "description": "Vetëm vlerat e shënuara bëhen entitete.",
+          "data": {
+            "werte": "Vlerat"
+          }
+        },
+        "reconfigure": {
+          "title": "Moduli CPU",
+          "description": "Heqja e shenjës e fshin entitetin, shënimi e krijon.",
+          "data": {
+            "werte": "Vlerat"
+          }
+        }
+      },
+      "error": {
+        "nichts_gewaehlt": "Shëno të paktën një vlerë."
+      },
+      "abort": {
+        "already_configured": "Ky modul është shtuar tashmë.",
+        "reconfigure_successful": "Zgjedhja u ruajt.",
+        "nicht_unterstuetzt": "Ky harduer nuk jep vlera të tilla.",
+        "alle_vergeben": "Gjithçka e gjetur është tashmë në përdorim.",
+        "alle_fuehler_vergeben": "Të gjithë sensorët e gjetur janë tashmë në përdorim."
+      }
+    },
+    "temperatur": {
+      "entry_type": "Moduli Temperatura",
+      "initiate_flow": {
+        "user": "Shto modulin Temperatura",
+        "reconfigure": "Zgjidh vlerat"
+      },
+      "step": {
+        "user": {
+          "title": "Moduli Temperatura",
+          "description": "Vetëm vlerat e shënuara bëhen entitete. Te sensorët e procesorit, „Aktuale“ është mesatarja që nga përditësimi i fundit.",
+          "data": {
+            "fuehler": "Sensori",
+            "werte": "Vlerat"
+          }
+        },
+        "reconfigure": {
+          "title": "Moduli Temperatura",
+          "description": "Heqja e shenjës e fshin entitetin, shënimi e krijon. Te sensorët e procesorit, „Aktuale“ është mesatarja që nga përditësimi i fundit.",
+          "data": {
+            "fuehler": "Sensori",
+            "werte": "Vlerat"
+          }
+        }
+      },
+      "error": {
+        "nichts_gewaehlt": "Shëno të paktën një vlerë.",
+        "fuehler_weg": "Ky sensor nuk është më në dispozicion. Zgjidh një tjetër."
+      },
+      "abort": {
+        "already_configured": "Ky modul është shtuar tashmë.",
+        "reconfigure_successful": "Zgjedhja u ruajt.",
+        "nicht_unterstuetzt": "Ky harduer nuk jep vlera të tilla.",
+        "alle_vergeben": "Gjithçka e gjetur është tashmë në përdorim.",
+        "alle_fuehler_vergeben": "Të gjithë sensorët e gjetur janë tashmë në përdorim."
+      }
+    },
+    "datentraeger": {
+      "entry_type": "Moduli Disku",
+      "initiate_flow": {
+        "user": "Shto modulin Disku",
+        "reconfigure": "Zgjidh vlerat"
+      },
+      "step": {
+        "user": {
+          "title": "Moduli Disku",
+          "data": {
+            "ziel": "Njësia e diskut"
+          }
+        },
+        "werte": {
+          "title": "Moduli Disku {ziel}",
+          "description": "Vetëm vlerat e shënuara bëhen entitete.",
+          "data": {
+            "werte": "Vlerat"
+          }
+        },
+        "reconfigure": {
+          "title": "Moduli Disku {ziel}",
+          "description": "Heqja e shenjës e fshin entitetin, shënimi e krijon.",
+          "data": {
+            "werte": "Vlerat"
+          }
+        }
+      },
+      "error": {
+        "nichts_gewaehlt": "Shëno të paktën një vlerë."
+      },
+      "abort": {
+        "already_configured": "Ky modul është shtuar tashmë.",
+        "reconfigure_successful": "Zgjedhja u ruajt.",
+        "nicht_unterstuetzt": "Ky harduer nuk jep vlera të tilla.",
+        "alle_vergeben": "Gjithçka e gjetur është tashmë në përdorim.",
+        "alle_fuehler_vergeben": "Të gjithë sensorët e gjetur janë tashmë në përdorim."
+      }
+    },
+    "netzwerk": {
+      "entry_type": "Moduli Rrjeti",
+      "initiate_flow": {
+        "user": "Shto modulin Rrjeti",
+        "reconfigure": "Zgjidh vlerat"
+      },
+      "step": {
+        "user": {
+          "title": "Moduli Rrjeti",
+          "data": {
+            "ziel": "Ndërfaqja"
+          }
+        },
+        "werte": {
+          "title": "Moduli Rrjeti {ziel}",
+          "description": "Vetëm vlerat e shënuara bëhen entitete.",
+          "data": {
+            "werte": "Vlerat"
+          }
+        },
+        "reconfigure": {
+          "title": "Moduli Rrjeti {ziel}",
+          "description": "Heqja e shenjës e fshin entitetin, shënimi e krijon.",
+          "data": {
+            "werte": "Vlerat"
+          }
+        }
+      },
+      "error": {
+        "nichts_gewaehlt": "Shëno të paktën një vlerë."
+      },
+      "abort": {
+        "already_configured": "Ky modul është shtuar tashmë.",
+        "reconfigure_successful": "Zgjedhja u ruajt.",
+        "nicht_unterstuetzt": "Ky harduer nuk jep vlera të tilla.",
+        "alle_vergeben": "Gjithçka e gjetur është tashmë në përdorim.",
+        "alle_fuehler_vergeben": "Të gjithë sensorët e gjetur janë tashmë në përdorim."
+      }
+    },
+    "laufzeit": {
+      "entry_type": "Moduli Koha e punës",
+      "initiate_flow": {
+        "user": "Shto modulin Koha e punës",
+        "reconfigure": "Zgjidh vlerat"
+      },
+      "step": {
+        "user": {
+          "title": "Moduli Koha e punës",
+          "description": "Vetëm vlerat e shënuara bëhen entitete.",
+          "data": {
+            "werte": "Vlerat"
+          }
+        },
+        "reconfigure": {
+          "title": "Moduli Koha e punës",
+          "description": "Heqja e shenjës e fshin entitetin, shënimi e krijon.",
+          "data": {
+            "werte": "Vlerat"
+          }
+        }
+      },
+      "error": {
+        "nichts_gewaehlt": "Shëno të paktën një vlerë."
+      },
+      "abort": {
+        "already_configured": "Ky modul është shtuar tashmë.",
+        "reconfigure_successful": "Zgjedhja u ruajt.",
+        "nicht_unterstuetzt": "Ky harduer nuk jep vlera të tilla.",
+        "alle_vergeben": "Gjithçka e gjetur është tashmë në përdorim.",
+        "alle_fuehler_vergeben": "Të gjithë sensorët e gjetur janë tashmë në përdorim."
+      }
+    }
+  },
+  "selector": {
+    "module": {
+      "options": {
+        "ram": "RAM",
+        "cpu": "CPU",
+        "temperatur": "Temperatura",
+        "datentraeger": "Disku",
+        "netzwerk": "Rrjeti",
+        "laufzeit": "Koha e punës"
+      }
+    },
+    "werte_ram": {
+      "options": {
+        "gesamt": "Gjithsej",
+        "belegt": "Zënë",
+        "belegt_prozent": "Zënë në përqindje",
+        "verfuegbar": "Në dispozicion",
+        "verfuegbar_prozent": "Në dispozicion në përqindje",
+        "frei": "Lirë",
+        "frei_prozent": "Lirë në përqindje",
+        "swap_gesamt": "Swap gjithsej",
+        "swap_belegt": "Swap zënë",
+        "swap_belegt_prozent": "Swap zënë në përqindje"
+      }
+    },
+    "werte_cpu": {
+      "options": {
+        "auslastung": "Përdorimi",
+        "auslastung_kern": "Përdorimi për bërthamë",
+        "load_1": "Load 1 min",
+        "load_5": "Load 5 min",
+        "load_15": "Load 15 min",
+        "load_prozent": "Load në raport me bërthamat",
+        "kerne": "Bërthamat",
+        "takt": "Frekuenca"
+      }
+    },
+    "werte_temperatur": {
+      "options": {
+        "aktuell": "Aktuale",
+        "max_7_tage": "Maks 7 ditë",
+        "min_7_tage": "Min 7 ditë"
+      }
+    },
+    "werte_datentraeger": {
+      "options": {
+        "gesamt": "Gjithsej",
+        "belegt": "Zënë",
+        "belegt_prozent": "Zënë në përqindje",
+        "frei": "Lirë",
+        "frei_prozent": "Lirë në përqindje",
+        "lesen": "Shpejtësia e leximit",
+        "schreiben": "Shpejtësia e shkrimit",
+        "gelesen_gesamt": "Lexuar gjithsej",
+        "geschrieben_gesamt": "Shkruar gjithsej",
+        "auslastung": "Përdorimi"
+      }
+    },
+    "werte_netzwerk": {
+      "options": {
+        "empfangen": "Marrja",
+        "senden": "Dërgimi",
+        "empfangen_gesamt": "Marrë gjithsej",
+        "gesendet_gesamt": "Dërguar gjithsej",
+        "link": "Shpejtësia e lidhjes",
+        "empfangen_prozent": "Marrja në përqindje",
+        "senden_prozent": "Dërgimi në përqindje"
+      }
+    },
+    "werte_laufzeit": {
+      "options": {
+        "rechner_start": "Nisja e kompjuterit",
+        "ha_start": "Nisja e HA",
+        "rechner_laufzeit": "Koha e punës e kompjuterit",
+        "ha_laufzeit": "Koha e punës e HA",
+        "unsauber_beendet": "Mbyllje e parregullt"
+      }
+    },
+    "board": {
+      "options": {
+        "aus": "Pa tabelë",
+        "klar": "E thjeshtë",
+        "vital": "Monitor pacienti",
+        "armaturen": "Kruskoti",
+        "tafel": "Tabela e nisjeve",
+        "plan": "Vizatim teknik",
+        "zeitung": "Gazeta",
+        "terminal": "Terminali",
+        "aquarium": "Akuariumi",
+        "karte": "Vetëm si kartë për panelet e tua të kontrollit"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "ram_gesamt": {
+        "name": "Gjithsej"
+      },
+      "ram_belegt": {
+        "name": "Zënë"
+      },
+      "ram_belegt_prozent": {
+        "name": "Zënë në përqindje"
+      },
+      "ram_verfuegbar": {
+        "name": "Në dispozicion"
+      },
+      "ram_verfuegbar_prozent": {
+        "name": "Në dispozicion në përqindje"
+      },
+      "ram_frei": {
+        "name": "Lirë"
+      },
+      "ram_frei_prozent": {
+        "name": "Lirë në përqindje"
+      },
+      "ram_swap_gesamt": {
+        "name": "Swap gjithsej"
+      },
+      "ram_swap_belegt": {
+        "name": "Swap zënë"
+      },
+      "ram_swap_belegt_prozent": {
+        "name": "Swap zënë në përqindje"
+      },
+      "cpu_auslastung": {
+        "name": "Përdorimi"
+      },
+      "cpu_auslastung_kern": {
+        "name": "Përdorimi bërthama {kern}"
+      },
+      "cpu_load_1": {
+        "name": "Load 1 min"
+      },
+      "cpu_load_5": {
+        "name": "Load 5 min"
+      },
+      "cpu_load_15": {
+        "name": "Load 15 min"
+      },
+      "cpu_load_prozent": {
+        "name": "Load në raport me bërthamat"
+      },
+      "cpu_kerne": {
+        "name": "Bërthamat"
+      },
+      "cpu_takt": {
+        "name": "Frekuenca"
+      },
+      "temperatur_aktuell": {
+        "name": "Aktuale"
+      },
+      "temperatur_max_7_tage": {
+        "name": "Maks 7 ditë"
+      },
+      "temperatur_min_7_tage": {
+        "name": "Min 7 ditë"
+      },
+      "datentraeger_gesamt": {
+        "name": "Gjithsej"
+      },
+      "datentraeger_belegt": {
+        "name": "Zënë"
+      },
+      "datentraeger_belegt_prozent": {
+        "name": "Zënë në përqindje"
+      },
+      "datentraeger_frei": {
+        "name": "Lirë"
+      },
+      "datentraeger_frei_prozent": {
+        "name": "Lirë në përqindje"
+      },
+      "datentraeger_lesen": {
+        "name": "Shpejtësia e leximit"
+      },
+      "datentraeger_schreiben": {
+        "name": "Shpejtësia e shkrimit"
+      },
+      "datentraeger_gelesen_gesamt": {
+        "name": "Lexuar gjithsej"
+      },
+      "datentraeger_geschrieben_gesamt": {
+        "name": "Shkruar gjithsej"
+      },
+      "datentraeger_auslastung": {
+        "name": "Përdorimi"
+      },
+      "netzwerk_empfangen": {
+        "name": "Marrja"
+      },
+      "netzwerk_senden": {
+        "name": "Dërgimi"
+      },
+      "netzwerk_empfangen_gesamt": {
+        "name": "Marrë gjithsej"
+      },
+      "netzwerk_gesendet_gesamt": {
+        "name": "Dërguar gjithsej"
+      },
+      "netzwerk_link": {
+        "name": "Shpejtësia e lidhjes"
+      },
+      "netzwerk_empfangen_prozent": {
+        "name": "Marrja në përqindje"
+      },
+      "netzwerk_senden_prozent": {
+        "name": "Dërgimi në përqindje"
+      },
+      "laufzeit_rechner_start": {
+        "name": "Nisja e kompjuterit"
+      },
+      "laufzeit_ha_start": {
+        "name": "Nisja e HA"
+      },
+      "laufzeit_rechner_laufzeit": {
+        "name": "Koha e punës e kompjuterit"
+      },
+      "laufzeit_ha_laufzeit": {
+        "name": "Koha e punës e HA"
+      }
+    },
+    "binary_sensor": {
+      "laufzeit_unsauber_beendet": {
+        "name": "Mbyllje e parregullt"
+      }
+    }
+  }
+}

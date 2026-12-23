@@ -1,0 +1,480 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Systempuls",
+        "description": "Temperatura, disco e rede comezan co sensor da CPU, a unidade na que se executa Home Assistant e a interface coa ruta predeterminada. Os módulos e valores pódense engadir, cambiar ou quitar en calquera momento.",
+        "data": {
+          "name": "Nome",
+          "intervall": "Consultar cada",
+          "module": "Módulos",
+          "board": "Taboleiro"
+        },
+        "data_description": {
+          "board": "Mostra os valores escollidos nunha páxina da barra lateral. Alí podes cambiar o deseño cando queiras."
+        }
+      }
+    },
+    "abort": {
+      "already_configured": "Este equipo xa está configurado.",
+      "nicht_unterstuetzt": "Non hai valores lexibles neste sistema (só Linux)."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Axustes",
+        "data": {
+          "intervall": "Consultar cada",
+          "board": "Taboleiro"
+        },
+        "data_description": {
+          "board": "Mostra os valores escollidos nunha páxina da barra lateral. Alí podes cambiar o deseño cando queiras."
+        }
+      }
+    }
+  },
+  "config_subentries": {
+    "ram": {
+      "entry_type": "Módulo RAM",
+      "initiate_flow": {
+        "user": "Engadir módulo RAM",
+        "reconfigure": "Escoller valores"
+      },
+      "step": {
+        "user": {
+          "title": "Módulo RAM",
+          "description": "Só os valores marcados se converten en entidades.",
+          "data": {
+            "werte": "Valores"
+          }
+        },
+        "reconfigure": {
+          "title": "Módulo RAM",
+          "description": "Ao desmarcar elimínase a entidade, ao marcar créase.",
+          "data": {
+            "werte": "Valores"
+          }
+        }
+      },
+      "error": {
+        "nichts_gewaehlt": "Marca polo menos un valor."
+      },
+      "abort": {
+        "already_configured": "Este módulo xa está engadido.",
+        "reconfigure_successful": "Selección gardada.",
+        "nicht_unterstuetzt": "Este hardware non ofrece eses valores.",
+        "alle_vergeben": "Todo o atopado xa está en uso.",
+        "alle_fuehler_vergeben": "Todos os sensores atopados xa están en uso."
+      }
+    },
+    "cpu": {
+      "entry_type": "Módulo CPU",
+      "initiate_flow": {
+        "user": "Engadir módulo CPU",
+        "reconfigure": "Escoller valores"
+      },
+      "step": {
+        "user": {
+          "title": "Módulo CPU",
+          "description": "Só os valores marcados se converten en entidades.",
+          "data": {
+            "werte": "Valores"
+          }
+        },
+        "reconfigure": {
+          "title": "Módulo CPU",
+          "description": "Ao desmarcar elimínase a entidade, ao marcar créase.",
+          "data": {
+            "werte": "Valores"
+          }
+        }
+      },
+      "error": {
+        "nichts_gewaehlt": "Marca polo menos un valor."
+      },
+      "abort": {
+        "already_configured": "Este módulo xa está engadido.",
+        "reconfigure_successful": "Selección gardada.",
+        "nicht_unterstuetzt": "Este hardware non ofrece eses valores.",
+        "alle_vergeben": "Todo o atopado xa está en uso.",
+        "alle_fuehler_vergeben": "Todos os sensores atopados xa están en uso."
+      }
+    },
+    "temperatur": {
+      "entry_type": "Módulo Temperatura",
+      "initiate_flow": {
+        "user": "Engadir módulo Temperatura",
+        "reconfigure": "Escoller valores"
+      },
+      "step": {
+        "user": {
+          "title": "Módulo Temperatura",
+          "description": "Só os valores marcados se converten en entidades. Nos sensores da CPU, «Actual» é a media desde a última actualización.",
+          "data": {
+            "fuehler": "Sensor",
+            "werte": "Valores"
+          }
+        },
+        "reconfigure": {
+          "title": "Módulo Temperatura",
+          "description": "Ao desmarcar elimínase a entidade, ao marcar créase. Nos sensores da CPU, «Actual» é a media desde a última actualización.",
+          "data": {
+            "fuehler": "Sensor",
+            "werte": "Valores"
+          }
+        }
+      },
+      "error": {
+        "nichts_gewaehlt": "Marca polo menos un valor.",
+        "fuehler_weg": "Este sensor xa non está dispoñible. Escolle outro."
+      },
+      "abort": {
+        "already_configured": "Este módulo xa está engadido.",
+        "reconfigure_successful": "Selección gardada.",
+        "nicht_unterstuetzt": "Este hardware non ofrece eses valores.",
+        "alle_vergeben": "Todo o atopado xa está en uso.",
+        "alle_fuehler_vergeben": "Todos os sensores atopados xa están en uso."
+      }
+    },
+    "datentraeger": {
+      "entry_type": "Módulo Disco",
+      "initiate_flow": {
+        "user": "Engadir módulo Disco",
+        "reconfigure": "Escoller valores"
+      },
+      "step": {
+        "user": {
+          "title": "Módulo Disco",
+          "data": {
+            "ziel": "Unidade"
+          }
+        },
+        "werte": {
+          "title": "Módulo Disco {ziel}",
+          "description": "Só os valores marcados se converten en entidades.",
+          "data": {
+            "werte": "Valores"
+          }
+        },
+        "reconfigure": {
+          "title": "Módulo Disco {ziel}",
+          "description": "Ao desmarcar elimínase a entidade, ao marcar créase.",
+          "data": {
+            "werte": "Valores"
+          }
+        }
+      },
+      "error": {
+        "nichts_gewaehlt": "Marca polo menos un valor."
+      },
+      "abort": {
+        "already_configured": "Este módulo xa está engadido.",
+        "reconfigure_successful": "Selección gardada.",
+        "nicht_unterstuetzt": "Este hardware non ofrece eses valores.",
+        "alle_vergeben": "Todo o atopado xa está en uso.",
+        "alle_fuehler_vergeben": "Todos os sensores atopados xa están en uso."
+      }
+    },
+    "netzwerk": {
+      "entry_type": "Módulo Rede",
+      "initiate_flow": {
+        "user": "Engadir módulo Rede",
+        "reconfigure": "Escoller valores"
+      },
+      "step": {
+        "user": {
+          "title": "Módulo Rede",
+          "data": {
+            "ziel": "Interface"
+          }
+        },
+        "werte": {
+          "title": "Módulo Rede {ziel}",
+          "description": "Só os valores marcados se converten en entidades.",
+          "data": {
+            "werte": "Valores"
+          }
+        },
+        "reconfigure": {
+          "title": "Módulo Rede {ziel}",
+          "description": "Ao desmarcar elimínase a entidade, ao marcar créase.",
+          "data": {
+            "werte": "Valores"
+          }
+        }
+      },
+      "error": {
+        "nichts_gewaehlt": "Marca polo menos un valor."
+      },
+      "abort": {
+        "already_configured": "Este módulo xa está engadido.",
+        "reconfigure_successful": "Selección gardada.",
+        "nicht_unterstuetzt": "Este hardware non ofrece eses valores.",
+        "alle_vergeben": "Todo o atopado xa está en uso.",
+        "alle_fuehler_vergeben": "Todos os sensores atopados xa están en uso."
+      }
+    },
+    "laufzeit": {
+      "entry_type": "Módulo Tempo de funcionamento",
+      "initiate_flow": {
+        "user": "Engadir módulo Tempo de funcionamento",
+        "reconfigure": "Escoller valores"
+      },
+      "step": {
+        "user": {
+          "title": "Módulo Tempo de funcionamento",
+          "description": "Só os valores marcados se converten en entidades.",
+          "data": {
+            "werte": "Valores"
+          }
+        },
+        "reconfigure": {
+          "title": "Módulo Tempo de funcionamento",
+          "description": "Ao desmarcar elimínase a entidade, ao marcar créase.",
+          "data": {
+            "werte": "Valores"
+          }
+        }
+      },
+      "error": {
+        "nichts_gewaehlt": "Marca polo menos un valor."
+      },
+      "abort": {
+        "already_configured": "Este módulo xa está engadido.",
+        "reconfigure_successful": "Selección gardada.",
+        "nicht_unterstuetzt": "Este hardware non ofrece eses valores.",
+        "alle_vergeben": "Todo o atopado xa está en uso.",
+        "alle_fuehler_vergeben": "Todos os sensores atopados xa están en uso."
+      }
+    }
+  },
+  "selector": {
+    "module": {
+      "options": {
+        "ram": "RAM",
+        "cpu": "CPU",
+        "temperatur": "Temperatura",
+        "datentraeger": "Disco",
+        "netzwerk": "Rede",
+        "laufzeit": "Tempo de funcionamento"
+      }
+    },
+    "werte_ram": {
+      "options": {
+        "gesamt": "Total",
+        "belegt": "Usado",
+        "belegt_prozent": "Usado en porcentaxe",
+        "verfuegbar": "Dispoñible",
+        "verfuegbar_prozent": "Dispoñible en porcentaxe",
+        "frei": "Libre",
+        "frei_prozent": "Libre en porcentaxe",
+        "swap_gesamt": "Swap total",
+        "swap_belegt": "Swap usado",
+        "swap_belegt_prozent": "Swap usado en porcentaxe"
+      }
+    },
+    "werte_cpu": {
+      "options": {
+        "auslastung": "Uso",
+        "auslastung_kern": "Uso por núcleo",
+        "load_1": "Load 1 min",
+        "load_5": "Load 5 min",
+        "load_15": "Load 15 min",
+        "load_prozent": "Load respecto aos núcleos",
+        "kerne": "Núcleos",
+        "takt": "Frecuencia"
+      }
+    },
+    "werte_temperatur": {
+      "options": {
+        "aktuell": "Actual",
+        "max_7_tage": "Máx 7 días",
+        "min_7_tage": "Mín 7 días"
+      }
+    },
+    "werte_datentraeger": {
+      "options": {
+        "gesamt": "Total",
+        "belegt": "Usado",
+        "belegt_prozent": "Usado en porcentaxe",
+        "frei": "Libre",
+        "frei_prozent": "Libre en porcentaxe",
+        "lesen": "Velocidade de lectura",
+        "schreiben": "Velocidade de escritura",
+        "gelesen_gesamt": "Total lido",
+        "geschrieben_gesamt": "Total escrito",
+        "auslastung": "Uso"
+      }
+    },
+    "werte_netzwerk": {
+      "options": {
+        "empfangen": "Recepción",
+        "senden": "Envío",
+        "empfangen_gesamt": "Total recibido",
+        "gesendet_gesamt": "Total enviado",
+        "link": "Velocidade da ligazón",
+        "empfangen_prozent": "Recepción en porcentaxe",
+        "senden_prozent": "Envío en porcentaxe"
+      }
+    },
+    "werte_laufzeit": {
+      "options": {
+        "rechner_start": "Inicio do equipo",
+        "ha_start": "Inicio de HA",
+        "rechner_laufzeit": "Tempo de funcionamento do equipo",
+        "ha_laufzeit": "Tempo de funcionamento de HA",
+        "unsauber_beendet": "Apagado incorrecto"
+      }
+    },
+    "board": {
+      "options": {
+        "aus": "Sen taboleiro",
+        "klar": "Sinxelo",
+        "vital": "Monitor de paciente",
+        "armaturen": "Cadro de coche",
+        "tafel": "Panel de saídas",
+        "plan": "Plano técnico",
+        "zeitung": "Xornal",
+        "terminal": "Terminal",
+        "aquarium": "Acuario",
+        "karte": "Só como tarxeta para os teus propios paneis"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "ram_gesamt": {
+        "name": "Total"
+      },
+      "ram_belegt": {
+        "name": "Usado"
+      },
+      "ram_belegt_prozent": {
+        "name": "Usado en porcentaxe"
+      },
+      "ram_verfuegbar": {
+        "name": "Dispoñible"
+      },
+      "ram_verfuegbar_prozent": {
+        "name": "Dispoñible en porcentaxe"
+      },
+      "ram_frei": {
+        "name": "Libre"
+      },
+      "ram_frei_prozent": {
+        "name": "Libre en porcentaxe"
+      },
+      "ram_swap_gesamt": {
+        "name": "Swap total"
+      },
+      "ram_swap_belegt": {
+        "name": "Swap usado"
+      },
+      "ram_swap_belegt_prozent": {
+        "name": "Swap usado en porcentaxe"
+      },
+      "cpu_auslastung": {
+        "name": "Uso"
+      },
+      "cpu_auslastung_kern": {
+        "name": "Uso núcleo {kern}"
+      },
+      "cpu_load_1": {
+        "name": "Load 1 min"
+      },
+      "cpu_load_5": {
+        "name": "Load 5 min"
+      },
+      "cpu_load_15": {
+        "name": "Load 15 min"
+      },
+      "cpu_load_prozent": {
+        "name": "Load respecto aos núcleos"
+      },
+      "cpu_kerne": {
+        "name": "Núcleos"
+      },
+      "cpu_takt": {
+        "name": "Frecuencia"
+      },
+      "temperatur_aktuell": {
+        "name": "Actual"
+      },
+      "temperatur_max_7_tage": {
+        "name": "Máx 7 días"
+      },
+      "temperatur_min_7_tage": {
+        "name": "Mín 7 días"
+      },
+      "datentraeger_gesamt": {
+        "name": "Total"
+      },
+      "datentraeger_belegt": {
+        "name": "Usado"
+      },
+      "datentraeger_belegt_prozent": {
+        "name": "Usado en porcentaxe"
+      },
+      "datentraeger_frei": {
+        "name": "Libre"
+      },
+      "datentraeger_frei_prozent": {
+        "name": "Libre en porcentaxe"
+      },
+      "datentraeger_lesen": {
+        "name": "Velocidade de lectura"
+      },
+      "datentraeger_schreiben": {
+        "name": "Velocidade de escritura"
+      },
+      "datentraeger_gelesen_gesamt": {
+        "name": "Total lido"
+      },
+      "datentraeger_geschrieben_gesamt": {
+        "name": "Total escrito"
+      },
+      "datentraeger_auslastung": {
+        "name": "Uso"
+      },
+      "netzwerk_empfangen": {
+        "name": "Recepción"
+      },
+      "netzwerk_senden": {
+        "name": "Envío"
+      },
+      "netzwerk_empfangen_gesamt": {
+        "name": "Total recibido"
+      },
+      "netzwerk_gesendet_gesamt": {
+        "name": "Total enviado"
+      },
+      "netzwerk_link": {
+        "name": "Velocidade da ligazón"
+      },
+      "netzwerk_empfangen_prozent": {
+        "name": "Recepción en porcentaxe"
+      },
+      "netzwerk_senden_prozent": {
+        "name": "Envío en porcentaxe"
+      },
+      "laufzeit_rechner_start": {
+        "name": "Inicio do equipo"
+      },
+      "laufzeit_ha_start": {
+        "name": "Inicio de HA"
+      },
+      "laufzeit_rechner_laufzeit": {
+        "name": "Tempo de funcionamento do equipo"
+      },
+      "laufzeit_ha_laufzeit": {
+        "name": "Tempo de funcionamento de HA"
+      }
+    },
+    "binary_sensor": {
+      "laufzeit_unsauber_beendet": {
+        "name": "Apagado incorrecto"
+      }
+    }
+  }
+}

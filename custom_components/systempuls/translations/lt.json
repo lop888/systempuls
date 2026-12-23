@@ -1,0 +1,480 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Systempuls",
+        "description": "Temperatūra, diskas ir tinklas prasideda nuo procesoriaus jutiklio, disko, kuriame veikia Home Assistant, ir sąsajos su numatytuoju maršrutu. Modulius ir reikšmes galima bet kada pridėti, keisti ar pašalinti.",
+        "data": {
+          "name": "Pavadinimas",
+          "intervall": "Tikrinti kas",
+          "module": "Moduliai",
+          "board": "Švieslentė"
+        },
+        "data_description": {
+          "board": "Rodo pasirinktas reikšmes puslapyje šoninėje juostoje. Dizainą ten galima bet kada pakeisti."
+        }
+      }
+    },
+    "abort": {
+      "already_configured": "Šis kompiuteris jau nustatytas.",
+      "nicht_unterstuetzt": "Šioje sistemoje nėra nuskaitomų reikšmių (tik Linux)."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Nustatymai",
+        "data": {
+          "intervall": "Tikrinti kas",
+          "board": "Švieslentė"
+        },
+        "data_description": {
+          "board": "Rodo pasirinktas reikšmes puslapyje šoninėje juostoje. Dizainą ten galima bet kada pakeisti."
+        }
+      }
+    }
+  },
+  "config_subentries": {
+    "ram": {
+      "entry_type": "Modulis RAM",
+      "initiate_flow": {
+        "user": "Pridėti modulį RAM",
+        "reconfigure": "Pasirinkti reikšmes"
+      },
+      "step": {
+        "user": {
+          "title": "Modulis RAM",
+          "description": "Subjektais tampa tik pažymėtos reikšmės.",
+          "data": {
+            "werte": "Reikšmės"
+          }
+        },
+        "reconfigure": {
+          "title": "Modulis RAM",
+          "description": "Nuėmus žymėjimą subjektas pašalinamas, pažymėjus sukuriamas.",
+          "data": {
+            "werte": "Reikšmės"
+          }
+        }
+      },
+      "error": {
+        "nichts_gewaehlt": "Pažymėkite bent vieną reikšmę."
+      },
+      "abort": {
+        "already_configured": "Šis modulis jau pridėtas.",
+        "reconfigure_successful": "Pasirinkimas išsaugotas.",
+        "nicht_unterstuetzt": "Ši aparatinė įranga tokių reikšmių neteikia.",
+        "alle_vergeben": "Viskas, kas rasta, jau naudojama.",
+        "alle_fuehler_vergeben": "Visi rasti jutikliai jau naudojami."
+      }
+    },
+    "cpu": {
+      "entry_type": "Modulis CPU",
+      "initiate_flow": {
+        "user": "Pridėti modulį CPU",
+        "reconfigure": "Pasirinkti reikšmes"
+      },
+      "step": {
+        "user": {
+          "title": "Modulis CPU",
+          "description": "Subjektais tampa tik pažymėtos reikšmės.",
+          "data": {
+            "werte": "Reikšmės"
+          }
+        },
+        "reconfigure": {
+          "title": "Modulis CPU",
+          "description": "Nuėmus žymėjimą subjektas pašalinamas, pažymėjus sukuriamas.",
+          "data": {
+            "werte": "Reikšmės"
+          }
+        }
+      },
+      "error": {
+        "nichts_gewaehlt": "Pažymėkite bent vieną reikšmę."
+      },
+      "abort": {
+        "already_configured": "Šis modulis jau pridėtas.",
+        "reconfigure_successful": "Pasirinkimas išsaugotas.",
+        "nicht_unterstuetzt": "Ši aparatinė įranga tokių reikšmių neteikia.",
+        "alle_vergeben": "Viskas, kas rasta, jau naudojama.",
+        "alle_fuehler_vergeben": "Visi rasti jutikliai jau naudojami."
+      }
+    },
+    "temperatur": {
+      "entry_type": "Modulis Temperatūra",
+      "initiate_flow": {
+        "user": "Pridėti modulį Temperatūra",
+        "reconfigure": "Pasirinkti reikšmes"
+      },
+      "step": {
+        "user": {
+          "title": "Modulis Temperatūra",
+          "description": "Subjektais tampa tik pažymėtos reikšmės. Procesoriaus jutikliams „Dabartinė“ yra vidurkis nuo paskutinio atnaujinimo.",
+          "data": {
+            "fuehler": "Jutiklis",
+            "werte": "Reikšmės"
+          }
+        },
+        "reconfigure": {
+          "title": "Modulis Temperatūra",
+          "description": "Nuėmus žymėjimą subjektas pašalinamas, pažymėjus sukuriamas. Procesoriaus jutikliams „Dabartinė“ yra vidurkis nuo paskutinio atnaujinimo.",
+          "data": {
+            "fuehler": "Jutiklis",
+            "werte": "Reikšmės"
+          }
+        }
+      },
+      "error": {
+        "nichts_gewaehlt": "Pažymėkite bent vieną reikšmę.",
+        "fuehler_weg": "Šis jutiklis nebepasiekiamas. Pasirinkite kitą."
+      },
+      "abort": {
+        "already_configured": "Šis modulis jau pridėtas.",
+        "reconfigure_successful": "Pasirinkimas išsaugotas.",
+        "nicht_unterstuetzt": "Ši aparatinė įranga tokių reikšmių neteikia.",
+        "alle_vergeben": "Viskas, kas rasta, jau naudojama.",
+        "alle_fuehler_vergeben": "Visi rasti jutikliai jau naudojami."
+      }
+    },
+    "datentraeger": {
+      "entry_type": "Modulis Diskas",
+      "initiate_flow": {
+        "user": "Pridėti modulį Diskas",
+        "reconfigure": "Pasirinkti reikšmes"
+      },
+      "step": {
+        "user": {
+          "title": "Modulis Diskas",
+          "data": {
+            "ziel": "Disko įrenginys"
+          }
+        },
+        "werte": {
+          "title": "Modulis Diskas {ziel}",
+          "description": "Subjektais tampa tik pažymėtos reikšmės.",
+          "data": {
+            "werte": "Reikšmės"
+          }
+        },
+        "reconfigure": {
+          "title": "Modulis Diskas {ziel}",
+          "description": "Nuėmus žymėjimą subjektas pašalinamas, pažymėjus sukuriamas.",
+          "data": {
+            "werte": "Reikšmės"
+          }
+        }
+      },
+      "error": {
+        "nichts_gewaehlt": "Pažymėkite bent vieną reikšmę."
+      },
+      "abort": {
+        "already_configured": "Šis modulis jau pridėtas.",
+        "reconfigure_successful": "Pasirinkimas išsaugotas.",
+        "nicht_unterstuetzt": "Ši aparatinė įranga tokių reikšmių neteikia.",
+        "alle_vergeben": "Viskas, kas rasta, jau naudojama.",
+        "alle_fuehler_vergeben": "Visi rasti jutikliai jau naudojami."
+      }
+    },
+    "netzwerk": {
+      "entry_type": "Modulis Tinklas",
+      "initiate_flow": {
+        "user": "Pridėti modulį Tinklas",
+        "reconfigure": "Pasirinkti reikšmes"
+      },
+      "step": {
+        "user": {
+          "title": "Modulis Tinklas",
+          "data": {
+            "ziel": "Sąsaja"
+          }
+        },
+        "werte": {
+          "title": "Modulis Tinklas {ziel}",
+          "description": "Subjektais tampa tik pažymėtos reikšmės.",
+          "data": {
+            "werte": "Reikšmės"
+          }
+        },
+        "reconfigure": {
+          "title": "Modulis Tinklas {ziel}",
+          "description": "Nuėmus žymėjimą subjektas pašalinamas, pažymėjus sukuriamas.",
+          "data": {
+            "werte": "Reikšmės"
+          }
+        }
+      },
+      "error": {
+        "nichts_gewaehlt": "Pažymėkite bent vieną reikšmę."
+      },
+      "abort": {
+        "already_configured": "Šis modulis jau pridėtas.",
+        "reconfigure_successful": "Pasirinkimas išsaugotas.",
+        "nicht_unterstuetzt": "Ši aparatinė įranga tokių reikšmių neteikia.",
+        "alle_vergeben": "Viskas, kas rasta, jau naudojama.",
+        "alle_fuehler_vergeben": "Visi rasti jutikliai jau naudojami."
+      }
+    },
+    "laufzeit": {
+      "entry_type": "Modulis Veiklos laikas",
+      "initiate_flow": {
+        "user": "Pridėti modulį Veiklos laikas",
+        "reconfigure": "Pasirinkti reikšmes"
+      },
+      "step": {
+        "user": {
+          "title": "Modulis Veiklos laikas",
+          "description": "Subjektais tampa tik pažymėtos reikšmės.",
+          "data": {
+            "werte": "Reikšmės"
+          }
+        },
+        "reconfigure": {
+          "title": "Modulis Veiklos laikas",
+          "description": "Nuėmus žymėjimą subjektas pašalinamas, pažymėjus sukuriamas.",
+          "data": {
+            "werte": "Reikšmės"
+          }
+        }
+      },
+      "error": {
+        "nichts_gewaehlt": "Pažymėkite bent vieną reikšmę."
+      },
+      "abort": {
+        "already_configured": "Šis modulis jau pridėtas.",
+        "reconfigure_successful": "Pasirinkimas išsaugotas.",
+        "nicht_unterstuetzt": "Ši aparatinė įranga tokių reikšmių neteikia.",
+        "alle_vergeben": "Viskas, kas rasta, jau naudojama.",
+        "alle_fuehler_vergeben": "Visi rasti jutikliai jau naudojami."
+      }
+    }
+  },
+  "selector": {
+    "module": {
+      "options": {
+        "ram": "RAM",
+        "cpu": "CPU",
+        "temperatur": "Temperatūra",
+        "datentraeger": "Diskas",
+        "netzwerk": "Tinklas",
+        "laufzeit": "Veiklos laikas"
+      }
+    },
+    "werte_ram": {
+      "options": {
+        "gesamt": "Iš viso",
+        "belegt": "Užimta",
+        "belegt_prozent": "Užimta procentais",
+        "verfuegbar": "Prieinama",
+        "verfuegbar_prozent": "Prieinama procentais",
+        "frei": "Laisva",
+        "frei_prozent": "Laisva procentais",
+        "swap_gesamt": "Swap iš viso",
+        "swap_belegt": "Swap užimta",
+        "swap_belegt_prozent": "Swap užimta procentais"
+      }
+    },
+    "werte_cpu": {
+      "options": {
+        "auslastung": "Apkrova",
+        "auslastung_kern": "Apkrova vienam branduoliui",
+        "load_1": "Load 1 min",
+        "load_5": "Load 5 min",
+        "load_15": "Load 15 min",
+        "load_prozent": "Load pagal branduolius",
+        "kerne": "Branduoliai",
+        "takt": "Dažnis"
+      }
+    },
+    "werte_temperatur": {
+      "options": {
+        "aktuell": "Dabartinė",
+        "max_7_tage": "Maks 7 dienos",
+        "min_7_tage": "Min 7 dienos"
+      }
+    },
+    "werte_datentraeger": {
+      "options": {
+        "gesamt": "Iš viso",
+        "belegt": "Užimta",
+        "belegt_prozent": "Užimta procentais",
+        "frei": "Laisva",
+        "frei_prozent": "Laisva procentais",
+        "lesen": "Skaitymo greitis",
+        "schreiben": "Rašymo greitis",
+        "gelesen_gesamt": "Iš viso perskaityta",
+        "geschrieben_gesamt": "Iš viso įrašyta",
+        "auslastung": "Apkrova"
+      }
+    },
+    "werte_netzwerk": {
+      "options": {
+        "empfangen": "Gaunama",
+        "senden": "Siunčiama",
+        "empfangen_gesamt": "Iš viso gauta",
+        "gesendet_gesamt": "Iš viso išsiųsta",
+        "link": "Ryšio greitis",
+        "empfangen_prozent": "Gaunama procentais",
+        "senden_prozent": "Siunčiama procentais"
+      }
+    },
+    "werte_laufzeit": {
+      "options": {
+        "rechner_start": "Kompiuteris paleistas",
+        "ha_start": "HA paleistas",
+        "rechner_laufzeit": "Kompiuterio veiklos laikas",
+        "ha_laufzeit": "HA veiklos laikas",
+        "unsauber_beendet": "Netvarkingas išjungimas"
+      }
+    },
+    "board": {
+      "options": {
+        "aus": "Be švieslentės",
+        "klar": "Paprastas",
+        "vital": "Paciento monitorius",
+        "armaturen": "Automobilio skydelis",
+        "tafel": "Išvykimų švieslentė",
+        "plan": "Techninis brėžinys",
+        "zeitung": "Laikraštis",
+        "terminal": "Terminalas",
+        "aquarium": "Akvariumas",
+        "karte": "Tik kaip kortelė jūsų prietaisų skydeliams"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "ram_gesamt": {
+        "name": "Iš viso"
+      },
+      "ram_belegt": {
+        "name": "Užimta"
+      },
+      "ram_belegt_prozent": {
+        "name": "Užimta procentais"
+      },
+      "ram_verfuegbar": {
+        "name": "Prieinama"
+      },
+      "ram_verfuegbar_prozent": {
+        "name": "Prieinama procentais"
+      },
+      "ram_frei": {
+        "name": "Laisva"
+      },
+      "ram_frei_prozent": {
+        "name": "Laisva procentais"
+      },
+      "ram_swap_gesamt": {
+        "name": "Swap iš viso"
+      },
+      "ram_swap_belegt": {
+        "name": "Swap užimta"
+      },
+      "ram_swap_belegt_prozent": {
+        "name": "Swap užimta procentais"
+      },
+      "cpu_auslastung": {
+        "name": "Apkrova"
+      },
+      "cpu_auslastung_kern": {
+        "name": "Apkrova branduolys {kern}"
+      },
+      "cpu_load_1": {
+        "name": "Load 1 min"
+      },
+      "cpu_load_5": {
+        "name": "Load 5 min"
+      },
+      "cpu_load_15": {
+        "name": "Load 15 min"
+      },
+      "cpu_load_prozent": {
+        "name": "Load pagal branduolius"
+      },
+      "cpu_kerne": {
+        "name": "Branduoliai"
+      },
+      "cpu_takt": {
+        "name": "Dažnis"
+      },
+      "temperatur_aktuell": {
+        "name": "Dabartinė"
+      },
+      "temperatur_max_7_tage": {
+        "name": "Maks 7 dienos"
+      },
+      "temperatur_min_7_tage": {
+        "name": "Min 7 dienos"
+      },
+      "datentraeger_gesamt": {
+        "name": "Iš viso"
+      },
+      "datentraeger_belegt": {
+        "name": "Užimta"
+      },
+      "datentraeger_belegt_prozent": {
+        "name": "Užimta procentais"
+      },
+      "datentraeger_frei": {
+        "name": "Laisva"
+      },
+      "datentraeger_frei_prozent": {
+        "name": "Laisva procentais"
+      },
+      "datentraeger_lesen": {
+        "name": "Skaitymo greitis"
+      },
+      "datentraeger_schreiben": {
+        "name": "Rašymo greitis"
+      },
+      "datentraeger_gelesen_gesamt": {
+        "name": "Iš viso perskaityta"
+      },
+      "datentraeger_geschrieben_gesamt": {
+        "name": "Iš viso įrašyta"
+      },
+      "datentraeger_auslastung": {
+        "name": "Apkrova"
+      },
+      "netzwerk_empfangen": {
+        "name": "Gaunama"
+      },
+      "netzwerk_senden": {
+        "name": "Siunčiama"
+      },
+      "netzwerk_empfangen_gesamt": {
+        "name": "Iš viso gauta"
+      },
+      "netzwerk_gesendet_gesamt": {
+        "name": "Iš viso išsiųsta"
+      },
+      "netzwerk_link": {
+        "name": "Ryšio greitis"
+      },
+      "netzwerk_empfangen_prozent": {
+        "name": "Gaunama procentais"
+      },
+      "netzwerk_senden_prozent": {
+        "name": "Siunčiama procentais"
+      },
+      "laufzeit_rechner_start": {
+        "name": "Kompiuteris paleistas"
+      },
+      "laufzeit_ha_start": {
+        "name": "HA paleistas"
+      },
+      "laufzeit_rechner_laufzeit": {
+        "name": "Kompiuterio veiklos laikas"
+      },
+      "laufzeit_ha_laufzeit": {
+        "name": "HA veiklos laikas"
+      }
+    },
+    "binary_sensor": {
+      "laufzeit_unsauber_beendet": {
+        "name": "Netvarkingas išjungimas"
+      }
+    }
+  }
+}

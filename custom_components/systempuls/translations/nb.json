@@ -1,0 +1,480 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Systempuls",
+        "description": "Temperatur, disk og nettverk starter med CPU-sensoren, stasjonen Home Assistant kjører på og nettverkskortet med standardruten. Moduler og verdier kan når som helst legges til, endres eller fjernes.",
+        "data": {
+          "name": "Navn",
+          "intervall": "Les av hvert",
+          "module": "Moduler",
+          "board": "Tavle"
+        },
+        "data_description": {
+          "board": "Viser de valgte verdiene dine på en side i sidefeltet. Du kan når som helst bytte design der."
+        }
+      }
+    },
+    "abort": {
+      "already_configured": "Denne datamaskinen er allerede satt opp.",
+      "nicht_unterstuetzt": "Ingen lesbare verdier på dette systemet (kun Linux)."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Innstillinger",
+        "data": {
+          "intervall": "Les av hvert",
+          "board": "Tavle"
+        },
+        "data_description": {
+          "board": "Viser de valgte verdiene dine på en side i sidefeltet. Du kan når som helst bytte design der."
+        }
+      }
+    }
+  },
+  "config_subentries": {
+    "ram": {
+      "entry_type": "Modul RAM",
+      "initiate_flow": {
+        "user": "Legg til modulen RAM",
+        "reconfigure": "Velg verdier"
+      },
+      "step": {
+        "user": {
+          "title": "Modul RAM",
+          "description": "Bare avkryssede verdier blir enheter.",
+          "data": {
+            "werte": "Verdier"
+          }
+        },
+        "reconfigure": {
+          "title": "Modul RAM",
+          "description": "Fjerner du krysset, fjernes enheten; setter du det, opprettes den.",
+          "data": {
+            "werte": "Verdier"
+          }
+        }
+      },
+      "error": {
+        "nichts_gewaehlt": "Kryss av for minst én verdi."
+      },
+      "abort": {
+        "already_configured": "Denne modulen er allerede lagt til.",
+        "reconfigure_successful": "Valget er lagret.",
+        "nicht_unterstuetzt": "Denne maskinvaren gir ikke slike verdier.",
+        "alle_vergeben": "Alt som ble funnet, er allerede i bruk.",
+        "alle_fuehler_vergeben": "Alle sensorer som ble funnet, er allerede i bruk."
+      }
+    },
+    "cpu": {
+      "entry_type": "Modul CPU",
+      "initiate_flow": {
+        "user": "Legg til modulen CPU",
+        "reconfigure": "Velg verdier"
+      },
+      "step": {
+        "user": {
+          "title": "Modul CPU",
+          "description": "Bare avkryssede verdier blir enheter.",
+          "data": {
+            "werte": "Verdier"
+          }
+        },
+        "reconfigure": {
+          "title": "Modul CPU",
+          "description": "Fjerner du krysset, fjernes enheten; setter du det, opprettes den.",
+          "data": {
+            "werte": "Verdier"
+          }
+        }
+      },
+      "error": {
+        "nichts_gewaehlt": "Kryss av for minst én verdi."
+      },
+      "abort": {
+        "already_configured": "Denne modulen er allerede lagt til.",
+        "reconfigure_successful": "Valget er lagret.",
+        "nicht_unterstuetzt": "Denne maskinvaren gir ikke slike verdier.",
+        "alle_vergeben": "Alt som ble funnet, er allerede i bruk.",
+        "alle_fuehler_vergeben": "Alle sensorer som ble funnet, er allerede i bruk."
+      }
+    },
+    "temperatur": {
+      "entry_type": "Modul Temperatur",
+      "initiate_flow": {
+        "user": "Legg til modulen Temperatur",
+        "reconfigure": "Velg verdier"
+      },
+      "step": {
+        "user": {
+          "title": "Modul Temperatur",
+          "description": "Bare avkryssede verdier blir enheter. For CPU-sensorer er «Nåværende» gjennomsnittet siden forrige oppdatering.",
+          "data": {
+            "fuehler": "Sensor",
+            "werte": "Verdier"
+          }
+        },
+        "reconfigure": {
+          "title": "Modul Temperatur",
+          "description": "Fjerner du krysset, fjernes enheten; setter du det, opprettes den. For CPU-sensorer er «Nåværende» gjennomsnittet siden forrige oppdatering.",
+          "data": {
+            "fuehler": "Sensor",
+            "werte": "Verdier"
+          }
+        }
+      },
+      "error": {
+        "nichts_gewaehlt": "Kryss av for minst én verdi.",
+        "fuehler_weg": "Denne sensoren er ikke lenger tilgjengelig. Velg en annen."
+      },
+      "abort": {
+        "already_configured": "Denne modulen er allerede lagt til.",
+        "reconfigure_successful": "Valget er lagret.",
+        "nicht_unterstuetzt": "Denne maskinvaren gir ikke slike verdier.",
+        "alle_vergeben": "Alt som ble funnet, er allerede i bruk.",
+        "alle_fuehler_vergeben": "Alle sensorer som ble funnet, er allerede i bruk."
+      }
+    },
+    "datentraeger": {
+      "entry_type": "Modul Disk",
+      "initiate_flow": {
+        "user": "Legg til modulen Disk",
+        "reconfigure": "Velg verdier"
+      },
+      "step": {
+        "user": {
+          "title": "Modul Disk",
+          "data": {
+            "ziel": "Stasjon"
+          }
+        },
+        "werte": {
+          "title": "Modul Disk {ziel}",
+          "description": "Bare avkryssede verdier blir enheter.",
+          "data": {
+            "werte": "Verdier"
+          }
+        },
+        "reconfigure": {
+          "title": "Modul Disk {ziel}",
+          "description": "Fjerner du krysset, fjernes enheten; setter du det, opprettes den.",
+          "data": {
+            "werte": "Verdier"
+          }
+        }
+      },
+      "error": {
+        "nichts_gewaehlt": "Kryss av for minst én verdi."
+      },
+      "abort": {
+        "already_configured": "Denne modulen er allerede lagt til.",
+        "reconfigure_successful": "Valget er lagret.",
+        "nicht_unterstuetzt": "Denne maskinvaren gir ikke slike verdier.",
+        "alle_vergeben": "Alt som ble funnet, er allerede i bruk.",
+        "alle_fuehler_vergeben": "Alle sensorer som ble funnet, er allerede i bruk."
+      }
+    },
+    "netzwerk": {
+      "entry_type": "Modul Nettverk",
+      "initiate_flow": {
+        "user": "Legg til modulen Nettverk",
+        "reconfigure": "Velg verdier"
+      },
+      "step": {
+        "user": {
+          "title": "Modul Nettverk",
+          "data": {
+            "ziel": "Nettverkskort"
+          }
+        },
+        "werte": {
+          "title": "Modul Nettverk {ziel}",
+          "description": "Bare avkryssede verdier blir enheter.",
+          "data": {
+            "werte": "Verdier"
+          }
+        },
+        "reconfigure": {
+          "title": "Modul Nettverk {ziel}",
+          "description": "Fjerner du krysset, fjernes enheten; setter du det, opprettes den.",
+          "data": {
+            "werte": "Verdier"
+          }
+        }
+      },
+      "error": {
+        "nichts_gewaehlt": "Kryss av for minst én verdi."
+      },
+      "abort": {
+        "already_configured": "Denne modulen er allerede lagt til.",
+        "reconfigure_successful": "Valget er lagret.",
+        "nicht_unterstuetzt": "Denne maskinvaren gir ikke slike verdier.",
+        "alle_vergeben": "Alt som ble funnet, er allerede i bruk.",
+        "alle_fuehler_vergeben": "Alle sensorer som ble funnet, er allerede i bruk."
+      }
+    },
+    "laufzeit": {
+      "entry_type": "Modul Oppetid",
+      "initiate_flow": {
+        "user": "Legg til modulen Oppetid",
+        "reconfigure": "Velg verdier"
+      },
+      "step": {
+        "user": {
+          "title": "Modul Oppetid",
+          "description": "Bare avkryssede verdier blir enheter.",
+          "data": {
+            "werte": "Verdier"
+          }
+        },
+        "reconfigure": {
+          "title": "Modul Oppetid",
+          "description": "Fjerner du krysset, fjernes enheten; setter du det, opprettes den.",
+          "data": {
+            "werte": "Verdier"
+          }
+        }
+      },
+      "error": {
+        "nichts_gewaehlt": "Kryss av for minst én verdi."
+      },
+      "abort": {
+        "already_configured": "Denne modulen er allerede lagt til.",
+        "reconfigure_successful": "Valget er lagret.",
+        "nicht_unterstuetzt": "Denne maskinvaren gir ikke slike verdier.",
+        "alle_vergeben": "Alt som ble funnet, er allerede i bruk.",
+        "alle_fuehler_vergeben": "Alle sensorer som ble funnet, er allerede i bruk."
+      }
+    }
+  },
+  "selector": {
+    "module": {
+      "options": {
+        "ram": "RAM",
+        "cpu": "CPU",
+        "temperatur": "Temperatur",
+        "datentraeger": "Disk",
+        "netzwerk": "Nettverk",
+        "laufzeit": "Oppetid"
+      }
+    },
+    "werte_ram": {
+      "options": {
+        "gesamt": "Totalt",
+        "belegt": "Brukt",
+        "belegt_prozent": "Brukt prosent",
+        "verfuegbar": "Tilgjengelig",
+        "verfuegbar_prozent": "Tilgjengelig prosent",
+        "frei": "Ledig",
+        "frei_prozent": "Ledig prosent",
+        "swap_gesamt": "Swap totalt",
+        "swap_belegt": "Swap brukt",
+        "swap_belegt_prozent": "Swap brukt prosent"
+      }
+    },
+    "werte_cpu": {
+      "options": {
+        "auslastung": "Belastning",
+        "auslastung_kern": "Belastning per kjerne",
+        "load_1": "Load 1 min",
+        "load_5": "Load 5 min",
+        "load_15": "Load 15 min",
+        "load_prozent": "Load i forhold til kjerner",
+        "kerne": "Kjerner",
+        "takt": "Klokkefrekvens"
+      }
+    },
+    "werte_temperatur": {
+      "options": {
+        "aktuell": "Nåværende",
+        "max_7_tage": "Maks 7 dager",
+        "min_7_tage": "Min 7 dager"
+      }
+    },
+    "werte_datentraeger": {
+      "options": {
+        "gesamt": "Totalt",
+        "belegt": "Brukt",
+        "belegt_prozent": "Brukt prosent",
+        "frei": "Ledig",
+        "frei_prozent": "Ledig prosent",
+        "lesen": "Lesehastighet",
+        "schreiben": "Skrivehastighet",
+        "gelesen_gesamt": "Lest totalt",
+        "geschrieben_gesamt": "Skrevet totalt",
+        "auslastung": "Belastning"
+      }
+    },
+    "werte_netzwerk": {
+      "options": {
+        "empfangen": "Mottar",
+        "senden": "Sender",
+        "empfangen_gesamt": "Mottatt totalt",
+        "gesendet_gesamt": "Sendt totalt",
+        "link": "Linkhastighet",
+        "empfangen_prozent": "Mottar prosent",
+        "senden_prozent": "Sender prosent"
+      }
+    },
+    "werte_laufzeit": {
+      "options": {
+        "rechner_start": "Datamaskin startet",
+        "ha_start": "HA startet",
+        "rechner_laufzeit": "Oppetid datamaskin",
+        "ha_laufzeit": "Oppetid HA",
+        "unsauber_beendet": "Ikke riktig avsluttet"
+      }
+    },
+    "board": {
+      "options": {
+        "aus": "Ingen tavle",
+        "klar": "Enkel",
+        "vital": "Pasientmonitor",
+        "armaturen": "Instrumentpanel",
+        "tafel": "Avgangstavle",
+        "plan": "Blåkopi",
+        "zeitung": "Avis",
+        "terminal": "Terminal",
+        "aquarium": "Akvarium",
+        "karte": "Kun som kort til dine egne dashbord"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "ram_gesamt": {
+        "name": "Totalt"
+      },
+      "ram_belegt": {
+        "name": "Brukt"
+      },
+      "ram_belegt_prozent": {
+        "name": "Brukt prosent"
+      },
+      "ram_verfuegbar": {
+        "name": "Tilgjengelig"
+      },
+      "ram_verfuegbar_prozent": {
+        "name": "Tilgjengelig prosent"
+      },
+      "ram_frei": {
+        "name": "Ledig"
+      },
+      "ram_frei_prozent": {
+        "name": "Ledig prosent"
+      },
+      "ram_swap_gesamt": {
+        "name": "Swap totalt"
+      },
+      "ram_swap_belegt": {
+        "name": "Swap brukt"
+      },
+      "ram_swap_belegt_prozent": {
+        "name": "Swap brukt prosent"
+      },
+      "cpu_auslastung": {
+        "name": "Belastning"
+      },
+      "cpu_auslastung_kern": {
+        "name": "Belastning kjerne {kern}"
+      },
+      "cpu_load_1": {
+        "name": "Load 1 min"
+      },
+      "cpu_load_5": {
+        "name": "Load 5 min"
+      },
+      "cpu_load_15": {
+        "name": "Load 15 min"
+      },
+      "cpu_load_prozent": {
+        "name": "Load i forhold til kjerner"
+      },
+      "cpu_kerne": {
+        "name": "Kjerner"
+      },
+      "cpu_takt": {
+        "name": "Klokkefrekvens"
+      },
+      "temperatur_aktuell": {
+        "name": "Nåværende"
+      },
+      "temperatur_max_7_tage": {
+        "name": "Maks 7 dager"
+      },
+      "temperatur_min_7_tage": {
+        "name": "Min 7 dager"
+      },
+      "datentraeger_gesamt": {
+        "name": "Totalt"
+      },
+      "datentraeger_belegt": {
+        "name": "Brukt"
+      },
+      "datentraeger_belegt_prozent": {
+        "name": "Brukt prosent"
+      },
+      "datentraeger_frei": {
+        "name": "Ledig"
+      },
+      "datentraeger_frei_prozent": {
+        "name": "Ledig prosent"
+      },
+      "datentraeger_lesen": {
+        "name": "Lesehastighet"
+      },
+      "datentraeger_schreiben": {
+        "name": "Skrivehastighet"
+      },
+      "datentraeger_gelesen_gesamt": {
+        "name": "Lest totalt"
+      },
+      "datentraeger_geschrieben_gesamt": {
+        "name": "Skrevet totalt"
+      },
+      "datentraeger_auslastung": {
+        "name": "Belastning"
+      },
+      "netzwerk_empfangen": {
+        "name": "Mottar"
+      },
+      "netzwerk_senden": {
+        "name": "Sender"
+      },
+      "netzwerk_empfangen_gesamt": {
+        "name": "Mottatt totalt"
+      },
+      "netzwerk_gesendet_gesamt": {
+        "name": "Sendt totalt"
+      },
+      "netzwerk_link": {
+        "name": "Linkhastighet"
+      },
+      "netzwerk_empfangen_prozent": {
+        "name": "Mottar prosent"
+      },
+      "netzwerk_senden_prozent": {
+        "name": "Sender prosent"
+      },
+      "laufzeit_rechner_start": {
+        "name": "Datamaskin startet"
+      },
+      "laufzeit_ha_start": {
+        "name": "HA startet"
+      },
+      "laufzeit_rechner_laufzeit": {
+        "name": "Oppetid datamaskin"
+      },
+      "laufzeit_ha_laufzeit": {
+        "name": "Oppetid HA"
+      }
+    },
+    "binary_sensor": {
+      "laufzeit_unsauber_beendet": {
+        "name": "Ikke riktig avsluttet"
+      }
+    }
+  }
+}

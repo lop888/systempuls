@@ -1,0 +1,480 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Systempuls",
+        "description": "Temperatura, discul și rețeaua încep cu senzorul procesorului, unitatea pe care rulează Home Assistant și interfața cu ruta implicită. Modulele și valorile pot fi adăugate, modificate sau eliminate oricând.",
+        "data": {
+          "name": "Nume",
+          "intervall": "Interoghează la fiecare",
+          "module": "Module",
+          "board": "Panou"
+        },
+        "data_description": {
+          "board": "Afișează valorile alese pe o pagină din bara laterală. Acolo poți schimba oricând aspectul."
+        }
+      }
+    },
+    "abort": {
+      "already_configured": "Acest computer este deja configurat.",
+      "nicht_unterstuetzt": "Nicio valoare lizibilă pe acest sistem (doar Linux)."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Setări",
+        "data": {
+          "intervall": "Interoghează la fiecare",
+          "board": "Panou"
+        },
+        "data_description": {
+          "board": "Afișează valorile alese pe o pagină din bara laterală. Acolo poți schimba oricând aspectul."
+        }
+      }
+    }
+  },
+  "config_subentries": {
+    "ram": {
+      "entry_type": "Modul RAM",
+      "initiate_flow": {
+        "user": "Adaugă modulul RAM",
+        "reconfigure": "Alege valorile"
+      },
+      "step": {
+        "user": {
+          "title": "Modul RAM",
+          "description": "Doar valorile bifate devin entități.",
+          "data": {
+            "werte": "Valori"
+          }
+        },
+        "reconfigure": {
+          "title": "Modul RAM",
+          "description": "Debifarea elimină entitatea, bifarea o creează.",
+          "data": {
+            "werte": "Valori"
+          }
+        }
+      },
+      "error": {
+        "nichts_gewaehlt": "Bifează cel puțin o valoare."
+      },
+      "abort": {
+        "already_configured": "Acest modul a fost deja adăugat.",
+        "reconfigure_successful": "Selecția a fost salvată.",
+        "nicht_unterstuetzt": "Acest hardware nu oferă astfel de valori.",
+        "alle_vergeben": "Tot ce s-a găsit este deja în uz.",
+        "alle_fuehler_vergeben": "Toți senzorii găsiți sunt deja în uz."
+      }
+    },
+    "cpu": {
+      "entry_type": "Modul CPU",
+      "initiate_flow": {
+        "user": "Adaugă modulul CPU",
+        "reconfigure": "Alege valorile"
+      },
+      "step": {
+        "user": {
+          "title": "Modul CPU",
+          "description": "Doar valorile bifate devin entități.",
+          "data": {
+            "werte": "Valori"
+          }
+        },
+        "reconfigure": {
+          "title": "Modul CPU",
+          "description": "Debifarea elimină entitatea, bifarea o creează.",
+          "data": {
+            "werte": "Valori"
+          }
+        }
+      },
+      "error": {
+        "nichts_gewaehlt": "Bifează cel puțin o valoare."
+      },
+      "abort": {
+        "already_configured": "Acest modul a fost deja adăugat.",
+        "reconfigure_successful": "Selecția a fost salvată.",
+        "nicht_unterstuetzt": "Acest hardware nu oferă astfel de valori.",
+        "alle_vergeben": "Tot ce s-a găsit este deja în uz.",
+        "alle_fuehler_vergeben": "Toți senzorii găsiți sunt deja în uz."
+      }
+    },
+    "temperatur": {
+      "entry_type": "Modul Temperatură",
+      "initiate_flow": {
+        "user": "Adaugă modulul Temperatură",
+        "reconfigure": "Alege valorile"
+      },
+      "step": {
+        "user": {
+          "title": "Modul Temperatură",
+          "description": "Doar valorile bifate devin entități. La senzorii procesorului, „Actuală” este media de la ultima actualizare.",
+          "data": {
+            "fuehler": "Senzor",
+            "werte": "Valori"
+          }
+        },
+        "reconfigure": {
+          "title": "Modul Temperatură",
+          "description": "Debifarea elimină entitatea, bifarea o creează. La senzorii procesorului, „Actuală” este media de la ultima actualizare.",
+          "data": {
+            "fuehler": "Senzor",
+            "werte": "Valori"
+          }
+        }
+      },
+      "error": {
+        "nichts_gewaehlt": "Bifează cel puțin o valoare.",
+        "fuehler_weg": "Acest senzor nu mai este disponibil. Alege altul."
+      },
+      "abort": {
+        "already_configured": "Acest modul a fost deja adăugat.",
+        "reconfigure_successful": "Selecția a fost salvată.",
+        "nicht_unterstuetzt": "Acest hardware nu oferă astfel de valori.",
+        "alle_vergeben": "Tot ce s-a găsit este deja în uz.",
+        "alle_fuehler_vergeben": "Toți senzorii găsiți sunt deja în uz."
+      }
+    },
+    "datentraeger": {
+      "entry_type": "Modul Disc",
+      "initiate_flow": {
+        "user": "Adaugă modulul Disc",
+        "reconfigure": "Alege valorile"
+      },
+      "step": {
+        "user": {
+          "title": "Modul Disc",
+          "data": {
+            "ziel": "Unitate"
+          }
+        },
+        "werte": {
+          "title": "Modul Disc {ziel}",
+          "description": "Doar valorile bifate devin entități.",
+          "data": {
+            "werte": "Valori"
+          }
+        },
+        "reconfigure": {
+          "title": "Modul Disc {ziel}",
+          "description": "Debifarea elimină entitatea, bifarea o creează.",
+          "data": {
+            "werte": "Valori"
+          }
+        }
+      },
+      "error": {
+        "nichts_gewaehlt": "Bifează cel puțin o valoare."
+      },
+      "abort": {
+        "already_configured": "Acest modul a fost deja adăugat.",
+        "reconfigure_successful": "Selecția a fost salvată.",
+        "nicht_unterstuetzt": "Acest hardware nu oferă astfel de valori.",
+        "alle_vergeben": "Tot ce s-a găsit este deja în uz.",
+        "alle_fuehler_vergeben": "Toți senzorii găsiți sunt deja în uz."
+      }
+    },
+    "netzwerk": {
+      "entry_type": "Modul Rețea",
+      "initiate_flow": {
+        "user": "Adaugă modulul Rețea",
+        "reconfigure": "Alege valorile"
+      },
+      "step": {
+        "user": {
+          "title": "Modul Rețea",
+          "data": {
+            "ziel": "Interfață"
+          }
+        },
+        "werte": {
+          "title": "Modul Rețea {ziel}",
+          "description": "Doar valorile bifate devin entități.",
+          "data": {
+            "werte": "Valori"
+          }
+        },
+        "reconfigure": {
+          "title": "Modul Rețea {ziel}",
+          "description": "Debifarea elimină entitatea, bifarea o creează.",
+          "data": {
+            "werte": "Valori"
+          }
+        }
+      },
+      "error": {
+        "nichts_gewaehlt": "Bifează cel puțin o valoare."
+      },
+      "abort": {
+        "already_configured": "Acest modul a fost deja adăugat.",
+        "reconfigure_successful": "Selecția a fost salvată.",
+        "nicht_unterstuetzt": "Acest hardware nu oferă astfel de valori.",
+        "alle_vergeben": "Tot ce s-a găsit este deja în uz.",
+        "alle_fuehler_vergeben": "Toți senzorii găsiți sunt deja în uz."
+      }
+    },
+    "laufzeit": {
+      "entry_type": "Modul Timp de funcționare",
+      "initiate_flow": {
+        "user": "Adaugă modulul Timp de funcționare",
+        "reconfigure": "Alege valorile"
+      },
+      "step": {
+        "user": {
+          "title": "Modul Timp de funcționare",
+          "description": "Doar valorile bifate devin entități.",
+          "data": {
+            "werte": "Valori"
+          }
+        },
+        "reconfigure": {
+          "title": "Modul Timp de funcționare",
+          "description": "Debifarea elimină entitatea, bifarea o creează.",
+          "data": {
+            "werte": "Valori"
+          }
+        }
+      },
+      "error": {
+        "nichts_gewaehlt": "Bifează cel puțin o valoare."
+      },
+      "abort": {
+        "already_configured": "Acest modul a fost deja adăugat.",
+        "reconfigure_successful": "Selecția a fost salvată.",
+        "nicht_unterstuetzt": "Acest hardware nu oferă astfel de valori.",
+        "alle_vergeben": "Tot ce s-a găsit este deja în uz.",
+        "alle_fuehler_vergeben": "Toți senzorii găsiți sunt deja în uz."
+      }
+    }
+  },
+  "selector": {
+    "module": {
+      "options": {
+        "ram": "RAM",
+        "cpu": "CPU",
+        "temperatur": "Temperatură",
+        "datentraeger": "Disc",
+        "netzwerk": "Rețea",
+        "laufzeit": "Timp de funcționare"
+      }
+    },
+    "werte_ram": {
+      "options": {
+        "gesamt": "Total",
+        "belegt": "Folosit",
+        "belegt_prozent": "Folosit în procente",
+        "verfuegbar": "Disponibil",
+        "verfuegbar_prozent": "Disponibil în procente",
+        "frei": "Liber",
+        "frei_prozent": "Liber în procente",
+        "swap_gesamt": "Swap total",
+        "swap_belegt": "Swap folosit",
+        "swap_belegt_prozent": "Swap folosit în procente"
+      }
+    },
+    "werte_cpu": {
+      "options": {
+        "auslastung": "Utilizare",
+        "auslastung_kern": "Utilizare pe nucleu",
+        "load_1": "Load 1 min",
+        "load_5": "Load 5 min",
+        "load_15": "Load 15 min",
+        "load_prozent": "Load raportat la nuclee",
+        "kerne": "Nuclee",
+        "takt": "Frecvență"
+      }
+    },
+    "werte_temperatur": {
+      "options": {
+        "aktuell": "Actuală",
+        "max_7_tage": "Max 7 zile",
+        "min_7_tage": "Min 7 zile"
+      }
+    },
+    "werte_datentraeger": {
+      "options": {
+        "gesamt": "Total",
+        "belegt": "Folosit",
+        "belegt_prozent": "Folosit în procente",
+        "frei": "Liber",
+        "frei_prozent": "Liber în procente",
+        "lesen": "Viteză de citire",
+        "schreiben": "Viteză de scriere",
+        "gelesen_gesamt": "Total citit",
+        "geschrieben_gesamt": "Total scris",
+        "auslastung": "Utilizare"
+      }
+    },
+    "werte_netzwerk": {
+      "options": {
+        "empfangen": "Primire",
+        "senden": "Trimitere",
+        "empfangen_gesamt": "Total primit",
+        "gesendet_gesamt": "Total trimis",
+        "link": "Viteza legăturii",
+        "empfangen_prozent": "Primire în procente",
+        "senden_prozent": "Trimitere în procente"
+      }
+    },
+    "werte_laufzeit": {
+      "options": {
+        "rechner_start": "Pornire computer",
+        "ha_start": "Pornire HA",
+        "rechner_laufzeit": "Timp de funcționare computer",
+        "ha_laufzeit": "Timp de funcționare HA",
+        "unsauber_beendet": "Oprire necorespunzătoare"
+      }
+    },
+    "board": {
+      "options": {
+        "aus": "Fără panou",
+        "klar": "Simplu",
+        "vital": "Monitor de pacient",
+        "armaturen": "Bord de mașină",
+        "tafel": "Tabela plecărilor",
+        "plan": "Schiță tehnică",
+        "zeitung": "Ziar",
+        "terminal": "Terminal",
+        "aquarium": "Acvariu",
+        "karte": "Doar ca un card pentru propriile tablouri de bord"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "ram_gesamt": {
+        "name": "Total"
+      },
+      "ram_belegt": {
+        "name": "Folosit"
+      },
+      "ram_belegt_prozent": {
+        "name": "Folosit în procente"
+      },
+      "ram_verfuegbar": {
+        "name": "Disponibil"
+      },
+      "ram_verfuegbar_prozent": {
+        "name": "Disponibil în procente"
+      },
+      "ram_frei": {
+        "name": "Liber"
+      },
+      "ram_frei_prozent": {
+        "name": "Liber în procente"
+      },
+      "ram_swap_gesamt": {
+        "name": "Swap total"
+      },
+      "ram_swap_belegt": {
+        "name": "Swap folosit"
+      },
+      "ram_swap_belegt_prozent": {
+        "name": "Swap folosit în procente"
+      },
+      "cpu_auslastung": {
+        "name": "Utilizare"
+      },
+      "cpu_auslastung_kern": {
+        "name": "Utilizare nucleu {kern}"
+      },
+      "cpu_load_1": {
+        "name": "Load 1 min"
+      },
+      "cpu_load_5": {
+        "name": "Load 5 min"
+      },
+      "cpu_load_15": {
+        "name": "Load 15 min"
+      },
+      "cpu_load_prozent": {
+        "name": "Load raportat la nuclee"
+      },
+      "cpu_kerne": {
+        "name": "Nuclee"
+      },
+      "cpu_takt": {
+        "name": "Frecvență"
+      },
+      "temperatur_aktuell": {
+        "name": "Actuală"
+      },
+      "temperatur_max_7_tage": {
+        "name": "Max 7 zile"
+      },
+      "temperatur_min_7_tage": {
+        "name": "Min 7 zile"
+      },
+      "datentraeger_gesamt": {
+        "name": "Total"
+      },
+      "datentraeger_belegt": {
+        "name": "Folosit"
+      },
+      "datentraeger_belegt_prozent": {
+        "name": "Folosit în procente"
+      },
+      "datentraeger_frei": {
+        "name": "Liber"
+      },
+      "datentraeger_frei_prozent": {
+        "name": "Liber în procente"
+      },
+      "datentraeger_lesen": {
+        "name": "Viteză de citire"
+      },
+      "datentraeger_schreiben": {
+        "name": "Viteză de scriere"
+      },
+      "datentraeger_gelesen_gesamt": {
+        "name": "Total citit"
+      },
+      "datentraeger_geschrieben_gesamt": {
+        "name": "Total scris"
+      },
+      "datentraeger_auslastung": {
+        "name": "Utilizare"
+      },
+      "netzwerk_empfangen": {
+        "name": "Primire"
+      },
+      "netzwerk_senden": {
+        "name": "Trimitere"
+      },
+      "netzwerk_empfangen_gesamt": {
+        "name": "Total primit"
+      },
+      "netzwerk_gesendet_gesamt": {
+        "name": "Total trimis"
+      },
+      "netzwerk_link": {
+        "name": "Viteza legăturii"
+      },
+      "netzwerk_empfangen_prozent": {
+        "name": "Primire în procente"
+      },
+      "netzwerk_senden_prozent": {
+        "name": "Trimitere în procente"
+      },
+      "laufzeit_rechner_start": {
+        "name": "Pornire computer"
+      },
+      "laufzeit_ha_start": {
+        "name": "Pornire HA"
+      },
+      "laufzeit_rechner_laufzeit": {
+        "name": "Timp de funcționare computer"
+      },
+      "laufzeit_ha_laufzeit": {
+        "name": "Timp de funcționare HA"
+      }
+    },
+    "binary_sensor": {
+      "laufzeit_unsauber_beendet": {
+        "name": "Oprire necorespunzătoare"
+      }
+    }
+  }
+}

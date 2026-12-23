@@ -1,0 +1,480 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Systempuls",
+        "description": "Температурата, дискът и мрежата започват със сензора на процесора, диска, на който работи Home Assistant, и интерфейса с маршрута по подразбиране. Модули и стойности могат да се добавят, променят или премахват по всяко време.",
+        "data": {
+          "name": "Име",
+          "intervall": "Опитване на всеки",
+          "module": "Модули",
+          "board": "Табло"
+        },
+        "data_description": {
+          "board": "Показва избраните стойности на страница в страничната лента. Там можете да сменяте дизайна по всяко време."
+        }
+      }
+    },
+    "abort": {
+      "already_configured": "Този компютър вече е настроен.",
+      "nicht_unterstuetzt": "Няма четими стойности на тази система (само Linux)."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Настройки",
+        "data": {
+          "intervall": "Опитване на всеки",
+          "board": "Табло"
+        },
+        "data_description": {
+          "board": "Показва избраните стойности на страница в страничната лента. Там можете да сменяте дизайна по всяко време."
+        }
+      }
+    }
+  },
+  "config_subentries": {
+    "ram": {
+      "entry_type": "Модул RAM",
+      "initiate_flow": {
+        "user": "Добавяне на модул RAM",
+        "reconfigure": "Избор на стойности"
+      },
+      "step": {
+        "user": {
+          "title": "Модул RAM",
+          "description": "Само отметнатите стойности стават обекти.",
+          "data": {
+            "werte": "Стойности"
+          }
+        },
+        "reconfigure": {
+          "title": "Модул RAM",
+          "description": "Махането на отметката премахва обекта, поставянето ѝ го създава.",
+          "data": {
+            "werte": "Стойности"
+          }
+        }
+      },
+      "error": {
+        "nichts_gewaehlt": "Отметнете поне една стойност."
+      },
+      "abort": {
+        "already_configured": "Този модул вече е добавен.",
+        "reconfigure_successful": "Изборът е запазен.",
+        "nicht_unterstuetzt": "Този хардуер не предоставя такива стойности.",
+        "alle_vergeben": "Всичко намерено вече се използва.",
+        "alle_fuehler_vergeben": "Всички намерени сензори вече се използват."
+      }
+    },
+    "cpu": {
+      "entry_type": "Модул CPU",
+      "initiate_flow": {
+        "user": "Добавяне на модул CPU",
+        "reconfigure": "Избор на стойности"
+      },
+      "step": {
+        "user": {
+          "title": "Модул CPU",
+          "description": "Само отметнатите стойности стават обекти.",
+          "data": {
+            "werte": "Стойности"
+          }
+        },
+        "reconfigure": {
+          "title": "Модул CPU",
+          "description": "Махането на отметката премахва обекта, поставянето ѝ го създава.",
+          "data": {
+            "werte": "Стойности"
+          }
+        }
+      },
+      "error": {
+        "nichts_gewaehlt": "Отметнете поне една стойност."
+      },
+      "abort": {
+        "already_configured": "Този модул вече е добавен.",
+        "reconfigure_successful": "Изборът е запазен.",
+        "nicht_unterstuetzt": "Този хардуер не предоставя такива стойности.",
+        "alle_vergeben": "Всичко намерено вече се използва.",
+        "alle_fuehler_vergeben": "Всички намерени сензори вече се използват."
+      }
+    },
+    "temperatur": {
+      "entry_type": "Модул Температура",
+      "initiate_flow": {
+        "user": "Добавяне на модул Температура",
+        "reconfigure": "Избор на стойности"
+      },
+      "step": {
+        "user": {
+          "title": "Модул Температура",
+          "description": "Само отметнатите стойности стават обекти. При сензорите на процесора „Текуща“ е средната стойност от последното обновяване.",
+          "data": {
+            "fuehler": "Сензор",
+            "werte": "Стойности"
+          }
+        },
+        "reconfigure": {
+          "title": "Модул Температура",
+          "description": "Махането на отметката премахва обекта, поставянето ѝ го създава. При сензорите на процесора „Текуща“ е средната стойност от последното обновяване.",
+          "data": {
+            "fuehler": "Сензор",
+            "werte": "Стойности"
+          }
+        }
+      },
+      "error": {
+        "nichts_gewaehlt": "Отметнете поне една стойност.",
+        "fuehler_weg": "Този сензор вече не е наличен. Изберете друг."
+      },
+      "abort": {
+        "already_configured": "Този модул вече е добавен.",
+        "reconfigure_successful": "Изборът е запазен.",
+        "nicht_unterstuetzt": "Този хардуер не предоставя такива стойности.",
+        "alle_vergeben": "Всичко намерено вече се използва.",
+        "alle_fuehler_vergeben": "Всички намерени сензори вече се използват."
+      }
+    },
+    "datentraeger": {
+      "entry_type": "Модул Диск",
+      "initiate_flow": {
+        "user": "Добавяне на модул Диск",
+        "reconfigure": "Избор на стойности"
+      },
+      "step": {
+        "user": {
+          "title": "Модул Диск",
+          "data": {
+            "ziel": "Дисково устройство"
+          }
+        },
+        "werte": {
+          "title": "Модул Диск {ziel}",
+          "description": "Само отметнатите стойности стават обекти.",
+          "data": {
+            "werte": "Стойности"
+          }
+        },
+        "reconfigure": {
+          "title": "Модул Диск {ziel}",
+          "description": "Махането на отметката премахва обекта, поставянето ѝ го създава.",
+          "data": {
+            "werte": "Стойности"
+          }
+        }
+      },
+      "error": {
+        "nichts_gewaehlt": "Отметнете поне една стойност."
+      },
+      "abort": {
+        "already_configured": "Този модул вече е добавен.",
+        "reconfigure_successful": "Изборът е запазен.",
+        "nicht_unterstuetzt": "Този хардуер не предоставя такива стойности.",
+        "alle_vergeben": "Всичко намерено вече се използва.",
+        "alle_fuehler_vergeben": "Всички намерени сензори вече се използват."
+      }
+    },
+    "netzwerk": {
+      "entry_type": "Модул Мрежа",
+      "initiate_flow": {
+        "user": "Добавяне на модул Мрежа",
+        "reconfigure": "Избор на стойности"
+      },
+      "step": {
+        "user": {
+          "title": "Модул Мрежа",
+          "data": {
+            "ziel": "Интерфейс"
+          }
+        },
+        "werte": {
+          "title": "Модул Мрежа {ziel}",
+          "description": "Само отметнатите стойности стават обекти.",
+          "data": {
+            "werte": "Стойности"
+          }
+        },
+        "reconfigure": {
+          "title": "Модул Мрежа {ziel}",
+          "description": "Махането на отметката премахва обекта, поставянето ѝ го създава.",
+          "data": {
+            "werte": "Стойности"
+          }
+        }
+      },
+      "error": {
+        "nichts_gewaehlt": "Отметнете поне една стойност."
+      },
+      "abort": {
+        "already_configured": "Този модул вече е добавен.",
+        "reconfigure_successful": "Изборът е запазен.",
+        "nicht_unterstuetzt": "Този хардуер не предоставя такива стойности.",
+        "alle_vergeben": "Всичко намерено вече се използва.",
+        "alle_fuehler_vergeben": "Всички намерени сензори вече се използват."
+      }
+    },
+    "laufzeit": {
+      "entry_type": "Модул Време на работа",
+      "initiate_flow": {
+        "user": "Добавяне на модул Време на работа",
+        "reconfigure": "Избор на стойности"
+      },
+      "step": {
+        "user": {
+          "title": "Модул Време на работа",
+          "description": "Само отметнатите стойности стават обекти.",
+          "data": {
+            "werte": "Стойности"
+          }
+        },
+        "reconfigure": {
+          "title": "Модул Време на работа",
+          "description": "Махането на отметката премахва обекта, поставянето ѝ го създава.",
+          "data": {
+            "werte": "Стойности"
+          }
+        }
+      },
+      "error": {
+        "nichts_gewaehlt": "Отметнете поне една стойност."
+      },
+      "abort": {
+        "already_configured": "Този модул вече е добавен.",
+        "reconfigure_successful": "Изборът е запазен.",
+        "nicht_unterstuetzt": "Този хардуер не предоставя такива стойности.",
+        "alle_vergeben": "Всичко намерено вече се използва.",
+        "alle_fuehler_vergeben": "Всички намерени сензори вече се използват."
+      }
+    }
+  },
+  "selector": {
+    "module": {
+      "options": {
+        "ram": "RAM",
+        "cpu": "CPU",
+        "temperatur": "Температура",
+        "datentraeger": "Диск",
+        "netzwerk": "Мрежа",
+        "laufzeit": "Време на работа"
+      }
+    },
+    "werte_ram": {
+      "options": {
+        "gesamt": "Общо",
+        "belegt": "Заето",
+        "belegt_prozent": "Заето в проценти",
+        "verfuegbar": "Налично",
+        "verfuegbar_prozent": "Налично в проценти",
+        "frei": "Свободно",
+        "frei_prozent": "Свободно в проценти",
+        "swap_gesamt": "Swap общо",
+        "swap_belegt": "Swap заето",
+        "swap_belegt_prozent": "Swap заето в проценти"
+      }
+    },
+    "werte_cpu": {
+      "options": {
+        "auslastung": "Натоварване",
+        "auslastung_kern": "Натоварване на ядро",
+        "load_1": "Load 1 min",
+        "load_5": "Load 5 min",
+        "load_15": "Load 15 min",
+        "load_prozent": "Load спрямо ядрата",
+        "kerne": "Ядра",
+        "takt": "Честота"
+      }
+    },
+    "werte_temperatur": {
+      "options": {
+        "aktuell": "Текуща",
+        "max_7_tage": "Макс 7 дни",
+        "min_7_tage": "Мин 7 дни"
+      }
+    },
+    "werte_datentraeger": {
+      "options": {
+        "gesamt": "Общо",
+        "belegt": "Заето",
+        "belegt_prozent": "Заето в проценти",
+        "frei": "Свободно",
+        "frei_prozent": "Свободно в проценти",
+        "lesen": "Скорост на четене",
+        "schreiben": "Скорост на запис",
+        "gelesen_gesamt": "Прочетено общо",
+        "geschrieben_gesamt": "Записано общо",
+        "auslastung": "Натоварване"
+      }
+    },
+    "werte_netzwerk": {
+      "options": {
+        "empfangen": "Приемане",
+        "senden": "Изпращане",
+        "empfangen_gesamt": "Получено общо",
+        "gesendet_gesamt": "Изпратено общо",
+        "link": "Скорост на връзката",
+        "empfangen_prozent": "Приемане в проценти",
+        "senden_prozent": "Изпращане в проценти"
+      }
+    },
+    "werte_laufzeit": {
+      "options": {
+        "rechner_start": "Старт на компютъра",
+        "ha_start": "Старт на HA",
+        "rechner_laufzeit": "Време на работа на компютъра",
+        "ha_laufzeit": "Време на работа на HA",
+        "unsauber_beendet": "Неправилно спиране"
+      }
+    },
+    "board": {
+      "options": {
+        "aus": "Без табло",
+        "klar": "Изчистено",
+        "vital": "Пациентски монитор",
+        "armaturen": "Арматурно табло",
+        "tafel": "Табло за заминаване",
+        "plan": "Технически чертеж",
+        "zeitung": "Вестник",
+        "terminal": "Терминал",
+        "aquarium": "Аквариум",
+        "karte": "Само като карта за собствени табла"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "ram_gesamt": {
+        "name": "Общо"
+      },
+      "ram_belegt": {
+        "name": "Заето"
+      },
+      "ram_belegt_prozent": {
+        "name": "Заето в проценти"
+      },
+      "ram_verfuegbar": {
+        "name": "Налично"
+      },
+      "ram_verfuegbar_prozent": {
+        "name": "Налично в проценти"
+      },
+      "ram_frei": {
+        "name": "Свободно"
+      },
+      "ram_frei_prozent": {
+        "name": "Свободно в проценти"
+      },
+      "ram_swap_gesamt": {
+        "name": "Swap общо"
+      },
+      "ram_swap_belegt": {
+        "name": "Swap заето"
+      },
+      "ram_swap_belegt_prozent": {
+        "name": "Swap заето в проценти"
+      },
+      "cpu_auslastung": {
+        "name": "Натоварване"
+      },
+      "cpu_auslastung_kern": {
+        "name": "Натоварване ядро {kern}"
+      },
+      "cpu_load_1": {
+        "name": "Load 1 min"
+      },
+      "cpu_load_5": {
+        "name": "Load 5 min"
+      },
+      "cpu_load_15": {
+        "name": "Load 15 min"
+      },
+      "cpu_load_prozent": {
+        "name": "Load спрямо ядрата"
+      },
+      "cpu_kerne": {
+        "name": "Ядра"
+      },
+      "cpu_takt": {
+        "name": "Честота"
+      },
+      "temperatur_aktuell": {
+        "name": "Текуща"
+      },
+      "temperatur_max_7_tage": {
+        "name": "Макс 7 дни"
+      },
+      "temperatur_min_7_tage": {
+        "name": "Мин 7 дни"
+      },
+      "datentraeger_gesamt": {
+        "name": "Общо"
+      },
+      "datentraeger_belegt": {
+        "name": "Заето"
+      },
+      "datentraeger_belegt_prozent": {
+        "name": "Заето в проценти"
+      },
+      "datentraeger_frei": {
+        "name": "Свободно"
+      },
+      "datentraeger_frei_prozent": {
+        "name": "Свободно в проценти"
+      },
+      "datentraeger_lesen": {
+        "name": "Скорост на четене"
+      },
+      "datentraeger_schreiben": {
+        "name": "Скорост на запис"
+      },
+      "datentraeger_gelesen_gesamt": {
+        "name": "Прочетено общо"
+      },
+      "datentraeger_geschrieben_gesamt": {
+        "name": "Записано общо"
+      },
+      "datentraeger_auslastung": {
+        "name": "Натоварване"
+      },
+      "netzwerk_empfangen": {
+        "name": "Приемане"
+      },
+      "netzwerk_senden": {
+        "name": "Изпращане"
+      },
+      "netzwerk_empfangen_gesamt": {
+        "name": "Получено общо"
+      },
+      "netzwerk_gesendet_gesamt": {
+        "name": "Изпратено общо"
+      },
+      "netzwerk_link": {
+        "name": "Скорост на връзката"
+      },
+      "netzwerk_empfangen_prozent": {
+        "name": "Приемане в проценти"
+      },
+      "netzwerk_senden_prozent": {
+        "name": "Изпращане в проценти"
+      },
+      "laufzeit_rechner_start": {
+        "name": "Старт на компютъра"
+      },
+      "laufzeit_ha_start": {
+        "name": "Старт на HA"
+      },
+      "laufzeit_rechner_laufzeit": {
+        "name": "Време на работа на компютъра"
+      },
+      "laufzeit_ha_laufzeit": {
+        "name": "Време на работа на HA"
+      }
+    },
+    "binary_sensor": {
+      "laufzeit_unsauber_beendet": {
+        "name": "Неправилно спиране"
+      }
+    }
+  }
+}

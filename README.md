@@ -5,9 +5,9 @@ Home-Assistant-Integration für die Lebenszeichen des Rechners, auf dem Home Ass
 Prozent. Jeder Bereich ist ein Modul zum Andocken. In jedem Modul legt man per Haken fest, welche
 Werte es überhaupt als Entität gibt.
 
-> **Status: frühe Version (0.2.x).** Erprobt auf einem Intel-Rechner mit Home Assistant OS und in
-> einer virtuellen Maschine. Anderes, zum Beispiel AMD oder Raspberry Pi, ist bisher nur mit
-> nachgestellter Hardware getestet. Rückmeldungen gern als
+> **Status: frühe Version (0.3.x).** Die Messung ist auf einem Intel-Rechner mit Home Assistant OS und
+> in einer virtuellen Maschine erprobt. Anderes, zum Beispiel AMD oder Raspberry Pi, ist bisher nur
+> mit nachgestellter Hardware getestet. Das Board ist neu. Rückmeldungen gern als
 > [Issue](https://github.com/lop888/systempuls/issues).
 
 *English summary: see [below](#english-summary).*
@@ -25,6 +25,10 @@ Werte es überhaupt als Entität gibt.
   auch über Neustarts hinweg und ohne Datenbankabfrage. Bei der CPU zählen auch kurze Spitzen.
 - **Unsauber beendet:** meldet nach dem Start, wenn Home Assistant vorher abgestürzt ist oder der
   Strom weg war.
+- **Board auf Wunsch:** eine fertige Seite in der Seitenleiste oder eine Karte, in
+  [acht Designs](#board).
+- **44 Sprachen:** alle aus Europa und den USA, die Home Assistant anbietet.
+  [Mehr dazu](#sprachen)
 - **Nur, was da ist:** Was die Hardware nicht liefert, wird nicht angeboten. Fällt ein Wert aus,
   ist die Entität „nicht verfügbar“. Geschätzt wird nichts.
 - **Sparsam:** eine Abfrage je Intervall für alle Module, dazwischen nur die CPU-Temperatur. Gelesen
@@ -99,9 +103,61 @@ Integration:
 | Modul, Laufwerk, Fühler oder Anschluss ergänzen | „Modul … hinzufügen“ |
 | Werte an- und abwählen | Zahnrad am Modul |
 | Modul entfernen | ⋮ am Modul → Löschen |
-| Abfrageintervall ändern | Zahnrad am Haupteintrag |
+| Abfrageintervall ändern, Board wählen | Zahnrad am Haupteintrag |
 
 <img src="images/auswahl.png" width="420" alt="Werte im Modul CPU auswählen">
+
+## Board
+
+Systempuls kann seine Werte auf einer eigenen Seite zeigen. Zur Wahl stehen acht Designs:
+
+| | |
+|---|---|
+| ![Klar](images/board-klar.webp)<br>**Klar:** ein Blatt, eine Skala, Farben vom eigenen Theme | ![Vitalmonitor](images/board-vital.webp)<br>**Vitalmonitor:** der Puls schlägt mit der CPU-Last |
+| ![Armaturenbrett](images/board-armaturen.webp)<br>**Armaturenbrett:** Pfeile am Skalenrand sind Max und Min 7 Tage | ![Abfahrtstafel](images/board-tafel.webp)<br>**Abfahrtstafel:** was nicht messbar ist, fällt aus |
+| ![Blaupause](images/board-plan.webp)<br>**Blaupause:** schraffiert ist, was belegt ist | ![Zeitung](images/board-zeitung.webp)<br>**Zeitung:** Schlagzeile und Bild richten sich nach den Werten |
+| ![Terminal](images/board-terminal.webp)<br>**Terminal:** unten die CPU-Last der letzten Stunde | ![Aquarium](images/board-aquarium.webp)<br>**Aquarium:** je Kern ein Fisch, der Wasserstand ist der verfügbare RAM |
+
+**Einschalten:** Einstellungen → Geräte & Dienste → Systempuls → Zahnrad am Haupteintrag → bei
+„Board“ ein Design wählen. Danach steht „Systempuls“ in der Seitenleiste. Voreingestellt ist „Kein
+Board“, dann lädt der Browser nichts davon.
+
+- **Design wechseln:** oben rechts auf der Seite. Das gilt nur für diesen Browser, die Vorgabe für
+  alle steht in den Einstellungen der Integration.
+- **Als Karte im eigenen Dashboard:** Karte hinzufügen → „Nach Karte“ → „Systempuls“. Fehlt sie in der
+  Auswahl, die Seite im Browser einmal neu laden. Mit „Nur als Karte“ entfällt der Eintrag in der
+  Seitenleiste. In YAML:
+
+  ```yaml
+  type: custom:systempuls-board
+  design: vital # klar, vital, armaturen, tafel, plan, zeitung, terminal oder aquarium
+  ```
+
+- **Inhalt:** gezeigt wird, was in den Modulen angehakt ist. Antippen öffnet den Verlauf des Werts.
+  Fehlt ein Messwert, bleibt die Stelle leer oder zeigt „–“.
+- **Farbe ab:** CPU und Netzwerk 80 %, RAM und Datenträger 85 %, Temperatur 75 °C. Kritisch ab 95 %
+  oder 90 °C.
+- **Aufwand:** Das Board läuft im Browser und lädt nichts aus dem Internet. Bewegung ruht, solange es
+  nicht zu sehen ist oder das Gerät auf reduzierte Bewegung eingestellt ist.
+
+## Sprachen
+
+Einstellungen und Board richten sich nach der Sprache im Benutzerprofil, die Namen der Entitäten nach
+der Sprache von Home Assistant selbst. Dabei sind:
+
+Albanisch, Armenisch, Baskisch, Bosnisch, Bulgarisch, Dänisch, Deutsch, Englisch, Estnisch, Finnisch,
+Französisch, Friesisch, Galicisch, Georgisch, Griechisch, Irisch, Isländisch, Italienisch,
+Katalanisch, Kroatisch, Lettisch, Litauisch, Luxemburgisch, Mazedonisch, Niederländisch, Norwegisch
+(Bokmål und Nynorsk), Polnisch, Portugiesisch, Rumänisch, Russisch, Schwedisch, Schweizerdeutsch,
+Serbisch (kyrillisch und lateinisch), Slowakisch, Slowenisch, Spanisch (Spanien und Amerika),
+Tschechisch, Türkisch, Ukrainisch, Ungarisch und Walisisch.
+
+In allen anderen Sprachen erscheint Systempuls auf Englisch.
+
+> **Korrekturen willkommen.** Außer Deutsch hat Claude alle Sprachen übersetzt, Muttersprachler haben
+> sie noch nicht geprüft. Wer etwas Holpriges findet, meldet es als
+> [Issue](https://github.com/lop888/systempuls/issues) oder ändert es direkt: Einstellungen und
+> Entitäten stehen in `translations/`, die Texte des Boards in `www/sprachen/`.
 
 ## Beispielkarte
 
@@ -194,7 +250,7 @@ Die Bilder zeigen Beispielwerte.
   mithängen.
 - Kommt später ein zweiter gleicher Fühler dazu, etwa eine zweite NVMe, muss der bisherige im Modul
   einmal neu ausgewählt werden.
-- Andere Rechner im Netz und ein fertiges Dashboard gibt es noch nicht.
+- Andere Rechner im Netz kann Systempuls noch nicht zeigen.
 
 ## Entfernen
 
@@ -217,9 +273,13 @@ Installationsart (OS, Docker, virtuelle Maschine), Hardware und den Log-Zeilen, 
 | `coordinator.py` | eine Abfrage je Intervall für alle Module |
 | `speicher.py` | 7-Tage-Verlauf aus Stundenwerten |
 | `config_flow.py` | Einrichtung und Module |
+| `board.py` | meldet die Seite und die Karte bei Home Assistant an |
+| `translations/` | Einstellungen und Namen der Entitäten, je Sprache eine Datei |
+| `www/` | das Board: `systempuls-board.js`, je Design eine Datei in `designs/`, je Sprache eine in `sprachen/` |
 
 Ein neuer Wert braucht einen Eintrag in `werte.py`, die Berechnung in `quelle.py` und die Namen in
-`translations/`.
+`translations/`. Wie ein eigenes Design und seine Texte aussehen, steht am Anfang von
+`systempuls-board.js`. Fehlt irgendwo eine Übersetzung, melden das die Tests.
 
 Die Tests laufen gegen ein echtes Home Assistant mit nachgestellter Hardware (Linux, Python 3.14):
 
@@ -252,12 +312,20 @@ machine Home Assistant runs on.
 - Highest and lowest temperature of the last 7 days, without database queries. CPU sensors are read
   every 2 seconds, so short peaks count; the current value is the average since the last update.
 - "Unclean shutdown" tells you after a start that Home Assistant had crashed or lost power.
+- Optional [board](#board): a page in the sidebar or a card (`custom:systempuls-board`) in eight
+  designs: plain, vital signs, car dials, departure board, blueprint, newspaper, terminal and
+  aquarium. Turn it on with the gear icon of the integration. It runs in the browser and loads
+  nothing from the internet.
 - Only offers what the hardware delivers. A missing value becomes unavailable, nothing is estimated.
 - Reads `/proc` and `/sys` only: no extra packages, no connections to the outside.
 
 Requires Home Assistant 2026.8 or newer on Linux (OS, Container or Core). Install it in *Settings →
 Marketplace → Add from link* with this repository's URL (HACS custom repository before 2026.11), then
-add the integration *Systempuls*. The user interface is available in English and German.
+add the integration *Systempuls*.
+
+Settings, entities and board come in 44 languages: every language of Europe and the USA that Home
+Assistant offers. Apart from German they were translated by Claude and have not been checked by native
+speakers yet. Corrections are welcome in `translations/` and `www/sprachen/`.
 
 Early version: tried on an Intel machine with Home Assistant OS and in a virtual machine; everything
 else (AMD, Raspberry Pi) has only been tested with simulated hardware. Written together with Claude
@@ -265,4 +333,5 @@ else (AMD, Raspberry Pi) has only been tested with simulated hardware. Written t
 
 ## Lizenz
 
-[MIT](LICENSE)
+[MIT](LICENSE). Die Schriften im Board stehen unter der
+[SIL Open Font License](custom_components/systempuls/www/schriften/LIZENZ.txt).

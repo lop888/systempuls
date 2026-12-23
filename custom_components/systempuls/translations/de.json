@@ -7,7 +7,11 @@
         "data": {
           "name": "Name",
           "intervall": "Abfrage alle",
-          "module": "Module"
+          "module": "Module",
+          "board": "Board"
+        },
+        "data_description": {
+          "board": "Zeigt die angedockten Werte auf einer Seite in der Seitenleiste. Das Design lässt sich dort jederzeit wechseln."
         }
       }
     },
@@ -19,9 +23,13 @@
   "options": {
     "step": {
       "init": {
-        "title": "Abfrage",
+        "title": "Einstellungen",
         "data": {
-          "intervall": "Abfrage alle"
+          "intervall": "Abfrage alle",
+          "board": "Board"
+        },
+        "data_description": {
+          "board": "Zeigt die angedockten Werte auf einer Seite in der Seitenleiste. Das Design lässt sich dort jederzeit wechseln."
         }
       }
     }
@@ -317,6 +325,20 @@
         "rechner_laufzeit": "Laufzeit Rechner",
         "ha_laufzeit": "Laufzeit HA",
         "unsauber_beendet": "Unsauber beendet"
+      }
+    },
+    "board": {
+      "options": {
+        "aus": "Kein Board",
+        "klar": "Klar",
+        "vital": "Vitalmonitor",
+        "armaturen": "Armaturenbrett",
+        "tafel": "Abfahrtstafel",
+        "plan": "Blaupause",
+        "zeitung": "Zeitung",
+        "terminal": "Terminal",
+        "aquarium": "Aquarium",
+        "karte": "Nur als Karte für eigene Dashboards"
       }
     }
   },

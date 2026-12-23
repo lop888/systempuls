@@ -1,0 +1,480 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Systempuls",
+        "description": "Температура, диск и мрежа почињу са сензором процесора, диском на коме ради Home Assistant и интерфејсом са подразумеваном рутом. Модуле и вредности можете у сваком тренутку додати, изменити или уклонити.",
+        "data": {
+          "name": "Назив",
+          "intervall": "Очитај на сваких",
+          "module": "Модули",
+          "board": "Табла"
+        },
+        "data_description": {
+          "board": "Приказује изабране вредности на страници у бочној траци. Тамо у сваком тренутку можете променити изглед."
+        }
+      }
+    },
+    "abort": {
+      "already_configured": "Овај рачунар је већ подешен.",
+      "nicht_unterstuetzt": "На овом систему нема читљивих вредности (само Linux)."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Подешавања",
+        "data": {
+          "intervall": "Очитај на сваких",
+          "board": "Табла"
+        },
+        "data_description": {
+          "board": "Приказује изабране вредности на страници у бочној траци. Тамо у сваком тренутку можете променити изглед."
+        }
+      }
+    }
+  },
+  "config_subentries": {
+    "ram": {
+      "entry_type": "Модул RAM",
+      "initiate_flow": {
+        "user": "Додај модул RAM",
+        "reconfigure": "Изабери вредности"
+      },
+      "step": {
+        "user": {
+          "title": "Модул RAM",
+          "description": "Само означене вредности постају ентитети.",
+          "data": {
+            "werte": "Вредности"
+          }
+        },
+        "reconfigure": {
+          "title": "Модул RAM",
+          "description": "Уклањање ознаке брише ентитет, означавање га прави.",
+          "data": {
+            "werte": "Вредности"
+          }
+        }
+      },
+      "error": {
+        "nichts_gewaehlt": "Означите бар једну вредност."
+      },
+      "abort": {
+        "already_configured": "Овај модул је већ додат.",
+        "reconfigure_successful": "Избор је сачуван.",
+        "nicht_unterstuetzt": "Овај хардвер не пружа такве вредности.",
+        "alle_vergeben": "Све пронађено се већ користи.",
+        "alle_fuehler_vergeben": "Сви пронађени сензори се већ користе."
+      }
+    },
+    "cpu": {
+      "entry_type": "Модул CPU",
+      "initiate_flow": {
+        "user": "Додај модул CPU",
+        "reconfigure": "Изабери вредности"
+      },
+      "step": {
+        "user": {
+          "title": "Модул CPU",
+          "description": "Само означене вредности постају ентитети.",
+          "data": {
+            "werte": "Вредности"
+          }
+        },
+        "reconfigure": {
+          "title": "Модул CPU",
+          "description": "Уклањање ознаке брише ентитет, означавање га прави.",
+          "data": {
+            "werte": "Вредности"
+          }
+        }
+      },
+      "error": {
+        "nichts_gewaehlt": "Означите бар једну вредност."
+      },
+      "abort": {
+        "already_configured": "Овај модул је већ додат.",
+        "reconfigure_successful": "Избор је сачуван.",
+        "nicht_unterstuetzt": "Овај хардвер не пружа такве вредности.",
+        "alle_vergeben": "Све пронађено се већ користи.",
+        "alle_fuehler_vergeben": "Сви пронађени сензори се већ користе."
+      }
+    },
+    "temperatur": {
+      "entry_type": "Модул Температура",
+      "initiate_flow": {
+        "user": "Додај модул Температура",
+        "reconfigure": "Изабери вредности"
+      },
+      "step": {
+        "user": {
+          "title": "Модул Температура",
+          "description": "Само означене вредности постају ентитети. Код сензора процесора „Тренутно” је просек од последњег ажурирања.",
+          "data": {
+            "fuehler": "Сензор",
+            "werte": "Вредности"
+          }
+        },
+        "reconfigure": {
+          "title": "Модул Температура",
+          "description": "Уклањање ознаке брише ентитет, означавање га прави. Код сензора процесора „Тренутно” је просек од последњег ажурирања.",
+          "data": {
+            "fuehler": "Сензор",
+            "werte": "Вредности"
+          }
+        }
+      },
+      "error": {
+        "nichts_gewaehlt": "Означите бар једну вредност.",
+        "fuehler_weg": "Овај сензор више није доступан. Изаберите други."
+      },
+      "abort": {
+        "already_configured": "Овај модул је већ додат.",
+        "reconfigure_successful": "Избор је сачуван.",
+        "nicht_unterstuetzt": "Овај хардвер не пружа такве вредности.",
+        "alle_vergeben": "Све пронађено се већ користи.",
+        "alle_fuehler_vergeben": "Сви пронађени сензори се већ користе."
+      }
+    },
+    "datentraeger": {
+      "entry_type": "Модул Диск",
+      "initiate_flow": {
+        "user": "Додај модул Диск",
+        "reconfigure": "Изабери вредности"
+      },
+      "step": {
+        "user": {
+          "title": "Модул Диск",
+          "data": {
+            "ziel": "Диск јединица"
+          }
+        },
+        "werte": {
+          "title": "Модул Диск {ziel}",
+          "description": "Само означене вредности постају ентитети.",
+          "data": {
+            "werte": "Вредности"
+          }
+        },
+        "reconfigure": {
+          "title": "Модул Диск {ziel}",
+          "description": "Уклањање ознаке брише ентитет, означавање га прави.",
+          "data": {
+            "werte": "Вредности"
+          }
+        }
+      },
+      "error": {
+        "nichts_gewaehlt": "Означите бар једну вредност."
+      },
+      "abort": {
+        "already_configured": "Овај модул је већ додат.",
+        "reconfigure_successful": "Избор је сачуван.",
+        "nicht_unterstuetzt": "Овај хардвер не пружа такве вредности.",
+        "alle_vergeben": "Све пронађено се већ користи.",
+        "alle_fuehler_vergeben": "Сви пронађени сензори се већ користе."
+      }
+    },
+    "netzwerk": {
+      "entry_type": "Модул Мрежа",
+      "initiate_flow": {
+        "user": "Додај модул Мрежа",
+        "reconfigure": "Изабери вредности"
+      },
+      "step": {
+        "user": {
+          "title": "Модул Мрежа",
+          "data": {
+            "ziel": "Интерфејс"
+          }
+        },
+        "werte": {
+          "title": "Модул Мрежа {ziel}",
+          "description": "Само означене вредности постају ентитети.",
+          "data": {
+            "werte": "Вредности"
+          }
+        },
+        "reconfigure": {
+          "title": "Модул Мрежа {ziel}",
+          "description": "Уклањање ознаке брише ентитет, означавање га прави.",
+          "data": {
+            "werte": "Вредности"
+          }
+        }
+      },
+      "error": {
+        "nichts_gewaehlt": "Означите бар једну вредност."
+      },
+      "abort": {
+        "already_configured": "Овај модул је већ додат.",
+        "reconfigure_successful": "Избор је сачуван.",
+        "nicht_unterstuetzt": "Овај хардвер не пружа такве вредности.",
+        "alle_vergeben": "Све пронађено се већ користи.",
+        "alle_fuehler_vergeben": "Сви пронађени сензори се већ користе."
+      }
+    },
+    "laufzeit": {
+      "entry_type": "Модул Време рада",
+      "initiate_flow": {
+        "user": "Додај модул Време рада",
+        "reconfigure": "Изабери вредности"
+      },
+      "step": {
+        "user": {
+          "title": "Модул Време рада",
+          "description": "Само означене вредности постају ентитети.",
+          "data": {
+            "werte": "Вредности"
+          }
+        },
+        "reconfigure": {
+          "title": "Модул Време рада",
+          "description": "Уклањање ознаке брише ентитет, означавање га прави.",
+          "data": {
+            "werte": "Вредности"
+          }
+        }
+      },
+      "error": {
+        "nichts_gewaehlt": "Означите бар једну вредност."
+      },
+      "abort": {
+        "already_configured": "Овај модул је већ додат.",
+        "reconfigure_successful": "Избор је сачуван.",
+        "nicht_unterstuetzt": "Овај хардвер не пружа такве вредности.",
+        "alle_vergeben": "Све пронађено се већ користи.",
+        "alle_fuehler_vergeben": "Сви пронађени сензори се већ користе."
+      }
+    }
+  },
+  "selector": {
+    "module": {
+      "options": {
+        "ram": "RAM",
+        "cpu": "CPU",
+        "temperatur": "Температура",
+        "datentraeger": "Диск",
+        "netzwerk": "Мрежа",
+        "laufzeit": "Време рада"
+      }
+    },
+    "werte_ram": {
+      "options": {
+        "gesamt": "Укупно",
+        "belegt": "Заузето",
+        "belegt_prozent": "Заузето у процентима",
+        "verfuegbar": "Доступно",
+        "verfuegbar_prozent": "Доступно у процентима",
+        "frei": "Слободно",
+        "frei_prozent": "Слободно у процентима",
+        "swap_gesamt": "Swap укупно",
+        "swap_belegt": "Swap заузето",
+        "swap_belegt_prozent": "Swap заузето у процентима"
+      }
+    },
+    "werte_cpu": {
+      "options": {
+        "auslastung": "Оптерећење",
+        "auslastung_kern": "Оптерећење по језгру",
+        "load_1": "Load 1 min",
+        "load_5": "Load 5 min",
+        "load_15": "Load 15 min",
+        "load_prozent": "Load у односу на језгра",
+        "kerne": "Језгра",
+        "takt": "Такт"
+      }
+    },
+    "werte_temperatur": {
+      "options": {
+        "aktuell": "Тренутно",
+        "max_7_tage": "Макс 7 дана",
+        "min_7_tage": "Мин 7 дана"
+      }
+    },
+    "werte_datentraeger": {
+      "options": {
+        "gesamt": "Укупно",
+        "belegt": "Заузето",
+        "belegt_prozent": "Заузето у процентима",
+        "frei": "Слободно",
+        "frei_prozent": "Слободно у процентима",
+        "lesen": "Брзина читања",
+        "schreiben": "Брзина писања",
+        "gelesen_gesamt": "Прочитано укупно",
+        "geschrieben_gesamt": "Записано укупно",
+        "auslastung": "Оптерећење"
+      }
+    },
+    "werte_netzwerk": {
+      "options": {
+        "empfangen": "Примање",
+        "senden": "Слање",
+        "empfangen_gesamt": "Примљено укупно",
+        "gesendet_gesamt": "Послато укупно",
+        "link": "Брзина везе",
+        "empfangen_prozent": "Примање у процентима",
+        "senden_prozent": "Слање у процентима"
+      }
+    },
+    "werte_laufzeit": {
+      "options": {
+        "rechner_start": "Покретање рачунара",
+        "ha_start": "Покретање HA",
+        "rechner_laufzeit": "Време рада рачунара",
+        "ha_laufzeit": "Време рада HA",
+        "unsauber_beendet": "Неправилно гашење"
+      }
+    },
+    "board": {
+      "options": {
+        "aus": "Без табле",
+        "klar": "Једноставно",
+        "vital": "Монитор пацијента",
+        "armaturen": "Инструмент-табла",
+        "tafel": "Табла полазака",
+        "plan": "Технички нацрт",
+        "zeitung": "Новине",
+        "terminal": "Терминал",
+        "aquarium": "Акваријум",
+        "karte": "Само као картица за сопствене контролне табле"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "ram_gesamt": {
+        "name": "Укупно"
+      },
+      "ram_belegt": {
+        "name": "Заузето"
+      },
+      "ram_belegt_prozent": {
+        "name": "Заузето у процентима"
+      },
+      "ram_verfuegbar": {
+        "name": "Доступно"
+      },
+      "ram_verfuegbar_prozent": {
+        "name": "Доступно у процентима"
+      },
+      "ram_frei": {
+        "name": "Слободно"
+      },
+      "ram_frei_prozent": {
+        "name": "Слободно у процентима"
+      },
+      "ram_swap_gesamt": {
+        "name": "Swap укупно"
+      },
+      "ram_swap_belegt": {
+        "name": "Swap заузето"
+      },
+      "ram_swap_belegt_prozent": {
+        "name": "Swap заузето у процентима"
+      },
+      "cpu_auslastung": {
+        "name": "Оптерећење"
+      },
+      "cpu_auslastung_kern": {
+        "name": "Оптерећење језгра {kern}"
+      },
+      "cpu_load_1": {
+        "name": "Load 1 min"
+      },
+      "cpu_load_5": {
+        "name": "Load 5 min"
+      },
+      "cpu_load_15": {
+        "name": "Load 15 min"
+      },
+      "cpu_load_prozent": {
+        "name": "Load у односу на језгра"
+      },
+      "cpu_kerne": {
+        "name": "Језгра"
+      },
+      "cpu_takt": {
+        "name": "Такт"
+      },
+      "temperatur_aktuell": {
+        "name": "Тренутно"
+      },
+      "temperatur_max_7_tage": {
+        "name": "Макс 7 дана"
+      },
+      "temperatur_min_7_tage": {
+        "name": "Мин 7 дана"
+      },
+      "datentraeger_gesamt": {
+        "name": "Укупно"
+      },
+      "datentraeger_belegt": {
+        "name": "Заузето"
+      },
+      "datentraeger_belegt_prozent": {
+        "name": "Заузето у процентима"
+      },
+      "datentraeger_frei": {
+        "name": "Слободно"
+      },
+      "datentraeger_frei_prozent": {
+        "name": "Слободно у процентима"
+      },
+      "datentraeger_lesen": {
+        "name": "Брзина читања"
+      },
+      "datentraeger_schreiben": {
+        "name": "Брзина писања"
+      },
+      "datentraeger_gelesen_gesamt": {
+        "name": "Прочитано укупно"
+      },
+      "datentraeger_geschrieben_gesamt": {
+        "name": "Записано укупно"
+      },
+      "datentraeger_auslastung": {
+        "name": "Оптерећење"
+      },
+      "netzwerk_empfangen": {
+        "name": "Примање"
+      },
+      "netzwerk_senden": {
+        "name": "Слање"
+      },
+      "netzwerk_empfangen_gesamt": {
+        "name": "Примљено укупно"
+      },
+      "netzwerk_gesendet_gesamt": {
+        "name": "Послато укупно"
+      },
+      "netzwerk_link": {
+        "name": "Брзина везе"
+      },
+      "netzwerk_empfangen_prozent": {
+        "name": "Примање у процентима"
+      },
+      "netzwerk_senden_prozent": {
+        "name": "Слање у процентима"
+      },
+      "laufzeit_rechner_start": {
+        "name": "Покретање рачунара"
+      },
+      "laufzeit_ha_start": {
+        "name": "Покретање HA"
+      },
+      "laufzeit_rechner_laufzeit": {
+        "name": "Време рада рачунара"
+      },
+      "laufzeit_ha_laufzeit": {
+        "name": "Време рада HA"
+      }
+    },
+    "binary_sensor": {
+      "laufzeit_unsauber_beendet": {
+        "name": "Неправилно гашење"
+      }
+    }
+  }
+}

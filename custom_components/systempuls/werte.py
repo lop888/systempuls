@@ -41,8 +41,6 @@ class Modul:
     """Ein Modul, das als Untereintrag angedockt wird."""
 
     key: str
-    titel: str
-    titel_en: str
     mehrfach: bool = False
     ziel: bool = False  # je Untereintrag ein Laufwerk oder Anschluss
     werte: tuple[Wert, ...] = field(default_factory=tuple)
@@ -91,8 +89,6 @@ MODULE: dict[str, Modul] = {
     for m in (
         Modul(
             key="ram",
-            titel="RAM",
-            titel_en="RAM",
             werte=(
                 _menge("gesamt", verlauf=False),
                 _menge("belegt"),
@@ -108,8 +104,6 @@ MODULE: dict[str, Modul] = {
         ),
         Modul(
             key="cpu",
-            titel="CPU",
-            titel_en="CPU",
             werte=(
                 _prozent("auslastung", "mdi:cpu-64-bit"),
                 _prozent(
@@ -132,8 +126,6 @@ MODULE: dict[str, Modul] = {
         ),
         Modul(
             key="temperatur",
-            titel="Temperatur",
-            titel_en="Temperature",
             mehrfach=True,
             werte=(
                 _grad("aktuell", "mdi:thermometer"),
@@ -143,8 +135,6 @@ MODULE: dict[str, Modul] = {
         ),
         Modul(
             key="datentraeger",
-            titel="Datenträger",
-            titel_en="Disk",
             mehrfach=True,
             ziel=True,
             werte=(
@@ -179,8 +169,6 @@ MODULE: dict[str, Modul] = {
         ),
         Modul(
             key="netzwerk",
-            titel="Netzwerk",
-            titel_en="Network",
             mehrfach=True,
             ziel=True,
             werte=(
@@ -211,8 +199,6 @@ MODULE: dict[str, Modul] = {
         ),
         Modul(
             key="laufzeit",
-            titel="Laufzeit",
-            titel_en="Uptime",
             werte=(
                 Wert(
                     key="rechner_start",

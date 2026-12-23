@@ -2,6 +2,20 @@
 
 Neueste Version oben.
 
+## 0.3.0 – 2026-12-23
+
+**Neu**
+
+- Board auf Wunsch: eine Seite in der Seitenleiste, die alle angedockten Werte zeigt. Zur Wahl stehen
+  acht Designs: Klar, Vitalmonitor, Armaturenbrett, Abfahrtstafel, Blaupause, Zeitung, Terminal und
+  Aquarium. Einzuschalten am Zahnrad der Integration, voreingestellt ist „Kein Board“.
+- Dieselben Designs als Karte für eigene Dashboards (`custom:systempuls-board`).
+- Einstellungen, Entitäten und Board in 44 Sprachen statt nur auf Deutsch und Englisch: alle aus Europa
+  und den USA, die Home Assistant anbietet.
+
+Module, Entitäten und 7-Tage-Werte bleiben erhalten. Läuft Home Assistant in einer der neuen Sprachen,
+heißen die Entitäten jetzt auch so; ihre IDs ändern sich nicht.
+
 ## 0.2.4 – 2026-12-22
 
 Die Nummer 0.2.3 wurde übersprungen, ihr Tag enthält versehentlich noch den Stand von 0.2.2.

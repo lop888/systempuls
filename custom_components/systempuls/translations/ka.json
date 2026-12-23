@@ -1,0 +1,480 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Systempuls",
+        "description": "ტემპერატურა, დისკი და ქსელი იწყება პროცესორის სენსორით, იმ დისკით, რომელზეც Home Assistant მუშაობს, და ნაგულისხმევი მარშრუტის ინტერფეისით. მოდულებისა და მნიშვნელობების დამატება, შეცვლა ან წაშლა ნებისმიერ დროს შეიძლება.",
+        "data": {
+          "name": "სახელი",
+          "intervall": "წაკითხვა ყოველ",
+          "module": "მოდულები",
+          "board": "ტაბლო"
+        },
+        "data_description": {
+          "board": "აჩვენებს არჩეულ მნიშვნელობებს გვერდითი ზოლის გვერდზე. დიზაინის შეცვლა იქ ნებისმიერ დროს შეიძლება."
+        }
+      }
+    },
+    "abort": {
+      "already_configured": "ეს კომპიუტერი უკვე დაყენებულია.",
+      "nicht_unterstuetzt": "ამ სისტემაში წასაკითხი მნიშვნელობები არ არის (მხოლოდ Linux)."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "პარამეტრები",
+        "data": {
+          "intervall": "წაკითხვა ყოველ",
+          "board": "ტაბლო"
+        },
+        "data_description": {
+          "board": "აჩვენებს არჩეულ მნიშვნელობებს გვერდითი ზოლის გვერდზე. დიზაინის შეცვლა იქ ნებისმიერ დროს შეიძლება."
+        }
+      }
+    }
+  },
+  "config_subentries": {
+    "ram": {
+      "entry_type": "მოდული RAM",
+      "initiate_flow": {
+        "user": "მოდულის დამატება: RAM",
+        "reconfigure": "მნიშვნელობების არჩევა"
+      },
+      "step": {
+        "user": {
+          "title": "მოდული RAM",
+          "description": "ობიექტებად მხოლოდ მონიშნული მნიშვნელობები იქცევა.",
+          "data": {
+            "werte": "მნიშვნელობები"
+          }
+        },
+        "reconfigure": {
+          "title": "მოდული RAM",
+          "description": "მონიშვნის მოხსნა შლის ობიექტს, მონიშვნა ქმნის მას.",
+          "data": {
+            "werte": "მნიშვნელობები"
+          }
+        }
+      },
+      "error": {
+        "nichts_gewaehlt": "მონიშნეთ ერთი მნიშვნელობა მაინც."
+      },
+      "abort": {
+        "already_configured": "ეს მოდული უკვე დამატებულია.",
+        "reconfigure_successful": "არჩევანი შენახულია.",
+        "nicht_unterstuetzt": "ეს აპარატურა ასეთ მნიშვნელობებს არ იძლევა.",
+        "alle_vergeben": "ყველაფერი, რაც მოიძებნა, უკვე გამოიყენება.",
+        "alle_fuehler_vergeben": "ყველა ნაპოვნი სენსორი უკვე გამოიყენება."
+      }
+    },
+    "cpu": {
+      "entry_type": "მოდული CPU",
+      "initiate_flow": {
+        "user": "მოდულის დამატება: CPU",
+        "reconfigure": "მნიშვნელობების არჩევა"
+      },
+      "step": {
+        "user": {
+          "title": "მოდული CPU",
+          "description": "ობიექტებად მხოლოდ მონიშნული მნიშვნელობები იქცევა.",
+          "data": {
+            "werte": "მნიშვნელობები"
+          }
+        },
+        "reconfigure": {
+          "title": "მოდული CPU",
+          "description": "მონიშვნის მოხსნა შლის ობიექტს, მონიშვნა ქმნის მას.",
+          "data": {
+            "werte": "მნიშვნელობები"
+          }
+        }
+      },
+      "error": {
+        "nichts_gewaehlt": "მონიშნეთ ერთი მნიშვნელობა მაინც."
+      },
+      "abort": {
+        "already_configured": "ეს მოდული უკვე დამატებულია.",
+        "reconfigure_successful": "არჩევანი შენახულია.",
+        "nicht_unterstuetzt": "ეს აპარატურა ასეთ მნიშვნელობებს არ იძლევა.",
+        "alle_vergeben": "ყველაფერი, რაც მოიძებნა, უკვე გამოიყენება.",
+        "alle_fuehler_vergeben": "ყველა ნაპოვნი სენსორი უკვე გამოიყენება."
+      }
+    },
+    "temperatur": {
+      "entry_type": "მოდული ტემპერატურა",
+      "initiate_flow": {
+        "user": "მოდულის დამატება: ტემპერატურა",
+        "reconfigure": "მნიშვნელობების არჩევა"
+      },
+      "step": {
+        "user": {
+          "title": "მოდული ტემპერატურა",
+          "description": "ობიექტებად მხოლოდ მონიშნული მნიშვნელობები იქცევა. პროცესორის სენსორებისთვის „მიმდინარე“ საშუალოა ბოლო განახლების შემდეგ.",
+          "data": {
+            "fuehler": "სენსორი",
+            "werte": "მნიშვნელობები"
+          }
+        },
+        "reconfigure": {
+          "title": "მოდული ტემპერატურა",
+          "description": "მონიშვნის მოხსნა შლის ობიექტს, მონიშვნა ქმნის მას. პროცესორის სენსორებისთვის „მიმდინარე“ საშუალოა ბოლო განახლების შემდეგ.",
+          "data": {
+            "fuehler": "სენსორი",
+            "werte": "მნიშვნელობები"
+          }
+        }
+      },
+      "error": {
+        "nichts_gewaehlt": "მონიშნეთ ერთი მნიშვნელობა მაინც.",
+        "fuehler_weg": "ეს სენსორი აღარ არის ხელმისაწვდომი. აირჩიეთ სხვა."
+      },
+      "abort": {
+        "already_configured": "ეს მოდული უკვე დამატებულია.",
+        "reconfigure_successful": "არჩევანი შენახულია.",
+        "nicht_unterstuetzt": "ეს აპარატურა ასეთ მნიშვნელობებს არ იძლევა.",
+        "alle_vergeben": "ყველაფერი, რაც მოიძებნა, უკვე გამოიყენება.",
+        "alle_fuehler_vergeben": "ყველა ნაპოვნი სენსორი უკვე გამოიყენება."
+      }
+    },
+    "datentraeger": {
+      "entry_type": "მოდული დისკი",
+      "initiate_flow": {
+        "user": "მოდულის დამატება: დისკი",
+        "reconfigure": "მნიშვნელობების არჩევა"
+      },
+      "step": {
+        "user": {
+          "title": "მოდული დისკი",
+          "data": {
+            "ziel": "დისკური მოწყობილობა"
+          }
+        },
+        "werte": {
+          "title": "მოდული დისკი {ziel}",
+          "description": "ობიექტებად მხოლოდ მონიშნული მნიშვნელობები იქცევა.",
+          "data": {
+            "werte": "მნიშვნელობები"
+          }
+        },
+        "reconfigure": {
+          "title": "მოდული დისკი {ziel}",
+          "description": "მონიშვნის მოხსნა შლის ობიექტს, მონიშვნა ქმნის მას.",
+          "data": {
+            "werte": "მნიშვნელობები"
+          }
+        }
+      },
+      "error": {
+        "nichts_gewaehlt": "მონიშნეთ ერთი მნიშვნელობა მაინც."
+      },
+      "abort": {
+        "already_configured": "ეს მოდული უკვე დამატებულია.",
+        "reconfigure_successful": "არჩევანი შენახულია.",
+        "nicht_unterstuetzt": "ეს აპარატურა ასეთ მნიშვნელობებს არ იძლევა.",
+        "alle_vergeben": "ყველაფერი, რაც მოიძებნა, უკვე გამოიყენება.",
+        "alle_fuehler_vergeben": "ყველა ნაპოვნი სენსორი უკვე გამოიყენება."
+      }
+    },
+    "netzwerk": {
+      "entry_type": "მოდული ქსელი",
+      "initiate_flow": {
+        "user": "მოდულის დამატება: ქსელი",
+        "reconfigure": "მნიშვნელობების არჩევა"
+      },
+      "step": {
+        "user": {
+          "title": "მოდული ქსელი",
+          "data": {
+            "ziel": "ინტერფეისი"
+          }
+        },
+        "werte": {
+          "title": "მოდული ქსელი {ziel}",
+          "description": "ობიექტებად მხოლოდ მონიშნული მნიშვნელობები იქცევა.",
+          "data": {
+            "werte": "მნიშვნელობები"
+          }
+        },
+        "reconfigure": {
+          "title": "მოდული ქსელი {ziel}",
+          "description": "მონიშვნის მოხსნა შლის ობიექტს, მონიშვნა ქმნის მას.",
+          "data": {
+            "werte": "მნიშვნელობები"
+          }
+        }
+      },
+      "error": {
+        "nichts_gewaehlt": "მონიშნეთ ერთი მნიშვნელობა მაინც."
+      },
+      "abort": {
+        "already_configured": "ეს მოდული უკვე დამატებულია.",
+        "reconfigure_successful": "არჩევანი შენახულია.",
+        "nicht_unterstuetzt": "ეს აპარატურა ასეთ მნიშვნელობებს არ იძლევა.",
+        "alle_vergeben": "ყველაფერი, რაც მოიძებნა, უკვე გამოიყენება.",
+        "alle_fuehler_vergeben": "ყველა ნაპოვნი სენსორი უკვე გამოიყენება."
+      }
+    },
+    "laufzeit": {
+      "entry_type": "მოდული მუშაობის დრო",
+      "initiate_flow": {
+        "user": "მოდულის დამატება: მუშაობის დრო",
+        "reconfigure": "მნიშვნელობების არჩევა"
+      },
+      "step": {
+        "user": {
+          "title": "მოდული მუშაობის დრო",
+          "description": "ობიექტებად მხოლოდ მონიშნული მნიშვნელობები იქცევა.",
+          "data": {
+            "werte": "მნიშვნელობები"
+          }
+        },
+        "reconfigure": {
+          "title": "მოდული მუშაობის დრო",
+          "description": "მონიშვნის მოხსნა შლის ობიექტს, მონიშვნა ქმნის მას.",
+          "data": {
+            "werte": "მნიშვნელობები"
+          }
+        }
+      },
+      "error": {
+        "nichts_gewaehlt": "მონიშნეთ ერთი მნიშვნელობა მაინც."
+      },
+      "abort": {
+        "already_configured": "ეს მოდული უკვე დამატებულია.",
+        "reconfigure_successful": "არჩევანი შენახულია.",
+        "nicht_unterstuetzt": "ეს აპარატურა ასეთ მნიშვნელობებს არ იძლევა.",
+        "alle_vergeben": "ყველაფერი, რაც მოიძებნა, უკვე გამოიყენება.",
+        "alle_fuehler_vergeben": "ყველა ნაპოვნი სენსორი უკვე გამოიყენება."
+      }
+    }
+  },
+  "selector": {
+    "module": {
+      "options": {
+        "ram": "RAM",
+        "cpu": "CPU",
+        "temperatur": "ტემპერატურა",
+        "datentraeger": "დისკი",
+        "netzwerk": "ქსელი",
+        "laufzeit": "მუშაობის დრო"
+      }
+    },
+    "werte_ram": {
+      "options": {
+        "gesamt": "სულ",
+        "belegt": "დაკავებული",
+        "belegt_prozent": "დაკავებული პროცენტებში",
+        "verfuegbar": "ხელმისაწვდომი",
+        "verfuegbar_prozent": "ხელმისაწვდომი პროცენტებში",
+        "frei": "თავისუფალი",
+        "frei_prozent": "თავისუფალი პროცენტებში",
+        "swap_gesamt": "Swap სულ",
+        "swap_belegt": "Swap დაკავებული",
+        "swap_belegt_prozent": "Swap დაკავებული პროცენტებში"
+      }
+    },
+    "werte_cpu": {
+      "options": {
+        "auslastung": "დატვირთვა",
+        "auslastung_kern": "დატვირთვა ბირთვზე",
+        "load_1": "Load 1 min",
+        "load_5": "Load 5 min",
+        "load_15": "Load 15 min",
+        "load_prozent": "Load ბირთვების მიმართ",
+        "kerne": "ბირთვები",
+        "takt": "სიხშირე"
+      }
+    },
+    "werte_temperatur": {
+      "options": {
+        "aktuell": "მიმდინარე",
+        "max_7_tage": "მაქს 7 დღე",
+        "min_7_tage": "მინ 7 დღე"
+      }
+    },
+    "werte_datentraeger": {
+      "options": {
+        "gesamt": "სულ",
+        "belegt": "დაკავებული",
+        "belegt_prozent": "დაკავებული პროცენტებში",
+        "frei": "თავისუფალი",
+        "frei_prozent": "თავისუფალი პროცენტებში",
+        "lesen": "წაკითხვის სიჩქარე",
+        "schreiben": "ჩაწერის სიჩქარე",
+        "gelesen_gesamt": "სულ წაკითხული",
+        "geschrieben_gesamt": "სულ ჩაწერილი",
+        "auslastung": "დატვირთვა"
+      }
+    },
+    "werte_netzwerk": {
+      "options": {
+        "empfangen": "მიღება",
+        "senden": "გაგზავნა",
+        "empfangen_gesamt": "სულ მიღებული",
+        "gesendet_gesamt": "სულ გაგზავნილი",
+        "link": "კავშირის სიჩქარე",
+        "empfangen_prozent": "მიღება პროცენტებში",
+        "senden_prozent": "გაგზავნა პროცენტებში"
+      }
+    },
+    "werte_laufzeit": {
+      "options": {
+        "rechner_start": "კომპიუტერის გაშვება",
+        "ha_start": "HA-ს გაშვება",
+        "rechner_laufzeit": "კომპიუტერის მუშაობის დრო",
+        "ha_laufzeit": "HA-ს მუშაობის დრო",
+        "unsauber_beendet": "არასწორი გამორთვა"
+      }
+    },
+    "board": {
+      "options": {
+        "aus": "ტაბლოს გარეშე",
+        "klar": "მარტივი",
+        "vital": "პაციენტის მონიტორი",
+        "armaturen": "მანქანის პანელი",
+        "tafel": "გამგზავრების ტაბლო",
+        "plan": "ტექნიკური ნახაზი",
+        "zeitung": "გაზეთი",
+        "terminal": "ტერმინალი",
+        "aquarium": "აკვარიუმი",
+        "karte": "მხოლოდ ბარათად საკუთარი პანელებისთვის"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "ram_gesamt": {
+        "name": "სულ"
+      },
+      "ram_belegt": {
+        "name": "დაკავებული"
+      },
+      "ram_belegt_prozent": {
+        "name": "დაკავებული პროცენტებში"
+      },
+      "ram_verfuegbar": {
+        "name": "ხელმისაწვდომი"
+      },
+      "ram_verfuegbar_prozent": {
+        "name": "ხელმისაწვდომი პროცენტებში"
+      },
+      "ram_frei": {
+        "name": "თავისუფალი"
+      },
+      "ram_frei_prozent": {
+        "name": "თავისუფალი პროცენტებში"
+      },
+      "ram_swap_gesamt": {
+        "name": "Swap სულ"
+      },
+      "ram_swap_belegt": {
+        "name": "Swap დაკავებული"
+      },
+      "ram_swap_belegt_prozent": {
+        "name": "Swap დაკავებული პროცენტებში"
+      },
+      "cpu_auslastung": {
+        "name": "დატვირთვა"
+      },
+      "cpu_auslastung_kern": {
+        "name": "დატვირთვა ბირთვი {kern}"
+      },
+      "cpu_load_1": {
+        "name": "Load 1 min"
+      },
+      "cpu_load_5": {
+        "name": "Load 5 min"
+      },
+      "cpu_load_15": {
+        "name": "Load 15 min"
+      },
+      "cpu_load_prozent": {
+        "name": "Load ბირთვების მიმართ"
+      },
+      "cpu_kerne": {
+        "name": "ბირთვები"
+      },
+      "cpu_takt": {
+        "name": "სიხშირე"
+      },
+      "temperatur_aktuell": {
+        "name": "მიმდინარე"
+      },
+      "temperatur_max_7_tage": {
+        "name": "მაქს 7 დღე"
+      },
+      "temperatur_min_7_tage": {
+        "name": "მინ 7 დღე"
+      },
+      "datentraeger_gesamt": {
+        "name": "სულ"
+      },
+      "datentraeger_belegt": {
+        "name": "დაკავებული"
+      },
+      "datentraeger_belegt_prozent": {
+        "name": "დაკავებული პროცენტებში"
+      },
+      "datentraeger_frei": {
+        "name": "თავისუფალი"
+      },
+      "datentraeger_frei_prozent": {
+        "name": "თავისუფალი პროცენტებში"
+      },
+      "datentraeger_lesen": {
+        "name": "წაკითხვის სიჩქარე"
+      },
+      "datentraeger_schreiben": {
+        "name": "ჩაწერის სიჩქარე"
+      },
+      "datentraeger_gelesen_gesamt": {
+        "name": "სულ წაკითხული"
+      },
+      "datentraeger_geschrieben_gesamt": {
+        "name": "სულ ჩაწერილი"
+      },
+      "datentraeger_auslastung": {
+        "name": "დატვირთვა"
+      },
+      "netzwerk_empfangen": {
+        "name": "მიღება"
+      },
+      "netzwerk_senden": {
+        "name": "გაგზავნა"
+      },
+      "netzwerk_empfangen_gesamt": {
+        "name": "სულ მიღებული"
+      },
+      "netzwerk_gesendet_gesamt": {
+        "name": "სულ გაგზავნილი"
+      },
+      "netzwerk_link": {
+        "name": "კავშირის სიჩქარე"
+      },
+      "netzwerk_empfangen_prozent": {
+        "name": "მიღება პროცენტებში"
+      },
+      "netzwerk_senden_prozent": {
+        "name": "გაგზავნა პროცენტებში"
+      },
+      "laufzeit_rechner_start": {
+        "name": "კომპიუტერის გაშვება"
+      },
+      "laufzeit_ha_start": {
+        "name": "HA-ს გაშვება"
+      },
+      "laufzeit_rechner_laufzeit": {
+        "name": "კომპიუტერის მუშაობის დრო"
+      },
+      "laufzeit_ha_laufzeit": {
+        "name": "HA-ს მუშაობის დრო"
+      }
+    },
+    "binary_sensor": {
+      "laufzeit_unsauber_beendet": {
+        "name": "არასწორი გამორთვა"
+      }
+    }
+  }
+}

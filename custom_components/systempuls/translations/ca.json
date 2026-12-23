@@ -1,0 +1,480 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Systempuls",
+        "description": "La temperatura, el disc i la xarxa comencen amb el sensor de la CPU, la unitat on s’executa Home Assistant i la interfície amb la ruta per defecte. Els mòduls i valors es poden afegir, canviar o eliminar en qualsevol moment.",
+        "data": {
+          "name": "Nom",
+          "intervall": "Consulta cada",
+          "module": "Mòduls",
+          "board": "Tauler"
+        },
+        "data_description": {
+          "board": "Mostra els valors triats en una pàgina de la barra lateral. Allà pots canviar el disseny quan vulguis."
+        }
+      }
+    },
+    "abort": {
+      "already_configured": "Aquest ordinador ja està configurat.",
+      "nicht_unterstuetzt": "No hi ha valors llegibles en aquest sistema (només Linux)."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Configuració",
+        "data": {
+          "intervall": "Consulta cada",
+          "board": "Tauler"
+        },
+        "data_description": {
+          "board": "Mostra els valors triats en una pàgina de la barra lateral. Allà pots canviar el disseny quan vulguis."
+        }
+      }
+    }
+  },
+  "config_subentries": {
+    "ram": {
+      "entry_type": "Mòdul RAM",
+      "initiate_flow": {
+        "user": "Afegeix el mòdul RAM",
+        "reconfigure": "Tria els valors"
+      },
+      "step": {
+        "user": {
+          "title": "Mòdul RAM",
+          "description": "Només els valors marcats es converteixen en entitats.",
+          "data": {
+            "werte": "Valors"
+          }
+        },
+        "reconfigure": {
+          "title": "Mòdul RAM",
+          "description": "Desmarcar elimina l’entitat, marcar la crea.",
+          "data": {
+            "werte": "Valors"
+          }
+        }
+      },
+      "error": {
+        "nichts_gewaehlt": "Marca almenys un valor."
+      },
+      "abort": {
+        "already_configured": "Aquest mòdul ja està afegit.",
+        "reconfigure_successful": "Selecció desada.",
+        "nicht_unterstuetzt": "Aquest maquinari no ofereix aquests valors.",
+        "alle_vergeben": "Tot el que s’ha trobat ja està en ús.",
+        "alle_fuehler_vergeben": "Tots els sensors trobats ja estan en ús."
+      }
+    },
+    "cpu": {
+      "entry_type": "Mòdul CPU",
+      "initiate_flow": {
+        "user": "Afegeix el mòdul CPU",
+        "reconfigure": "Tria els valors"
+      },
+      "step": {
+        "user": {
+          "title": "Mòdul CPU",
+          "description": "Només els valors marcats es converteixen en entitats.",
+          "data": {
+            "werte": "Valors"
+          }
+        },
+        "reconfigure": {
+          "title": "Mòdul CPU",
+          "description": "Desmarcar elimina l’entitat, marcar la crea.",
+          "data": {
+            "werte": "Valors"
+          }
+        }
+      },
+      "error": {
+        "nichts_gewaehlt": "Marca almenys un valor."
+      },
+      "abort": {
+        "already_configured": "Aquest mòdul ja està afegit.",
+        "reconfigure_successful": "Selecció desada.",
+        "nicht_unterstuetzt": "Aquest maquinari no ofereix aquests valors.",
+        "alle_vergeben": "Tot el que s’ha trobat ja està en ús.",
+        "alle_fuehler_vergeben": "Tots els sensors trobats ja estan en ús."
+      }
+    },
+    "temperatur": {
+      "entry_type": "Mòdul Temperatura",
+      "initiate_flow": {
+        "user": "Afegeix el mòdul Temperatura",
+        "reconfigure": "Tria els valors"
+      },
+      "step": {
+        "user": {
+          "title": "Mòdul Temperatura",
+          "description": "Només els valors marcats es converteixen en entitats. En els sensors de la CPU, «Actual» és la mitjana des de l’última actualització.",
+          "data": {
+            "fuehler": "Sensor",
+            "werte": "Valors"
+          }
+        },
+        "reconfigure": {
+          "title": "Mòdul Temperatura",
+          "description": "Desmarcar elimina l’entitat, marcar la crea. En els sensors de la CPU, «Actual» és la mitjana des de l’última actualització.",
+          "data": {
+            "fuehler": "Sensor",
+            "werte": "Valors"
+          }
+        }
+      },
+      "error": {
+        "nichts_gewaehlt": "Marca almenys un valor.",
+        "fuehler_weg": "Aquest sensor ja no està disponible. Tria’n un altre."
+      },
+      "abort": {
+        "already_configured": "Aquest mòdul ja està afegit.",
+        "reconfigure_successful": "Selecció desada.",
+        "nicht_unterstuetzt": "Aquest maquinari no ofereix aquests valors.",
+        "alle_vergeben": "Tot el que s’ha trobat ja està en ús.",
+        "alle_fuehler_vergeben": "Tots els sensors trobats ja estan en ús."
+      }
+    },
+    "datentraeger": {
+      "entry_type": "Mòdul Disc",
+      "initiate_flow": {
+        "user": "Afegeix el mòdul Disc",
+        "reconfigure": "Tria els valors"
+      },
+      "step": {
+        "user": {
+          "title": "Mòdul Disc",
+          "data": {
+            "ziel": "Unitat"
+          }
+        },
+        "werte": {
+          "title": "Mòdul Disc {ziel}",
+          "description": "Només els valors marcats es converteixen en entitats.",
+          "data": {
+            "werte": "Valors"
+          }
+        },
+        "reconfigure": {
+          "title": "Mòdul Disc {ziel}",
+          "description": "Desmarcar elimina l’entitat, marcar la crea.",
+          "data": {
+            "werte": "Valors"
+          }
+        }
+      },
+      "error": {
+        "nichts_gewaehlt": "Marca almenys un valor."
+      },
+      "abort": {
+        "already_configured": "Aquest mòdul ja està afegit.",
+        "reconfigure_successful": "Selecció desada.",
+        "nicht_unterstuetzt": "Aquest maquinari no ofereix aquests valors.",
+        "alle_vergeben": "Tot el que s’ha trobat ja està en ús.",
+        "alle_fuehler_vergeben": "Tots els sensors trobats ja estan en ús."
+      }
+    },
+    "netzwerk": {
+      "entry_type": "Mòdul Xarxa",
+      "initiate_flow": {
+        "user": "Afegeix el mòdul Xarxa",
+        "reconfigure": "Tria els valors"
+      },
+      "step": {
+        "user": {
+          "title": "Mòdul Xarxa",
+          "data": {
+            "ziel": "Interfície"
+          }
+        },
+        "werte": {
+          "title": "Mòdul Xarxa {ziel}",
+          "description": "Només els valors marcats es converteixen en entitats.",
+          "data": {
+            "werte": "Valors"
+          }
+        },
+        "reconfigure": {
+          "title": "Mòdul Xarxa {ziel}",
+          "description": "Desmarcar elimina l’entitat, marcar la crea.",
+          "data": {
+            "werte": "Valors"
+          }
+        }
+      },
+      "error": {
+        "nichts_gewaehlt": "Marca almenys un valor."
+      },
+      "abort": {
+        "already_configured": "Aquest mòdul ja està afegit.",
+        "reconfigure_successful": "Selecció desada.",
+        "nicht_unterstuetzt": "Aquest maquinari no ofereix aquests valors.",
+        "alle_vergeben": "Tot el que s’ha trobat ja està en ús.",
+        "alle_fuehler_vergeben": "Tots els sensors trobats ja estan en ús."
+      }
+    },
+    "laufzeit": {
+      "entry_type": "Mòdul Temps de funcionament",
+      "initiate_flow": {
+        "user": "Afegeix el mòdul Temps de funcionament",
+        "reconfigure": "Tria els valors"
+      },
+      "step": {
+        "user": {
+          "title": "Mòdul Temps de funcionament",
+          "description": "Només els valors marcats es converteixen en entitats.",
+          "data": {
+            "werte": "Valors"
+          }
+        },
+        "reconfigure": {
+          "title": "Mòdul Temps de funcionament",
+          "description": "Desmarcar elimina l’entitat, marcar la crea.",
+          "data": {
+            "werte": "Valors"
+          }
+        }
+      },
+      "error": {
+        "nichts_gewaehlt": "Marca almenys un valor."
+      },
+      "abort": {
+        "already_configured": "Aquest mòdul ja està afegit.",
+        "reconfigure_successful": "Selecció desada.",
+        "nicht_unterstuetzt": "Aquest maquinari no ofereix aquests valors.",
+        "alle_vergeben": "Tot el que s’ha trobat ja està en ús.",
+        "alle_fuehler_vergeben": "Tots els sensors trobats ja estan en ús."
+      }
+    }
+  },
+  "selector": {
+    "module": {
+      "options": {
+        "ram": "RAM",
+        "cpu": "CPU",
+        "temperatur": "Temperatura",
+        "datentraeger": "Disc",
+        "netzwerk": "Xarxa",
+        "laufzeit": "Temps de funcionament"
+      }
+    },
+    "werte_ram": {
+      "options": {
+        "gesamt": "Total",
+        "belegt": "Utilitzat",
+        "belegt_prozent": "Utilitzat en percentatge",
+        "verfuegbar": "Disponible",
+        "verfuegbar_prozent": "Disponible en percentatge",
+        "frei": "Lliure",
+        "frei_prozent": "Lliure en percentatge",
+        "swap_gesamt": "Swap total",
+        "swap_belegt": "Swap utilitzat",
+        "swap_belegt_prozent": "Swap utilitzat en percentatge"
+      }
+    },
+    "werte_cpu": {
+      "options": {
+        "auslastung": "Ús",
+        "auslastung_kern": "Ús per nucli",
+        "load_1": "Load 1 min",
+        "load_5": "Load 5 min",
+        "load_15": "Load 15 min",
+        "load_prozent": "Load respecte als nuclis",
+        "kerne": "Nuclis",
+        "takt": "Freqüència"
+      }
+    },
+    "werte_temperatur": {
+      "options": {
+        "aktuell": "Actual",
+        "max_7_tage": "Màx 7 dies",
+        "min_7_tage": "Mín 7 dies"
+      }
+    },
+    "werte_datentraeger": {
+      "options": {
+        "gesamt": "Total",
+        "belegt": "Utilitzat",
+        "belegt_prozent": "Utilitzat en percentatge",
+        "frei": "Lliure",
+        "frei_prozent": "Lliure en percentatge",
+        "lesen": "Velocitat de lectura",
+        "schreiben": "Velocitat d’escriptura",
+        "gelesen_gesamt": "Total llegit",
+        "geschrieben_gesamt": "Total escrit",
+        "auslastung": "Ús"
+      }
+    },
+    "werte_netzwerk": {
+      "options": {
+        "empfangen": "Recepció",
+        "senden": "Enviament",
+        "empfangen_gesamt": "Total rebut",
+        "gesendet_gesamt": "Total enviat",
+        "link": "Velocitat d’enllaç",
+        "empfangen_prozent": "Recepció en percentatge",
+        "senden_prozent": "Enviament en percentatge"
+      }
+    },
+    "werte_laufzeit": {
+      "options": {
+        "rechner_start": "Inici de l’ordinador",
+        "ha_start": "Inici de HA",
+        "rechner_laufzeit": "Temps de funcionament de l’ordinador",
+        "ha_laufzeit": "Temps de funcionament de HA",
+        "unsauber_beendet": "Aturada incorrecta"
+      }
+    },
+    "board": {
+      "options": {
+        "aus": "Sense tauler",
+        "klar": "Senzill",
+        "vital": "Monitor de pacient",
+        "armaturen": "Quadre de cotxe",
+        "tafel": "Panell de sortides",
+        "plan": "Plànol tècnic",
+        "zeitung": "Diari",
+        "terminal": "Terminal",
+        "aquarium": "Aquari",
+        "karte": "Només com a targeta per als teus panells"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "ram_gesamt": {
+        "name": "Total"
+      },
+      "ram_belegt": {
+        "name": "Utilitzat"
+      },
+      "ram_belegt_prozent": {
+        "name": "Utilitzat en percentatge"
+      },
+      "ram_verfuegbar": {
+        "name": "Disponible"
+      },
+      "ram_verfuegbar_prozent": {
+        "name": "Disponible en percentatge"
+      },
+      "ram_frei": {
+        "name": "Lliure"
+      },
+      "ram_frei_prozent": {
+        "name": "Lliure en percentatge"
+      },
+      "ram_swap_gesamt": {
+        "name": "Swap total"
+      },
+      "ram_swap_belegt": {
+        "name": "Swap utilitzat"
+      },
+      "ram_swap_belegt_prozent": {
+        "name": "Swap utilitzat en percentatge"
+      },
+      "cpu_auslastung": {
+        "name": "Ús"
+      },
+      "cpu_auslastung_kern": {
+        "name": "Ús nucli {kern}"
+      },
+      "cpu_load_1": {
+        "name": "Load 1 min"
+      },
+      "cpu_load_5": {
+        "name": "Load 5 min"
+      },
+      "cpu_load_15": {
+        "name": "Load 15 min"
+      },
+      "cpu_load_prozent": {
+        "name": "Load respecte als nuclis"
+      },
+      "cpu_kerne": {
+        "name": "Nuclis"
+      },
+      "cpu_takt": {
+        "name": "Freqüència"
+      },
+      "temperatur_aktuell": {
+        "name": "Actual"
+      },
+      "temperatur_max_7_tage": {
+        "name": "Màx 7 dies"
+      },
+      "temperatur_min_7_tage": {
+        "name": "Mín 7 dies"
+      },
+      "datentraeger_gesamt": {
+        "name": "Total"
+      },
+      "datentraeger_belegt": {
+        "name": "Utilitzat"
+      },
+      "datentraeger_belegt_prozent": {
+        "name": "Utilitzat en percentatge"
+      },
+      "datentraeger_frei": {
+        "name": "Lliure"
+      },
+      "datentraeger_frei_prozent": {
+        "name": "Lliure en percentatge"
+      },
+      "datentraeger_lesen": {
+        "name": "Velocitat de lectura"
+      },
+      "datentraeger_schreiben": {
+        "name": "Velocitat d’escriptura"
+      },
+      "datentraeger_gelesen_gesamt": {
+        "name": "Total llegit"
+      },
+      "datentraeger_geschrieben_gesamt": {
+        "name": "Total escrit"
+      },
+      "datentraeger_auslastung": {
+        "name": "Ús"
+      },
+      "netzwerk_empfangen": {
+        "name": "Recepció"
+      },
+      "netzwerk_senden": {
+        "name": "Enviament"
+      },
+      "netzwerk_empfangen_gesamt": {
+        "name": "Total rebut"
+      },
+      "netzwerk_gesendet_gesamt": {
+        "name": "Total enviat"
+      },
+      "netzwerk_link": {
+        "name": "Velocitat d’enllaç"
+      },
+      "netzwerk_empfangen_prozent": {
+        "name": "Recepció en percentatge"
+      },
+      "netzwerk_senden_prozent": {
+        "name": "Enviament en percentatge"
+      },
+      "laufzeit_rechner_start": {
+        "name": "Inici de l’ordinador"
+      },
+      "laufzeit_ha_start": {
+        "name": "Inici de HA"
+      },
+      "laufzeit_rechner_laufzeit": {
+        "name": "Temps de funcionament de l’ordinador"
+      },
+      "laufzeit_ha_laufzeit": {
+        "name": "Temps de funcionament de HA"
+      }
+    },
+    "binary_sensor": {
+      "laufzeit_unsauber_beendet": {
+        "name": "Aturada incorrecta"
+      }
+    }
+  }
+}

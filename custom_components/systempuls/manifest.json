@@ -1,6 +1,7 @@
 {
   "domain": "systempuls",
   "name": "Systempuls",
+  "after_dependencies": ["frontend", "http"],
   "codeowners": ["@lop888"],
   "config_flow": true,
   "documentation": "https://github.com/lop888/systempuls",
@@ -8,5 +9,5 @@
   "iot_class": "local_polling",
   "issue_tracker": "https://github.com/lop888/systempuls/issues",
   "requirements": [],
-  "version": "0.2.4"
+  "version": "0.3.0"
 }

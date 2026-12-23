@@ -5,7 +5,6 @@ from __future__ import annotations
 from typing import Any
 
 import voluptuous as vol
-
 from homeassistant.config_entries import (
     SOURCE_RECONFIGURE,
     ConfigEntry,
@@ -27,8 +26,13 @@ from homeassistant.helpers.selector import (
     SelectSelectorMode,
     TextSelector,
 )
+from homeassistant.helpers.translation import async_get_translations
 
 from .const import (
+    BOARD_AUS,
+    BOARD_DESIGNS,
+    BOARD_KARTE,
+    CONF_BOARD,
     CONF_FUEHLER,
     CONF_INTERVALL,
     CONF_MODULE,
@@ -56,6 +60,15 @@ INTERVALL_FELD = vol.All(
 )
 
 
+BOARD_FELD = SelectSelector(
+    SelectSelectorConfig(
+        options=[BOARD_AUS, *BOARD_DESIGNS, BOARD_KARTE],
+        mode=SelectSelectorMode.DROPDOWN,
+        translation_key="board",
+    )
+)
+
+
 def _liste(optionen: list, key: str) -> SelectSelector:
     return SelectSelector(
         SelectSelectorConfig(
@@ -80,10 +93,12 @@ def _standard(modul: str, kann: set[str]) -> list[str]:
     return [w.key for w in MODULE[modul].werte if w.standard and w.key in kann]
 
 
-def _titel(hass: HomeAssistant, modul: str, name: str | None = None) -> str:
+async def _titel(hass: HomeAssistant, modul: str, name: str | None = None) -> str:
     """Name des Moduls in der Sprache der Anlage; er steckt auch in den Entitäts-IDs."""
-    deutsch = hass.config.language.startswith("de")
-    titel = MODULE[modul].titel if deutsch else MODULE[modul].titel_en
+    texte = await async_get_translations(
+        hass, hass.config.language, "selector", [DOMAIN]
+    )
+    titel = texte[f"component.{DOMAIN}.selector.module.options.{modul}"]
     return f"{titel} {name}" if name else titel
 
 
@@ -114,13 +129,13 @@ class SystempulsConfigFlow(ConfigFlow, domain=DOMAIN):
             unter = []
             for m in user_input[CONF_MODULE]:
                 daten: dict[str, Any] = {CONF_WERTE: _standard(m, kann[m])}
-                titel, uid = _titel(self.hass, m), m
+                titel, uid = await _titel(self.hass, m), m
                 if m == "temperatur":
                     kennung = _bester_fuehler(fuehler)
                     if kennung is None:
                         continue
                     daten[CONF_FUEHLER] = kennung
-                    titel = _titel(self.hass, m, fuehler[kennung]["name"])
+                    titel = await _titel(self.hass, m, fuehler[kennung]["name"])
                     uid = kennung
                 elif MODULE[m].ziel:
                     uid = next(iter(ziele[m]), None)
@@ -130,7 +145,7 @@ class SystempulsConfigFlow(ConfigFlow, domain=DOMAIN):
                         quelle.kann_ziel, m, uid
                     )
                     daten = {CONF_ZIEL: uid, CONF_WERTE: _standard(m, moeglich)}
-                    titel = _titel(self.hass, m, uid)
+                    titel = await _titel(self.hass, m, uid)
                 unter.append(
                     {
                         "data": daten,
@@ -142,7 +157,7 @@ class SystempulsConfigFlow(ConfigFlow, domain=DOMAIN):
             return self.async_create_entry(
                 title=user_input[CONF_NAME],
                 data={},
-                options={CONF_INTERVALL: user_input[CONF_INTERVALL]},
+                options={k: user_input[k] for k in (CONF_INTERVALL, CONF_BOARD)},
                 subentries=unter,
             )
 
@@ -155,6 +170,7 @@ class SystempulsConfigFlow(ConfigFlow, domain=DOMAIN):
                         CONF_INTERVALL, default=INTERVALL_STANDARD
                     ): INTERVALL_FELD,
                     vol.Optional(CONF_MODULE, default=module): _liste(module, "module"),
+                    vol.Required(CONF_BOARD, default=BOARD_AUS): BOARD_FELD,
                 }
             ),
         )
@@ -173,23 +189,25 @@ class SystempulsConfigFlow(ConfigFlow, domain=DOMAIN):
 
 
 class SystempulsOptionsFlow(OptionsFlow):
-    """Abfrageintervall ändern."""
+    """Abfrageintervall und Board ändern."""
 
     async def async_step_init(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
         if user_input is not None:
             return self.async_create_entry(data=user_input)
+        optionen = self.config_entry.options
         return self.async_show_form(
             step_id="init",
             data_schema=vol.Schema(
                 {
                     vol.Required(
                         CONF_INTERVALL,
-                        default=self.config_entry.options.get(
-                            CONF_INTERVALL, INTERVALL_STANDARD
-                        ),
-                    ): INTERVALL_FELD
+                        default=optionen.get(CONF_INTERVALL, INTERVALL_STANDARD),
+                    ): INTERVALL_FELD,
+                    vol.Required(
+                        CONF_BOARD, default=optionen.get(CONF_BOARD, BOARD_AUS)
+                    ): BOARD_FELD,
                 }
             ),
         )
@@ -252,11 +270,11 @@ class ModulFlow(ConfigSubentryFlow):
 
         fehler: dict[str, str] = {}
         if user_input is not None:
-            titel, uid = _titel(self.hass, self.modul), self.modul
+            titel, uid = await _titel(self.hass, self.modul), self.modul
             if self.modul == "temperatur":
                 uid = user_input[CONF_FUEHLER]
                 if uid in fuehler:
-                    titel = _titel(self.hass, self.modul, fuehler[uid]["name"])
+                    titel = await _titel(self.hass, self.modul, fuehler[uid]["name"])
                 else:  # abgezogen oder in einem zweiten Fenster angedockt
                     fehler[CONF_FUEHLER] = "fuehler_weg"
             if not user_input.get(CONF_WERTE):
@@ -374,7 +392,7 @@ class ZielFlow(ConfigSubentryFlow):
                         self._get_entry(), eigener, data=daten
                     )
                 return self.async_create_entry(
-                    title=_titel(self.hass, self.modul, self._ziel),
+                    title=await _titel(self.hass, self.modul, self._ziel),
                     data=daten,
                     unique_id=self._ziel,
                 )
