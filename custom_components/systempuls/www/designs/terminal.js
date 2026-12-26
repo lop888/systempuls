@@ -53,10 +53,10 @@ export function bauen(el, d, { t, versal, einheit, prozent, h, knopf, anteil, st
     zeile("");
 
     if (x.cpu.auslastung) balken("CPU", x.cpu.auslastung.v, x.cpu.auslastung.text, x.cpu.auslastung);
-    x.cpu.kerne_einzeln?.forEach((k, i) => balken(rechts(`CPU${i}`, 7), k.v, k.text, k));
+    x.cpu.kerne_einzeln?.forEach((k) => balken(rechts(`CPU${k.nr}`, 7), k.v, k.text, k));
     if (Object.keys(x.ram).length) {
       const w = x.ram.belegt_prozent || x.ram.belegt || x.ram.verfuegbar; // eines davon gibt es immer
-      balken("RAM", anteil(x.ram), x.ram.belegt && x.ram.gesamt ? `${x.ram.belegt.zahl}/${x.ram.gesamt.text}` : w.text, w);
+      balken("RAM", anteil(x.ram), x.ram.belegt && x.ram.gesamt ? `${x.ram.belegt.einheit === x.ram.gesamt.einheit ? x.ram.belegt.zahl : x.ram.belegt.text}/${x.ram.gesamt.text}` : w.text, w);
     }
     if (x.ram.swap_belegt_prozent) balken("Swap", x.ram.swap_belegt_prozent.v, x.ram.swap_belegt_prozent.text, x.ram.swap_belegt_prozent);
     for (const p of x.datentraeger) {
@@ -80,7 +80,13 @@ export function bauen(el, d, { t, versal, einheit, prozent, h, knopf, anteil, st
     if (x.netzwerk.length) {
       zeile("");
       const titel = [t("Empfangen", "Receiving"), t("Senden", "Sending"), t("Empfangen gesamt", "Total received"), t("Gesendet gesamt", "Total sent")].map(versal);
-      const [a, b] = eng ? [10, 14] : [18, Math.max(17, ...titel.map((wort) => wort.length + 1))];
+      const laengste = (liste) => Math.max(...liste.map((text) => (text ?? "").length));
+      let [a, b] = [18, Math.max(17, laengste(titel) + 1)];
+      if (eng) {
+        // Auf dem Handy zählt jedes Zeichen: "enp0s20f0u1" und "enp0s20f0u2" sollen unterscheidbar bleiben
+        b = Math.max(13, laengste(x.netzwerk.flatMap((p) => [p.empfangen?.text, p.senden?.text])) + 1);
+        a = Math.max(8, Math.min(18, n - 2 * b, laengste(x.netzwerk.map((p) => p.name)) + 1));
+      }
       const summen = n >= a + 4 * b;
       zeile([links(versal(t("Netzwerk", "Network")), a) + titel.slice(0, summen ? 4 : 2).map((wort) => rechts(wort, b)).join(""), "i"]);
       for (const p of x.netzwerk) {

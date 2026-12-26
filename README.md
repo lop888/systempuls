@@ -222,7 +222,7 @@ Die Bilder zeigen Beispielwerte.
 **Messung**
 
 - CPU-Auslastung und alle Werte „pro Sekunde“ brauchen zwei Messungen. Nach einem Start und nach
-  jeder Änderung an einem Modul sind sie deshalb ein Intervall lang „nicht verfügbar“.
+  jeder Änderung an einem Modul sind sie deshalb etwa 5 Sekunden lang „nicht verfügbar“.
 - Antwortet ein Laufwerk oder Fühler nicht mehr, sind nach 5 Sekunden nur dessen Werte „nicht
   verfügbar“. Alle anderen laufen weiter.
 - Gemessen werden nur angedockte Fühler, und alle außer der CPU nur einmal je Abfrage. Manche

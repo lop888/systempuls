@@ -13,7 +13,7 @@ export const stil = `
 .zeitung{--tinte:#1a1917;color:var(--tinte);font:400 clamp(18px,1.25cqw,23px)/1.4 "${SATZ}","Times New Roman",serif;padding:clamp(16px,3.2cqw,46px);
   background:radial-gradient(130% 80% at 50% 0,#e6e4de,#d3d1ca);hyphens:auto}
 .zeitung .kopf{text-align:center}
-.zeitung .kopf h2{font:400 clamp(50px,10cqw,128px)/1.02 "${FRAKTUR}","${SATZ}",serif;padding-bottom:clamp(6px,1cqw,14px)}
+.zeitung .kopf h2{font:400 clamp(min(50px,14cqw),10cqw,128px)/1.02 "${FRAKTUR}","${SATZ}",serif;padding-bottom:clamp(6px,1cqw,14px)}
 .zeitung .kopf .schlicht{font-family:"${SATZ}",serif;font-weight:700;font-size:clamp(38px,7.6cqw,98px);line-height:1.15}
 .zeitung .leiste{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 24px;padding:5px 2px;font-size:17px;
   border-top:3px solid;border-bottom:1px solid;box-shadow:0 -6px 0 -5px var(--tinte)}

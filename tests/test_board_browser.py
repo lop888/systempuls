@@ -429,3 +429,103 @@ def test_vorlesehilfen_nennen_den_wert(seite) -> None:
         [GERAETE, WERTE],
     )
     assert "cpu_auslastung: 13,0 %" in namen
+
+
+def test_einheit_wird_bei_offenem_board_umgestellt(seite) -> None:
+    """Wer in Home Assistant die Einheit ändert, darf nicht die alte neben der neuen Zahl sehen."""
+    danach = [
+        (g, a, 0.6, "MB/s")
+        if a in ("netzwerk_empfangen", "netzwerk_senden")
+        else (g, a, v, e)
+        for g, a, v, e in WERTE
+    ]
+    danach = [w if w[1] != "ram_belegt" else (*w[:2], 1900, "MiB") for w in danach]
+    for design in DESIGNS:
+        if design in ("terminal", "zeitung"):
+            continue  # deren Kurve enthält auch die Werte von vorher
+        assert zeige(seite, design, danach=danach) == zeige(seite, design, danach), (
+            design
+        )
+
+
+def test_verschiedene_einheiten_stehen_dabei(seite) -> None:
+    werte = [
+        ("lan", "netzwerk_empfangen", 5, "MB/s"),
+        ("lan", "netzwerk_senden", 40, "Mbit/s"),
+        ("ram", "ram_belegt", 800, "MiB"),
+        ("ram", "ram_gesamt", 8, "GiB"),
+    ]
+    vital = " ".join(zeige(seite, "vital", werte))
+    assert "5,0 ↓ MB/s 40,0 ↑ Mbit/s" in vital
+    assert "800,0 MiB/8,0 GiB" in zeige(seite, "terminal", werte)
+
+
+def test_kerne_tragen_ihre_eigene_nummer(seite) -> None:
+    """Auch wenn Kern 0 ausgeblendet ist und jemand Entitäts-IDs umbenannt hat."""
+    zeilen = seite.evaluate(
+        """async (geraete) => {
+          const hass = nachbau(geraete, []);
+          for (const [id, kern] of [["sensor.a", 3], ["sensor.b", 1]]) {
+            hass.entities[id] = { entity_id: id, platform: "systempuls", translation_key: "cpu_auslastung_kern",
+              device_id: "cpu", name: `Auslastung Kern ${kern}` };
+            const attributes = { unit_of_measurement: "%", friendly_name: `HA CPU Auslastung Kern ${kern}` };
+            hass.states[id] = { entity_id: id, state: String(kern * 10), attributes };
+          }
+          const el = await baue("terminal", hass);
+          return el.shadowRoot.querySelector("pre:not(.messen)").textContent.split("\\n");
+        }""",
+        GERAETE,
+    )
+    kerne = [
+        (z.split("[")[0].strip(), z[-7:]) for z in zeilen if "CPU" in z and "[" in z
+    ]
+    assert kerne == [("CPU1", "10,0 %]"), ("CPU3", "30,0 %]")]
+
+
+@pytest.mark.parametrize("design", DESIGNS)
+def test_uhr_des_tablets_geht_nach(seite, design) -> None:
+    gleich = time.strftime("%Y-%m-%dT%H:%M:%S+00:00", time.gmtime(time.time() + 90))
+    werte = [
+        ("zeit", "laufzeit_ha_start", gleich, None),
+        ("zeit", "laufzeit_rechner_start", gleich, None),
+    ]
+    assert not [x for x in zeige(seite, design, werte) if re.search(r"-\d", x)]
+
+
+def test_terminal_auf_dem_handy_zeigt_ganze_namen(seite) -> None:
+    zeilen = seite.evaluate(
+        """async (geraete) => {
+          const werte = [["a", "netzwerk_empfangen", 40.18, "Mbit/s"], ["a", "netzwerk_senden", 8.04, "Mbit/s"]];
+          const el = await baue("terminal", nachbau(geraete, werte));
+          el.style.width = "360px";
+          await warte(200);
+          return el.shadowRoot.querySelector("pre:not(.messen)").textContent.split("\\n");
+        }""",
+        {
+            "haupt": {"name": "HA"},
+            "a": {"model": "Netzwerk enp0s20f0u1", "hw_version": "enp0s20f0u1"},
+        },
+    )
+    assert any(z.startswith("enp0s20f0u1 ") and "Mbit/s" in z for z in zeilen), zeilen
+
+
+def test_gemischte_temperatureinheiten(seite) -> None:
+    """Nur „Aktuell“ auf °F gestellt: Min und Max dürfen nicht ohne Einheit daneben stehen."""
+    werte = [
+        ("cpu", "temperatur_aktuell", 113, "°F"),
+        ("cpu", "temperatur_min_7_tage", 40, "°C"),
+        ("cpu", "temperatur_max_7_tage", 60, "°C"),
+    ]
+    geraete = {
+        "haupt": {"name": "HA"},
+        "cpu": {
+            "model": "Temperatur coretemp · Package id 0",
+            "hw_version": "hwmon:coretemp:Package id 0",
+        },
+    }
+    for design in ("vital", "terminal", "plan", "klar", "aquarium"):
+        text = " ".join(zeige(seite, design, werte, geraete))
+        assert "40,0 °C" in text and "60,0 °C" in text and "113,0 °F" in text, (
+            design,
+            text,
+        )

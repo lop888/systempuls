@@ -252,12 +252,19 @@ function lies(hass) {
     }
     w.modul = modul;
     w.art = art;
-    if (art === "auslastung_kern") (ziel.kerne_einzeln ??= []).push(w);
-    else ziel[art] = w;
+    if (art === "auslastung_kern") {
+      // Die Nummer steht im Namen. Einzelne Kerne können ausgeblendet, Entitäts-IDs umbenannt sein
+      w.nr = Number((e.name || w.name).match(/\d+/g)?.at(-1) ?? NaN);
+      (ziel.kerne_einzeln ??= []).push(w);
+    } else ziel[art] = w;
     d.alle.push(w);
     const haupt = hass.devices?.[geraet?.via_device_id];
     if (haupt) d.name = haupt.name_by_user || haupt.name;
   }
+  const kerne = d.cpu.kerne_einzeln;
+  // Eigene Namen ohne oder mit doppelter Nummer: einfach durchzählen
+  if (kerne && new Set(kerne.map((k) => k.nr).filter((nr) => nr >= 0)).size === kerne.length) kerne.sort((a, b) => a.nr - b.nr);
+  else kerne?.forEach((k, i) => (k.nr = i));
   // "Frei" ist beim RAM fast immer wenig, weil Linux den Rest als Cache nutzt. Hier zählt "verfügbar"
   delete d.ram.frei;
   delete d.ram.frei_prozent;
@@ -269,6 +276,11 @@ function lies(hass) {
   }
   const namen = d.temperatur.map((f) => f.name);
   for (const f of d.temperatur) if (namen.filter((x) => x === f.name).length > 1) f.name += ` ${zusatz(f.kennung)}`;
+  // Einige Designs lassen bei Min und Max die Einheit weg. Das geht nur, wenn alle drei dieselbe haben
+  for (const f of d.temperatur) {
+    const grade = [f.aktuell, f.min_7_tage, f.max_7_tage].filter(Boolean);
+    if (new Set(grade.map((w) => w.einheit)).size > 1) for (const w of grade) w.zahl = w.text;
+  }
   d.leer = ![d.cpu, d.ram, d.laufzeit, d.temperatur, d.datentraeger, d.netzwerk].some((o) => Object.keys(o).length);
 
   const melde = (modul, name, v, w) => {
@@ -390,6 +402,9 @@ class SystempulsAnsicht extends HTMLElement {
     }
     // Schlief das Gerät oder fehlte das WLAN, fehlt der Kurve dieses Stück: neu holen statt gerade durchziehen
     andere ||= alt.connected === false && hass.connected;
+    // Einheit in Home Assistant umgestellt: Einige Designs schreiben sie nur beim Aufbau hin
+    const einheit = (h, id) => h.states[id]?.attributes.unit_of_measurement;
+    andere ||= this._ids?.some((id) => alt.states[id] !== hass.states[id] && einheit(alt, id) !== einheit(hass, id));
     if (andere || this._ids?.some((id) => !alt.states[id] !== !hass.states[id])) {
       this._neu = null; // passt nicht mehr zu den neuen Werten
       this._bauen();
@@ -588,7 +603,8 @@ class SystempulsAnsicht extends HTMLElement {
       /** Millisekunden seit dem Start von "rechner" oder "ha". */
       seit: (d, wer) => {
         const start = d.laufzeit[`${wer}_start`];
-        if (start?.ok) return Date.now() - Date.parse(start.v);
+        // Geht die Uhr des Tablets nach, läge der Start sonst in der Zukunft
+        if (start?.ok) return Math.max(0, Date.now() - Date.parse(start.v));
         const lauf = d.laufzeit[`${wer}_laufzeit`];
         const std = STUNDEN[lauf?.einheit] ?? 1;
         return lauf?.ok ? lauf.v * std * 36e5 : null;

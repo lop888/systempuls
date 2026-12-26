@@ -74,9 +74,12 @@ export function bauen(el, d, { t, klein, h, s, knopf, zahl, anteil, lage, mbit, 
     const da = (x) => raten.some(([a]) => x.netzwerk[0][a]?.ok);
     const summe = (x) => raten.reduce((n, [a]) => n + (mbit(x.netzwerk[0][a]) ?? 0), 0);
     const stark = (x) => Math.min(1, Math.log10(1 + summe(x) * 9) / 4); // 0,1 bis 1000 Mbit/s
+    // Jeder Wert hat in Home Assistant seine eigene Einheit; gleiche stehen nur einmal da
+    const einheiten = raten.map(([a]) => d.netzwerk[0][a].einheit);
+    const gleich = new Set(einheiten).size === 1;
     kanal("gelb", `${t("Netzwerk", "Network")} ${d.netzwerk[0].name}`, [
-      ...raten.map(([, pfeil], i) => h("div", { class: "gross paar" }, ziffern[i], pfeil)),
-      h("small", { text: d.netzwerk[0][raten[0][0]].einheit })],
+      ...raten.map(([, pfeil], i) => h("div", { class: "gross paar" }, ziffern[i], pfeil, !gleich && h("small", { text: ` ${einheiten[i]}` }))),
+      gleich && h("small", { text: einheiten[0] })],
     atem, (x) => (da(x) ? 0.18 + stark(x) * 0.6 : null), (x) => 0.2 + stark(x) * 0.8);
   }
 

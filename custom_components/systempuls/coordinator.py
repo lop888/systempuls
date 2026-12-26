@@ -11,8 +11,8 @@ from uuid import uuid4
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import EVENT_HOMEASSISTANT_STOP
-from homeassistant.core import Event, HomeAssistant, callback
-from homeassistant.helpers.event import async_track_time_interval
+from homeassistant.core import Event, HassJob, HomeAssistant, callback
+from homeassistant.helpers.event import async_call_later, async_track_time_interval
 from homeassistant.helpers.storage import Store
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator
 from homeassistant.util import dt as dt_util
@@ -32,6 +32,10 @@ ZEITLIMIT = 5
 # Lastspitzen je nach Zeitpunkt immer oder nie. Andere Fühler sind träge, und
 # Festplatten hielte häufiges Ablesen wach.
 MESSTAKT = 2
+# CPU-Last und Raten brauchen zwei Messungen. Die zweite kommt bald nach dem Start,
+# sonst fehlten sie ein ganzes Intervall lang, im Extremfall eine Stunde.
+ZWEITE_MESSUNG = 5
+ZWEI_MESSUNGEN = {"cpu", "datentraeger", "netzwerk"}
 MITTEL_HOECHSTENS = 60  # Sekunden, "Aktuell" soll auch bei langem Abstand aktuell sein
 
 type SystempulsEntry = ConfigEntry[SystempulsCoordinator]
@@ -100,6 +104,22 @@ class SystempulsCoordinator(DataUpdateCoordinator[dict[str, dict[str, Any]]]):
                     cancel_on_shutdown=True,
                 )
             )
+
+    def zweite_messung(self) -> None:
+        """Nach dem Start nicht erst das ganze Intervall abwarten."""
+        braucht = any(modul in ZWEI_MESSUNGEN for modul, _ in self.teile)
+        if not braucht or self.config_entry.pref_disable_polling:
+            return
+        self.config_entry.async_on_unload(
+            async_call_later(
+                self.hass,
+                ZWEITE_MESSUNG,
+                HassJob(self._zweite, cancel_on_shutdown=True),
+            )
+        )
+
+    async def _zweite(self, _: datetime) -> None:
+        await self.async_refresh()
 
     async def _async_update_data(self) -> dict[str, dict[str, Any]]:
         daten = await self._lesen()

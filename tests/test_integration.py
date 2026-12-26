@@ -497,3 +497,30 @@ async def test_namen_in_der_sprache_der_anlage(
     assert ids(hass, entry)["ram_belegt"] == ram
     geraete = dr.async_entries_for_config_entry(dr.async_get(hass), entry.entry_id)
     assert laufzeit in {g.name for g in geraete}
+
+
+async def test_zweite_messung_kommt_bald(hass, rechner, freezer) -> None:
+    """Auch bei einer Stunde Abstand sind CPU-Last und Raten nach Sekunden da."""
+    entry = await einrichten(hass, ["cpu", "netzwerk"])
+    hass.config_entries.async_update_entry(
+        entry, options={**entry.options, "intervall": 3600}
+    )
+    await hass.async_block_till_done()
+    e = ids(hass, entry)
+    assert hass.states.get(e["cpu_auslastung"]).state == "unavailable"
+    entry.runtime_data.quelle._cpu_zeit -= 5  # die Uhr der Quelle steht im Test
+    for name, (_, *rest) in entry.runtime_data.quelle._zaehler.items():
+        entry.runtime_data.quelle._zaehler[name] = (time.monotonic() - 5, *rest)
+    rechner.cpu(belegt=1250, leer=9750)
+    await weiter(hass, freezer, koordinator.ZWEITE_MESSUNG + 1)
+    assert hass.states.get(e["cpu_auslastung"]).state == "25.0"
+    assert hass.states.get(e["netzwerk_empfangen"]).state != "unavailable"
+
+
+async def test_zweite_messung_faellt_beim_entladen_weg(hass, rechner, freezer) -> None:
+    entry = await einrichten(hass, ["cpu"])
+    k = entry.runtime_data
+    await hass.config_entries.async_unload(entry.entry_id)
+    vorher = k.data
+    await weiter(hass, freezer, koordinator.ZWEITE_MESSUNG + 1)
+    assert k.data is vorher

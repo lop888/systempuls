@@ -2,6 +2,31 @@
 
 Neueste Version oben.
 
+## 0.3.2 – 2026-12-26
+
+Module, Entitäten und 7-Tage-Werte bleiben erhalten. Seiten mit dem Board, die beim Update offen
+waren, danach einmal neu laden.
+
+**Schneller**
+
+- CPU-Auslastung und alle Werte „pro Sekunde“ sind nach einem Start und nach jeder Änderung an einem
+  Modul schon nach etwa 5 Sekunden da. Bisher fehlten sie ein ganzes Abfrageintervall lang, beim größten
+  Abstand also eine Stunde.
+
+**Behoben: Das Board zeigte etwas Falsches**
+
+- Vitalmonitor: Hatten Empfangen und Senden verschiedene Einheiten, stand an beiden die von Empfangen.
+- Wurde bei offenem Board in Home Assistant eine Einheit umgestellt, blieb im Vitalmonitor und in Klar
+  die alte neben der neuen Zahl stehen.
+- Terminal: War „RAM belegt“ auf MiB und „RAM gesamt“ auf GiB gestellt, stand dort „800/8,0 GiB“.
+- Steht nur ein Teil der Temperaturen eines Fühlers auf °F, haben jetzt auch Min und Max ihre Einheit.
+- Terminal: Waren einzelne CPU-Kerne ausgeblendet oder ihre Entitäts-IDs geändert, stimmten die
+  Nummern der Kerne nicht.
+- Terminal: Auf dem Handy fehlte bei langen Anschlüssen das letzte Zeichen, aus `enp0s20f0u1` wurde
+  `enp0s20f0u`.
+- Geht die Uhr des Tablets nach, stand auf der Abfahrtstafel kurz nach dem Start „-1 T -1H“.
+- Zeitung: Der luxemburgische Titel ragte auf sehr schmalen Handys über den Rand.
+
 ## 0.3.1 – 2026-12-23
 
 Module, Entitäten und 7-Tage-Werte bleiben erhalten. Seiten mit dem Board, die beim Update offen

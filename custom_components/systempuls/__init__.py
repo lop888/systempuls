@@ -28,6 +28,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: SystempulsEntry) -> bool
     _abgewaehlte_entfernen(hass, entry)
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     entry.async_on_unload(entry.add_update_listener(_neu_laden))
+    coordinator.zweite_messung()
     await board.async_zeigen(hass, entry.options.get(CONF_BOARD, BOARD_AUS))
     return True
 
