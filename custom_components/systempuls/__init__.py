@@ -9,7 +9,7 @@ from homeassistant.helpers import entity_registry as er
 
 from . import board
 from .const import BOARD_AUS, CONF_BOARD, CONF_WERTE, DOMAIN
-from .coordinator import SystempulsCoordinator, SystempulsEntry, speicher
+from .coordinator import SystempulsCoordinator, SystempulsEntry, beiseite, speicher
 
 PLATFORMS = [Platform.BINARY_SENSOR, Platform.SENSOR]
 
@@ -48,6 +48,7 @@ async def async_unload_entry(hass: HomeAssistant, entry: SystempulsEntry) -> boo
 async def async_remove_entry(hass: HomeAssistant, entry: SystempulsEntry) -> None:
     board.async_entfernen(hass)
     await speicher(hass, entry.entry_id).async_remove()
+    await beiseite(hass, entry.entry_id).async_remove()
 
 
 async def _neu_laden(hass: HomeAssistant, entry: SystempulsEntry) -> None:

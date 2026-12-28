@@ -9,6 +9,7 @@ weil deren Umgebung Netzwerk und Ereignisschleife für sich beansprucht:
 from __future__ import annotations
 
 import mimetypes
+import random
 import re
 import sys
 import time
@@ -1013,3 +1014,53 @@ def test_gemischte_temperatureinheiten(seite) -> None:
             design,
             text,
         )
+
+
+UNFUG = re.compile(r"\b(undefined|NaN|Infinity|null|unavailable|unknown)\b|\[object")
+ZUFALL = {
+    "%": lambda r: r.choice([0, 100, round(r.uniform(0, 100), 1)]),
+    "°C": lambda r: round(r.uniform(-20, 110), 1),
+    "GiB": lambda r: r.choice([0, round(r.uniform(0, 9000), 2)]),
+    "Mbit/s": lambda r: r.choice([0, 0.001, round(r.uniform(0, 2500), 3)]),
+}
+
+
+def zufallswerte(r) -> list:
+    """Beliebig angehakt, beliebig ausgefallen; None: Entität noch nicht da."""
+    art = r.random()
+    auswahl = [w for w in WERTE if art < 0.3 or r.random() < 0.6]
+    aus = r.choice([0, 0.1, 0.5])
+    werte = []
+    for geraet, wert, zustand, einheit in auswahl:
+        neu = ZUFALL[einheit](r) if einheit in ZUFALL else zustand
+        if r.random() < aus:
+            neu = r.choice(["unavailable", "unknown", None])
+        werte.append((geraet, wert, neu, einheit))
+    return werte
+
+
+@pytest.mark.parametrize("design", DESIGNS)
+def test_beliebige_werte(seite, design) -> None:
+    """Nie Rohtext auf dem Board, und nach einem Wechsel dasselbe wie frisch geladen."""
+    r = random.Random(20261228)
+    seite.clock.set_fixed_time("2026-01-04T12:34:56Z")  # die Uhrzeit steht mit drauf
+    for nr in range(25):
+        vorher, nachher = zufallswerte(r), zufallswerte(r)
+        erg = seite.evaluate(
+            """async ([design, geraete, vorher, nachher]) => {
+              const el = await baue(design, nachbau(geraete, vorher));
+              const erst = texte(el);
+              el.hass = nachbau(geraete, nachher);
+              await setzen(el);
+              for (let i = 0; i < 100 && !el._gebaut; i++) await warte(10);
+              await setzen(el);
+              const offen = texte(el);
+              return { erst, offen, frisch: texte(await baue(design, nachbau(geraete, nachher))) };
+            }""",
+            [design, GERAETE, vorher, nachher],
+        )
+        for name, text in erg.items():
+            fund = UNFUG.search(" | ".join(text))
+            assert not fund, (nr, name, fund, vorher if name == "erst" else nachher)
+        if design != "terminal":  # dort steht auch die Kurve der Zeit davor
+            assert erg["offen"] == erg["frisch"], (nr, vorher, nachher)

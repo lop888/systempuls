@@ -232,7 +232,10 @@ Die Bilder zeigen Beispielwerte.
   Laufwerk oder Anschluss kurz weg, steckt am selben Platz jetzt ein anderer oder beginnt sein Zähler
   von vorn, fehlen dessen Werte „pro Sekunde“ einmal ein Intervall lang.
 - Antwortet ein Laufwerk oder Fühler nicht mehr, sind nach 5 Sekunden nur dessen Werte „nicht
-  verfügbar“. Alle anderen laufen weiter.
+  verfügbar“. Alle anderen laufen weiter. Im Log steht einmal je Ausfall, welches es ist, bei einem
+  Lesefehler auch die Ursache.
+- Ist die Speicherdatei beschädigt, startet Systempuls trotzdem und behält, was noch zu lesen ist. Der
+  alte Inhalt liegt dann in `.storage/` in einer Datei mit der Endung `.unlesbar`.
 - Gemessen werden nur angedockte Fühler, und alle außer der CPU nur einmal je Abfrage. Manche
   Festplatten schlafen trotzdem nicht ein, solange ihre Temperatur
   [regelmäßig abgelesen wird](https://docs.kernel.org/hwmon/drivetemp.html). Deren Fühler dann besser
@@ -286,7 +289,7 @@ Installationsart (OS, Docker, virtuelle Maschine), Hardware und den Log-Zeilen, 
 | `werte.py` | Katalog: welche Module es gibt und welche Werte sie können |
 | `quelle.py` | liest `/proc` und `/sys` und rechnet |
 | `coordinator.py` | eine Abfrage je Intervall für alle Module |
-| `speicher.py` | 7-Tage-Verlauf aus Stundenwerten |
+| `speicher.py` | 7-Tage-Verlauf aus Stundenwerten, sortiert beim Laden Unbrauchbares aus |
 | `config_flow.py` | Einrichtung und Module |
 | `board.py` | meldet die Seite und die Karte bei Home Assistant an |
 | `translations/` | Einstellungen und Namen der Entitäten, je Sprache eine Datei |
@@ -314,7 +317,7 @@ python3 -m venv .venv-board
 .venv-board/bin/python -m pytest --noconftest tests/test_board_browser.py
 ```
 
-Geprüft mit Home Assistant 2026.8.0, 2026.10.4 und 2026.12.3. Änderungen je Version stehen im
+Version 0.3.5 ist mit Home Assistant 2026.12.3 geprüft, 0.3.4 auch mit 2026.8.0 und 2026.10.4. Änderungen je Version stehen im
 [Changelog](CHANGELOG.md), was für die aktuelle Version geprüft wurde, im
 [Testbericht](TESTBERICHT.md).
 

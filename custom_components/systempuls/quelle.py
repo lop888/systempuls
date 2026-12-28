@@ -359,8 +359,10 @@ class LokaleQuelle:
             try:
                 s = os.statvfs(ort)
                 nr = os.stat(ort).st_dev
-            except OSError:
+            except OSError as fehler:
+                self._gestoert(pfad, fehler)
                 continue
+            self._gestoert(pfad, None)
             belegt = (s.f_blocks - s.f_bfree) * s.f_frsize
             frei = s.f_bavail * s.f_frsize
             anteil = _anteil(belegt, belegt + frei)  # wie df
@@ -506,6 +508,20 @@ class LokaleQuelle:
         if alt is None or abs(neu - alt) > timedelta(seconds=30):
             self._start[name] = neu
         return self._start[name]
+
+    def _gestoert(self, pfad: str, fehler: OSError | None) -> None:
+        """Beginn und Ende eines Lesefehlers je einmal ins Log."""
+        teil = ("laufwerk", pfad)
+        if fehler and teil not in self._gemeldet:
+            self._gemeldet.add(teil)
+            _LOGGER.warning(
+                "Laufwerk %s nicht lesbar, seine Werte fehlen so lange: %s",
+                pfad,
+                fehler.strerror or fehler,
+            )
+        elif not fehler and teil in self._gemeldet:
+            self._gemeldet.discard(teil)
+            _LOGGER.info("Laufwerk %s wieder lesbar", pfad)
 
     @staticmethod
     def _text(datei: Path) -> str | None:

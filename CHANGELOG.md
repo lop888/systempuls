@@ -2,6 +2,23 @@
 
 Neueste Version oben.
 
+## 0.3.5 – 2026-12-28
+
+Module, Entitäten und 7-Tage-Werte bleiben erhalten. Am Board hat sich nichts geändert. Was geprüft
+wurde, steht im [Testbericht](TESTBERICHT.md).
+
+**Behoben: Kaputte Speicherdatei**
+
+- Steht in der Speicherdatei Unsinn, etwa nach einer vollen Platte, startet Systempuls trotzdem.
+  Übergangen wird nur, was nicht zu lesen ist, der übrige 7-Tage-Verlauf bleibt. Der alte Inhalt liegt
+  daneben in einer Datei mit der Endung `.unlesbar`, und im Log steht ein Hinweis. Bisher scheiterte in
+  manchen Fällen die ganze Integration, nicht nur die Temperatur.
+
+**Behoben: Laufwerk mit Lesefehler**
+
+- Lässt sich ein Laufwerk nicht mehr lesen, steht das jetzt im Log, mit der Ursache, einmal je Ausfall.
+  Bisher fehlten nur die Werte, ohne ein Wort dazu.
+
 ## 0.3.4 – 2026-12-28
 
 Module, Entitäten und 7-Tage-Werte bleiben erhalten. Seiten mit dem Board, die beim Update offen

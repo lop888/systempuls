@@ -21,7 +21,7 @@ from homeassistant.util import dt as dt_util
 
 from .const import CONF_FUEHLER, CONF_INTERVALL, CONF_ZIEL, DOMAIN, INTERVALL_STANDARD
 from .quelle import CPU_FUEHLER, LokaleQuelle
-from .speicher import Verlauf
+from .speicher import Verlauf, brauchbares
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -46,6 +46,11 @@ type Teil = tuple[str, str | None]
 
 def speicher(hass: HomeAssistant, entry_id: str) -> Store[dict[str, Any]]:
     return Store(hass, 1, f"{DOMAIN}.{entry_id}")
+
+
+def beiseite(hass: HomeAssistant, entry_id: str) -> Store[Any]:
+    """Hier liegt der alte Inhalt, wenn etwas davon unbrauchbar war."""
+    return Store(hass, 1, f"{DOMAIN}.{entry_id}.unlesbar")
 
 
 class SystempulsCoordinator(DataUpdateCoordinator[dict[str, dict[str, Any]]]):
@@ -87,7 +92,17 @@ class SystempulsCoordinator(DataUpdateCoordinator[dict[str, dict[str, Any]]]):
         self._stumm: set[Teil] = set()
 
     async def _async_setup(self) -> None:
-        daten = await self._store.async_load() or {}
+        roh = await self._store.async_load()
+        daten = brauchbares(roh)
+        if roh is not None and daten != roh:
+            rest = beiseite(self.hass, self.config_entry.entry_id)
+            _LOGGER.warning(
+                "Ein Teil von .storage/%s ist unbrauchbar und wird übergangen. "
+                "Der alte Inhalt liegt in .storage/%s",
+                self._store.key,
+                rest.key,
+            )
+            await rest.async_save(roh)
         self.verlauf = Verlauf(daten.get("verlauf"))
         self.verlauf.behalten(self.fuehler)
         if daten.get("prozess") == PROZESS:

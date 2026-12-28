@@ -1,88 +1,49 @@
-# Testbericht 0.3.4
+# Testbericht 0.3.5
 
-Stand 28.12.2026. Anlass war eine Nachprüfung von 0.3.3 mit drei neuen Befunden (B01, B02 und M01).
-**Alle drei ließen sich in 0.3.3 nachstellen und sind in 0.3.4 behoben.** Beim Testen im laufenden Home
-Assistant fiel ein vierter Fehler auf (Z01), auch er ist behoben. Die acht Befunde aus der Runde davor
-(F01 bis F08) bleiben behoben, dazu gibt es den
-[Testbericht zu 0.3.3](https://github.com/lop888/systempuls/blob/v0.3.3/TESTBERICHT.md).
+Stand 28.12.2026. Anlass war eine Sammlung von Testideen aus mehreren Projekten: Welche Fälle gab es hier noch nicht?
+**Zwei davon haben einen Fehler gezeigt (S01 und L01), beide sind in 0.3.5 behoben.** Die Befunde der Runden davor bleiben
+behoben, dazu gibt es den [Testbericht zu 0.3.4](https://github.com/lop888/systempuls/blob/v0.3.4/TESTBERICHT.md).
 
 ## Ergebnis
 
-| Prüfung | 0.3.3 | 0.3.4 |
+| Prüfung | 0.3.4 | 0.3.5 |
 |---|---|---|
-| Gegenproben aus dem Prüfbericht, wörtlich | 0 von 3 | **3 von 3** |
-| Python-Suite mit Home Assistant 2026.12.3 | 252 von 252 | **272 von 272** |
-| Python-Suite mit Home Assistant 2026.10.4 | 252 von 252 | **272 von 272** |
-| Python-Suite mit Home Assistant 2026.8.0 | 252 von 252 | **272 von 272** |
-| Browser-Suite, alle acht Designs | 204 von 204 | **280 von 280** |
-| Testsuiten von 0.3.1, 0.3.2 und 0.3.3, unverändert | | **1.019 von 1.019** |
-| Zufallstest: beliebige Auswahl, Ausfälle und ausgeblendete Entitäten | 1.168 von 4.000 Boards falsch | **0 von 4.000 Boards falsch** |
-| `hassfest` von Home Assistant 2026.12.3 | ohne Beanstandung | **ohne Beanstandung** |
+| Python-Suite mit Home Assistant 2026.12.3 | 272 von 272 | **303 von 303** |
+| Browser-Suite, alle acht Designs | 280 von 280 | **288 von 288** |
+| Neue Fälle aus der Sammlung | 16 von 31 | **31 von 31** |
 | `ruff` | keine Hinweise | **keine Hinweise** |
 
-Umgebung: Linux (Ubuntu 24.04, Kernel 6.18), Python 3.14.6, für die Browser-Suite Python 3.13 und
-Chromium 159 mit Playwright 1.63. Die Python-Suite meldet „1 skipped“: Das ist die Browser-Suite, sie
+Umgebung: Linux, Python 3.14, Chromium mit Playwright. Die Python-Suite meldet „1 skipped“: Das ist die Browser-Suite, sie
 läuft getrennt.
-
-- **Gegenprobe:** Mit dem Code von 0.3.3 schlagen 78 der neuen und geänderten Tests fehl. Die übrigen
-  halten fest, was schon richtig war.
-- **Zufallstest:** Die Zustände darin sind absichtlich extrem, die Zahl für 0.3.3 sagt also nichts
-  darüber, wie oft so etwas im Alltag vorkommt. Das Soll rechnet ein eigenes Programm, das den Code des
-  Boards nicht kennt. Es prüft Meldungen, Warnstufen, Ausfälle, belegte Anteile und den sichtbaren Text.
 
 ## Befunde
 
 | | Ursache | Behebung |
 |---|---|---|
-| **B01** 35 % und „CPU: kein Signal“ | Der Durchschnitt zählte ausgeblendete Kerne mit, die Ausfallprüfung nicht | Der Durchschnitt gehört jetzt selbst zu den geprüften Werten. „Kein Signal“ steht erst dort, wenn alle Kerne fehlen |
-| **B02** „– %“ statt 87,4 % | Geprüft wurde, ob es den Prozentwert gibt, nicht ob er einen Messwert hat | Es gilt der erste Wert, der gerade misst. Die Reihenfolge steht unter [Bewusst so](#bewusst-so) |
-| **M01** Alte Rate nach einem Zählerreset | Die Regel für schnelle Doppelabfragen griff vor der Prüfung, ob der Zähler gesunken ist | Der Rücksprung wird zuerst geprüft und ist sofort die neue Basis. Das gilt für Netzwerk und Datenträger |
-| **Z01** Änderung geht verloren, wenn die Integration gerade neu lädt | Systempuls meldete sich erst am Ende der Einrichtung für Änderungen an | Es meldet sich als Erstes an. Was währenddessen geändert wird, kommt mit einem weiteren Neuladen gleich danach an |
+| **S01** Start scheitert an einer kaputten Speicherdatei | Der gespeicherte Stand wurde ungeprüft übernommen | Jeder Eintrag wird beim Laden einzeln geprüft. Was sich nicht verwenden lässt, fällt weg und liegt vollständig in `.storage/systempuls.<Kennung>.unlesbar`, im Log steht ein Hinweis |
+| **L01** Laufwerk mit Lesefehler steht nicht im Log | Der Fehler wurde beim Lesen des Laufwerks still übergangen | Beginn (mit Ursache) und Ende stehen je einmal im Log |
 
-B01 und B02 sind an der gemeinsamen Auswertung behoben, an den acht Designs wurde nichts geändert. Z01
-betraf neue und entfernte Module, geänderte Werte und das Abfrageintervall. Meist dauert das Neuladen nur
-Millisekunden, bei einem Laufwerk oder Fühler, der nicht antwortet, bis zu 5 Sekunden.
+S01 wurde mit 13 Arten von Schäden geprüft, von „ist gar kein Verzeichnis“ bis „Zeitpunkt im Jahr 300000“. Der Rest des Verlaufs
+bleibt jeweils erhalten, und nach dem nächsten Speichern ist die Datei wieder in Ordnung.
 
-**Mit derselben Ursache, zusätzlich behoben**
+## Ohne Befund
 
-- War die CPU das einzige Modul oder schwiegen auch alle anderen, hieß es im Fall B01 „HA-Server: kein
-  Signal“.
-- B02 trat genauso auf, wenn „Belegt Prozent“ selbst angehakt war und fehlte, sogar wenn „Frei Prozent“
-  noch einen Messwert hatte.
-- Fehlte „Frei Prozent“, stand bei „Frei“ auf Vitalmonitor und Blaupause ein Strich, obwohl der belegte
-  Anteil bekannt war. Beide zusammen sind immer 100 %.
+Diese Fälle sind neu als Test dabei und waren schon in 0.3.4 richtig:
 
-## Im laufenden Home Assistant
-
-Home Assistant 2026.12.3 mit echter Oberfläche. Die Kerne verschwanden wirklich aus `/proc/stat`, das
-Laufwerk war ein echtes ext4 mit Reserve. „Frei Prozent“ wurde für B02 von Hand auf „nicht verfügbar“
-gesetzt, die Zählerstände des Anschlusses für M01 waren nachgestellt. Für Z01 antwortete ein Fühler nicht,
-sodass das Neuladen 5 Sekunden dauerte.
-
-| Lage | 0.3.3 | 0.3.4 |
-|---|---|---|
-| Sichtbarer Kern fehlt, der ausgeblendete misst 0,4 % | „0,4 %“ und „CPU: kein Signal“ | „0,4 %“, keine Meldung zur CPU |
-| Beide Kerne fehlen | „CPU: kein Signal“ | „CPU: kein Signal“ |
-| Laufwerk zu 91,1 % voll, „Frei Prozent“ fehlt | „/mnt/wechsel: – %“ | „/mnt/wechsel 91,1 %“ als Warnung |
-| Zähler springt direkt nach einer Abfrage auf null | 10 Mbit/s, danach kein Wert | kein Wert, danach 10 Mbit/s |
-| Während des Neuladens kommt ein Laufwerk dazu | bleibt „nicht verfügbar“ | Werte sind nach dem Neuladen da |
-| Während des Neuladens Intervall von 30 auf 20 s gestellt | weiter alle 30 s | alle 20 s |
+- Ein Netzwerkanschluss fehlt beim Start und kommt später dazu.
+- Swap: belegt, leer und im Betrieb abgeschaltet.
+- Im Dialog ist kein Wert angehakt, und danach doch. Und es gibt nichts mehr auszuwählen, weil alles schon angedockt ist.
+- Entfernen, während Home Assistant startet oder während ein Laufwerk hängt: Es bleibt nichts zurück.
+- Entfernen und neu hinzufügen: gleiche Entitäten, der 7-Tage-Verlauf beginnt neu.
+- 20-mal neu laden: Es bleibt nichts liegen.
+- Die Beispielkarte in der README: Alle genannten Entitäten gibt es wirklich.
+- Board mit beliebigen Werten und Ausfällen, 25 Fälle je Design: nie Rohtext, und nach einem Wechsel steht dasselbe da wie frisch
+  geladen (beim Terminal ohne diesen Vergleich, dort steht auch die Kurve der Zeit davor).
 
 ## Was gleich geblieben ist
 
-- **Update:** Eine unter 0.3.3 eingerichtete Installation lief nach dem Update weiter. Alle 25 Entitäten
-  behielten ihre IDs, ausgeblendete blieben ausgeblendet, Max und Min 7 Tage behielten ihre Werte. Auch
-  der Weg zurück auf 0.3.3 geht.
-- **Speicherformat, Einstellungen, Sprachen und Designs:** An diesen Dateien wurde nichts geändert.
-- **Schnelle Doppelabfrage:** Unter einer halben Sekunde gilt die letzte Rate weiter, solange kein Zähler
-  sinkt. Die nächste Rate gilt dann für die ganze Zeit seit der letzten echten Messung.
-- **Aussehen:** In acht Lagen, darunter die übliche Auswahl, Warnungen und ein Ausfall aller Werte, sehen
-  alle Designs genauso aus wie in 0.3.3. Verglichen wurden 128 Bildschirmfotos Punkt für Punkt.
-- **Offenes Board:** Auf 4.000 weiteren Zufallsboards stand nach einem Zustandswechsel immer dasselbe da
-  wie nach dem Neuladen der Seite. Ausgenommen ist die Kurve der letzten Stunde, sie enthält auch die
-  Werte davor.
-- **Keine neuen Lücken durch M01:** Auf dem Testrechner sank in 23.000 schnellen Lesungen unter Last kein
-  Zähler von Netzwerk oder Datenträger. Die strengere Prüfung schlug dort also nie ohne Grund an.
+Speicherformat, Einstellungen, Sprachen und Board: An diesen Dateien wurde nichts geändert. Der Weg zurück auf 0.3.4 geht, solange
+die Speicherdatei in Ordnung ist.
 
 ## Bewusst so
 
@@ -122,18 +83,12 @@ Entscheidungen und Grenzen, die beim Prüfen wie Fehler aussehen können:
 - **Armaturenbrett und Aquarium** zeigen Warnungen als Lampe oder Farbe, nicht als Text. Text gibt es
   dort nur, wenn etwas nicht antwortet.
 
-## Geänderte Tests
-
-Kein mitgelieferter Test wurde abgeschwächt oder entfernt. Neu sind 3 Fälle für die Messung, 17 für das
-Neuladen und 76 für das Board. `test_datentraeger_und_netzwerk` prüft zusätzlich den Zählerreset kurz
-nach einer Abfrage, und `zeige()` in den Browser-Tests kann jetzt Entitäten ausblenden.
-
 ## Nicht geprüft
 
-- Home Assistant OS, Raspberry Pi und AMD. Der Test im laufenden Betrieb lief in einer virtuellen Maschine;
-  der CPU-Fühler war dort nachgestellt.
-- Ein Zählerreset an einer echten Netzwerkkarte.
-- Die Installation über Marketplace oder HACS. Das geht erst, wenn die Version auf GitHub steht.
+- Diese Version mit Home Assistant 2026.8.0 und 2026.10.4. 0.3.4 lief damit; geändert ist seitdem nur Python-Code ohne neue
+  Schnittstellen von Home Assistant.
+- Home Assistant OS, Raspberry Pi und AMD.
+- Ein echtes Laufwerk mit Lesefehler, er ist nachgestellt.
 
 ## Selbst nachprüfen
 

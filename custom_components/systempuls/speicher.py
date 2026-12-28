@@ -3,10 +3,14 @@
 from __future__ import annotations
 
 from bisect import bisect_right
-from math import inf
+from math import inf, isfinite
 from typing import Any
 
 from .const import FENSTER_STUNDEN
+
+# So viele Stunden und Sekunden seit 1970 sind es im Jahr 9000
+STUNDEN_MAX = 61_600_000
+SEKUNDEN_MAX = STUNDEN_MAX * 3600
 
 type Treppe = list[tuple[float, float]]  # [(Zeit, Wert), ...]
 
@@ -23,6 +27,48 @@ def _einreihen(treppe: Treppe, zeit: float, wert: float) -> None:
     while bis < len(treppe) and treppe[bis][1] <= wert:
         bis += 1  # spätere, die nicht höher sind, fallen weg
     treppe[ab:bis] = [(zeit, wert)]
+
+
+def _zahl(x: Any) -> bool:
+    return isinstance(x, int | float) and not isinstance(x, bool) and isfinite(x)
+
+
+def _stunde_gut(nummer: Any, eintrag: Any) -> bool:
+    return (
+        isinstance(nummer, str)
+        and nummer.isascii()
+        and nummer.isdecimal()
+        and len(nummer) < 9
+        and int(nummer) < STUNDEN_MAX
+        and isinstance(eintrag, list)
+        and len(eintrag) == 4
+        and all(map(_zahl, eintrag))
+        and eintrag[0] <= eintrag[2]
+        and all(0 <= zeit < SEKUNDEN_MAX for zeit in eintrag[1::2])
+    )
+
+
+def brauchbares(roh: Any) -> dict[str, Any]:
+    """Der gespeicherte Stand ohne das, womit sich nicht rechnen lässt.
+
+    Kaputt geht die Datei selten, etwa durch eine volle Platte oder eine Änderung von
+    Hand. Deshalb soll aber nicht die ganze Integration ausfallen.
+    """
+    if not isinstance(roh, dict):
+        return {}
+    daten = {
+        k: v
+        for k, v in roh.items()
+        if k not in ("sauber", "unsauber") or isinstance(v, bool)
+    }
+    if "verlauf" in daten:
+        alle = daten.pop("verlauf")
+        daten["verlauf"] = {
+            kennung: {n: e for n, e in stunden.items() if _stunde_gut(n, e)}
+            for kennung, stunden in (alle.items() if isinstance(alle, dict) else ())
+            if isinstance(stunden, dict)
+        }
+    return daten
 
 
 class Stunde:
