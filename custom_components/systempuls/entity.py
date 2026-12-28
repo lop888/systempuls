@@ -45,11 +45,16 @@ class SystempulsEntity(CoordinatorEntity[SystempulsCoordinator]):
         )
 
     @property
-    def _roh(self) -> Any:
+    def _messwerte(self) -> dict[str, Any]:
+        """Alles, was das Modul gerade liefert, auch nicht angehakte Werte."""
         werte = self.coordinator.data.get(self._sub.subentry_type, {})
         if CONF_ZIEL in self._sub.data:
             werte = werte.get(self._sub.data[CONF_ZIEL], {})
-        wert = werte.get(self._wert.key)
+        return werte
+
+    @property
+    def _roh(self) -> Any:
+        wert = self._messwerte.get(self._wert.key)
         if self._kern is not None:
             return (wert or {}).get(self._kern)
         return wert

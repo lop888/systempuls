@@ -76,13 +76,13 @@ def _board_texte() -> set[str]:
     text = r'"((?:[^"\\]|\\.)*)"'
     for datei in (WWW / "systempuls-board.js", *(WWW / "designs").glob("*.js")):
         quelle = datei.read_text("utf-8")
-        quelle = re.sub(r"^\s*(\*|//|/\*).*$", "", quelle, flags=re.M)
+        quelle = re.sub(r"^\s*(\*|//|/\*).*$", "", quelle, flags=re.MULTILINE)
         funde = re.findall(rf"(?<!\w)(?:t|_hinweis)\(\s*{text},\s*{text}", quelle)
         # Jeder Aufruf mit festem Text, sonst gäbe es keinen Schlüssel dazu
         assert len(funde) == len(re.findall(r"(?<!\w)t\(|\._hinweis\(", quelle))
         erg |= {englisch for _, englisch in funde}
     kern = (WWW / "systempuls-board.js").read_text("utf-8")
-    designs = re.search(r"const DESIGNS = \{(.*?)\n\};", kern, re.S)[1]
+    designs = re.search(r"const DESIGNS = \{(.*?)\n\};", kern, re.DOTALL)[1]
     return erg | {
         englisch for _, englisch in re.findall(rf"\[{text}, {text}\]", designs)
     }
@@ -90,7 +90,7 @@ def _board_texte() -> set[str]:
 
 def test_board_kennt_dieselben_sprachen() -> None:
     kern = (WWW / "systempuls-board.js").read_text("utf-8")
-    liste = re.search(r"const SPRACHEN = \((.*?)\)\.split", kern, re.S)[1]
+    liste = re.search(r"const SPRACHEN = \((.*?)\)\.split", kern, re.DOTALL)[1]
     board = "".join(re.findall(r'"([^"]*)"', liste)).split()
     assert board == sorted(p.stem for p in (WWW / "sprachen").glob("*.json"))
     assert sorted([*board, "de", "en"]) == SPRACHEN

@@ -57,6 +57,15 @@ class Fuehler(NamedTuple):
     datei: Path
 
 
+class Messung(NamedTuple):
+    """Zählerstände eines Laufwerks oder Anschlusses, Grundlage der nächsten Rate."""
+
+    zeit: float
+    stand: tuple[int, ...]
+    raten: list[float] | None  # daraus berechnet
+    geraet: tuple[str | None, ...]  # nur gegen dasselbe Gerät darf man rechnen
+
+
 def _anteil(teil: float, ganzes: float, stellen: int = 1) -> float | None:
     return round(teil / ganzes * 100, stellen) if ganzes else None
 
@@ -69,8 +78,7 @@ class LokaleQuelle:
         self._cpu_vorher: dict[str, tuple[int, int]] = {}
         self._cpu_zeit = 0.0
         self._cpu_last: dict[str, float | None] = {}
-        # Name -> (Zeit, Zählerstände, daraus berechnete Raten)
-        self._zaehler: dict[str, tuple[float, tuple[int, ...], list[float] | None]] = {}
+        self._zaehler: dict[str, Messung] = {}  # Laufwerk oder Anschluss
         self._start: dict[str, datetime] = {}
         self._dateien: dict[str, Path] = {}  # zuletzt gelesene Fühler
         self._gemeldet: set[tuple[str, ...]] = set()
@@ -330,9 +338,12 @@ class LokaleQuelle:
         return erg
 
     def _datentraeger(self, ziele: set[str]) -> dict[str, dict[str, Any]]:
+        vorher = {pfad: self._zaehler.pop(f"d:{pfad}", None) for pfad in ziele}
         punkte = self._einhaengepunkte()
         platten: dict[str, list[str]] = {}
         nummern: dict[str, str] = {}
+        # Gehört zu den Zählern: Hängt unten ein Laufwerk, vergehen bis dahin Minuten
+        zeit = time.monotonic()
         try:
             for zeile in (self._w / "proc/diskstats").read_text().splitlines():
                 f = zeile.split()
@@ -365,7 +376,9 @@ class LokaleQuelle:
                 name = nummern.get(f"{os.major(nr)}:{os.minor(nr)}", "")
             if f := platten.get(name):
                 gelesen, geschrieben = int(f[5]) * SEKTOR, int(f[9]) * SEKTOR
-                raten = self._rate(f"d:{pfad}", (gelesen, geschrieben, int(f[12])))
+                stand = (gelesen, geschrieben, int(f[12]))
+                geraet = (name, self._laufnummer(name))
+                raten = self._rate(f"d:{pfad}", vorher[pfad], geraet, zeit, stand)
                 w["gelesen_gesamt"] = round(gelesen / MIB_BYTE)
                 w["geschrieben_gesamt"] = round(geschrieben / MIB_BYTE)
                 if raten:
@@ -374,6 +387,14 @@ class LokaleQuelle:
                     w["auslastung"] = round(min(100.0, raten[2] / 10), 1)
             erg[pfad] = w
         return erg
+
+    def _laufnummer(self, name: str) -> str | None:
+        """Nummer, die jedes Laufwerk beim Anstecken neu bekommt (ab Linux 5.15).
+
+        Ein zweiter USB-Stick heißt oft genauso wie der erste.
+        """
+        ordner = Path(os.path.realpath(self._w / "sys/class/block" / name))
+        return self._text(ordner / "diskseq") or self._text(ordner.parent / "diskseq")
 
     def _netzdaten(self) -> dict[str, tuple[int, int]]:
         erg = {}
@@ -402,19 +423,24 @@ class LokaleQuelle:
         return {n: f"{n} (Internet)" if n == standard else n for n in namen}
 
     def _netzwerk(self, ziele: set[str]) -> dict[str, dict[str, Any]]:
+        vorher = {name: self._zaehler.pop(f"n:{name}", None) for name in ziele}
         daten = self._netzdaten()
+        zeit = time.monotonic()
         erg = {}
         for name in ziele & set(daten):
-            empfangen, gesendet = daten[name]
+            empfangen, gesendet = stand = daten[name]
             w: dict[str, Any] = {
                 "empfangen_gesamt": round(empfangen / MIB_BYTE),
                 "gesendet_gesamt": round(gesendet / MIB_BYTE),
             }
+            ordner = self._w / "sys/class/net" / name
             # virtuelle Karten und getrennte Kabel melden nichts oder -1
-            text = self._text(self._w / "sys/class/net" / name / "speed")
+            text = self._text(ordner / "speed")
             link = int(text) if text and text.isdigit() and int(text) > 0 else None
             w["link"] = link
-            if raten := self._rate(f"n:{name}", (empfangen, gesendet)):
+            # Neu angelegte Anschlüsse (VPN, USB-Adapter) bekommen eine neue Nummer
+            geraet = (self._text(ordner / "ifindex"),)
+            if raten := self._rate(f"n:{name}", vorher[name], geraet, zeit, stand):
                 for key, rate in zip(("empfangen", "senden"), raten, strict=True):
                     mbit = rate * 8 / 1_000_000
                     w[key] = round(mbit, 3)
@@ -445,22 +471,30 @@ class LokaleQuelle:
 
     # --- Helfer ---------------------------------------------------------
 
-    def _rate(self, name: str, neu: tuple[int, ...]) -> list[float] | None:
-        """Zuwachs je Sekunde. None beim ersten Mal und nach einem Zählerreset."""
-        zeit = time.monotonic()
+    def _rate(
+        self,
+        name: str,
+        alt: Messung | None,
+        geraet: tuple[str | None, ...],
+        zeit: float,
+        stand: tuple[int, ...],
+    ) -> list[float] | None:
+        """Zuwachs je Sekunde seit der Messung davor.
+
+        None beim ersten Mal, nach einer Lücke, nach einem Zählerreset und wenn
+        inzwischen ein anderes Gerät dort steckt.
+        """
         raten = None
-        if name in self._zaehler:
-            alt_zeit, alt, raten = self._zaehler[name]
+        if alt and alt[-1] == geraet:
+            alt_zeit, alt_stand, alt_raten, _ = alt
             dauer = zeit - alt_zeit
             if dauer < MINDESTABSTAND:
-                return raten  # Doppelabfrage: zu kurz zum Messen
-            paare = list(zip(neu, alt, strict=True))
-            raten = (
-                None
-                if any(n < a for n, a in paare)
-                else [(n - a) / dauer for n, a in paare]
-            )
-        self._zaehler[name] = (zeit, neu, raten)
+                self._zaehler[name] = alt  # Doppelabfrage: zu kurz zum Messen
+                return alt_raten
+            zuwachs = [n - a for n, a in zip(stand, alt_stand, strict=True)]
+            if min(zuwachs) >= 0:
+                raten = [z / dauer for z in zuwachs]
+        self._zaehler[name] = Messung(zeit, stand, raten, geraet)
         return raten
 
     def _startzeit(self, name: str, neu: datetime) -> datetime:

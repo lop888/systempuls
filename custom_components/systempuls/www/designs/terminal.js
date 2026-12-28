@@ -23,7 +23,8 @@ export function bauen(el, d, { t, versal, einheit, prozent, h, knopf, anteil, st
   const mass = h("pre", { class: `messen ${fremd || ""}`, text: "M".repeat(50) });
   el.append(schirm, mass);
   let [spalten, letzte] = [80, d];
-  const last = d.cpu.auslastung && verlauf(d.cpu.auslastung, d.laufzeit.ha_start, () => zeichne());
+  // Für den Durchschnitt der Kerne (ohne id) hat Home Assistant keinen Verlauf
+  const last = d.cpu.auslastung?.id && verlauf(d.cpu.auslastung, d.laufzeit.ha_start, () => zeichne());
 
   const zeichne = () => {
     const x = letzte;
@@ -52,7 +53,8 @@ export function bauen(el, d, { t, versal, einheit, prozent, h, knopf, anteil, st
     for (const o of eng ? oben : [oben.join("   ")]) if (o) zeile(o);
     zeile("");
 
-    if (x.cpu.auslastung) balken("CPU", x.cpu.auslastung.v, x.cpu.auslastung.text, x.cpu.auslastung);
+    // Aus den Kernen errechnet (ohne id) braucht es sie hier nicht, die Kerne stehen selbst da
+    if (x.cpu.auslastung?.id) balken("CPU", x.cpu.auslastung.v, x.cpu.auslastung.text, x.cpu.auslastung);
     x.cpu.kerne_einzeln?.forEach((k) => balken(rechts(`CPU${k.nr}`, 7), k.v, k.text, k));
     if (Object.keys(x.ram).length) {
       const w = x.ram.belegt_prozent || x.ram.belegt || x.ram.verfuegbar; // eines davon gibt es immer
@@ -84,13 +86,13 @@ export function bauen(el, d, { t, versal, einheit, prozent, h, knopf, anteil, st
       let [a, b] = [18, Math.max(17, laengste(titel) + 1)];
       if (eng) {
         // Auf dem Handy zählt jedes Zeichen: "enp0s20f0u1" und "enp0s20f0u2" sollen unterscheidbar bleiben
-        b = Math.max(13, laengste(x.netzwerk.flatMap((p) => [p.empfangen?.text, p.senden?.text])) + 1);
+        b = Math.max(13, laengste(x.netzwerk.flatMap((p) => [p.rein?.text, p.raus?.text])) + 1);
         a = Math.max(8, Math.min(18, n - 2 * b, laengste(x.netzwerk.map((p) => p.name)) + 1));
       }
       const summen = n >= a + 4 * b;
       zeile([links(versal(t("Netzwerk", "Network")), a) + titel.slice(0, summen ? 4 : 2).map((wort) => rechts(wort, b)).join(""), "i"]);
       for (const p of x.netzwerk) {
-        zeile(links(p.name, a), [rechts(p.empfangen?.text ?? "", b), "b", p.empfangen], [rechts(p.senden?.text ?? "", b), "b", p.senden],
+        zeile(links(p.name, a), [rechts(p.rein?.text ?? "", b), "b", p.rein], [rechts(p.raus?.text ?? "", b), "b", p.raus],
           ...(summen ? [[rechts(p.empfangen_gesamt?.text ?? "", b), "", p.empfangen_gesamt], [rechts(p.gesendet_gesamt?.text ?? "", b), "", p.gesendet_gesamt]] : []));
       }
     }
@@ -109,7 +111,8 @@ export function bauen(el, d, { t, versal, einheit, prozent, h, knopf, anteil, st
     zeile("");
     for (const m of x.meldungen) zeile([` ! ${m.name} ${m.text} `.trimEnd() + " ", "u"]);
     for (const name of x.stumm) zeile([` ! ${name}: ${t("kein Signal", "no signal")} `, "u"]);
-    if (!x.meldungen.length && !x.stumm.length) zeile(t("Alles im normalen Bereich.", "Everything is within the normal range."));
+    for (const name of x.offen) zeile(`${name}: – %`);
+    if (![...x.meldungen, ...x.stumm, ...x.offen].length) zeile(t("Alles im normalen Bereich.", "Everything is within the normal range."));
 
     const knoten = zeilen.flatMap((teile) => [
       ...teile.filter(([text]) => text).map(([text, art, w]) => {

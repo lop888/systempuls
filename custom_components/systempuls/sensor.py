@@ -5,14 +5,15 @@ from __future__ import annotations
 from typing import Any
 
 from homeassistant.components.sensor import SensorEntity, SensorStateClass
-from homeassistant.core import HomeAssistant
+from homeassistant.config_entries import ConfigSubentry
+from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.util import dt as dt_util
 
 from .const import CONF_FUEHLER, CONF_WERTE, FENSTER_STUNDEN
 from .coordinator import SystempulsEntry
 from .entity import SystempulsEntity
-from .werte import MODULE
+from .werte import MODULE, Wert
 
 
 async def async_setup_entry(
@@ -27,8 +28,7 @@ async def async_setup_entry(
             if wert.binaer or wert.key not in sub.data[CONF_WERTE]:
                 continue
             if wert.je_kern:
-                kerne = coordinator.data.get(sub.subentry_type, {}).get(wert.key) or {}
-                neu += [SystempulsSensor(coordinator, sub, wert, k) for k in kerne]
+                _kerne_anlegen(entry, sub, wert, async_add_entities)
             elif sub.subentry_type == "temperatur":
                 neu.append(SystempulsTemperatur(coordinator, sub, wert))
             else:
@@ -36,8 +36,39 @@ async def async_setup_entry(
         async_add_entities(neu, config_subentry_id=sub.subentry_id)
 
 
+def _kerne_anlegen(
+    entry: SystempulsEntry,
+    sub: ConfigSubentry,
+    wert: Wert,
+    async_add_entities: AddConfigEntryEntitiesCallback,
+) -> None:
+    """Je Kern eine Entität, auch wenn ein Kern erst später Werte liefert.
+
+    Welche Kerne es gibt, zeigt erst die Messung. War sie beim Start nicht möglich,
+    blieben sonst alle bis zum nächsten Neuladen „nicht verfügbar“.
+    """
+    coordinator = entry.runtime_data
+    angelegt: set[int] = set()
+
+    @callback
+    def nachsehen() -> None:
+        kerne = coordinator.data.get(sub.subentry_type, {}).get(wert.key) or {}
+        if neu := [k for k in kerne if k not in angelegt]:
+            angelegt.update(neu)
+            async_add_entities(
+                [SystempulsSensor(coordinator, sub, wert, k) for k in neu],
+                config_subentry_id=sub.subentry_id,
+            )
+
+    nachsehen()
+    entry.async_on_unload(coordinator.async_add_listener(nachsehen))
+
+
 class SystempulsSensor(SystempulsEntity, SensorEntity):
     """Ein Messwert."""
+
+    # Nicht in die Datenbank: Dafür gibt es den Anteil auch als eigenen Wert
+    _unrecorded_attributes = frozenset({"belegt_prozent"})
 
     def __init__(self, coordinator, sub, wert, kern=None) -> None:
         super().__init__(coordinator, sub, wert, kern)
@@ -53,6 +84,16 @@ class SystempulsSensor(SystempulsEntity, SensorEntity):
     @property
     def native_value(self) -> Any:
         return self._roh
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any] | None:
+        """Den Anteil braucht das Board auch dann, wenn nur Mengen angehakt sind.
+
+        Nachrechnen kann es ihn nicht: Laufwerke halten einen Teil zurück.
+        """
+        if not self._wert.anteil:
+            return None
+        return {"belegt_prozent": self._messwerte.get("belegt_prozent")}
 
 
 class SystempulsTemperatur(SystempulsSensor):

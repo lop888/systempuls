@@ -75,6 +75,7 @@ export function bauen(el, d, { t, satz, gross, einheit, h, s, stufe, anteil, lag
   const absatz = (text, ...pfade) => h("p", {}, ...satz(text, ...pfade));
   const titel = (text) => h("h3", { text });
   const stumm = t("kein Signal", "no signal");
+  const unbeantwortet = t("Mehrere Anfragen der Redaktion blieben unbeantwortet. Sobald wieder Zahlen eintreffen, berichten wir.", "Several requests from our newsroom went unanswered. We will report as soon as figures arrive.");
   /** Der wievielte Tag des Jahres. Gerundet, weil im Sommer eine Stunde fehlt. */
   const tag = () => {
     const heute = new Date();
@@ -98,12 +99,14 @@ export function bauen(el, d, { t, satz, gross, einheit, h, s, stufe, anteil, lag
     const gedraenge = t("Bitte rücken Sie zusammen.", "Please move closer together.");
     const arbeit = t("Der Prozessor bei der Arbeit.", "The processor at work.");
     const ruhe = t("Alles ruhig im Serverschrank", "All quiet in the server cabinet");
+    const luecken = x.stumm.length + x.offen.length > 0; // dann ist nicht "alles ruhig"
+    const keinBild = ["fehlt", t("Kein aktuelles Bild verfügbar.", "No current picture available.")];
     if (m?.modul === "cpu") return [t("Prozessor am Anschlag", "Processor at its limit"), last, [
       t("In allen Kernen wird ohne Pause gearbeitet. Wer den Auftrag erteilt hat, blieb bis Redaktionsschluss offen.", "Every core is working without a break. Who placed the order was still unclear when we went to press."),
       t("Beobachter raten, zuerst nach laufenden Sicherungen, Importen und frisch installierten Apps zu sehen. Hält die Lage länger an, lohnt ein Blick ins Protokoll.", "Observers suggest checking running backups, imports and newly installed apps first. If it goes on, the log is worth a look.")],
       "stress", t("Der Prozessor heute. Um ein Foto zu bitten, wagte niemand.", "The processor today. Nobody dared to ask for a photo.")];
     if (m?.modul === "ram") return [t("Der Speicher wird knapp", "Memory is running short"),
-      x.ram.verfuegbar ? [`${t("RAM verfügbar", "RAM available")}: {0}`, "ram.verfuegbar"] : [`${t("RAM belegt", "RAM used")}: {0}`, "ram.belegt_prozent"], [
+      x.ram.verfuegbar ? [`${t("RAM verfügbar", "RAM available")}: {0}`, "ram.verfuegbar"] : [`${t("RAM belegt", "RAM used")}: {0}`, x.ram.belegt_prozent ? "ram.belegt_prozent" : "ram.belegt"], [
       t("Zwischen den Speicherriegeln wird es eng. Anwendungen berichten von zähen Verhandlungen um die letzten freien Seiten.", "Space between the memory modules is tight. Applications report tough negotiations over the last free pages."),
       t("Wird es noch enger, beendet Linux von sich aus einzelne Programme. Wer das vermeiden will, schaut nach, welche App am meisten belegt.", "If it gets any tighter, Linux will end programs on its own. To avoid that, check which app uses the most.")],
       "stress", gedraenge];
@@ -111,7 +114,8 @@ export function bauen(el, d, { t, satz, gross, einheit, h, s, stufe, anteil, lag
       t("Die Lüfter arbeiten in Sonderschicht. Der Wetterdienst rät, die Staubfilter zu prüfen und den Rechner nicht in die Sonne zu stellen.", "The fans are working overtime. The weather service recommends checking the dust filters and keeping the machine out of the sun."),
       t("Steigt die Temperatur weiter, drosselt der Prozessor von selbst sein Tempo.", "If the temperature keeps rising, the processor will slow itself down.")],
       "stress", t("Schweißtreibend: Szene von heute.", "Sweaty work: a scene from today.")];
-    if (m?.modul === "datentraeger") return [t("Kein Zimmer frei auf {0}", "No vacancies on {0}", m.name), [`${t("Belegt", "Used")}: {0}`, `datentraeger.${i}.belegt_prozent`], [
+    const menge = m?.modul === "datentraeger" && ["belegt_prozent", "belegt", "frei"].find((art) => x.datentraeger[i][art]);
+    if (menge) return [t("Kein Zimmer frei auf {0}", "No vacancies on {0}", m.name), [`${menge === "frei" ? t("Frei", "Free") : t("Belegt", "Used")}: {0}`, `datentraeger.${i}.${menge}`], [
       t("Wer hier noch etwas ablegen will, muss sich beeilen. Die Verwaltung spricht von einer angespannten Lage.", "Anyone who still wants to store something here should hurry. The management speaks of a tense situation."),
       t("Abhilfe schafft meist ein Blick auf alte Sicherungen, Aufnahmen und eine zu groß gewordene Datenbank.", "Old backups, recordings and an overgrown database are usually the place to look.")],
       "stress", gedraenge];
@@ -123,12 +127,11 @@ export function bauen(el, d, { t, satz, gross, einheit, h, s, stufe, anteil, lag
       t("Zeugen werden gebeten, sich im Protokoll zu melden.", "Witnesses are asked to report to the log.")],
       "verletzt", t("Das Opfer ist wohlauf.", "The victim is doing fine.")];
     const v = x.cpu.auslastung?.v;
-    if (x.cpu.auslastung && v == null) return [t("Der Prozessor schweigt", "The processor is silent"), [gross(stumm)], [
-      t("Mehrere Anfragen der Redaktion blieben unbeantwortet. Sobald wieder Zahlen eintreffen, berichten wir.", "Several requests from our newsroom went unanswered. We will report as soon as figures arrive.")],
-      "fehlt", t("Kein aktuelles Bild verfügbar.", "No current picture available.")];
+    if (x.cpu.auslastung && v == null) return [t("Der Prozessor schweigt", "The processor is silent"), [gross(stumm)], [unbeantwortet], ...keinBild];
+    if (v == null && luecken) return [satzZurLage(x, ""), [""], [unbeantwortet], ...keinBild];
     if (v == null) return [ruhe, [satzZurLage(x, t("Alles im normalen Bereich.", "Everything is within the normal range."))], [
       t("Manchmal ist keine Nachricht die beste Nachricht.", "Sometimes no news is the best news.")], "schlaf", arbeit];
-    if (v < 10) return [tag() % 2 ? ruhe : t("Prozessor langweilt sich", "Processor is bored"),
+    if (v < 10) return [tag() % 2 && !luecken ? ruhe : t("Prozessor langweilt sich", "Processor is bored"),
       [t("Bei {0} Auslastung bleibt viel Zeit für ein Nickerchen", "At {0} load there is plenty of time for a nap"), "cpu.auslastung"], [
         t("Es war einer dieser Tage, an denen der Prozessor kaum gebraucht wurde. Aus dem Umfeld der Kerne heißt es, man habe die Zeit genutzt, um Strom zu sparen.", "It was one of those days when the processor was hardly needed. Sources close to the cores say they used the time to save power."),
         t("Wer jetzt etwas Größeres vorhat, etwa eine Sicherung oder ein Update, findet offene Türen. Für die nächsten Stunden rechnen Fachleute mit wenig Änderung.", "Anyone planning something bigger, such as a backup or an update, will find open doors. Experts expect little change over the next few hours.")],
@@ -155,6 +158,10 @@ export function bauen(el, d, { t, satz, gross, einheit, h, s, stufe, anteil, lag
 
   teil(aufmacher, (x) => {
     const [schlagzeile, unter, texte, bild, legende] = nachricht(x);
+    // Die Schlagzeile gehört der wichtigsten Meldung. Was es sonst noch gibt, steht als letzter Absatz darunter
+    const [erste, ...andere] = x.meldungen;
+    const sonst = satzZurLage({ ...x, meldungen: andere, stumm: x.stumm.filter((wer) => erste || wer !== "CPU") }, "");
+    if (!schlagzeile.includes(sonst)) texte.push(sonst);
     return [schlagzeile + unter + texte, titel(schlagzeile), h("div", { class: "unter" }, ...satz(...unter)),
       h("div", { class: "text" }, ...texte.map((text) => absatz(text))), h("figure", {}, zeichnung(s, bild), h("figcaption", { text: legende }))];
   });
@@ -170,7 +177,7 @@ export function bauen(el, d, { t, satz, gross, einheit, h, s, stufe, anteil, lag
 
   if (Object.keys(d.ram).length) artikel((x) => {
     const v = anteil(x.ram);
-    const lage = v == null ? `RAM: ${stumm}` : stufe("ram", v) ? t("Der Speicher wird knapp", "Memory is running short") : v < 50 ? t("Viel Luft im Speicher", "Plenty of room in memory") : t("Speicher gut gebucht", "Memory well booked");
+    const lage = x.offen.includes("RAM") ? "RAM" : v == null ? `RAM: ${stumm}` : stufe("ram", v) ? t("Der Speicher wird knapp", "Memory is running short") : v < 50 ? t("Viel Luft im Speicher", "Plenty of room in memory") : t("Speicher gut gebucht", "Memory well booked");
     const { gesamt, verfuegbar, belegt_prozent, belegt } = x.ram;
     return [lage, titel(lage),
       verfuegbar && (gesamt ? absatz(t("Von {0} Arbeitsspeicher stehen {1} zur Verfügung.", "Of {0} of memory, {1} are available."), "ram.gesamt", "ram.verfuegbar") : absatz(`${t("RAM verfügbar", "RAM available")}: {0}`, "ram.verfuegbar")),
@@ -179,33 +186,35 @@ export function bauen(el, d, { t, satz, gross, einheit, h, s, stufe, anteil, lag
 
   d.datentraeger.forEach((p, i) => artikel((x) => {
     const n = x.datentraeger[i];
-    const eng = stufe("datentraeger", anteil(n)) > 0;
+    const voll = anteil(n);
+    const eng = stufe("datentraeger", voll) > 0;
     const frei = n.frei ? "frei" : n.frei_prozent && "frei_prozent";
     if (![n.frei, n.frei_prozent, n.belegt, n.belegt_prozent].some((w) => w?.ok)) {
-      return ["weg", titel(`${n.name}: ${stumm}`), absatz(t("Mehrere Anfragen der Redaktion blieben unbeantwortet. Sobald wieder Zahlen eintreffen, berichten wir.", "Several requests from our newsroom went unanswered. We will report as soon as figures arrive."))];
+      return ["weg", titel(`${n.name}: ${stumm}`), absatz(unbeantwortet)];
     }
-    return [eng, titel(eng ? t("Wohnungsnot", "Housing shortage") : t("Zu vermieten", "To let")),
+    return [voll == null ? "offen" : eng, titel(voll == null ? n.name : eng ? t("Wohnungsnot", "Housing shortage") : t("Zu vermieten", "To let")),
       frei && h("div", { class: "zahl", "data-w": `datentraeger.${i}.${frei}` }),
       h("p", { text: !frei ? n.name : eng ? t("sind auf {0} noch zu haben. Bewerber stehen Schlange.", "is all that is left on {0}. Applicants are queuing up.", n.name) : t("in ruhiger Lage auf {0}, sofort bezugsfrei.", "in a quiet spot on {0}, available now.", n.name) }),
       (n.belegt_prozent || n.belegt) && absatz(`${t("Belegt", "Used")}: {0}`, `datentraeger.${i}.${n.belegt_prozent ? "belegt_prozent" : "belegt"}`)];
   }, "kasten"));
 
-  if (d.netzwerk.some((n) => n.empfangen || n.senden)) artikel((x) => {
+  if (d.netzwerk.some((n) => n.rein || n.raus)) artikel((x) => {
     const voll = x.netzwerk.some((n) => stufe("netzwerk", Math.max(n.empfangen_prozent?.v ?? 0, n.senden_prozent?.v ?? 0)));
-    const still = (n) => !n.empfangen?.ok && !n.senden?.ok;
+    const still = (n) => !n.rein?.ok && !n.raus?.ok;
     const lage = voll ? t("Verkehr: Stau", "Traffic: congestion") : x.netzwerk.every(still) ? `${t("Netzwerk", "Network")}: ${stumm}` : t("Verkehr: freie Fahrt", "Traffic: all clear");
-    const zeilen = x.netzwerk.slice(0, 3).map((n) => (n.empfangen || n.senden) && `${n.name}: ${still(n) ? stumm : [
-      n.empfangen && t("{0} stadteinwärts", "{0} inbound"), n.senden && t("{0} stadtauswärts", "{0} outbound").replace("{0}", "{1}")].filter(Boolean).join(", ")}`);
-    return [lage + zeilen, titel(lage), ...zeilen.map((z, i) => z && absatz(z, `netzwerk.${i}.empfangen`, `netzwerk.${i}.senden`))];
+    const zeilen = x.netzwerk.slice(0, 3).map((n) => (n.rein || n.raus) && `${n.name}: ${still(n) ? stumm : [
+      n.rein && t("{0} stadteinwärts", "{0} inbound"), n.raus && t("{0} stadtauswärts", "{0} outbound").replace("{0}", "{1}")].filter(Boolean).join(", ")}`);
+    return [lage + zeilen, titel(lage), ...zeilen.map((z, i) => z && absatz(z, `netzwerk.${i}.rein`, `netzwerk.${i}.raus`))];
   });
 
   if (d.laufzeit.unsauber_beendet || kennt(d, "ha") || kennt(d, "rechner")) artikel((x) => {
     const akte = x.laufzeit.unsauber_beendet;
     const unfall = akte?.v === "on";
     const dienst = [["Home Assistant", "ha"], [t("Rechner", "Host"), "rechner"]].filter(([, wer]) => seit(x, wer) != null).map(([wen, wer]) => `${wen}: ${dauer(seit(x, wer))}`);
+    const weg = !dienst.length && (kennt(x, "ha") || kennt(x, "rechner")); // "Unsauber beendet" kennt Home Assistant auch dann noch
     return [[akte?.v, ...dienst].join(), titel(t("Polizeibericht", "Police report")),
-      unfall ? absatz(t("Unbekannte haben Home Assistant aus dem laufenden Betrieb gerissen. Die Ermittlungen dauern an.", "Persons unknown interrupted Home Assistant while it was running. Investigations continue.")) : akte && absatz(akte.ok ? t("Keine Vorkommnisse.", "No incidents.") : gross(stumm)),
-      ...dienst.map((text) => h("p", { text }))];
+      unfall ? absatz(t("Unbekannte haben Home Assistant aus dem laufenden Betrieb gerissen. Die Ermittlungen dauern an.", "Persons unknown interrupted Home Assistant while it was running. Investigations continue.")) : akte?.ok && absatz(t("Keine Vorkommnisse.", "No incidents.")),
+      ...dienst.map((text) => h("p", { text })), (weg || akte?.ok === false) && h("p", { text: `${t("Laufzeit", "Uptime")}: ${stumm}` })];
   });
 
   // Kurszettel mit der Kurve der letzten Stunde
@@ -221,7 +230,8 @@ export function bauen(el, d, { t, satz, gross, einheit, h, s, stufe, anteil, lag
       s("path", { "stroke-width": 2, "stroke-linejoin": "round", "vector-effect": "non-scaling-stroke", d: werte.map((v, i) => (v == null ? "" : `${werte[i - 1] == null ? "M" : "L"}${x(i).toFixed(1)} ${y(v).toFixed(1)}${werte[i - 1] == null && werte[i + 1] == null ? "h.5" : ""}`)).join("") }));
     spitze.textContent = da.length ? `Max: ${prozent(Math.max(...da), 1)}` : "";
   };
-  if (d.cpu.auslastung) last = verlauf(d.cpu.auslastung, d.laufzeit.ha_start, zeichneKurve);
+  // Für den Durchschnitt der Kerne (ohne id) hat Home Assistant keinen Verlauf
+  if (d.cpu.auslastung?.id) last = verlauf(d.cpu.auslastung, d.laufzeit.ha_start, zeichneKurve);
   const kurse = [["cpu.load_1", "Load 1 min"], ["cpu.load_5", "Load 5 min"], ["cpu.load_15", "Load 15 min"], ["cpu.takt", t("Takt", "Clock")], ["ram.swap_belegt_prozent", "Swap"],
     ...d.netzwerk.slice(0, 2).flatMap((n, i) => [[`netzwerk.${i}.empfangen_gesamt`, `${n.name} ↓`], [`netzwerk.${i}.gesendet_gesamt`, `${n.name} ↑`]])].filter(([pfad]) => pfad.split(".").reduce((o, k) => o?.[k], d));
   if (last || kurse.length) artikel(() => ["fest", titel(t("Börse", "Stock market")),

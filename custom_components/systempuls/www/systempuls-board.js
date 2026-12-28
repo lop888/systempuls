@@ -165,7 +165,7 @@ const WICHTIG = {
   ram: ["belegt_prozent", "belegt", "verfuegbar_prozent", "verfuegbar"],
   temperatur: ["aktuell", "max_7_tage"],
   datentraeger: ["belegt_prozent", "belegt", "frei_prozent", "frei"],
-  netzwerk: ["empfangen", "senden", "empfangen_gesamt", "gesendet_gesamt"],
+  netzwerk: ["empfangen", "senden", "empfangen_prozent", "senden_prozent", "empfangen_gesamt", "gesendet_gesamt"],
 };
 const zeigbar = (modul, o) => WICHTIG[modul].some((art) => o[art]);
 
@@ -180,28 +180,36 @@ function rang(modul, kennung) {
 const zusatz = (kennung) => kennung.split("@")[1] || kennung.split(":").pop().replace("Package id ", "");
 
 /** Zahl in Mbit/s bzw. GiB, egal welche Einheit jemand in HA eingestellt hat. */
-const mbit = (w) => (w?.ok ? w.v * (MBIT[w.einheit] ?? 1) : null);
+const mbit = (w) => (w?.ok && w.einheit !== "%" ? w.v * (MBIT[w.einheit] ?? 1) : null);
 const gib = (w) => (w?.ok ? w.v * (GIB[w.einheit] ?? 1) : null);
 
-/** Belegter Anteil in Prozent. */
-const anteil = (o) => o.belegt_prozent?.v ?? null;
+/** Belegter Anteil in Prozent, auch wenn nur eine Menge angehakt ist. null: Er lässt sich nicht sagen. */
+const anteil = (o) => (o.belegt_prozent ? o.belegt_prozent.v : o.anteil) ?? null;
+
+/** Prozentwert, den es nicht als Entität gibt. Antippen öffnet die Quelle. */
+function errechnet(hass, quelle, v) {
+  const text = prozent(hass, v, 1);
+  return { ...quelle, ok: v != null, v, einheit: "%", text, zahl: text.replace(/\s?%$/, "") };
+}
 
 /** Prozentwerte, die nicht angehakt sind, aus den übrigen Werten bilden. rest: "verfuegbar" oder "frei". */
 function ergaenzen(hass, o, rest) {
-  const neu = (quelle, v) => {
-    const text = prozent(hass, v, 1);
-    return { ...quelle, ok: v != null, v, einheit: "%", text, zahl: text.replace(/\s?%$/, "") };
-  };
   const andere = `${rest}_prozent`;
-  if (!o.belegt_prozent) {
+  const quelle = o[andere] || o.belegt || o[rest];
+  if (!o.belegt_prozent && quelle) {
     const [belegt, uebrig, gesamt] = [gib(o.belegt), gib(o[rest]), gib(o.gesamt)];
-    let v = null;
+    // Die Mengen bringen den genauen Anteil als Attribut mit. Nur beim RAM folgt er auch aus "gesamt": Laufwerke halten
+    // einen Teil zurück, dort wären 83 von 100 GiB nicht 83 %, sondern zum Beispiel 87,4 %
+    let v = o.belegt?.attr.belegt_prozent ?? o[rest]?.attr.belegt_prozent ?? null;
     if (o[andere]) v = o[andere].ok ? 100 - o[andere].v : null;
-    else if (belegt + uebrig > 0 && belegt != null && uebrig != null) v = (belegt / (belegt + uebrig)) * 100;
-    else if (gesamt && (belegt ?? uebrig) != null) v = belegt != null ? (belegt / gesamt) * 100 : 100 - (uebrig / gesamt) * 100;
-    if (o[andere] || [o.belegt, o[rest], o.gesamt].filter(Boolean).length > 1) o.belegt_prozent = neu(o[andere] || o.belegt || o[rest], v);
+    else if (v == null && belegt != null && uebrig != null && belegt + uebrig > 0) v = (belegt / (belegt + uebrig)) * 100;
+    else if (v == null && rest === "verfuegbar" && gesamt && (belegt ?? uebrig) != null) v = ((belegt ?? gesamt - uebrig) / gesamt) * 100;
+    // Eine Menge allein bleibt als Menge stehen. Ihr Anteil bestimmt dann nur Balken, Farbe und Meldung
+    const mehrere = o[andere] || [o.belegt, o[rest], o.gesamt].filter(Boolean).length > 1;
+    if (mehrere && (v != null || !quelle.ok)) o.belegt_prozent = errechnet(hass, quelle, v);
+    else o.anteil = v;
   }
-  if (!o[andere] && o.belegt_prozent) o[andere] = neu(o.belegt_prozent, o.belegt_prozent.ok ? 100 - o.belegt_prozent.v : null);
+  if (!o[andere] && o.belegt_prozent) o[andere] = errechnet(hass, o.belegt_prozent, o.belegt_prozent.ok ? 100 - o.belegt_prozent.v : null);
 }
 
 /** Direkt nach dem Öffnen der Seite hat Home Assistant die Listen der Entitäten und Geräte noch nicht. */
@@ -226,18 +234,24 @@ const abdruck = (hass) =>
 
 const stufe = (modul, v) => (v == null ? 0 : v >= GRENZEN[modul][1] ? 2 : v >= GRENZEN[modul][0] ? 1 : 0);
 
+const REIHENFOLGE = ["cpu", "ram", "temperatur", "datentraeger", "netzwerk", "laufzeit"];
+// Gemerkt statt gemessen: steht auch dann noch da, wenn das Modul nichts mehr liefert
+const GEMERKT = ["max_7_tage", "min_7_tage", "unsauber_beendet"];
+
 function lies(hass) {
   const d = {
     name: "", cpu: {}, ram: {}, laufzeit: {}, temperatur: [], datentraeger: [], netzwerk: [],
-    alle: [], meldungen: [], stumm: [], ids: [],
+    alle: [], meldungen: [], stumm: [], offen: [], ids: [],
   };
+  const t = (...x) => uebersetze(hass, ...x);
   const je = new Map();
-  const eintraege = Object.values(hass.entities || {})
-    .filter((e) => e.platform === "systempuls" && e.translation_key && !e.hidden)
+  const module = new Map(); // jedes eingerichtete Modul mit seinen Werten, auch wenn das Board davon nichts zeigt
+  const alle = Object.values(hass.entities || {}).filter((e) => e.platform === "systempuls" && e.translation_key);
+  d.ids = alle.map((e) => e.entity_id);
+  const eintraege = alle.filter((e) => !e.hidden)
     .sort((a, b) => a.entity_id.localeCompare(b.entity_id, undefined, { numeric: true }));
   for (const e of eintraege) {
     const [, modul, art] = /^([a-z]+)_(.+)$/.exec(e.translation_key) || [];
-    d.ids.push(e.entity_id);
     if (!(modul in d)) continue;
     const w = wert(hass, e);
     const geraet = hass.devices?.[e.device_id];
@@ -257,6 +271,8 @@ function lies(hass) {
       w.nr = Number((e.name || w.name).match(/\d+/g)?.at(-1) ?? NaN);
       (ziel.kerne_einzeln ??= []).push(w);
     } else ziel[art] = w;
+    if (!module.has(ziel)) module.set(ziel, []);
+    module.get(ziel).push(w);
     d.alle.push(w);
     const haupt = hass.devices?.[geraet?.via_device_id];
     if (haupt) d.name = haupt.name_by_user || haupt.name;
@@ -271,9 +287,19 @@ function lies(hass) {
   if (!zeigbar("ram", d.ram)) d.ram = {};
   ergaenzen(hass, d.ram, "verfuegbar");
   for (const p of d.datentraeger) ergaenzen(hass, p, "frei");
+  // Nur die einzelnen Kerne angehakt: Ihr Durchschnitt ist die Last der CPU, auch ausgeblendete zählen dafür mit.
+  // Antippen kann man die Kerne selbst
+  const gibt = (key) => alle.filter((e) => e.translation_key === key);
+  if (kerne && !gibt("cpu_auslastung").length) {
+    const da = gibt("cpu_auslastung_kern").map((e) => wert(hass, e)).filter((k) => k.ok);
+    const v = da.length ? da.reduce((summe, k) => summe + k.v, 0) / da.length : null;
+    d.cpu.auslastung = { ...errechnet(hass, kerne[0], v), id: undefined };
+  }
   for (const m of ["temperatur", "datentraeger", "netzwerk"]) {
     d[m] = d[m].filter((o) => zeigbar(m, o)).sort((a, b) => rang(m, a.kennung) - rang(m, b.kennung));
   }
+  // Als Empfangen und Senden steht die Rate da oder, wenn nur der angehakt ist, ihr Anteil am Link
+  for (const n of d.netzwerk) Object.assign(n, { rein: n.empfangen || n.empfangen_prozent, raus: n.senden || n.senden_prozent });
   const namen = d.temperatur.map((f) => f.name);
   for (const f of d.temperatur) if (namen.filter((x) => x === f.name).length > 1) f.name += ` ${zusatz(f.kennung)}`;
   // Einige Designs lassen bei Min und Max die Einheit weg. Das geht nur, wenn alle drei dieselbe haben
@@ -287,11 +313,12 @@ function lies(hass) {
     const s = stufe(modul, v);
     if (s) d.meldungen.push({ modul, stufe: s, name, text: w?.text ?? "", id: w?.id });
   };
-  const t = (...x) => uebersetze(hass, ...x);
+  /** Gemeldet wird immer der Anteil, denn um ihn geht es. "12 GiB" allein sagt nicht, ob das wenig ist. */
+  const voll = (o, rest) => o.belegt_prozent || errechnet(hass, o.belegt || o[rest], anteil(o));
   melde("cpu", t("CPU-Last", "CPU load"), d.cpu.auslastung?.v, d.cpu.auslastung);
-  melde("ram", "RAM", anteil(d.ram), d.ram.belegt_prozent || d.ram.belegt);
+  melde("ram", "RAM", anteil(d.ram), voll(d.ram, "verfuegbar"));
   for (const f of d.temperatur) melde("temperatur", `${t("Temperatur", "Temperature")} ${f.name}`, f.aktuell?.v, f.aktuell);
-  for (const p of d.datentraeger) melde("datentraeger", p.name, anteil(p), p.belegt_prozent || p.belegt);
+  for (const p of d.datentraeger) melde("datentraeger", p.name, anteil(p), voll(p, "frei"));
   for (const n of d.netzwerk) {
     const w = [n.empfangen_prozent, n.senden_prozent].filter((x) => x?.ok).sort((a, b) => b.v - a.v)[0];
     melde("netzwerk", n.name, w?.v, w);
@@ -302,16 +329,19 @@ function lies(hass) {
   }
   d.meldungen.sort((a, b) => b.stufe - a.stufe);
   d.stufe = d.meldungen[0]?.stufe ?? 0;
-  // Ohne Messwert ist nichts "im normalen Bereich". Bei Temperaturen bleiben Max und Min stehen, da zählt "aktuell"
-  const still = (name, o) => {
-    const werte = (o.aktuell ? [o.aktuell] : Object.values(o)).filter((w) => w?.id);
-    if (werte.length && werte.every((w) => !w.ok)) d.stumm.push(name);
-  };
-  still("CPU", d.cpu);
-  still("RAM", d.ram);
-  for (const f of d.temperatur) still(`${t("Temperatur", "Temperature")} ${f.name}`, f);
-  for (const o of [...d.datentraeger, ...d.netzwerk]) still(o.name, o);
+  // Ohne Messwert ist nichts "im normalen Bereich"
+  const still = [...module].filter(([, werte]) => {
+    const gemessen = werte.filter((w) => !GEMERKT.includes(w.art));
+    return (gemessen.length ? gemessen : werte).every((w) => !w.ok);
+  });
+  const platz = ([o, [{ modul }]]) => REIHENFOLGE.indexOf(modul) * 2 + rang(modul, o.kennung);
+  const einzeln = { cpu: "CPU", ram: "RAM", laufzeit: t("Laufzeit", "Uptime") };
+  d.stumm = still.sort((a, b) => platz(a) - platz(b)).map(([o, [{ modul }]]) =>
+    modul === "temperatur" ? `${t("Temperatur", "Temperature")} ${o.name}` : einzeln[modul] ?? o.name);
   if (d.alle.every((w) => !w.ok)) d.stumm = [d.name || "Home Assistant"];
+  // Mengen ohne Anteil: Hier gibt es weder Alarm noch Entwarnung
+  d.offen = [["RAM", d.ram], ...d.datentraeger.map((p) => [p.name, p])]
+    .filter(([, o]) => anteil(o) == null && Object.values(o).some((w) => w?.ok)).map(([name]) => name);
   return d;
 }
 
@@ -547,6 +577,10 @@ class SystempulsAnsicht extends HTMLElement {
     const h = element(null);
     // Georgisch kennt im Alltag keine Großbuchstaben, vielen Schriften fehlen sie
     const grossschreiben = (text) => (/^ka/.test(code) ? text : text.toLocaleUpperCase(code));
+    /** Was nichts mehr liefert oder sich nicht beurteilen lässt: "Laufzeit: kein Signal, /data: – %". */
+    const luecken = (d) => [
+      d.stumm.length && `${d.stumm.join(", ")}: ${t("kein Signal", "no signal")}`, d.offen.length && `${d.offen.join(", ")}: – %`,
+    ].filter(Boolean).join(", ");
     this._api_ = {
       t,
       /** Übersetzter Satz mit lebenden Werten: {0} wird zum Wert von pfade[0], "ram.belegt:zahl" ohne Einheit. */
@@ -566,15 +600,14 @@ class SystempulsAnsicht extends HTMLElement {
       zahl: (v, stellen) => zahl(hass(), v, stellen),
       prozent: (v, stellen) => prozent(hass(), v, stellen),
       stufe,
+      luecken,
       /** Satz zur Lage: Meldungen und Ausfälle, sonst der Text für "alles in Ordnung". */
-      lage: (d, gut) => {
-        const teile = d.meldungen.map((m) => `${m.name} ${m.text}`.trim());
-        if (d.stumm.length) teile.push(`${d.stumm.join(", ")}: ${t("kein Signal", "no signal")}`);
-        return teile.join(", ") || gut;
-      },
+      lage: (d, gut) => [...d.meldungen.map((m) => `${m.name} ${m.text}`.trim()), luecken(d)].filter(Boolean).join(", ") || gut,
       anteil,
       mbit,
       gib,
+      /** Wie viel fließt, nur für die Bewegung: Mbit/s, ein Anteil zählt wie an einem Gigabit-Anschluss. */
+      fluss: (w) => (w?.ok && w.einheit === "%" ? w.v * 10 : mbit(w) ?? 0),
       h,
       s: element(NS),
       ruhig: () => RUHIG.matches,

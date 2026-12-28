@@ -35,7 +35,7 @@ const herz = (p) =>
 const welle = (p) => glocke(p, 0.24, 0.09, 1.08) + glocke(p, 0.5, 0.12, 0.5) - 0.12;
 const atem = (p) => 0.5 - 0.5 * Math.cos(2 * Math.PI * (p < 0.4 ? p / 0.8 : 0.5 + (p - 0.4) / 1.2));
 
-export function bauen(el, d, { t, klein, h, s, knopf, zahl, anteil, lage, mbit, takt, seit, dauer, datum, ende }) {
+export function bauen(el, d, { t, klein, h, s, knopf, zahl, anteil, lage, fluss, takt, seit, dauer, datum, ende }) {
   const kanaele = [];
   const uhr = h("time");
   const alarm = h("span", { class: "alarm" });
@@ -68,16 +68,17 @@ export function bauen(el, d, { t, klein, h, s, knopf, zahl, anteil, lage, mbit, 
       h("small", {}, d.ram[art].einheit, dazu && ", ", dazu && h("span", { "data-w": "ram.verfuegbar" }))],
     welle, (x) => (x.ram[art]?.ok ? 0.95 : null), (x) => 0.3 + (x.ram.verfuegbar_prozent?.v ?? 50) / 143);
   }
-  const raten = [["empfangen", " ↓"], ["senden", " ↑"]].filter(([a]) => d.netzwerk[0]?.[a]);
-  const ziffern = raten.map(([a]) => knopf(h("span"), d.netzwerk[0][a]));
+  const netz = d.netzwerk.findIndex((n) => n.rein || n.raus); // Platz ist nur für einen Anschluss
+  const raten = [["rein", " ↓"], ["raus", " ↑"]].filter(([a]) => d.netzwerk[netz]?.[a]);
+  const ziffern = raten.map(([a]) => knopf(h("span"), d.netzwerk[netz][a]));
   if (raten.length) {
-    const da = (x) => raten.some(([a]) => x.netzwerk[0][a]?.ok);
-    const summe = (x) => raten.reduce((n, [a]) => n + (mbit(x.netzwerk[0][a]) ?? 0), 0);
+    const da = (x) => raten.some(([a]) => x.netzwerk[netz][a]?.ok);
+    const summe = (x) => raten.reduce((n, [a]) => n + fluss(x.netzwerk[netz][a]), 0);
     const stark = (x) => Math.min(1, Math.log10(1 + summe(x) * 9) / 4); // 0,1 bis 1000 Mbit/s
     // Jeder Wert hat in Home Assistant seine eigene Einheit; gleiche stehen nur einmal da
-    const einheiten = raten.map(([a]) => d.netzwerk[0][a].einheit);
+    const einheiten = raten.map(([a]) => d.netzwerk[netz][a].einheit);
     const gleich = new Set(einheiten).size === 1;
-    kanal("gelb", `${t("Netzwerk", "Network")} ${d.netzwerk[0].name}`, [
+    kanal("gelb", `${t("Netzwerk", "Network")} ${d.netzwerk[netz].name}`, [
       ...raten.map(([, pfeil], i) => h("div", { class: "gross paar" }, ziffern[i], pfeil, !gleich && h("small", { text: ` ${einheiten[i]}` }))),
       gleich && h("small", { text: einheiten[0] })],
     atem, (x) => (da(x) ? 0.18 + stark(x) * 0.6 : null), (x) => 0.2 + stark(x) * 0.8);
@@ -90,6 +91,7 @@ export function bauen(el, d, { t, klein, h, s, knopf, zahl, anteil, lage, mbit, 
       h("span", { "data-w": `temperatur.${i}.max_7_tage`, "data-f": "zahl" }), h("br"), h("span", { "data-w": `temperatur.${i}.min_7_tage`, "data-f": "zahl" })))));
   // Laufwerke hängen als Infusionsbeutel: gefüllt ist, was noch frei ist
   const beutel = d.datentraeger.map((p, i) => {
+    const da = ["frei_prozent", "frei", "belegt"].find((a) => p[a]);
     const pegel = s("rect", { x: 0, y: 0, width: 38, height: 62, fill: "var(--lila)" });
     const id = `sp-beutel-${i}`;
     unten.append(h("div", { class: "feld", style: "--k:var(--lila)" },
@@ -97,8 +99,8 @@ export function bauen(el, d, { t, klein, h, s, knopf, zahl, anteil, lage, mbit, 
         s("clipPath", { id }, s("path", { d: "M8 11h22q4 0 4 5v25q0 9-9 9H13q-9 0-9-9V16q0-5 4-5z" })),
         s("g", { "clip-path": `url(#${id})`, stroke: "none", opacity: 0.75 }, pegel),
         s("path", { d: "M8 11h22q4 0 4 5v25q0 9-9 9H13q-9 0-9-9V16q0-5 4-5zM19 11V6m-4 0a4 4 0 0 1 8 0M19 50v12" })),
-      h("div", {}, h("small", { text: `${p.name} ${klein(t("Frei", "Free"))}` }),
-        h("b", { "data-w": `datentraeger.${i}.${p.frei_prozent ? "frei_prozent" : p.frei ? "frei" : "belegt_prozent"}` }))));
+      h("div", {}, h("small", { text: `${p.name} ${klein(da === "belegt" ? t("Belegt", "Used") : t("Frei", "Free"))}` }),
+        h("b", { "data-w": `datentraeger.${i}.${da}` }))));
     return pegel;
   });
   if (d.cpu.load_1) {
@@ -176,7 +178,7 @@ export function bauen(el, d, { t, klein, h, s, knopf, zahl, anteil, lage, mbit, 
       if (erst && k.stift) vorzeichnen(k);
     }
     raten.forEach(([a], i) => {
-      const w = neu.netzwerk[0][a];
+      const w = neu.netzwerk[netz][a];
       ziffern[i].textContent = w?.v >= 100 ? zahl(w.v) : w?.zahl ?? "–"; // große Zahlen ohne Nachkommastellen
     });
     const hz = kanaele.find((k) => k.herz)?.hz;

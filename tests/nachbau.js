@@ -1,16 +1,20 @@
 // Nachgestelltes Home Assistant für test_board_browser.py: gerade so viel, wie das Board braucht.
 window.warte = (ms) => new Promise((r) => setTimeout(r, ms));
 
-/** hass-Objekt aus Geräten und Werten [Gerät, Wert, Zustand, Einheit]; Zustand null: Entität noch nicht da. */
+/**
+ * hass-Objekt aus Geräten und Werten [Gerät, Wert, Zustand, Einheit, Attribute]; Zustand null: Entität noch nicht da.
+ * Mehrere Kerne heißen "cpu_auslastung_kern-0", "cpu_auslastung_kern-1" und so weiter.
+ */
 window.nachbau = (geraete, werte, mehr = {}) => {
   const [entities, states, devices] = [{}, {}, {}];
   for (const [id, g] of Object.entries(geraete)) {
     devices[id] = { via_device_id: id === "haupt" ? null : "haupt", ...g };
   }
-  for (const [geraet, art, state, unit] of werte) {
+  for (const [geraet, art, state, unit, mehr] of werte) {
     const entity_id = `sensor.${geraet}_${art}`;
-    entities[entity_id] = { entity_id, platform: "systempuls", translation_key: art, device_id: geraet };
-    const attributes = { friendly_name: art, ...(unit && { unit_of_measurement: unit }) };
+    entities[entity_id] = { entity_id, platform: "systempuls", translation_key: art.replace(/-\d+$/, ""), device_id: geraet };
+    // Solange ein Wert fehlt, lässt Home Assistant auch seine Attribute weg
+    const attributes = { friendly_name: art, ...(unit && { unit_of_measurement: unit }), ...(state !== "unavailable" && mehr) };
     if (state !== null) states[entity_id] = { entity_id, state: String(state), attributes };
   }
   const zahl = (x) => x.toLocaleString("de", { minimumFractionDigits: 1, maximumFractionDigits: 1 });

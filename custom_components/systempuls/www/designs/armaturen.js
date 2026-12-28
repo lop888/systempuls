@@ -36,6 +36,7 @@ export const stil = `
 .armaturen .ziffern i{width:.72em;padding:3px 0;font:700 27px/1 "${BARLOW}","Arial Narrow",sans-serif;text-align:center;
   background:linear-gradient(#0c0b0a,#38332f 48%,#0c0b0a);border-right:1px solid #000}
 .armaturen .ziffern .zehntel{color:#1a1512;background:linear-gradient(#a89c82,#f6ecd4 48%,#a89c82)}
+.armaturen .hinweis{margin-top:clamp(14px,2cqw,24px);text-align:center;font-size:19px;color:#f2a530}
 @container (max-width:720px){
   .armaturen{align-content:start}.armaturen .leiste{display:grid;grid-template-columns:repeat(3,74px)}
   .armaturen .reihe:not(.allein){grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
@@ -53,7 +54,7 @@ const SYMBOL = {
   rechts: "M13 5l8 7-8 7v-4H4V9h9z",
 };
 
-export function bauen(el, d, { t, klein: kleinbuchstabe, h, s, knopf, prozent, anteil, mbit, gib, stufe, kennt, leitungen, seit }) {
+export function bauen(el, d, { t, klein: kleinbuchstabe, h, s, knopf, prozent, anteil, fluss, gib, luecken, stufe, kennt, leitungen, seit }) {
   const neu = [];
   const bogen = (r, a, b) => {
     const p = (w) => [Math.sin((w * Math.PI) / 180) * r, -Math.cos((w * Math.PI) / 180) * r].map((x) => x.toFixed(2)).join(" ");
@@ -118,14 +119,17 @@ export function bauen(el, d, { t, klein: kleinbuchstabe, h, s, knopf, prozent, a
   if (Object.keys(d.ram).length) {
     gross.push(instrument(t("RAM belegt", "RAM used"), {
       gross: true, grenze: 85, w: d.ram.belegt_prozent || d.ram.belegt || d.ram.verfuegbar, hole: (x) => anteil(x.ram),
-      text: (x) => x.ram.belegt_prozent?.text ?? "–",
+      text: (x) => x.ram.belegt_prozent?.text ?? prozent(anteil(x.ram), 1),
       zusatz: (x) => x.ram.belegt?.text,
     }));
   }
   d.temperatur.forEach((f, i) => klein.push(instrument(f.name, { grenze: 75, w: f.aktuell || f.max_7_tage, hole: (x) => x.temperatur[i].aktuell?.v, text: (x) => x.temperatur[i].aktuell?.text ?? "–", rand: (x) => [x.temperatur[i].max_7_tage?.v, x.temperatur[i].min_7_tage?.v] })));
   d.datentraeger.forEach((p, i) => {
-    const frei = (x) => x.datentraeger[i].frei_prozent?.v;
-    klein.push(instrument(p.name.split("/").pop() || p.name, { zusatz: () => kleinbuchstabe(t("Frei", "Free")), w: p.frei || p.frei_prozent || p.belegt_prozent || p.belegt, enden: [t("L", "E"), t("V", "F")], hole: frei, text: (x) => (frei(x) == null ? x.datentraeger[i].frei?.text ?? "–" : prozent(frei(x))) }));
+    const voll = (x) => anteil(x.datentraeger[i]);
+    const frei = (x) => x.datentraeger[i].frei_prozent?.v ?? (voll(x) == null ? null : 100 - voll(x));
+    // Ist nur die Menge angehakt, steht sie auch da; der Zeiger geht trotzdem richtig
+    const nurMenge = (x) => (x.datentraeger[i].frei_prozent?.v == null ? x.datentraeger[i].frei?.text : null);
+    klein.push(instrument(p.name.split("/").pop() || p.name, { zusatz: () => kleinbuchstabe(t("Frei", "Free")), w: p.frei || p.frei_prozent || p.belegt_prozent || p.belegt, enden: [t("L", "E"), t("V", "F")], hole: frei, text: (x) => nurMenge(x) ?? prozent(frei(x)) }));
   });
 
   // Neben den großen Instrumenten ist Platz für bis zu vier kleine
@@ -141,15 +145,25 @@ export function bauen(el, d, { t, klein: kleinbuchstabe, h, s, knopf, prozent, a
     const l = knopf(h("div", { class: "lampe", style: `--licht:${licht}` }, s("svg", { viewBox: "0 0 24 24" }, s("path", { d: SYMBOL[symbol] })), name), w);
     lampen.append(l);
     neu.push((x) => l.toggleAttribute("data-an", !!an(x)));
+    return l;
   };
-  const fliesst = (art) => (x) => leitungen(x, art).some((n) => mbit(n[art]) >= 0.1);
-  if (d.netzwerk.some((n) => n.empfangen)) lampe("links", t("Empfangen", "Receiving"), "#23b04b", fliesst("empfangen"), leitungen(d, "empfangen")[0].empfangen);
+  /** Pfeil: grün, solange etwas fließt; orange und rot, wenn ein Anschluss fast voll ist. */
+  const pfeil = (symbol, name, art, last) => {
+    if (!d.netzwerk.some((n) => n[art])) return;
+    const l = lampe(symbol, name, "#23b04b", (x) => leitungen(x, art).some((n) => fluss(n[art]) >= 0.1), leitungen(d, art)[0][art]);
+    neu.push((x) => l.style.setProperty("--licht", ["#23b04b", "#f29c12", "#e2321c"][Math.max(...x.netzwerk.map((n) => stufe("netzwerk", n[last]?.v)))]));
+  };
+  pfeil("links", t("Empfangen", "Receiving"), "rein", "empfangen_prozent");
   if (d.laufzeit.unsauber_beendet) lampe("motor", t("Unsauber beendet", "Unclean shutdown"), "#f29c12", (x) => x.laufzeit.unsauber_beendet?.v === "on", d.laufzeit.unsauber_beendet);
   if (Object.keys(d.ram).length) lampe("ram", t("RAM knapp", "RAM low"), "#e2321c", (x) => stufe("ram", anteil(x.ram)), d.ram.belegt_prozent);
   if (d.temperatur.length) lampe("heiss", t("Zu warm", "Too warm"), "#e2321c", (x) => x.temperatur.some((f) => stufe("temperatur", f.aktuell?.v)), d.temperatur[0].aktuell);
   if (d.datentraeger.length) lampe("platte", t("Platte voll", "Disk full"), "#f29c12", (x) => x.datentraeger.some((p) => stufe("datentraeger", anteil(p))), d.datentraeger[0].belegt_prozent);
-  if (d.netzwerk.some((n) => n.senden)) lampe("rechts", t("Senden", "Sending"), "#23b04b", fliesst("senden"), leitungen(d, "senden")[0].senden);
+  pfeil("rechts", t("Senden", "Sending"), "raus", "senden_prozent");
   if (lampen.children.length) haube.append(lampen);
+  // Antwortet ein Modul nicht, gibt es dafür keine Lampe. Dann steht es als Text darunter
+  const hinweis = h("p", { class: "hinweis", role: "status" });
+  haube.append(hinweis);
+  neu.push((x) => (hinweis.hidden = !(hinweis.textContent = luecken(x))));
 
   const zaehler = h("div", { class: "zaehler" });
   const rolle = (name, w, hole) => {

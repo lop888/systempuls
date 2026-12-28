@@ -75,6 +75,37 @@ def mit(gesucht: str, zustand, einheit) -> list:
     return [w if w[1] != gesucht else (w[0], w[1], zustand, einheit) for w in WERTE]
 
 
+def statt(geraet: str, *neu) -> list:
+    """Bei einem Modul ist etwas anderes angehakt als in WERTE."""
+    return [*(w for w in WERTE if w[0] != geraet), *((geraet, *n) for n in neu)]
+
+
+def kerne(*last) -> list:
+    werte = [(f"cpu_auslastung_kern-{i}", x, "%") for i, x in enumerate(last)]
+    return statt("cpu", *werte)
+
+
+# 83 von 100 GiB belegt, 5 hält das Dateisystem zurück, 12 sind noch zu haben
+VOLL = {"belegt_prozent": 87.4}
+BELEGT = ("datentraeger_belegt", 83, "GiB", VOLL)
+FREI = ("datentraeger_frei", 12, "GiB", VOLL)
+GESAMT = ("datentraeger_gesamt", 100, "GiB")
+# Die beiden haben keine Zeile, in der steht, ob alles in Ordnung ist
+OHNE_LAGE = ("armaturen", "aquarium")
+ENTWARNUNG = (
+    "Alles im normalen Bereich",
+    "Keine Alarme",
+    "Alle Linien verkehren planmäßig",
+    "Alles ruhig im Serverschrank",
+    "| OK |",
+)
+
+
+def entwarnt(text: str) -> list[str]:
+    # casefold auf beiden Seiten, denn es macht aus „ß“ ein „ss“
+    return [gut for gut in ENTWARNUNG if gut.casefold() in text.casefold()]
+
+
 @pytest.fixture(scope="module")
 def browser():
     with playwright.sync_playwright() as p:
@@ -138,12 +169,293 @@ def meldungen(seite, werte=WERTE, geraete=GERAETE) -> list[list]:
     )
 
 
+def lage(seite, werte) -> str:
+    """Die Zeile unter dem Namen in Klar."""
+    return zeige(seite, "klar", werte)[1]
+
+
+@pytest.mark.parametrize(
+    "art", ["netzwerk_empfangen_prozent", "netzwerk_senden_prozent"]
+)
+@pytest.mark.parametrize(
+    ("prozent", "stufe"), [(79, 0), (80, 1), (94.99, 1), (95, 2), (99, 2)]
+)
+def test_netzwerk_nur_in_prozent(seite, art, prozent, stufe) -> None:
+    """Ohne Mbit/s fehlte der Anschluss ganz und mit ihm die Warnung."""
+    werte = statt("lan", (art, prozent, "%"))
+    assert meldungen(seite, werte) == ([["eno1", stufe]] if stufe else [])
+    assert "eno1" in zeige(seite, "klar", werte)
+
+
+def test_netzwerk_eine_meldung_je_anschluss(seite) -> None:
+    """Beide Richtungen voll: Genannt wird die vollere, und zwar einmal."""
+    beide = [
+        ("netzwerk_empfangen_prozent", 96, "%"),
+        ("netzwerk_senden_prozent", 99, "%"),
+    ]
+    raten = [("netzwerk_empfangen", 960, "Mbit/s"), ("netzwerk_senden", 990, "Mbit/s")]
+    for werte in (statt("lan", *beide), statt("lan", *raten, *beide)):
+        assert meldungen(seite, werte) == [["eno1", 2]]
+        assert lage(seite, werte) == "eno1 99,0 %"
+
+
+def test_netzwerk_prozent_fehlt(seite) -> None:
+    """Kabel gezogen: Linkgeschwindigkeit und Anteil gibt es dann nicht."""
+    werte = statt("lan", ("netzwerk_empfangen_prozent", "unavailable", "%"))
+    assert meldungen(seite, werte) == []
+    assert lage(seite, werte) == "eno1: kein Signal"
+
+
+@pytest.mark.parametrize("design", DESIGNS)
+def test_netzwerk_prozent_in_jedem_design(seite, design) -> None:
+    werte = statt("lan", ("netzwerk_empfangen_prozent", 99, "%"))
+    text = " | ".join(zeige(seite, design, werte))
+    if design == "armaturen":  # zeigt keine Zahl, dafür wird der Pfeil rot
+        licht = """(farbe) => [...document.querySelector("systempuls-ansicht")
+          .shadowRoot.querySelectorAll(".lampe[data-an]")]
+          .map((l) => [l.textContent, l.style.getPropertyValue("--licht")])"""
+        assert ["Empfangen", "#e2321c"] in seite.evaluate(licht)
+        return
+    assert "99,0" in text
+    assert "eno1" in text.casefold()
+    # Ein Anteil ist keine Rate und wird auch nicht mit einer zusammengezählt
+    assert "990" not in text
+    assert "99,0 Mbit/s" not in text
+    if design == "aquarium":
+        schild = """() => [...document.querySelector("systempuls-ansicht")
+          .shadowRoot.querySelectorAll(".schild[data-stufe='2']")]
+          .map((s) => s.textContent)"""
+        assert seite.evaluate(schild) == ["Blasen links: Empfangen99,0 %eno1"]
+
+
+def test_vital_nennt_beide_einheiten(seite) -> None:
+    """Rate in der einen, Anteil in der anderen Richtung."""
+    werte = statt(
+        "lan",
+        ("netzwerk_empfangen", 3.1, "Mbit/s"),
+        ("netzwerk_senden_prozent", 96, "%"),
+    )
+    assert "3,1 ↓ Mbit/s 96,0 ↑ %" in " ".join(zeige(seite, "vital", werte))
+
+
+@pytest.mark.parametrize(
+    "angehakt", [(BELEGT, GESAMT), (FREI, GESAMT), (BELEGT, FREI), (BELEGT,), (FREI,)]
+)
+def test_platte_warnt_bei_jeder_auswahl(seite, angehakt) -> None:
+    """83 von 100 GiB sind nicht 83 %, wenn das Dateisystem einen Teil zurückhält."""
+    werte = statt("platte", *angehakt)
+    assert meldungen(seite, werte) == [["/config", 1]]
+    assert lage(seite, werte) == "/config 87,4 %"
+
+
+@pytest.mark.parametrize("design", DESIGNS)
+@pytest.mark.parametrize("angehakt", [(BELEGT, GESAMT), (FREI, GESAMT), (BELEGT,)])
+def test_platte_ohne_anteil(seite, design, angehakt) -> None:
+    """Kommt der Anteil nicht mit, wird er nicht geraten, und Entwarnung gibt es keine."""
+    ohne = [a[:3] for a in angehakt]
+    text = " | ".join(zeige(seite, design, statt("platte", *ohne)))
+    assert not entwarnt(text)
+    for geraten in ("83,0 %", "17,0 %", "88,0 %", "12,0 %"):
+        assert geraten not in text
+    assert "/config: – %" in text
+
+
+def test_platte_belegt_und_frei(seite) -> None:
+    """Beides zusammen reicht auch ohne Attribut."""
+    ohne = [a[:3] for a in (BELEGT, GESAMT, FREI)]
+    assert meldungen(seite, statt("platte", *ohne)) == [["/config", 1]]
+
+
+def test_platte_mit_prozent(seite) -> None:
+    anteil = ("datentraeger_belegt_prozent", 87.4, "%")
+    werte = statt("platte", anteil, BELEGT[:3], GESAMT)
+    assert meldungen(seite, werte) == [["/config", 1]]
+
+
+def test_ram_rechnet_mit_gesamt(seite) -> None:
+    """Dort hält niemand etwas zurück: belegt ist gesamt minus verfügbar."""
+    belegt, frei = ("ram_belegt", 14, "GiB"), ("ram_verfuegbar", 2, "GiB")
+    gesamt = ("ram_gesamt", 16, "GiB")
+    for angehakt in ((belegt, gesamt), (frei, gesamt), (belegt, frei)):
+        assert lage(seite, statt("ram", *angehakt)) == "RAM 87,5 %"
+    allein = ("ram_verfuegbar", 0.5, "GiB", {"belegt_prozent": 96.9})
+    assert meldungen(seite, statt("ram", allein)) == [["RAM", 2]]
+
+
+@pytest.mark.parametrize("design", DESIGNS)
+@pytest.mark.parametrize("unsauber", ["off", "unavailable"])
+def test_laufzeit_antwortet_nicht(seite, design, unsauber) -> None:
+    """„Unsauber beendet“ weiß Home Assistant auch dann noch, gemessen wird das nicht."""
+    weg = [
+        w if w[0] != "zeit" else (*w[:2], "unavailable", w[3])
+        for w in mit("laufzeit_unsauber_beendet", unsauber, None)
+    ]
+    if unsauber == "off":
+        weg[-1] = WERTE[-1]
+    text = " | ".join(zeige(seite, design, weg))
+    assert not entwarnt(text)
+    assert "Laufzeit: kein Signal" in text
+
+
+def test_laufzeit_kommt_wieder(seite) -> None:
+    weg = mit("laufzeit_ha_start", "unavailable", None)
+    assert lage(seite, weg) == "Alles im normalen Bereich."  # nur einer von zweien
+    ganz_weg = [w if w[0] != "zeit" else (*w[:2], "unavailable", w[3]) for w in WERTE]
+    assert lage(seite, ganz_weg) == "Laufzeit: kein Signal"
+    wieder = zeige(seite, "klar", ganz_weg, danach=WERTE)
+    assert wieder[1] == "Alles im normalen Bereich."
+    ohne_modul = [w for w in WERTE if w[0] != "zeit"]
+    assert lage(seite, ohne_modul) == "Alles im normalen Bereich."
+
+
+@pytest.mark.parametrize("design", DESIGNS)
+def test_ausfall_auch_ohne_platz_auf_dem_board(seite, design) -> None:
+    """Nur der Durchsatz angehakt: Den zeigt das Board nicht, den Ausfall schon."""
+    weg = statt("platte", ("datentraeger_lesen", "unavailable", "MiB/s"))
+    da = statt("platte", ("datentraeger_lesen", 1, "MiB/s"))
+    assert "/config: kein Signal" in " | ".join(zeige(seite, design, weg))
+    assert "/config" not in " | ".join(zeige(seite, design, weg, danach=da))
+
+
+def test_zeitung_nennt_auch_die_zweite_meldung(seite) -> None:
+    """Die Schlagzeile hat Platz für eine. Eine volle CPU stand sonst nirgends."""
+    werte = [w if w[1] != "cpu_auslastung" else (*w[:2], 85, "%") for w in WERTE]
+    werte = [
+        w if w[1] != "datentraeger_belegt_prozent" else (*w[:2], 96, "%") for w in werte
+    ]
+    werte += [("innen", "netzwerk_link", 1000, "Mbit/s")]
+    text = zeige(seite, "zeitung", werte)
+    assert "Kein Zimmer frei auf /config" in text
+    assert "CPU-Last 85,0 %" in text
+    # Schweigt nur die CPU, reicht die Schlagzeile
+    text = zeige(seite, "zeitung", mit("cpu_auslastung", "unavailable", "%"))
+    assert "Der Prozessor schweigt" in text and "CPU: kein Signal" not in text
+
+
+@pytest.mark.parametrize("design", DESIGNS)
+def test_jeder_wert_allein(seite, design) -> None:
+    """Auch wenn von einem Modul nur ein Wert angehakt ist, führt ein Tippen dorthin."""
+    ram, voll = {"belegt_prozent": 38}, {"belegt_prozent": 35}
+    for geraet, *wert in (
+        ("ram", "ram_belegt", 5.86, "GiB", ram),
+        ("ram", "ram_belegt_prozent", 38, "%"),
+        ("ram", "ram_verfuegbar", 9.55, "GiB", ram),
+        ("ram", "ram_verfuegbar_prozent", 62, "%"),
+        ("cpu", "cpu_auslastung", 13, "%"),
+        ("warm", "temperatur_aktuell", 47, "°C"),
+        ("platte", "datentraeger_belegt", 77, "GiB", voll),
+        ("platte", "datentraeger_belegt_prozent", 35, "%"),
+        ("platte", "datentraeger_frei", 143.3, "GiB", voll),
+        ("platte", "datentraeger_frei_prozent", 65, "%"),
+        ("lan", "netzwerk_empfangen", 3.1, "Mbit/s"),
+        ("lan", "netzwerk_senden", 0.9, "Mbit/s"),
+        ("lan", "netzwerk_empfangen_prozent", 0.3, "%"),
+        ("lan", "netzwerk_senden_prozent", 0.1, "%"),
+    ):
+        zeige(seite, design, statt(geraet, wert))
+        ziel = f"[data-id='sensor.{geraet}_{wert[0]}']"
+        assert seite.locator(f"systempuls-ansicht {ziel}").count(), wert[0]
+
+
+@pytest.mark.parametrize("design", ["klar", "tafel", "terminal"])
+def test_nur_max_angehakt(seite, design) -> None:
+    werte = statt("warm", ("temperatur_max_7_tage", 71, "°C"))
+    assert "71,0" in " | ".join(zeige(seite, design, werte))
+
+
+@pytest.mark.parametrize("design", ["vital", "tafel"])
+def test_raten_hat_erst_der_dritte_anschluss(seite, design) -> None:
+    """Die beiden ersten zählen nur zusammen, wie viel es war."""
+    geraete = {**GERAETE, "vpn": {"model": "Netzwerk wg0", "hw_version": "wg0"}}
+    werte = [w for w in WERTE if not w[1].startswith("netzwerk") or "gesamt" in w[1]]
+    werte += [("vpn", "netzwerk_empfangen", 7.7, "Mbit/s")]
+    text = " | ".join(zeige(seite, design, werte, geraete)).casefold()
+    assert "7,7" in text and "wg0" in text
+
+
+def test_aquarium_zaehlt_die_fische_nach(seite) -> None:
+    """Beim Hochfahren ist die Zahl der Kerne noch nicht bekannt."""
+    fische = """() => document.querySelector("systempuls-ansicht").shadowRoot
+      .querySelectorAll(".becken [data-id$='cpu_auslastung']:not([hidden])").length"""
+    werte = mit("cpu_kerne", 8, None)
+    zeige(seite, "aquarium", alle("unavailable"), danach=werte)
+    assert seite.evaluate(fische) == 8
+
+
+def test_nur_kerne_angehakt(seite) -> None:
+    ruhig = "Alles im normalen Bereich."
+    assert lage(seite, kerne("unavailable")) == "CPU: kein Signal"
+    assert lage(seite, kerne("unavailable", "unavailable")) == "CPU: kein Signal"
+    # Einer von vieren fehlt: kein Ausfall, der Durchschnitt gilt für die anderen
+    assert lage(seite, kerne(10, "unavailable", 20, 30)) == ruhig
+    assert "20,0 %" in zeige(seite, "klar", kerne(10, "unavailable", 20, 30))
+    # Ein voller Kern ist noch keine volle CPU
+    assert lage(seite, kerne(100, 2, 3, 4)) == ruhig
+    assert meldungen(seite, kerne(100, 60, 80, 81)) == [["CPU-Last", 1]]
+    assert lage(seite, kerne(100, 98, 97, 95)) == "CPU-Last 97,5 %"
+    # Die Auslastung selbst geht vor
+    alles = [*kerne(100, 100), ("cpu", "cpu_auslastung", 13, "%")]
+    assert lage(seite, alles) == ruhig
+
+
+def test_ausgeblendete_kerne_zaehlen_mit(seite) -> None:
+    """Gezeigt werden sie nicht, zur Last der CPU gehören sie trotzdem."""
+    cpu = """async ([geraete, werte, versteckt]) => {
+      const hass = nachbau(geraete, werte);
+      for (const id of versteckt) hass.entities[`sensor.cpu_cpu_${id}`].hidden = true;
+      const { cpu } = (await baue("klar", hass))._werte;
+      return [cpu.auslastung?.text, cpu.kerne_einzeln?.length];
+    }"""
+    werte = kerne(10, 90, 95)
+    versteckt = ["auslastung_kern-1", "auslastung_kern-2"]
+    assert seite.evaluate(cpu, [GERAETE, werte, versteckt]) == ["65,0 %", 1]
+    # Ist die Auslastung selbst ausgeblendet, soll sie auch nicht errechnet dastehen
+    werte = [*werte, ("cpu", "cpu_auslastung", 65, "%")]
+    assert seite.evaluate(cpu, [GERAETE, werte, ["auslastung"]]) == [None, 3]
+
+
+@pytest.mark.parametrize("design", DESIGNS)
+def test_nur_kerne_in_jedem_design(seite, design) -> None:
+    text = " | ".join(zeige(seite, design, kerne(100, 98, 97, 95)))
+    assert "97,5" in text
+    assert not entwarnt(text)
+
+
+@pytest.mark.parametrize("design", DESIGNS)
+@pytest.mark.parametrize(
+    "werte",
+    [
+        statt("lan", ("netzwerk_senden_prozent", 99, "%")),
+        statt("platte", BELEGT, GESAMT),
+        statt("platte", FREI),
+        kerne(40, 60),
+    ],
+    ids=["prozent", "belegt_und_gesamt", "frei", "kerne"],
+)
+def test_andere_auswahl_kommt_erst_spaeter(seite, design, werte) -> None:
+    """Beim Hochfahren geöffnet, danach steht dasselbe da wie nach dem Neuladen."""
+    seite.clock.set_fixed_time("2026-01-10T12:00:00Z")  # Uhrzeit und Laufzeiten
+    noch_nichts = [(*w[:2], "unavailable", *w[3:]) for w in werte]
+    spaeter = zeige(seite, design, noch_nichts, danach=werte)
+    assert spaeter == zeige(seite, design, werte)
+
+
 def test_grenzen_gelten_in_jeder_einheit(seite) -> None:
     """In den USA zeigt Home Assistant °F. 47 °C sind dort 116,6 und kein Alarm."""
     for grad, einheit in ((47, "°C"), (116.6, "°F"), (320.15, "K")):
         assert meldungen(seite, mit("temperatur_aktuell", grad, einheit)) == []
     heiss = mit("temperatur_aktuell", 199.4, "°F")  # 93 °C
     assert meldungen(seite, heiss) == [["Temperatur CPU", 2]]
+
+
+@pytest.mark.parametrize("design", DESIGNS)
+def test_entwarnung_nur_wenn_alles_stimmt(seite, design) -> None:
+    """Gegenprobe: Ist alles in Ordnung, steht das auch da."""
+    geraete = {**GERAETE, "haupt": {"name": "Kiste"}}
+    text = " | ".join(zeige(seite, design, geraete=geraete))
+    if design not in (*OHNE_LAGE, "zeitung"):  # dort hängt es vom Datum ab
+        assert len(entwarnt(text)) == 1
+    assert "kein signal" not in text.casefold()
 
 
 @pytest.mark.parametrize("design", DESIGNS)
@@ -158,9 +470,8 @@ def test_ausfall_wird_nicht_beschoenigt(seite, design) -> None:
         "0:00",
         "0 | 0 | 0 | 0 | 0 | 0",  # Laufzeit auf dem Zählwerk
     ):
-        assert falsch not in text
-    if design not in ("armaturen", "aquarium"):  # die haben keine Lagezeile
-        assert "kein signal" in text
+        assert falsch.casefold() not in text
+    assert "kein signal" in text
 
 
 def test_eine_platte_antwortet_nicht(seite) -> None:
@@ -433,6 +744,7 @@ def test_vorlesehilfen_nennen_den_wert(seite) -> None:
 
 def test_einheit_wird_bei_offenem_board_umgestellt(seite) -> None:
     """Wer in Home Assistant die Einheit ändert, darf nicht die alte neben der neuen Zahl sehen."""
+    seite.clock.set_fixed_time("2026-01-10T12:00:00Z")  # sonst springt die Minute
     danach = [
         (g, a, 0.6, "MB/s")
         if a in ("netzwerk_empfangen", "netzwerk_senden")

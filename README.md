@@ -57,9 +57,11 @@ nebeneinander laufen.
 - **Datenträger, Auslastung:** Anteil der Zeit, in der das Laufwerk beschäftigt war.
 - **CPU-Temperatur:** Eine CPU springt unter Last in Sekunden um 15 °C und mehr. Ihre Fühler werden
   deshalb alle 2 Sekunden gemessen. „Aktuell“ ist der Mittelwert seit der letzten Abfrage, höchstens
-  der letzten Minute. Max und Min zählen jede einzelne Messung.
+  der letzten Minute. Das gilt auch, wenn von Hand oder per Automation aktualisiert wird. Max und Min
+  zählen jede einzelne Messung.
 - **Max/Min 7 Tage:** Die Attribute nennen den Zeitpunkt und wie viele der 168 Stunden schon Daten
-  haben.
+  haben. Wird die Uhr des Rechners zurückgestellt, zählt nur, was nach der neuen Uhrzeit schon
+  gemessen war.
 
 ## Voraussetzungen
 
@@ -133,11 +135,15 @@ Board“, dann lädt der Browser nichts davon.
   design: vital # klar, vital, armaturen, tafel, plan, zeitung, terminal oder aquarium
   ```
 
-- **Inhalt:** gezeigt wird, was in den Modulen angehakt ist. Antippen öffnet den Verlauf des Werts.
-  Fehlt ein Messwert, bleibt die Stelle leer oder zeigt „–“. Antwortet ein ganzes Modul nicht, steht
-  dort „kein Signal“.
+- **Inhalt:** das Wichtigste von dem, was in den Modulen angehakt ist. Was genau, hängt vom Design ab;
+  Lesen und Schreiben eines Laufwerks zum Beispiel gibt es nur als Entität. Antippen öffnet den Verlauf
+  des Werts. Sind nur die einzelnen Kerne angehakt, zählt als CPU-Last ihr Durchschnitt. Fehlt ein
+  Messwert, bleibt die Stelle leer oder zeigt „–“. Antwortet ein ganzes Modul nicht, steht dort „kein
+  Signal“.
 - **Farbe ab:** CPU und Netzwerk 80 %, RAM und Datenträger 85 %, Temperatur 75 °C. Kritisch ab 95 %
-  oder 90 °C. Die Grenzen gelten auch, wenn Home Assistant °F anzeigt.
+  oder 90 °C. Die Grenzen gelten auch, wenn Home Assistant °F anzeigt. Beim RAM reicht dafür auch
+  „Belegt“ oder „Verfügbar“ in GiB, beim Datenträger „Belegt“ oder „Frei“. Beim Netzwerk muss
+  „Empfangen Prozent“ oder „Senden Prozent“ angehakt sein.
 - **Aufwand:** Das Board läuft im Browser und lädt nichts aus dem Internet. Bewegung ruht, solange es
   nicht zu sehen ist oder das Gerät auf reduzierte Bewegung eingestellt ist.
 
@@ -222,7 +228,9 @@ Die Bilder zeigen Beispielwerte.
 **Messung**
 
 - CPU-Auslastung und alle Werte „pro Sekunde“ brauchen zwei Messungen. Nach einem Start und nach
-  jeder Änderung an einem Modul sind sie deshalb etwa 5 Sekunden lang „nicht verfügbar“.
+  jeder Änderung an einem Modul sind sie deshalb etwa 5 Sekunden lang „nicht verfügbar“. War ein
+  Laufwerk oder Anschluss kurz weg oder steckt am selben Platz jetzt ein anderer, fehlen dessen Werte
+  „pro Sekunde“ einmal ein Intervall lang.
 - Antwortet ein Laufwerk oder Fühler nicht mehr, sind nach 5 Sekunden nur dessen Werte „nicht
   verfügbar“. Alle anderen laufen weiter.
 - Gemessen werden nur angedockte Fühler, und alle außer der CPU nur einmal je Abfrage. Manche
@@ -234,7 +242,10 @@ Die Bilder zeigen Beispielwerte.
 - Gesamtzähler (Netzwerk, gelesen, geschrieben) beginnen nach einem Neustart des Rechners bei 0. Die
   Langzeitstatistik von Home Assistant rechnet das richtig weiter.
 - Belegt und frei eines Laufwerks stimmen mit `df` überein. Zusammen ergeben sie oft etwas weniger
-  als „gesamt“, weil manche Dateisysteme einen Teil für das System zurückhalten.
+  als „gesamt“, weil manche Dateisysteme einen Teil für das System zurückhalten. Der Prozentwert
+  bezieht sich deshalb auf belegt plus frei.
+- „Belegt“ und „Frei“ eines Laufwerks nennen diesen Prozentwert auch als Attribut `belegt_prozent`,
+  beim RAM „Belegt“ und „Verfügbar“. Aufgezeichnet wird das Attribut nicht.
 
 **Umgebung**
 
@@ -303,7 +314,8 @@ python3 -m venv .venv-board
 ```
 
 Geprüft mit Home Assistant 2026.8.0, 2026.10.4 und 2026.12.3. Änderungen je Version stehen im
-[Changelog](CHANGELOG.md).
+[Changelog](CHANGELOG.md), was für die aktuelle Version geprüft wurde, im
+[Testbericht](TESTBERICHT.md).
 
 ## Entstehung
 

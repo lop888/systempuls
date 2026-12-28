@@ -2,6 +2,56 @@
 
 Neueste Version oben.
 
+## 0.3.3 – 2026-12-28
+
+Module, Entitäten und 7-Tage-Werte bleiben erhalten. Seiten mit dem Board, die beim Update offen
+waren, danach einmal neu laden. Was geprüft wurde, steht im [Testbericht](TESTBERICHT.md).
+
+**Behoben: Das Board gab Entwarnung, obwohl etwas war**
+
+- Netzwerk: War nur der Anteil in Prozent angehakt, fehlte der Anschluss auf dem Board und mit ihm die
+  Warnung, selbst bei 99 %.
+- Datenträger: Waren nur GiB angehakt, rechnete das Board belegt durch „gesamt“. Das ist zu wenig,
+  wenn das Dateisystem einen Teil zurückhält, zum Beispiel 83 statt 87,4 %. War nur „Belegt“ oder nur
+  „Frei“ angehakt, warnte es gar nicht. Beim RAM genauso, wenn nur eine Menge angehakt war.
+- CPU: Waren nur die einzelnen Kerne angehakt, fehlte die CPU in den meisten Designs und die Warnung in
+  allen. Jetzt zählt der Durchschnitt der Kerne.
+- Fielen die Laufzeit, einzeln angehakte Kerne oder ein Modul aus, dessen Werte das Board nicht zeigt
+  (etwa nur Lesen und Schreiben), stand dort weiter „Alles im normalen Bereich“. Jetzt heißt es zum
+  Beispiel „Laufzeit: kein Signal“, auch auf Armaturenbrett und Aquarium.
+- Armaturenbrett und Aquarium: Eine volle Netzwerkleitung blieb ohne Farbe.
+- Zeitung: War etwas anderes die Schlagzeile, stand eine volle CPU nirgends.
+
+**Behoben: Messung**
+
+- War die CPU beim Start nicht lesbar, blieben die einzelnen Kerne bis zum nächsten Neuladen „nicht
+  verfügbar“. Jetzt kommen sie von selbst wieder. Auch Kerne, die im Betrieb dazukommen, erscheinen.
+- Steckte am selben Pfad ein anderes Laufwerk, etwa zwei Backup-Platten im Wechsel, konnten Lesen und
+  Schreiben einmal erfundene Werte von mehreren Tausend MiB/s zeigen. Ebenso bei Netzwerkanschlüssen,
+  die verschwinden und wiederkommen (VPN, USB-Adapter), und nachdem ein Laufwerk eine Zeit lang nicht
+  geantwortet hatte.
+- CPU-Temperatur: Nach einer Aktualisierung von Hand oder per Automation zählten ältere Messungen ein
+  zweites Mal mit.
+- Nach dem Zurückstellen der Uhr konnten Max und Min 7 Tage einen Zeitpunkt in der Zukunft nennen. War
+  sie vorher länger als eine Woche vorgegangen, blieben beide leer, bis die falsche Uhrzeit wirklich
+  erreicht war.
+
+**Behoben: Kleinigkeiten auf dem Board**
+
+- Vitalmonitor: War von einem Laufwerk nur „Belegt“ angehakt, blieb das Feld leer.
+- Klar: War von einem Fühler nur „Max 7 Tage“ angehakt, fehlte die Zahl.
+- Vitalmonitor und Abfahrtstafel: Waren Empfangen und Senden nur bei einem hinteren Anschluss angehakt,
+  fehlte das Netzwerk ganz.
+- Aquarium: War das Board offen, während Home Assistant hochfuhr, schwammen danach höchstens fünf
+  Fische, auch bei mehr Kernen.
+- Blaupause und Aquarium: Der RAM ließ sich nicht antippen, wenn davon nur „Verfügbar“ oder nur
+  „Belegt“ angehakt war.
+
+**Neu**
+
+- „Belegt“, „Frei“ (Datenträger) und „Verfügbar“ (RAM) nennen im Attribut `belegt_prozent` den genauen
+  Anteil. In der Datenbank landet es nicht.
+
 ## 0.3.2 – 2026-12-26
 
 Module, Entitäten und 7-Tage-Werte bleiben erhalten. Seiten mit dem Board, die beim Update offen

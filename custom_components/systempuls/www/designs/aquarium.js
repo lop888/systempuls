@@ -15,6 +15,7 @@ export const stil = `
 .aquarium .schild svg{grid-row:1/4;width:38px;height:38px;overflow:visible}
 .aquarium .schild b{font-weight:600;font-size:21px;line-height:1.2}
 .aquarium .schild span{color:#a9c6c8;font-size:15px}
+.aquarium .hinweis{grid-column:1/-1;color:#ffd166}
 .aquarium .schild[data-stufe="1"] b{color:#ffd166}.aquarium .schild[data-stufe="2"] b{color:#ff9d8a}
 @container (max-width:560px){.aquarium .schrank{grid-template-columns:repeat(2,minmax(0,1fr))}.aquarium .schild{grid-template-columns:30px 1fr;column-gap:9px}
   .aquarium .schild svg{width:30px;height:30px}.aquarium .schild b{font-size:18px}.aquarium .schild span{font-size:14px;overflow-wrap:anywhere}}
@@ -55,7 +56,7 @@ const SYMBOL = {
   wrack: ["M3 22l31 5-5 8H9z|#8a6a4c", "M14 23L18 5l3 1-3 18zM19 9l12 6-14 3z|#b9a489"],
 };
 
-export function bauen(el, d, { t, h, s, knopf, zahl, prozent, anteil, mbit, stufe, kennt, leitungen, seit, dauer, takt, ruhig, ende }) {
+export function bauen(el, d, { t, h, s, knopf, zahl, prozent, anteil, mbit, fluss, luecken, stufe, kennt, leitungen, seit, dauer, takt, ruhig, ende }) {
   const teile = (liste) => liste.map((x) => { const [weg, fill] = x.split("|"); return s("path", { d: weg, fill }); });
   const H = 560; // Höhe der Zeichnung; die Breite folgt dem Bildschirm
   const BODEN = 486;
@@ -65,7 +66,7 @@ export function bauen(el, d, { t, h, s, knopf, zahl, prozent, anteil, mbit, stuf
   const schrank = h("div", { class: "schrank" });
   el.append(becken, schrank);
 
-  const frei = (x) => x.ram.verfuegbar_prozent?.v ?? null;
+  const frei = (x) => x.ram.verfuegbar_prozent?.v ?? (anteil(x.ram) == null ? null : 100 - anteil(x.ram));
   const PLATZ = 24; // mehr Fische passen nicht ins Becken
   const lasten = (x) => {
     const einzeln = x.cpu.kerne_einzeln?.map((k) => k.v);
@@ -126,8 +127,8 @@ export function bauen(el, d, { t, h, s, knopf, zahl, prozent, anteil, mbit, stuf
 
     // Fische
     const schwarm = s("g", {});
-    const kerne = lasten(d).length;
-    const fische = lasten(d).map((_, i) => {
+    const kerne = lasten(letzte).length;
+    const fische = lasten(letzte).map((_, i) => {
       const art = ARTEN[(i + (i >> 2)) % ARTEN.length];
       const [f1, f2, f3] = art.farben;
       const schwanz = s("path", { d: art.schwanz, fill: f2 });
@@ -148,15 +149,16 @@ export function bauen(el, d, { t, h, s, knopf, zahl, prozent, anteil, mbit, stuf
       const blasen = Array.from({ length: 42 }, () => { const c = s("circle", { fill: farbe, "fill-opacity": 0.28, stroke: farbe, "stroke-width": 1.4 }); g.append(c); return { c, y: BODEN * r(), da: false, gr: r(7, 2), phase: r(6), v: r(105, 62) }; });
       return { g, blasen, x, rate: 0, rest: 0 };
     };
-    const blasen = [["empfangen", 0.4, "#c9f6ff"], ["senden", 0.62, "#ffe7b8"]].filter(([a]) => d.netzwerk.some((n) => n[a])).map(([a, x, f]) => Object.assign(quelle(x * B, f), { art: a }));
+    const blasen = [["rein", 0.4, "#c9f6ff"], ["raus", 0.62, "#ffe7b8"]].filter(([a]) => d.netzwerk.some((n) => n[a])).map(([a, x, f]) => Object.assign(quelle(x * B, f), { art: a }));
     svg.append(schwarm, ...blasen.map((b) => b.g), vorn);
 
     svg.append(spiegel);
 
     // Skala am Glas und Thermometer
     const marke = (v) => NULL - ((NULL - RAND) * v) / 100;
-    if (d.ram.verfuegbar_prozent) svg.append(s("g", { fill: "#eafaf7", "font-size": 15, "text-anchor": "end", opacity: 0.85, "pointer-events": "none" },
-      ...[0, 25, 50, 75, 100].flatMap((v) => [s("path", { d: `M${B - 16} ${marke(v)}h16`, stroke: "#eafaf7", "stroke-width": 2 }), s("text", { x: B - 21, y: marke(v) + 5, text: v ? `${v}` : "RAM 0" })])));
+    const skala = s("g", { fill: "#eafaf7", "font-size": 15, "text-anchor": "end", opacity: 0.85, "pointer-events": "none" },
+      ...[0, 25, 50, 75, 100].flatMap((v) => [s("path", { d: `M${B - 16} ${marke(v)}h16`, stroke: "#eafaf7", "stroke-width": 2 }), s("text", { x: B - 21, y: marke(v) + 5, text: v ? `${v}` : "RAM 0" })]));
+    svg.append(skala);
     const fuehler = d.temperatur.find((f) => f.aktuell);
     const saeule = s("rect", { x: 27, width: 6, rx: 3, fill: "#ff5a45" });
     const spanne = s("path", { stroke: "#ffd58a", "stroke-width": 3 });
@@ -167,14 +169,16 @@ export function bauen(el, d, { t, h, s, knopf, zahl, prozent, anteil, mbit, stuf
     const an = { stand: null };
     szene = {
       B,
+      kerne,
       werte: (x) => {
         const f = frei(x);
         an.ziel = f == null ? marke(100) : marke(f);
         an.stand ??= an.ziel;
+        skala.toggleAttribute("hidden", f == null); // volles Becken ohne Messwert soll nicht „100 % frei“ heißen
         const ll = lasten(x);
         fische.forEach((fi, i) => { fi.tempo = ll[i] == null ? null : 12 + ll[i] * 2.1; fi.g.toggleAttribute("hidden", ll[i] == null); });
         pflanzen.forEach((p) => { p.ziel = ((anteil(x.datentraeger[p.i]) ?? 0) / 100) * (BODEN - RAND); p.hoehe ??= p.ziel; });
-        for (const b of blasen) { const m = netz(x, b.art); b.rate = m > 0.005 ? 0.7 + 1.7 * Math.log10(1 + 10 * m) : 0; b.neu ??= b.blasen.slice(0, Math.round(b.rate * 4.4)).forEach((k) => (k.da = true)) || true; }
+        for (const b of blasen) { const m = leitungen(x, b.art).reduce((summe, n) => summe + fluss(n[b.art]), 0); b.rate = m > 0.005 ? 0.7 + 1.7 * Math.log10(1 + 10 * m) : 0; b.neu ??= b.blasen.slice(0, Math.round(b.rate * 4.4)).forEach((k) => (k.da = true)) || true; }
         const warm = x.temperatur.find((n) => n.aktuell);
         const v = warm?.aktuell?.v;
         waerme.setAttribute("opacity", v == null ? 0 : Math.min(0.55, Math.max(0, (v - 45) / 75)));
@@ -253,29 +257,46 @@ export function bauen(el, d, { t, h, s, knopf, zahl, prozent, anteil, mbit, stuf
       sp.textContent = klein(x) || "";
       if (wieviel) kasten.dataset.stufe = wieviel(x);
     });
+    return kasten;
   };
-  if (d.cpu.auslastung || d.cpu.kerne_einzeln) schild("fisch", `${t("Fische", "Fish")}: ${t("CPU-Last", "CPU load")}`, d.cpu.auslastung || d.cpu.kerne_einzeln[0], (x) => x.cpu.auslastung?.text ?? prozent(Math.max(...x.cpu.kerne_einzeln.map((k) => k.v ?? 0))),
+  if (d.cpu.auslastung) schild("fisch", `${t("Fische", "Fish")}: ${t("CPU-Last", "CPU load")}`, d.cpu.auslastung.id ? d.cpu.auslastung : d.cpu.kerne_einzeln[0], (x) => x.cpu.auslastung?.text,
     (x) => x.cpu.kerne_einzeln?.length <= PLATZ ? t("ein Fisch je Kern", "one fish per core") : (x.cpu.kerne_einzeln || x.cpu.kerne) ? `${t("Kerne", "Cores")}: ${x.cpu.kerne_einzeln?.length ?? x.cpu.kerne.text}` : "", (x) => stufe("cpu", x.cpu.auslastung?.v));
-  if (Object.keys(d.ram).length) schild("wasser", `${t("Wasser", "Water")}: ${t("RAM verfügbar", "RAM available")}`, d.ram.verfuegbar || d.ram.verfuegbar_prozent || d.ram.belegt_prozent, (x) => (x.ram.verfuegbar || x.ram.verfuegbar_prozent)?.text,
+  if (Object.keys(d.ram).length) schild("wasser", `${t("Wasser", "Water")}: ${t("RAM verfügbar", "RAM available")}`, d.ram.verfuegbar || d.ram.verfuegbar_prozent || d.ram.belegt_prozent || d.ram.belegt, (x) => (x.ram.verfuegbar || x.ram.verfuegbar_prozent)?.text ?? prozent(frei(x), 1),
     (x) => x.ram.verfuegbar && frei(x) != null && (x.ram.gesamt ? t("{0} von {1}", "{0} of {1}", prozent(frei(x)), x.ram.gesamt.text) : prozent(frei(x))), (x) => stufe("ram", anteil(x.ram)));
   d.temperatur.forEach((f, i) => f.aktuell && schild("thermo", `${t("Temperatur", "Temperature")} ${f.name}`, f.aktuell, (x) => x.temperatur[i].aktuell?.text, (x) => { const n = x.temperatur[i]; return n.max_7_tage && n.min_7_tage && t("7 Tage: {0} bis {1}", "7 days: {0} to {1}", n.min_7_tage.zahl, n.max_7_tage.zahl); }, (x) => stufe("temperatur", x.temperatur[i].aktuell?.v)));
-  d.datentraeger.forEach((p, i) => schild("pflanze", `${t("Pflanze", "Plant")}: ${p.name}`, p.belegt_prozent || p.belegt || p.frei, (x) => (x.datentraeger[i].belegt_prozent || x.datentraeger[i].belegt)?.text,
+  d.datentraeger.forEach((p, i) => schild("pflanze", `${t("Pflanze", "Plant")}: ${p.name}`, p.belegt_prozent || p.belegt || p.frei, (x) => (x.datentraeger[i].belegt_prozent || x.datentraeger[i].belegt)?.text ?? prozent(anteil(x.datentraeger[i]), 1),
     (x) => [t("Belegt", "Used"), x.datentraeger[i].frei && t("{0} frei", "{0} free", x.datentraeger[i].frei.text)].filter(Boolean).join(", "), (x) => stufe("datentraeger", anteil(x.datentraeger[i]))));
   const rate = (v) => (v == null ? null : `${zahl(v, v < 10 ? 2 : 0)} Mbit/s`);
-  const gesamt = (x, art, summe) => {
-    const l = leitungen(x, art);
-    return l.length > 1 ? l.map((n) => n.name).join(", ") : l[0][summe] ? `${t("Gesamt", "Total")}: ${l[0][summe].text}` : l[0].name;
+  /** Zusammenzählen lassen sich nur Raten. Gibt es keine, steht der Anschluss mit dem höchsten Anteil da. */
+  const quellen = (x, art) => {
+    const alle = leitungen(x, art);
+    const raten = alle.filter((n) => n[art].einheit !== "%");
+    return raten.length ? raten : alle.sort((a, b) => b[art].v - a[art].v).slice(0, 1);
   };
-  if (d.netzwerk.some((n) => n.empfangen)) schild("rein", `${t("Blasen links", "Bubbles left")}: ${t("Empfangen", "Receiving")}`, leitungen(d, "empfangen")[0].empfangen, (x) => rate(netz(x, "empfangen")), (x) => gesamt(x, "empfangen", "empfangen_gesamt"));
-  if (d.netzwerk.some((n) => n.senden)) schild("raus", `${t("Blasen rechts", "Bubbles right")}: ${t("Senden", "Sending")}`, leitungen(d, "senden")[0].senden, (x) => rate(netz(x, "senden")), (x) => gesamt(x, "senden", "gesendet_gesamt"));
+  const strom = (name, art, summe, last) => {
+    if (!d.netzwerk.some((n) => n[art])) return;
+    const kasten = schild(art, name, quellen(d, art)[0][art], (x) => rate(netz(x, art)) ?? quellen(x, art)[0][art].text, (x) => {
+      const l = quellen(x, art);
+      return l.length > 1 ? l.map((n) => n.name).join(", ") : l[0][summe] ? `${t("Gesamt", "Total")}: ${l[0][summe].text}` : l[0].name;
+    }, (x) => Math.max(...x.netzwerk.map((n) => stufe("netzwerk", n[last]?.v))));
+    schilder.push((x) => knopf(kasten, quellen(x, art)[0][art])); // der vollste Anschluss kann wechseln
+  };
+  strom(`${t("Blasen links", "Bubbles left")}: ${t("Empfangen", "Receiving")}`, "rein", "empfangen_gesamt", "empfangen_prozent");
+  strom(`${t("Blasen rechts", "Bubbles right")}: ${t("Senden", "Sending")}`, "raus", "gesendet_gesamt", "senden_prozent");
   if (laufzeit) schild("schnecke", `${t("Schnecke", "Snail")}: ${t("Laufzeit", "Uptime")}`, laufzeit, (x) => dauer(seit(x, "rechner") ?? seit(x, "ha")), () => t("eine Beckenlänge am Tag", "one tank length a day"));
   if (d.laufzeit.unsauber_beendet) schild("wrack", `${t("Schiffswrack", "Shipwreck")}: ${t("Unsauber beendet", "Unclean shutdown")}`, d.laufzeit.unsauber_beendet, (x) => x.laufzeit.unsauber_beendet?.text, () => "", (x) => (x.laufzeit.unsauber_beendet?.v === "on" ? 1 : 0));
+
+  // Zeigt kein Schild, was nicht antwortet, steht es wenigstens darunter
+  const hinweis = h("p", { class: "hinweis", role: "status" });
+  schrank.append(hinweis);
+  schilder.push((x) => (hinweis.hidden = !(hinweis.textContent = luecken(x))));
 
   const messen = () => {
     const { clientWidth: b, clientHeight: ho } = becken;
     if (!b || !ho) return;
     const B = Math.round((H * b) / ho);
-    if (!szene || Math.abs(szene.B - B) > 4) baueSzene(B);
+    // Während Home Assistant hochfährt, ist die Zahl der Kerne noch nicht bekannt
+    if (!szene || Math.abs(szene.B - B) > 4 || szene.kerne < lasten(letzte).length) baueSzene(B);
   };
   const breite = new ResizeObserver(messen);
   breite.observe(becken);

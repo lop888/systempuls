@@ -34,6 +34,7 @@ class Wert:
     je_kern: bool = False
     binaer: bool = False
     zaehler: bool = False  # läuft hoch und beginnt nach einem Neustart bei 0
+    anteil: bool = False  # nennt als Attribut mit, wie viel Prozent belegt sind
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -91,9 +92,9 @@ MODULE: dict[str, Modul] = {
             key="ram",
             werte=(
                 _menge("gesamt", verlauf=False),
-                _menge("belegt"),
+                _menge("belegt", anteil=True),
                 _prozent("belegt_prozent"),
-                _menge("verfuegbar"),
+                _menge("verfuegbar", anteil=True),
                 _prozent("verfuegbar_prozent"),
                 _menge("frei", standard=False),
                 _prozent("frei_prozent", standard=False),
@@ -139,9 +140,9 @@ MODULE: dict[str, Modul] = {
             ziel=True,
             werte=(
                 _menge("gesamt", "mdi:harddisk", verlauf=False),
-                _menge("belegt", "mdi:harddisk"),
+                _menge("belegt", "mdi:harddisk", anteil=True),
                 _prozent("belegt_prozent", "mdi:harddisk"),
-                _menge("frei", "mdi:harddisk"),
+                _menge("frei", "mdi:harddisk", anteil=True),
                 _prozent("frei_prozent", "mdi:harddisk"),
                 _rate(
                     "lesen",

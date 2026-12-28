@@ -46,7 +46,7 @@ export const stil = `
   .klar td::before{content:attr(data-l);display:block;white-space:normal;color:var(--leise);font-size:14px}
 }`;
 
-export function bauen(el, d, { t, satz, prozent, h, knopf, stufe, anteil, lage: satzZurLage, kennt, seit, dauer }) {
+export function bauen(el, d, { t, satz, klein, prozent, h, knopf, stufe, anteil, lage: satzZurLage, kennt, seit, dauer }) {
   const zeilen = [];
   const zeile = (modul, name, w, dazu, teile, fuellen) => {
     const balken = h("div", { class: "balken" }, ...teile);
@@ -88,7 +88,10 @@ export function bauen(el, d, { t, satz, prozent, h, knopf, stufe, anteil, lage: 
     teil.push(reihe);
   }
   if (Object.keys(d.ram).length) {
-    teil.push(zeile("ram", "RAM", `ram.${["belegt_prozent", "belegt", "verfuegbar"].find((a) => d.ram[a])}`, mengen("ram", d.ram), [h("i")], belegt((x) => x.ram)));
+    const art = ["belegt_prozent", "belegt", "verfuegbar"].find((a) => d.ram[a]);
+    // Der Balken zeigt das Belegte. Steht daneben das Verfügbare, muss das dabeistehen
+    const dazu = art === "verfuegbar" ? [klein(t("Verfügbar", "Available"))] : mengen("ram", d.ram);
+    teil.push(zeile("ram", "RAM", `ram.${art}`, dazu, [h("i")], belegt((x) => x.ram)));
   }
   d.datentraeger.forEach((p, i) => {
     const pfad = `datentraeger.${i}`;
@@ -97,8 +100,10 @@ export function bauen(el, d, { t, satz, prozent, h, knopf, stufe, anteil, lage: 
   });
   d.temperatur.forEach((f, i) => {
     const pfad = `temperatur.${i}`;
+    const eines = [["max_7_tage", t("Max 7 Tage", "Max 7 days")], ["min_7_tage", t("Min 7 Tage", "Min 7 days")]].find(([art]) => f[art]);
     teil.push(zeile("temperatur", `${t("Temperatur", "Temperature")} ${f.name}`, `${pfad}.aktuell`,
-      f.min_7_tage && f.max_7_tage ? satz(t("7 Tage: {0} bis {1}", "7 days: {0} to {1}"), `${pfad}.min_7_tage:zahl`, `${pfad}.max_7_tage`) : [],
+      f.min_7_tage && f.max_7_tage ? satz(t("7 Tage: {0} bis {1}", "7 days: {0} to {1}"), `${pfad}.min_7_tage:zahl`, `${pfad}.max_7_tage`)
+        : eines ? satz(`${eines[1]}: {0}`, `${pfad}.${eines[0]}`) : [],
       [h("i", { class: "spanne" }), h("i", { class: "jetzt" })],
       (neu, balken) => {
         const x = neu.temperatur[i];
@@ -117,7 +122,7 @@ export function bauen(el, d, { t, satz, prozent, h, knopf, stufe, anteil, lage: 
 
   if (d.netzwerk.length) {
     const spalten = [
-      ["empfangen", t("Empfangen", "Receiving")], ["senden", t("Senden", "Sending")],
+      ["rein", t("Empfangen", "Receiving")], ["raus", t("Senden", "Sending")],
       ["empfangen_gesamt", t("Empfangen gesamt", "Total received")], ["gesendet_gesamt", t("Gesendet gesamt", "Total sent")],
       ["link", "Link"],
     ].filter(([art]) => d.netzwerk.some((n) => n[art]));

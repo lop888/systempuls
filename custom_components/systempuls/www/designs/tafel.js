@@ -101,12 +101,14 @@ export function bauen(el, d, { t, versal, einheit, h, knopf, takt, ruhig, stufe,
     return wert?.ok && wert.text.length > 11 ? `${Math.round(wert.v)} ${wert.einheit}` : wert?.text;
   };
   const v = (pfad) => (x) => pfad.split(".").reduce((o, k) => o?.[k], x)?.v;
+  // Ohne Anteil bleibt der Hinweis leer: "planmäßig" wäre geraten
+  const unklar = (o) => (anteil(o) == null ? "" : null);
 
   if (d.cpu.auslastung) zeile("cpu", t("Auslastung", "Usage"), d.cpu.auslastung, w("cpu.auslastung"), v("cpu.auslastung"));
   if (d.cpu.load_1) zeile("cpu", "Load 1 min", d.cpu.load_1, w("cpu.load_1"));
   if (d.cpu.takt) zeile("cpu", t("Takt", "Clock"), d.cpu.takt, w("cpu.takt"));
-  if (d.ram.belegt_prozent || d.ram.belegt) zeile("ram", t("Belegt", "Used"), d.ram.belegt_prozent || d.ram.belegt, w(d.ram.belegt_prozent ? "ram.belegt_prozent" : "ram.belegt"), (x) => anteil(x.ram));
-  if (d.ram.verfuegbar || d.ram.verfuegbar_prozent) zeile("ram", t("Verfügbar", "Available"), d.ram.verfuegbar || d.ram.verfuegbar_prozent, w(d.ram.verfuegbar ? "ram.verfuegbar" : "ram.verfuegbar_prozent"), (x) => anteil(x.ram));
+  if (d.ram.belegt_prozent || d.ram.belegt) zeile("ram", t("Belegt", "Used"), d.ram.belegt_prozent || d.ram.belegt, w(d.ram.belegt_prozent ? "ram.belegt_prozent" : "ram.belegt"), (x) => anteil(x.ram), (x) => unklar(x.ram));
+  if (d.ram.verfuegbar || d.ram.verfuegbar_prozent) zeile("ram", t("Verfügbar", "Available"), d.ram.verfuegbar || d.ram.verfuegbar_prozent, w(d.ram.verfuegbar ? "ram.verfuegbar" : "ram.verfuegbar_prozent"), (x) => anteil(x.ram), (x) => unklar(x.ram));
   d.temperatur.forEach((f, i) => {
     if (f.aktuell) zeile("temperatur", f.name, f.aktuell, w(`temperatur.${i}.aktuell`), v(`temperatur.${i}.aktuell`));
     if (f.max_7_tage && i === 0) zeile("temperatur", `${f.name} Max ${einheit(7, "day", "narrow")}`, f.max_7_tage, w(`temperatur.${i}.max_7_tage`), v(`temperatur.${i}.max_7_tage`));
@@ -114,11 +116,11 @@ export function bauen(el, d, { t, versal, einheit, h, knopf, takt, ruhig, stufe,
   d.datentraeger.forEach((p, i) => {
     const art = ["belegt_prozent", "frei_prozent", "belegt", "frei"].find((a) => p[a]);
     const kurz = p.name.length > 15 ? p.name.split("/").pop() : p.name;
-    if (art) zeile("datentraeger", kurz, p[art], w(`datentraeger.${i}.${art}`), (x) => anteil(x.datentraeger[i]), (x) => art.startsWith("frei") ? null : x.datentraeger[i].frei && t("Plätze frei", "seats free"));
+    if (art) zeile("datentraeger", kurz, p[art], w(`datentraeger.${i}.${art}`), (x) => anteil(x.datentraeger[i]), (x) => unklar(x.datentraeger[i]) ?? (art.startsWith("frei") ? null : x.datentraeger[i].frei && t("Plätze frei", "seats free")));
   });
-  d.netzwerk.slice(0, 2).forEach((n, i) => {
-    if (n.empfangen) zeile("netzwerk", `${n.name} ↓`, n.empfangen, w(`netzwerk.${i}.empfangen`), v(`netzwerk.${i}.empfangen_prozent`));
-    if (n.senden) zeile("netzwerk", `${n.name} ↑`, n.senden, w(`netzwerk.${i}.senden`), v(`netzwerk.${i}.senden_prozent`));
+  d.netzwerk.map((n, i) => [n, i]).filter(([n]) => n.rein || n.raus).slice(0, 2).forEach(([n, i]) => {
+    if (n.rein) zeile("netzwerk", `${n.name} ↓`, n.rein, w(`netzwerk.${i}.rein`), v(`netzwerk.${i}.empfangen_prozent`));
+    if (n.raus) zeile("netzwerk", `${n.name} ↑`, n.raus, w(`netzwerk.${i}.raus`), v(`netzwerk.${i}.senden_prozent`));
   });
   for (const [wer, name] of [["rechner", t("Rechner", "Host")], ["ha", "Home Assistant"]]) {
     if (!kennt(d, wer)) continue;

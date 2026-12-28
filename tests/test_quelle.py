@@ -21,6 +21,14 @@ def ohne_pause(monkeypatch) -> None:
     monkeypatch.setattr(quelle, "MINDESTABSTAND", 0)
 
 
+@pytest.fixture
+def uhr(monkeypatch) -> list[float]:
+    """Steht still, bis der Test sie weiterstellt."""
+    stand = [100.0]
+    monkeypatch.setattr(quelle.time, "monotonic", lambda: stand[0])
+    return stand
+
+
 def test_ram(rechner) -> None:
     ram = LokaleQuelle().lesen({"ram"})["ram"]
     assert (ram["gesamt"], ram["belegt"], ram["verfuegbar"]) == (8192, 2048, 6144)
@@ -162,6 +170,111 @@ def test_schnelle_doppelabfrage(rechner, monkeypatch) -> None:
     assert lesen() == (10, 1, 30)
 
 
+RATEN = ("lesen", "schreiben", "auslastung")
+
+
+def _config(q: LokaleQuelle) -> dict:
+    """Werte des Laufwerks unter /config; leer, wenn dort gerade keins hängt."""
+    ziel = {"datentraeger": {"/config"}}
+    return q.lesen({"datentraeger"}, ziel)["datentraeger"].get("/config", {})
+
+
+@pytest.mark.parametrize("luecke", [True, False])
+def test_anderes_laufwerk_am_selben_pfad(rechner, uhr, luecke) -> None:
+    """Zwei Backup-Platten im Wechsel: Zwischen ihren Zählern gibt es keine Rate."""
+    q = LokaleQuelle()
+    _config(q)
+    if luecke:  # die Abfrage dazwischen trifft den leeren Pfad
+        uhr[0] += 10
+        rechner.datei("proc/self/mounts", "overlay / overlay rw 0 0\n")
+        assert _config(q) == {}
+    uhr[0] += 10
+    rechner.datei("proc/self/mounts", "/dev/sdb1 /config ext4 rw 0 0\n")
+    zaehler = "8 17 sdb1 1 0 {} 5 1 0 {} 5 0 {} 10\n"
+    rechner.datei("proc/diskstats", zaehler.format(204802048, 4096, 2000))
+    neu = _config(q)
+    assert neu["gelesen_gesamt"] == 100001
+    assert not set(RATEN) & set(neu)  # hier standen 5000 MiB/s
+
+    uhr[0] += 10
+    rechner.datei("proc/diskstats", zaehler.format(204802048 + 40960, 24576, 7000))
+    assert [_config(q)[k] for k in RATEN] == [2, 1, 50]
+
+
+def test_dasselbe_laufwerk_nach_einer_luecke(rechner, uhr) -> None:
+    """Nach dem Aushängen beginnt die Messung neu, auch wenn der Zähler weiterlief."""
+    q, gelesen = LokaleQuelle(), []
+    da, weg = "/dev/sda8 /config ext4 rw 0 0\n", "overlay / overlay rw 0 0\n"
+    for nr, mounts in enumerate((da, da, weg, da, da)):
+        rechner.datei("proc/self/mounts", mounts)
+        rechner.platte(gelesen=2048 + nr * 20480, geschrieben=4096, ms=1000)
+        gelesen.append(_config(q).get("lesen"))
+        uhr[0] += 10
+    assert gelesen == [None, 1, None, None, 1]
+
+
+def test_anderes_laufwerk_mit_gleichem_namen(rechner, uhr) -> None:
+    """Zwei USB-Sticks heißen nacheinander beide sda. Der Kernel nummeriert sie durch."""
+    geraet = "sys/devices/usb1/block/sda"
+    (rechner.wurzel / geraet / "sda8").mkdir(parents=True)
+    (rechner.wurzel / "sys/class/block").mkdir(parents=True)
+    (rechner.wurzel / "sys/class/block/sda8").symlink_to(
+        rechner.wurzel / geraet / "sda8"
+    )
+    rechner.datei(f"{geraet}/diskseq", "7\n")
+    q, gelesen = LokaleQuelle(), []
+    _config(q)
+    for nr, sektoren in (("7", 22528), ("8", 9000000), ("8", 9020480)):
+        uhr[0] += 10
+        rechner.datei(f"{geraet}/diskseq", f"{nr}\n")
+        rechner.platte(gelesen=sektoren, geschrieben=4096, ms=1000)
+        gelesen.append(_config(q).get("lesen"))
+    assert gelesen == [1, None, 1]
+
+
+def test_haengendes_laufwerk_verfaelscht_keine_rate(rechner, uhr, monkeypatch) -> None:
+    """Es liest stetig 1 MiB/s und antwortet dabei einmal zehn Minuten lang nicht."""
+    q, statvfs, warten = LokaleQuelle(), quelle.os.statvfs, [0]
+
+    def langsam(ort):
+        uhr[0] += warten[0]
+        return statvfs(ort)
+
+    monkeypatch.setattr(quelle.os, "statvfs", langsam)
+    gelesen = []
+    for pause in (0, 0, 600, 0, 0):
+        rechner.platte(gelesen=int(uhr[0] * 2048), geschrieben=4096, ms=1000)
+        warten[0] = pause
+        gelesen.append(_config(q).get("lesen"))
+        uhr[0] += 30
+    assert gelesen == [None, 1, 1, 1, 1]  # nach der Pause standen hier 21
+
+
+@pytest.mark.parametrize("luecke", [True, False])
+def test_neuer_anschluss_mit_altem_namen(rechner, uhr, luecke) -> None:
+    """Ein VPN oder USB-Adapter kommt mit höherem Zähler wieder."""
+    q, nummer = LokaleQuelle(), "sys/class/net/end0/ifindex"
+
+    def empfangen():
+        w = q.lesen({"netzwerk"}, {"netzwerk": {"end0"}})["netzwerk"]
+        return w.get("end0", {}).get("empfangen")
+
+    rechner.datei(nummer, "2\n")
+    empfangen()
+    if luecke:
+        uhr[0] += 10
+        rechner.datei("proc/net/dev", "Inter-|\n face |\n")
+        assert empfangen() is None
+    else:
+        rechner.datei(nummer, "9\n")
+    uhr[0] += 10
+    rechner.netz(empfangen=50 * 10**9, gesendet=10**8)
+    assert empfangen() is None  # hier standen bis zu 39.200 Mbit/s
+    uhr[0] += 10
+    rechner.netz(empfangen=50 * 10**9 + 12_500_000, gesendet=10**8)
+    assert empfangen() == 10
+
+
 def test_netzwerk_prozent_auf_zwei_stellen(rechner, monkeypatch) -> None:
     """An einem Gigabit-Anschluss stünde sonst fast immer 0,0 %."""
     uhr = [100.0]
@@ -206,6 +319,9 @@ def test_belegt_wie_df(rechner, monkeypatch) -> None:
     w = LokaleQuelle().lesen({"datentraeger"}, ziele)["datentraeger"]["/config"]
     assert (w["gesamt"], w["belegt"], w["frei"]) == (102400, 61440, 35840)
     assert (w["belegt_prozent"], w["frei_prozent"]) == (63.2, 36.8)
+    # Knapp davor: 83 von 100 GiB belegt, aber nur noch 12 zu haben
+    platte.f_bfree, platte.f_bavail = 17 * gib, 12 * gib
+    assert _config(LokaleQuelle())["belegt_prozent"] == 87.4
 
 
 def test_raspberry_pi(rechner) -> None:
@@ -285,3 +401,62 @@ def test_verlauf_uebersteht_eine_falsche_uhr() -> None:
     v.neu("a", 45, (jetzt + 240) * 3600.0)
     werte = v.auswerten("a", jetzt * 3600)
     assert (werte["stunden"], werte["max"]) == (100, 40)
+
+
+def test_uhr_ging_tagelang_vor() -> None:
+    """Danach verdrängten die Stunden aus der Zukunft jede neue, Max und Min blieben leer."""
+    v = Verlauf()
+    for stunde in range(5000, 5200):  # gut 8 Tage mit falscher Uhrzeit
+        v.neu("a", 90, stunde * 3600.0)
+    for stunde in range(300):
+        v.neu("a", 40, stunde * 3600.0)
+        werte = v.auswerten("a", stunde * 3600)
+        assert (werte["max"], werte["stunden"]) == (40, min(stunde + 1, 168))
+    assert len(v.daten["a"]) == 2 * 168
+
+
+def test_uhr_geht_nach_dem_start_nach() -> None:
+    """Ohne Uhrenbatterie stimmt sie erst nach dem Abgleich übers Netz."""
+    v = Verlauf()
+    for stunde in range(1000, 1168):
+        v.neu("a", 40, stunde * 3600.0)
+    v.neu("a", 70, 1167 * 3600.0 + 60)
+    v.neu("a", 50, 10 * 3600.0)
+    assert v.auswerten("a", 10 * 3600)["max"] == 50
+    v.neu("a", 41, 1168 * 3600.0)
+    werte = v.auswerten("a", 1168 * 3600)
+    assert (werte["max"], werte["stunden"]) == (70, 168)  # nichts verloren
+
+
+def test_zurueckgestellte_uhr_in_derselben_stunde() -> None:
+    """Kein Höchst- oder Tiefstwert mit einem Zeitpunkt, der noch kommt."""
+    v = Verlauf()
+
+    def werte(zeit):
+        e = v.auswerten("a", zeit)
+        return e and (e["min"], e["min_zeit"], e["max"], e["max_zeit"])
+
+    v.neu("a", 30, 100)
+    v.neu("a", 95, 1000)
+    v.neu("a", 10, 1100)
+    assert werte(1100) == (10, 1100, 95, 1000)
+    # Uhr um 950 Sekunden zurück: Es gilt, was bis dahin gemessen war
+    assert werte(150) == (30, 100, 30, 100)
+    v.neu("a", 40, 160)
+    v.neu("a", 20, 170)
+    assert werte(170) == (20, 170, 40, 160)
+    assert werte(50) is None  # davor war noch nichts
+    # Ging nur gerade die Uhr nach, ist nichts verloren
+    assert werte(1200) == (10, 1100, 95, 1000)
+
+
+def test_zurueckgestellte_uhr_nach_einem_neustart() -> None:
+    """Ohne die Zwischenstände von vorher zählen die Werte, deren Zeit schon vorbei ist."""
+    gespeichert = {"a": {"0": [30, 100, 95, 1000]}}
+    v = Verlauf(gespeichert)
+    werte = v.auswerten("a", 150)
+    assert (werte["max"], werte["max_zeit"], werte["stunden"]) == (30, 100, 1)
+    assert v.auswerten("a", 50) is None
+    v.neu("a", 40, 160)
+    assert v.auswerten("a", 160)["max"] == 40
+    assert gespeichert == {"a": {"0": [30, 100, 95, 1000]}}  # Format wie in 0.3.1

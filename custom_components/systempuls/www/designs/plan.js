@@ -27,7 +27,7 @@ export const stil = `
 .plan .schrift .name{font-size:22px;line-height:1.2}
 `;
 
-export function bauen(el, d, { t, klein, h, s, knopf, anteil, lage, kennt, mbit, stufe, seit, dauer, datum, takt }) {
+export function bauen(el, d, { t, klein, h, s, knopf, prozent, anteil, lage, kennt, fluss, stufe, seit, dauer, datum, takt }) {
   const rahmen = h("div", { class: "rahmen" });
   el.append(rahmen);
   const neu = [];
@@ -92,14 +92,14 @@ export function bauen(el, d, { t, klein, h, s, knopf, anteil, lage, kennt, mbit,
       ...[34, 67, 100, 133, 178, 211, 244, 272].map((x, i) => s("rect", { x, y: 74, width: i > 6 ? 18 : 23, height: 34, fill: "#17498c" })),
       p(Array.from({ length: 17 }, (_, i) => `M${27 + i * 8} 136v-10`).join("") + Array.from({ length: 15 }, (_, i) => `M${182 + i * 8} 136v-10`).join(""), "fein"),
       unten, oben, belegt, frei);
-    knopf(a, d.ram.belegt_prozent || d.ram.belegt || d.ram.verfuegbar_prozent);
+    knopf(a, d.ram.belegt_prozent || d.ram.belegt || d.ram.verfuegbar);
     neu.push((x) => {
       const v = anteil(x.ram);
       const grenze = 20 + 2.8 * (v ?? 0);
       form.setAttribute("width", grenze - 20);
       setzeU(20, grenze);
       setzeO(grenze, 300);
-      belegt.textContent = [x.ram.belegt?.text, x.ram.belegt_prozent?.text].filter(Boolean).join(" = ") || "–";
+      belegt.textContent = [x.ram.belegt?.text, x.ram.belegt_prozent?.text].filter(Boolean).join(" = ") || prozent(v, 1);
       belegt.setAttribute("x", Math.min(200, Math.max(110, (20 + grenze) / 2)));
       const rest = x.ram.verfuegbar || x.ram.verfuegbar_prozent;
       frei.textContent = rest ? `${klein(t("Verfügbar", "Available"))} ${rest.text}` : "";
@@ -123,8 +123,8 @@ export function bauen(el, d, { t, klein, h, s, knopf, anteil, lage, kennt, mbit,
       const v = anteil(n);
       const w = ((Math.min(99.9, v ?? 0) / 100) * 2 * Math.PI);
       sektor.setAttribute("d", `M102 100V20A80 80 0 ${v > 50 ? 1 : 0} 1 ${102 + 80 * Math.sin(w)} ${100 - 80 * Math.cos(w)}z`);
-      belegt.textContent = (n.belegt_prozent || n.belegt)?.text ?? "–";
-      frei.textContent = (n.frei || n.frei_prozent)?.text ?? "–";
+      belegt.textContent = (n.belegt_prozent || n.belegt)?.text ?? prozent(v, 1);
+      frei.textContent = (n.frei || n.frei_prozent)?.text ?? prozent(v == null ? null : 100 - v, 1);
     });
   });
 
@@ -158,24 +158,24 @@ export function bauen(el, d, { t, klein, h, s, knopf, anteil, lage, kennt, mbit,
   });
 
   d.netzwerk.forEach((n, i) => {
-    if (!n.empfangen && !n.senden) return;
+    if (!n.rein && !n.raus) return;
     // Buchse von vorn; die Pfeile wandern, solange etwas fließt
     const rein = p("M232 66h-30M244 66h52");
     const raus = p("M202 132h30M244 132h52");
-    const da = n.empfangen || n.senden;
+    const da = n.rein || n.raus;
     const link = text(99, 200);
     const a = teil(`${t("Netzwerk", "Network")} ${n.name}`, "netzwerk", (x) => Math.max(x.netzwerk[i].empfangen_prozent?.v ?? 0, x.netzwerk[i].senden_prozent?.v ?? 0),
       s("rect", { x: 24, y: 26, width: 150, height: 140, rx: 5 }), p("M44 44H154V112H136V130H120V146H78V130H62V112H44z"),
       p(Array.from({ length: 8 }, (_, k) => `M${61 + k * 11} 44v26`).join("")), s("rect", { x: 34, y: 150, width: 18, height: 9 }), s("rect", { x: 146, y: 150, width: 18, height: 9 }),
       p("M99 16V178M14 96H184", "fein"),
-      n.empfangen && rein, n.empfangen && p("M188 66l12-5v10z"), n.empfangen && text(250, 50, "", { "data-w": `netzwerk.${i}.empfangen` }),
-      n.senden && raus, n.senden && p("M308 132l-12-5v10z"), n.senden && text(250, 118, "", { "data-w": `netzwerk.${i}.senden` }),
+      n.rein && rein, n.rein && p("M188 66l12-5v10z"), n.rein && text(250, 50, "", { "data-w": `netzwerk.${i}.rein` }),
+      n.raus && raus, n.raus && p("M308 132l-12-5v10z"), n.raus && text(250, 118, "", { "data-w": `netzwerk.${i}.raus` }),
       link);
     knopf(a, da);
     for (const pfeil of [rein, raus]) pfeil.setAttribute("stroke-dasharray", "12 8");
     let [weg, tempo] = [0, 0];
     neu.push((x) => {
-      const m = Math.max(mbit(x.netzwerk[i].empfangen) ?? 0, mbit(x.netzwerk[i].senden) ?? 0);
+      const m = Math.max(fluss(x.netzwerk[i].rein), fluss(x.netzwerk[i].raus));
       tempo = m ? 6 + 22 * Math.log10(1 + m) : 0;
       link.textContent = x.netzwerk[i].link?.ok ? x.netzwerk[i].link.text : "";
     });

@@ -4,7 +4,8 @@ from __future__ import annotations
 
 from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant
-from homeassistant.helpers import device_registry as dr, entity_registry as er
+from homeassistant.helpers import device_registry as dr
+from homeassistant.helpers import entity_registry as er
 
 from . import board
 from .const import BOARD_AUS, CONF_BOARD, CONF_WERTE, DOMAIN

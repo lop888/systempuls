@@ -144,8 +144,8 @@ async def test_alter_eintrag_ohne_board(hass, rechner, oberflaeche) -> None:
 
 def test_dateien_vollstaendig() -> None:
     kern = (WWW / "systempuls-board.js").read_text("utf-8")
-    liste = re.search(r"const DESIGNS = \{(.*?)\n\};", kern, re.S)
-    assert re.findall(r"^  (\w+):", liste[1], re.M) == BOARD_DESIGNS
+    liste = re.search(r"const DESIGNS = \{(.*?)\n\};", kern, re.DOTALL)
+    assert re.findall(r"^  (\w+):", liste[1], re.MULTILINE) == BOARD_DESIGNS
     assert {p.stem for p in (WWW / "designs").iterdir()} == set(BOARD_DESIGNS)
 
     gebraucht = set()

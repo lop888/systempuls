@@ -4,8 +4,10 @@ from __future__ import annotations
 
 import asyncio
 import logging
+import time
 from collections import deque
 from datetime import datetime, timedelta
+from functools import partial
 from typing import Any
 from uuid import uuid4
 
@@ -79,6 +81,8 @@ class SystempulsCoordinator(DataUpdateCoordinator[dict[str, dict[str, Any]]]):
             k: deque(maxlen=MITTEL_HOECHSTENS // MESSTAKT + 1) for k in self.schnelle
         }
         self._messung: asyncio.Future[dict[str, float]] | None = None
+        # Wann zuletzt abgefragt wurde. Anders als die Uhrzeit springt diese Uhr nie
+        self._abgefragt = 0.0
         self._auftraege: dict[Teil, asyncio.Future[dict[str, dict[str, Any]]]] = {}
         self._stumm: set[Teil] = set()
 
@@ -124,9 +128,16 @@ class SystempulsCoordinator(DataUpdateCoordinator[dict[str, dict[str, Any]]]):
     async def _async_update_data(self) -> dict[str, dict[str, Any]]:
         daten = await self._lesen()
         gemessen = daten.get("temperatur", {})
-        zeit = self._aufnehmen(gemessen)
-        for kennung in self.schnelle & set(gemessen):
-            gemessen[kennung] = self._mittel(kennung, zeit)
+        self._aufnehmen(gemessen)
+        zeit = time.monotonic()
+        for kennung in self.schnelle:
+            mittel = self._mittel(kennung, zeit)
+            self._proben[kennung].clear()
+            if kennung in gemessen and mittel is not None:
+                gemessen[kennung] = mittel
+        # Für die nächste Abfrage zählt nur, was von jetzt an beginnt, auch wenn diese
+        # hier von Hand kam. Eine Messung, die gerade noch läuft, gehört nicht dazu
+        self._abgefragt = zeit
         if "laufzeit" in daten:
             daten["laufzeit"]["unsauber_beendet"] = self.unsauber
         return daten
@@ -139,28 +150,32 @@ class SystempulsCoordinator(DataUpdateCoordinator[dict[str, dict[str, Any]]]):
         self._messung = self.hass.loop.run_in_executor(
             None, self.quelle.nachmessen, self.schnelle
         )
-        self._messung.add_done_callback(self._zwischenwert)
+        self._messung.add_done_callback(partial(self._zwischenwert, time.monotonic()))
 
     @callback
-    def _zwischenwert(self, messung: asyncio.Future[dict[str, float]]) -> None:
+    def _zwischenwert(
+        self, begonnen: float, messung: asyncio.Future[dict[str, float]]
+    ) -> None:
         if not messung.cancelled():
-            self._aufnehmen(messung.result())
+            self._aufnehmen(messung.result(), begonnen)
 
-    def _aufnehmen(self, gemessen: dict[str, float]) -> float:
+    def _aufnehmen(
+        self, gemessen: dict[str, float], begonnen: float | None = None
+    ) -> None:
         """Messwerte in Verlauf und Mittelwert übernehmen."""
-        zeit = dt_util.utcnow().timestamp()
         if self._sauber:
-            return zeit  # schon abgelöst: überschriebe sonst den Stand des Nachfolgers
+            return  # schon abgelöst: überschriebe sonst den Stand des Nachfolgers
+        zeit = dt_util.utcnow().timestamp()
+        begonnen = time.monotonic() if begonnen is None else begonnen
         geaendert = False
         for kennung, wert in gemessen.items():
             geaendert |= self.verlauf.neu(kennung, wert, zeit)
-            if kennung in self.schnelle:
-                self._proben[kennung].append((zeit, wert))
+            if kennung in self.schnelle and begonnen > self._abgefragt:
+                self._proben[kennung].append((begonnen, wert))
         if geaendert and not self._geplant:
             # Ein laufender Auftrag wird nicht verschoben, sonst käme er evtl. nie dran
             self._geplant = True
             self._store.async_delay_save(self._inhalt, SPEICHERN_NACH)
-        return zeit
 
     def _mittel(self, kennung: str, zeit: float) -> float | None:
         """Mittelwert seit der letzten Abfrage, höchstens über eine Minute."""

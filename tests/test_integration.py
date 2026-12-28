@@ -4,8 +4,10 @@ from __future__ import annotations
 
 import asyncio
 import os
+import threading
 import time
 from datetime import timedelta
+from types import SimpleNamespace
 
 import pytest
 from homeassistant.config_entries import ConfigEntryState
@@ -13,8 +15,10 @@ from homeassistant.const import EVENT_HOMEASSISTANT_STOP
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
 from homeassistant.setup import async_setup_component
+from homeassistant.util import dt as dt_util
 
 from custom_components.systempuls import coordinator as koordinator
+from custom_components.systempuls import quelle
 from custom_components.systempuls.quelle import LokaleQuelle
 from custom_components.systempuls.werte import MODULE
 
@@ -119,6 +123,60 @@ async def test_werte_an_und_abwaehlen(hass, rechner, freezer, caplog) -> None:
     assert "deprecated" not in caplog.text
 
 
+@pytest.mark.parametrize("erster_start", [False, True])
+async def test_kerne_kommen_erst_spaeter(hass, rechner, freezer, erster_start) -> None:
+    """War /proc/stat beim Start nicht lesbar, braucht es danach kein Neuladen."""
+    entry = await einrichten(hass, ["cpu"])
+    if not erster_start:
+        await auswaehlen(hass, entry, "cpu", werte=["auslastung_kern"])
+        registry = er.async_get(hass)
+        kern = ids(hass, entry)["cpu_auslastung_kern-1"]
+        registry.async_update_entity(kern, new_entity_id="sensor.mein_kern")
+    (rechner.wurzel / "proc/stat").unlink()
+    if erster_start:  # nur die Kerne angehakt, aber noch nie einen gesehen
+        sub = modul(entry, "cpu")
+        neu = {"werte": ["auslastung_kern"]}
+        hass.config_entries.async_update_subentry(entry, sub, data=neu)
+    else:
+        await hass.config_entries.async_reload(entry.entry_id)
+    await hass.async_block_till_done()
+    vorher = ids(hass, entry)
+    assert len(vorher) == (0 if erster_start else 2)
+
+    for belegt in (1200, 1300):  # zwei reguläre Abfragen, keine von Hand
+        rechner.cpu(belegt, leer=9300)
+        await weiter(hass, freezer)
+    e = ids(hass, entry)
+    assert set(e) == {"cpu_auslastung_kern-0", "cpu_auslastung_kern-1"}
+    assert {float(hass.states.get(x).state) for x in e.values()} == {100}
+    if not erster_start:
+        assert e == vorher
+        assert "sensor.mein_kern" in e.values()
+
+    await weiter(hass, freezer)
+    assert ids(hass, entry) == e  # nichts doppelt angelegt
+
+
+async def test_neuer_kern_im_betrieb(hass, rechner, freezer, caplog) -> None:
+    """Einer virtuellen Maschine lassen sich Kerne im Betrieb zuteilen."""
+    entry = await einrichten(hass, ["cpu"])
+    await auswaehlen(hass, entry, "cpu", werte=["auslastung_kern"])
+    for belegt in (1200, 1300):
+        rechner.cpu(belegt, leer=9000)
+        with (rechner.wurzel / "proc/stat").open("a") as stat:
+            stat.write(f"cpu2 {belegt} 0 0 9000 0 0 0 0 0 0\n")
+        await weiter(hass, freezer)
+    e = ids(hass, entry)
+    assert len(e) == 3
+    assert float(hass.states.get(e["cpu_auslastung_kern-2"]).state) == 100
+    # Fällt ein Kern weg, fehlt nur er
+    rechner.cpu(belegt=1400, leer=9000)
+    await weiter(hass, freezer)
+    assert hass.states.get(e["cpu_auslastung_kern-2"]).state == "unavailable"
+    assert float(hass.states.get(e["cpu_auslastung_kern-0"]).state) == 100
+    assert "does not generate unique IDs" not in caplog.text
+
+
 async def test_modul_entfernen(hass, rechner) -> None:
     entry = await einrichten(hass)
     geraete = dr.async_entries_for_config_entry(dr.async_get(hass), entry.entry_id)
@@ -192,6 +250,26 @@ async def test_fuehler_waehrend_des_dialogs_weg(hass, rechner) -> None:
     assert b["type"] == "create_entry"
 
 
+async def test_anschluss_in_zwei_fenstern(hass, rechner) -> None:
+    """Derselbe Anschluss gleichzeitig in zwei Dialogen: Er wird nur einmal angedockt."""
+    entry = await einrichten(hass, [])
+    flows = hass.config_entries.subentries
+    offen = []
+    for _ in range(2):
+        f = await flows.async_init(
+            (entry.entry_id, "netzwerk"), context={"source": "user"}
+        )
+        f = await flows.async_configure(f["flow_id"], {"ziel": "end0"})
+        offen.append(f["flow_id"])
+    ergebnis = []
+    for flow in offen:
+        f = await flows.async_configure(flow, {"werte": ["empfangen"]})
+        ergebnis.append(f["type"])
+        await hass.async_block_till_done()
+    assert ergebnis == ["create_entry", "abort"]
+    assert len(entry.subentries) == 1
+
+
 async def test_doppelter_fuehler_bleibt_aenderbar(hass, rechner) -> None:
     """Neu wird er nicht mehr angeboten, ein angedockter zeigt seinen Namen."""
     rechner.zone(0, "acpitz", 27800, hwmon=2)
@@ -253,6 +331,81 @@ async def test_mittelwert_hoechstens_eine_minute(hass, rechner) -> None:
     assert k._mittel(CPU, 155) == 33  # Abfrage alle 30 s
     k.update_interval = timedelta(hours=1)
     assert k._mittel(CPU, 155) == 31.5
+
+
+async def nur_von_hand(hass, entry):
+    """Abfragen und Messungen dazwischen nur noch, wenn der Test sie auslöst."""
+    hass.config_entries.async_update_entry(entry, pref_disable_polling=True)
+    await hass.config_entries.async_reload(entry.entry_id)
+    await hass.async_block_till_done()
+    return entry.runtime_data
+
+
+async def test_mittelwert_nur_seit_der_letzten_abfrage(hass, rechner, freezer) -> None:
+    """Auch nach einer Abfrage von Hand zählt nichts von davor mit."""
+    entry = await einrichten(hass, ["temperatur"])
+    k, e = await nur_von_hand(hass, entry), ids(hass, entry)
+    for milligrad in (85000, 25000):
+        freezer.tick(5)
+        rechner.datei(FUEHLER, str(milligrad))
+        await k.async_refresh()
+        assert k.data["temperatur"][CPU] == milligrad / 1000
+    # Max und Min führen ihr eigenes Gedächtnis
+    assert float(hass.states.get(e["temperatur_max_7_tage"]).state) == 85
+    assert float(hass.states.get(e["temperatur_min_7_tage"]).state) == 25
+
+    for grad in (40, 40, 50):  # Messungen zwischen zwei Abfragen zählen alle mit
+        freezer.tick(2)
+        k._aufnehmen({CPU: grad})
+    freezer.tick(2)
+    rechner.datei(FUEHLER, "30000")
+    await k.async_refresh()
+    assert k.data["temperatur"][CPU] == 40
+
+
+async def test_messung_laeuft_ueber_die_abfrage_hinaus(
+    hass, rechner, freezer, monkeypatch
+) -> None:
+    """Sie begann davor, also zählt sie für die nächste Abfrage nicht mehr mit."""
+    entry = await einrichten(hass, ["temperatur"])
+    k, e = await nur_von_hand(hass, entry), ids(hass, entry)
+    fertig = threading.Event()
+    monkeypatch.setattr(k.quelle, "nachmessen", lambda _: fertig.wait(5) and {CPU: 85})
+    freezer.tick(2)
+    k._zwischenmessen(None)
+    freezer.tick(1)
+    await k.async_refresh()
+    fertig.set()
+    await k._messung
+    freezer.tick(5)
+    rechner.datei(FUEHLER, "25000")
+    await k.async_refresh()
+    assert k.data["temperatur"][CPU] == 25  # hier standen 55
+    assert float(hass.states.get(e["temperatur_max_7_tage"]).state) == 85
+
+
+async def test_uhr_wird_zurueckgestellt(hass, rechner, freezer) -> None:
+    """Max und Min nennen nie einen Zeitpunkt, der noch kommt."""
+    freezer.move_to("2026-12-27 12:40:00+00:00")
+    entry = await einrichten(hass, ["temperatur"])
+    k, e = await nur_von_hand(hass, entry), ids(hass, entry)
+    freezer.tick(60)
+    rechner.datei(FUEHLER, "95000")
+    await k.async_refresh()
+
+    def hoechster():
+        s = hass.states.get(e["temperatur_max_7_tage"])
+        return float(s.state), s.attributes["zeitpunkt"] <= dt_util.utcnow()
+
+    assert hoechster() == (95, True)
+    freezer.move_to("2026-12-27 12:10:00+00:00")
+    rechner.datei(FUEHLER, "50000")
+    await k.async_refresh()
+    assert hoechster() == (50, True)
+    assert float(hass.states.get(e["temperatur_aktuell"]).state) == 50
+    freezer.move_to("2026-12-27 12:45:00+00:00")
+    await k.async_refresh()
+    assert hoechster() == (95, True)  # gemessen war es ja
 
 
 async def test_nur_cpu_wird_oefter_gemessen(
@@ -330,6 +483,29 @@ async def test_haengender_fuehler(hass, rechner, monkeypatch, caplog) -> None:
     await hass.async_add_executor_job(time.sleep, 0.1)
     await k.async_refresh()
     assert 45 < float(hass.states.get(e["temperatur_aktuell"]).state) <= 47
+
+
+async def test_blockierte_messung(hass, rechner, monkeypatch) -> None:
+    """Wie oben, aber der Fühler hängt beim Lesen selbst und kommt wieder."""
+    k = (await einrichten(hass)).runtime_data
+    monkeypatch.setattr(koordinator, "ZEITLIMIT", 0.3)
+    weiter_gehts, grad = threading.Event(), k.quelle._grad
+
+    def haengt(datei):
+        if "hwmon1" in str(datei):
+            weiter_gehts.wait(5)
+        return grad(datei)
+
+    monkeypatch.setattr(k.quelle, "_grad", haengt)
+    try:
+        await k.async_refresh()
+        assert CPU not in k.data["temperatur"]
+        assert k.data["ram"]["belegt_prozent"] == 25
+    finally:
+        weiter_gehts.set()
+    await k._auftraege[("temperatur", CPU)]
+    await k.async_refresh()
+    assert k.data["temperatur"][CPU] == 45
 
 
 async def test_ueberlappende_abfragen(hass, rechner, monkeypatch, caplog) -> None:
@@ -420,6 +596,48 @@ async def test_datentraeger_und_netzwerk(hass, rechner, freezer) -> None:
     rechner.datei("proc/self/mounts", "overlay / overlay rw 0 0\n")
     await entry.runtime_data.async_refresh()
     assert hass.states.get(e["datentraeger_belegt"]).state == "unavailable"
+
+
+@pytest.mark.parametrize(
+    ("art", "wert", "anteil"),
+    [
+        ("datentraeger", "belegt", 87.4),
+        ("datentraeger", "frei", 87.4),
+        ("ram", "belegt", 25),
+        ("ram", "verfuegbar", 25),
+    ],
+)
+async def test_mengen_nennen_den_anteil(
+    hass, rechner, monkeypatch, art, wert, anteil
+) -> None:
+    """Aus belegt und gesamt folgt er nicht: Laufwerke halten einen Teil zurück."""
+    gib = 1024**3 // 4096
+    platte = SimpleNamespace(
+        f_blocks=100 * gib, f_bfree=17 * gib, f_bavail=12 * gib, f_frsize=4096
+    )
+    monkeypatch.setattr(quelle.os, "statvfs", lambda _: platte)
+    entry = await einrichten(hass, [art])
+    await auswaehlen(hass, entry, art, werte=[wert, "gesamt"])
+    e = ids(hass, entry)
+    menge = hass.states.get(e[f"{art}_{wert}"])
+    assert menge.attributes["belegt_prozent"] == anteil
+    # Die Datenbank bekommt davon nichts ab
+    assert "belegt_prozent" in menge.state_info["unrecorded_attributes"]
+    gesamt = hass.states.get(e[f"{art}_gesamt"])
+    assert "belegt_prozent" not in gesamt.attributes
+
+
+async def test_laufzeit_nicht_lesbar(hass, rechner, freezer) -> None:
+    """„Unsauber beendet“ steht auch dann noch da. Darauf baut das Board."""
+    entry = await einrichten(hass, ["laufzeit"])
+    (rechner.wurzel / "proc/uptime").unlink()
+    await weiter(hass, freezer)
+    zustaende = {k: hass.states.get(v).state for k, v in ids(hass, entry).items()}
+    assert zustaende == {
+        "laufzeit_rechner_start": "unavailable",
+        "laufzeit_ha_start": "unavailable",
+        "laufzeit_unsauber_beendet": "off",
+    }
 
 
 async def test_min_max_sieben_tage(hass, rechner, freezer) -> None:
