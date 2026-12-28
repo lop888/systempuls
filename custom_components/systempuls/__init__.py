@@ -15,6 +15,9 @@ PLATFORMS = [Platform.BINARY_SENSOR, Platform.SENSOR]
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: SystempulsEntry) -> bool:
+    # Vor allem anderen: Ändert jemand etwas, während das hier noch läuft, wird danach
+    # noch einmal neu geladen. Sonst bekäme etwa ein neues Modul keine Messwerte
+    entry.async_on_unload(entry.add_update_listener(_neu_laden))
     coordinator = SystempulsCoordinator(hass, entry)
     await coordinator.async_config_entry_first_refresh()
     entry.runtime_data = coordinator
@@ -28,7 +31,6 @@ async def async_setup_entry(hass: HomeAssistant, entry: SystempulsEntry) -> bool
     coordinator.geraet_id = geraet.id
     _abgewaehlte_entfernen(hass, entry)
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
-    entry.async_on_unload(entry.add_update_listener(_neu_laden))
     coordinator.zweite_messung()
     await board.async_zeigen(hass, entry.options.get(CONF_BOARD, BOARD_AUS))
     return True

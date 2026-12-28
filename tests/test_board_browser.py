@@ -143,11 +143,17 @@ def seite(browser):
     kontext.close()
 
 
-def zeige(seite, design, werte=WERTE, geraete=GERAETE, danach=None) -> list[str]:
-    """Texte eines Designs, auf Wunsch nachdem sich die Zustände geändert haben."""
+def zeige(
+    seite, design, werte=WERTE, geraete=GERAETE, danach=None, versteckt=()
+) -> list[str]:
+    """Texte eines Designs, auf Wunsch nachdem sich die Zustände geändert haben.
+
+    versteckt: Entitäten, die in Home Assistant ausgeblendet sind.
+    """
     return seite.evaluate(
-        """async ([design, geraete, werte, danach]) => {
+        """async ([design, geraete, werte, danach, versteckt]) => {
           const hass = nachbau(geraete, werte);
+          for (const id of versteckt) hass.entities[id].hidden = true;
           const el = await baue(design, hass);
           if (danach) {
             el.hass = { ...hass, states: nachbau(geraete, danach).states };
@@ -155,7 +161,7 @@ def zeige(seite, design, werte=WERTE, geraete=GERAETE, danach=None) -> list[str]
           }
           return texte(el);
         }""",
-        [design, geraete, werte, danach],
+        [design, geraete, werte, danach, list(versteckt)],
     )
 
 
@@ -280,6 +286,105 @@ def test_ram_rechnet_mit_gesamt(seite) -> None:
         assert lage(seite, statt("ram", *angehakt)) == "RAM 87,5 %"
     allein = ("ram_verfuegbar", 0.5, "GiB", {"belegt_prozent": 96.9})
     assert meldungen(seite, statt("ram", allein)) == [["RAM", 2]]
+
+
+# None: Home Assistant kennt die Entität noch gar nicht
+@pytest.mark.parametrize("weg", ["unavailable", "unknown", None])
+@pytest.mark.parametrize("prozent", ["belegt_prozent", "frei_prozent"])
+@pytest.mark.parametrize("menge", [BELEGT, FREI])
+def test_platte_prozentwert_fehlt(seite, menge, prozent, weg) -> None:
+    """Angehakt, aber gerade ohne Messwert: Das Attribut kennt den Anteil trotzdem."""
+    werte = statt("platte", menge, (f"datentraeger_{prozent}", weg, "%"))
+    assert meldungen(seite, werte) == [["/config", 1]]
+    assert lage(seite, werte) == "/config 87,4 %"
+
+
+@pytest.mark.parametrize("prozent", ["belegt_prozent", "frei_prozent"])
+def test_platte_prozentwert_fehlt_ohne_attribut(seite, prozent) -> None:
+    """Auch dann wird nicht mit „gesamt“ gerechnet: 83 von 100 GiB sind nicht 83 %."""
+    fehlt = (f"datentraeger_{prozent}", "unavailable", "%")
+    for mengen in ((BELEGT, GESAMT), (FREI, GESAMT), (BELEGT,)):
+        werte = statt("platte", *(m[:3] for m in mengen), fehlt)
+        assert meldungen(seite, werte) == []
+        assert lage(seite, werte) == "/config: – %"
+    beide = statt("platte", BELEGT[:3], FREI[:3], fehlt)
+    assert lage(seite, beide) == "/config 87,4 %"
+
+
+def test_vorrang_beim_belegten_anteil(seite) -> None:
+    """Ein Prozentwert, der misst, geht vor. Das Attribut könnte veraltet sein."""
+
+    def angehakt(belegt, frei, *mengen) -> list:
+        belegt = ("datentraeger_belegt_prozent", belegt, "%")
+        frei = ("datentraeger_frei_prozent", frei, "%")
+        return statt("platte", belegt, frei, *mengen)
+
+    mengen = (BELEGT, FREI, GESAMT)
+    assert lage(seite, angehakt(91, 10, *mengen)) == "/config 91,0 %"
+    assert lage(seite, angehakt("unknown", 10, *mengen)) == "/config 90,0 %"
+    assert lage(seite, angehakt("unknown", "unknown", *mengen)) == "/config 87,4 %"
+    # Ohne Messwert zählt auch das Attribut nicht mehr
+    alt = (*BELEGT[:1], "unknown", "GiB", {"belegt_prozent": 99})
+    assert lage(seite, angehakt("unknown", "unknown", alt, FREI)) == "/config 87,4 %"
+    weg = angehakt("unavailable", "unavailable", alt)
+    assert meldungen(seite, weg) == []
+    assert lage(seite, weg) == "/config: kein Signal"
+
+
+@pytest.mark.parametrize("prozent", ["belegt_prozent", "frei_prozent"])
+def test_null_prozent_ist_ein_messwert(seite, prozent) -> None:
+    """Eine echte 0 ist etwas anderes als ein fehlender Wert."""
+    fehlt = (f"datentraeger_{prozent}", "unavailable", "%")
+    leer = ("datentraeger_belegt", 0, "GiB", {"belegt_prozent": 0})
+    assert lage(seite, statt("platte", leer, fehlt)) == "Alles im normalen Bereich."
+    assert "0,0 %" in zeige(seite, "klar", statt("platte", leer, fehlt))
+    voll = ("datentraeger_frei", 0, "GiB", {"belegt_prozent": 100})
+    assert lage(seite, statt("platte", voll, fehlt)) == "/config 100,0 %"
+    nichts_frei = ("datentraeger_frei_prozent", 0, "%")
+    assert lage(seite, statt("platte", BELEGT, nichts_frei)) == "/config 100,0 %"
+
+
+@pytest.mark.parametrize("prozent", ["belegt_prozent", "verfuegbar_prozent"])
+def test_ram_prozentwert_fehlt(seite, prozent) -> None:
+    """Dort reicht zur Not auch „gesamt“."""
+    fehlt, voll = (f"ram_{prozent}", "unavailable", "%"), {"belegt_prozent": 87.5}
+    belegt, frei = ("ram_belegt", 14, "GiB"), ("ram_verfuegbar", 2, "GiB")
+    gesamt = ("ram_gesamt", 16, "GiB")
+    for mengen in (
+        ((*belegt, voll),),
+        ((*frei, voll),),
+        (belegt, gesamt),
+        (frei, gesamt),
+        (belegt, frei),
+    ):
+        werte = statt("ram", *mengen, fehlt)
+        assert meldungen(seite, werte) == [["RAM", 1]]
+        assert lage(seite, werte) == "RAM 87,5 %"
+    assert lage(seite, statt("ram", belegt, fehlt)) == "RAM: – %"
+
+
+@pytest.mark.parametrize("design", DESIGNS)
+@pytest.mark.parametrize(
+    ("geraet", "menge", "prozent", "wert"),
+    [
+        ("platte", BELEGT, "datentraeger_belegt_prozent", 87.4),
+        ("platte", BELEGT, "datentraeger_frei_prozent", 12.6),
+        ("ram", ("ram_belegt", 14, "GiB", VOLL), "ram_belegt_prozent", 87.4),
+        ("ram", ("ram_belegt", 14, "GiB", VOLL), "ram_verfuegbar_prozent", 12.6),
+    ],
+)
+def test_prozentwert_faellt_aus_und_kommt_wieder(
+    seite, design, geraet, menge, prozent, wert
+) -> None:
+    """Solange das Attribut da ist, ändert sich auf dem Board nichts, auch nicht am Gegenstück."""
+    seite.clock.set_fixed_time("2026-01-10T12:00:00Z")
+    da = statt(geraet, menge, (prozent, wert, "%"))
+    weg = statt(geraet, menge, (prozent, "unavailable", "%"))
+    erwartet = zeige(seite, design, da)
+    assert not entwarnt(" | ".join(erwartet))
+    assert zeige(seite, design, weg) == erwartet
+    assert zeige(seite, design, da, danach=weg) == erwartet
+    assert zeige(seite, design, weg, danach=da) == erwartet
 
 
 @pytest.mark.parametrize("design", DESIGNS)
@@ -412,6 +517,73 @@ def test_ausgeblendete_kerne_zaehlen_mit(seite) -> None:
     # Ist die Auslastung selbst ausgeblendet, soll sie auch nicht errechnet dastehen
     werte = [*werte, ("cpu", "cpu_auslastung", 65, "%")]
     assert seite.evaluate(cpu, [GERAETE, werte, ["auslastung"]]) == [None, 3]
+
+
+KERN_1 = "sensor.cpu_cpu_auslastung_kern-1"
+
+
+@pytest.mark.parametrize("design", DESIGNS)
+@pytest.mark.parametrize("allein", [False, True])
+def test_nur_noch_ein_ausgeblendeter_kern_misst(seite, design, allein) -> None:
+    """Dort standen 42 % und „CPU: kein Signal“, ohne andere Module „HA-Server: kein Signal“."""
+
+    def text(*last) -> str:
+        werte = [w for w in kerne(*last) if w[0] == "cpu" or not allein]
+        return " | ".join(zeige(seite, design, werte, versteckt=[KERN_1]))
+
+    einer = text("unavailable", 42)
+    assert "kein signal" not in einer.casefold()
+    if design == "terminal":  # zeigt nur die Kerne selbst, und zwar die sichtbaren
+        assert "CPU0" in einer and "CPU1" not in einer
+    else:
+        assert "42,0" in einer
+    keiner = text("unavailable", "unavailable")
+    assert "kein signal" in keiner.casefold()
+    assert not entwarnt(keiner)
+
+
+def test_ausgeblendeter_kern_bei_offenem_board(seite) -> None:
+    """Auch seine Zustandswechsel kommen an, ohne die Seite neu zu laden."""
+    ruhig, stumm = "Alles im normalen Bereich.", "CPU: kein Signal"
+    schritte = [
+        ("unavailable", 42, ruhig, "42,0 %"),
+        ("unavailable", "unavailable", stumm, "–"),
+        ("unknown", 99, "CPU-Last 99,0 %", "99,0 %"),
+        (10, 30, ruhig, "20,0 %"),
+        (10, "unavailable", ruhig, "10,0 %"),
+        (None, None, stumm, "–"),
+        ("unavailable", 42, ruhig, "42,0 %"),
+    ]
+    ergebnis = seite.evaluate(
+        """async ([geraete, schritte, versteckt]) => {
+          let el;
+          const erg = [];
+          for (const werte of schritte) {
+            const hass = nachbau(geraete, werte);
+            hass.entities[versteckt].hidden = true;
+            if (el) el.hass = { ...el.hass, states: hass.states };
+            else el = await baue("klar", hass);
+            await setzen(el);
+            const zeile = el.shadowRoot.querySelector("[data-w='cpu.auslastung']");
+            const kerne = el.shadowRoot.querySelectorAll(".kerne i").length;
+            erg.push([texte(el)[1], zeile.textContent, kerne]);
+          }
+          return erg;
+        }""",
+        [GERAETE, [kerne(*s[:2]) for s in schritte], KERN_1],
+    )
+    # Der ausgeblendete Kern bekommt dabei nie einen eigenen Balken
+    assert ergebnis == [[*s[2:], 1] for s in schritte]
+
+
+@pytest.mark.parametrize("design", DESIGNS)
+def test_ausgeblendete_gesamtlast_bleibt_weg(seite, design) -> None:
+    """Sie steht nirgends, weder selbst noch als Durchschnitt der Kerne."""
+    werte = [*kerne("unavailable", 42), ("cpu", "cpu_auslastung", 43, "%")]
+    versteckt = [KERN_1, "sensor.cpu_cpu_auslastung"]
+    text = " | ".join(zeige(seite, design, werte, versteckt=versteckt))
+    assert "42,0" not in text and "43,0" not in text
+    assert "CPU: kein Signal" in text  # vom Sichtbaren misst nichts mehr
 
 
 @pytest.mark.parametrize("design", DESIGNS)

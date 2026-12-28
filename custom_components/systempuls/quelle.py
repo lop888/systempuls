@@ -487,12 +487,14 @@ class LokaleQuelle:
         raten = None
         if alt and alt[-1] == geraet:
             alt_zeit, alt_stand, alt_raten, _ = alt
-            dauer = zeit - alt_zeit
-            if dauer < MINDESTABSTAND:
-                self._zaehler[name] = alt  # Doppelabfrage: zu kurz zum Messen
-                return alt_raten
             zuwachs = [n - a for n, a in zip(stand, alt_stand, strict=True)]
+            # Zuerst der Reset: Danach gilt die Rate von davor nicht mehr, auch nicht
+            # für eine Doppelabfrage
             if min(zuwachs) >= 0:
+                dauer = zeit - alt_zeit
+                if dauer < MINDESTABSTAND:
+                    self._zaehler[name] = alt  # Doppelabfrage: zu kurz zum Messen
+                    return alt_raten
                 raten = [z / dauer for z in zuwachs]
         self._zaehler[name] = Messung(zeit, stand, raten, geraet)
         return raten

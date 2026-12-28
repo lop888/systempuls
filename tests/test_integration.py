@@ -7,13 +7,14 @@ import os
 import threading
 import time
 from datetime import timedelta
-from types import SimpleNamespace
+from types import MappingProxyType, SimpleNamespace
 
 import pytest
-from homeassistant.config_entries import ConfigEntryState
+from homeassistant.config_entries import ConfigEntryState, ConfigSubentry
 from homeassistant.const import EVENT_HOMEASSISTANT_STOP
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
+from homeassistant.helpers.update_coordinator import UpdateFailed
 from homeassistant.setup import async_setup_component
 from homeassistant.util import dt as dt_util
 
@@ -189,6 +190,94 @@ async def test_modul_entfernen(hass, rechner) -> None:
     assert not [k for k in ids(hass, entry) if k.startswith("cpu_")]
     geraete = dr.async_entries_for_config_entry(dr.async_get(hass), entry.entry_id)
     assert len(geraete) == len(MODULE)
+
+
+@pytest.mark.parametrize("was", ["Modul", "Werte", "Modul weg", "Intervall"])
+@pytest.mark.parametrize(
+    "wann", ["beim Entladen", "dazwischen", "beim Lesen", "nach dem Anlegen"]
+)
+async def test_aenderung_waehrend_des_neuladens(
+    hass, rechner, monkeypatch, wann, was
+) -> None:
+    """Sie ging verloren: Ein neues Modul bekam bis zum nächsten Neuladen keine Werte."""
+    entry = await einrichten(hass, ["ram", "cpu"])
+    eintraege, klasse = hass.config_entries, koordinator.SystempulsCoordinator
+    geladen, zweite = [], klasse.zweite_messung
+    monkeypatch.setattr(
+        klasse, "zweite_messung", lambda k: geladen.append(k) or zweite(k)
+    )
+    so_weit, weiter_gehts = asyncio.Event(), asyncio.Event()
+    objekt, name = {
+        "beim Entladen": (klasse, "abschliessen"),
+        "dazwischen": (eintraege, "async_unload"),
+        "beim Lesen": (klasse, "_async_setup"),
+        "nach dem Anlegen": (eintraege, "async_forward_entry_setups"),
+    }[wann]
+    original = getattr(objekt, name)
+
+    async def anhalten(*args, **kwargs):
+        ergebnis = await original(*args, **kwargs)
+        so_weit.set()
+        await weiter_gehts.wait()
+        return ergebnis
+
+    monkeypatch.setattr(objekt, name, anhalten)
+    laden = hass.async_create_task(eintraege.async_reload(entry.entry_id))
+    await so_weit.wait()
+    if was == "Modul":
+        neu = ConfigSubentry(
+            data=MappingProxyType({"ziel": "/config", "werte": ["gesamt"]}),
+            subentry_type="datentraeger",
+            title="Datenträger /config",
+            unique_id="/config",
+        )
+        eintraege.async_add_subentry(entry, neu)
+    elif was == "Werte":
+        eintraege.async_update_subentry(
+            entry, modul(entry, "ram"), data={"werte": ["frei"]}
+        )
+    elif was == "Modul weg":
+        eintraege.async_remove_subentry(entry, modul(entry, "cpu").subentry_id)
+    else:
+        eintraege.async_update_entry(entry, options={**entry.options, "intervall": 45})
+    weiter_gehts.set()
+    await laden
+    await hass.async_block_till_done()
+
+    e, k = ids(hass, entry), entry.runtime_data
+    assert entry.state is ConfigEntryState.LOADED
+    assert (("datentraeger", "/config") in k.teile) == (was == "Modul")
+    assert (("cpu", None) in k.teile) == ("cpu_kerne" in e) == (was != "Modul weg")
+    assert k.update_interval.total_seconds() == (45 if was == "Intervall" else 30)
+    ram = {x for x in e if x.startswith("ram_")}
+    assert (ram == {"ram_frei"}) == (was == "Werte")
+    wert = {"Modul": "datentraeger_gesamt", "Werte": "ram_frei"}.get(was, "ram_belegt")
+    assert float(hass.states.get(e[wert]).state) > 0
+    # Höchstens einmal zusätzlich neu geladen, danach je Änderung wieder genau einmal
+    assert len(geladen) == (1 if wann == "dazwischen" else 2)
+    eintraege.async_update_entry(entry, options={**entry.options, "intervall": 60})
+    await hass.async_block_till_done()
+    assert len(geladen) == (2 if wann == "dazwischen" else 3)
+
+
+async def test_gescheiterter_start_wird_nicht_doppelt_angemeldet(
+    hass, rechner, monkeypatch
+) -> None:
+    """Sonst lüde jede Änderung danach mehrfach neu."""
+    entry = await einrichten(hass, ["ram"])
+
+    async def geht_nicht(_):
+        raise UpdateFailed("gerade nicht")
+
+    with monkeypatch.context() as m:
+        m.setattr(koordinator.SystempulsCoordinator, "_async_update_data", geht_nicht)
+        for _ in range(2):
+            await hass.config_entries.async_reload(entry.entry_id)
+            assert entry.state is ConfigEntryState.SETUP_RETRY
+            assert not entry.update_listeners
+    await hass.config_entries.async_reload(entry.entry_id)
+    assert entry.state is ConfigEntryState.LOADED
+    assert len(entry.update_listeners) == 1
 
 
 async def test_eigener_name_bleibt(hass, rechner) -> None:
@@ -591,6 +680,17 @@ async def test_datentraeger_und_netzwerk(hass, rechner, freezer) -> None:
     rechner.netz(empfangen=5, gesendet=5)
     await entry.runtime_data.async_refresh()
     assert hass.states.get(e["netzwerk_empfangen"]).state == "unavailable"
+
+    # Genauso, wenn das eine Abfrage kurz nach der letzten trifft
+    for tick, zaehler, zustand in (
+        (10, 12_500_005, "10.0"),
+        (0.2, 0, "unavailable"),
+        (10, 12_500_000, "10.0"),
+    ):
+        freezer.tick(tick)
+        rechner.netz(empfangen=zaehler, gesendet=zaehler)
+        await entry.runtime_data.async_refresh()
+        assert hass.states.get(e["netzwerk_empfangen"]).state == zustand
 
     # ausgehängt: Lücke statt der Werte des Ordners darunter
     rechner.datei("proc/self/mounts", "overlay / overlay rw 0 0\n")

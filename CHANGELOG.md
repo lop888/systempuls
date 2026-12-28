@@ -2,6 +2,34 @@
 
 Neueste Version oben.
 
+## 0.3.4 – 2026-12-28
+
+Module, Entitäten und 7-Tage-Werte bleiben erhalten. Seiten mit dem Board, die beim Update offen
+waren, danach einmal neu laden. Was geprüft wurde, steht im [Testbericht](TESTBERICHT.md).
+
+**Behoben: Das Board widersprach sich**
+
+- CPU: Waren nur einzelne Kerne angehakt und hatte davon nur noch ein ausgeblendeter einen Messwert,
+  stand neben seiner Auslastung „CPU: kein Signal“. Jetzt kommt die Meldung erst, wenn kein Kern mehr
+  misst.
+- Datenträger und RAM: War ein angehakter Prozentwert gerade nicht verfügbar, stand dort „– %“ und
+  keine Warnung, obwohl „Belegt“, „Frei“ oder „Verfügbar“ den Anteil mitbrachten. Jetzt gilt dieser.
+- Vitalmonitor und Blaupause: Fehlte nur „Frei Prozent“, stand bei „Frei“ ein Strich, obwohl der belegte
+  Anteil bekannt war.
+
+**Behoben: Messung**
+
+- Netzwerk und Datenträger: Sprang ein Zähler auf null und kam die nächste Abfrage weniger als eine
+  halbe Sekunde nach der letzten, galt noch einmal die alte Rate, und danach fehlte sie ein Intervall
+  lang. Jetzt beginnt die Messung sofort neu.
+
+**Behoben: Module und Einstellungen**
+
+- Wurde etwas geändert, während Systempuls wegen einer anderen Änderung noch neu lud, ging das bis zum
+  nächsten Neuladen verloren: Ein neues Modul blieb „nicht verfügbar“, neu angehakte Werte fehlten, ein
+  neues Abfrageintervall galt nicht. Meist dauert das Neuladen nur Millisekunden, bei einem Laufwerk
+  oder Fühler, der nicht antwortet, bis zu 5 Sekunden.
+
 ## 0.3.3 – 2026-12-28
 
 Module, Entitäten und 7-Tage-Werte bleiben erhalten. Seiten mit dem Board, die beim Update offen

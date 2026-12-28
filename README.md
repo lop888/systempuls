@@ -137,9 +137,9 @@ Board“, dann lädt der Browser nichts davon.
 
 - **Inhalt:** das Wichtigste von dem, was in den Modulen angehakt ist. Was genau, hängt vom Design ab;
   Lesen und Schreiben eines Laufwerks zum Beispiel gibt es nur als Entität. Antippen öffnet den Verlauf
-  des Werts. Sind nur die einzelnen Kerne angehakt, zählt als CPU-Last ihr Durchschnitt. Fehlt ein
-  Messwert, bleibt die Stelle leer oder zeigt „–“. Antwortet ein ganzes Modul nicht, steht dort „kein
-  Signal“.
+  des Werts. Sind nur die einzelnen Kerne angehakt, zählt als CPU-Last ihr Durchschnitt, auch
+  ausgeblendete Kerne zählen dabei mit. Fehlt ein Messwert, bleibt die Stelle leer oder zeigt „–“.
+  Antwortet ein ganzes Modul nicht, steht dort „kein Signal“.
 - **Farbe ab:** CPU und Netzwerk 80 %, RAM und Datenträger 85 %, Temperatur 75 °C. Kritisch ab 95 %
   oder 90 °C. Die Grenzen gelten auch, wenn Home Assistant °F anzeigt. Beim RAM reicht dafür auch
   „Belegt“ oder „Verfügbar“ in GiB, beim Datenträger „Belegt“ oder „Frei“. Beim Netzwerk muss
@@ -229,8 +229,8 @@ Die Bilder zeigen Beispielwerte.
 
 - CPU-Auslastung und alle Werte „pro Sekunde“ brauchen zwei Messungen. Nach einem Start und nach
   jeder Änderung an einem Modul sind sie deshalb etwa 5 Sekunden lang „nicht verfügbar“. War ein
-  Laufwerk oder Anschluss kurz weg oder steckt am selben Platz jetzt ein anderer, fehlen dessen Werte
-  „pro Sekunde“ einmal ein Intervall lang.
+  Laufwerk oder Anschluss kurz weg, steckt am selben Platz jetzt ein anderer oder beginnt sein Zähler
+  von vorn, fehlen dessen Werte „pro Sekunde“ einmal ein Intervall lang.
 - Antwortet ein Laufwerk oder Fühler nicht mehr, sind nach 5 Sekunden nur dessen Werte „nicht
   verfügbar“. Alle anderen laufen weiter.
 - Gemessen werden nur angedockte Fühler, und alle außer der CPU nur einmal je Abfrage. Manche
@@ -245,7 +245,8 @@ Die Bilder zeigen Beispielwerte.
   als „gesamt“, weil manche Dateisysteme einen Teil für das System zurückhalten. Der Prozentwert
   bezieht sich deshalb auf belegt plus frei.
 - „Belegt“ und „Frei“ eines Laufwerks nennen diesen Prozentwert auch als Attribut `belegt_prozent`,
-  beim RAM „Belegt“ und „Verfügbar“. Aufgezeichnet wird das Attribut nicht.
+  beim RAM „Belegt“ und „Verfügbar“. Das Board nimmt es, solange kein eigener Prozentwert einen
+  Messwert hat. Aufgezeichnet wird das Attribut nicht.
 
 **Umgebung**
 

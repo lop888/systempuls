@@ -186,30 +186,42 @@ const gib = (w) => (w?.ok ? w.v * (GIB[w.einheit] ?? 1) : null);
 /** Belegter Anteil in Prozent, auch wenn nur eine Menge angehakt ist. null: Er lässt sich nicht sagen. */
 const anteil = (o) => (o.belegt_prozent ? o.belegt_prozent.v : o.anteil) ?? null;
 
-/** Prozentwert, den es nicht als Entität gibt. Antippen öffnet die Quelle. */
+/** Prozentwert, den es nicht als Entität gibt oder der dort gerade fehlt. Antippen öffnet die Quelle. */
 function errechnet(hass, quelle, v) {
   const text = prozent(hass, v, 1);
   return { ...quelle, ok: v != null, v, einheit: "%", text, zahl: text.replace(/\s?%$/, "") };
 }
 
-/** Prozentwerte, die nicht angehakt sind, aus den übrigen Werten bilden. rest: "verfuegbar" oder "frei". */
+/**
+ * Prozentwerte, die nicht angehakt sind oder gerade keinen Messwert haben, aus den übrigen Werten bilden. rest:
+ * "verfuegbar" oder "frei". Für den belegten Anteil gilt das Erste, was gerade gemessen ist: "Belegt Prozent", sein
+ * Gegenstück, das Attribut einer Menge, die Mengen selbst. Das Attribut könnte älter sein als ein eigener Prozentwert,
+ * deshalb geht der vor. Hat die Menge keinen Messwert, zählt auch ihr Attribut nicht.
+ */
 function ergaenzen(hass, o, rest) {
   const andere = `${rest}_prozent`;
-  const quelle = o[andere] || o.belegt || o[rest];
-  if (!o.belegt_prozent && quelle) {
+  let quelle = o.belegt_prozent || o[andere] || o.belegt || o[rest];
+  if (!quelle) return;
+  if (!o.belegt_prozent?.ok) {
     const [belegt, uebrig, gesamt] = [gib(o.belegt), gib(o[rest]), gib(o.gesamt)];
-    // Die Mengen bringen den genauen Anteil als Attribut mit. Nur beim RAM folgt er auch aus "gesamt": Laufwerke halten
-    // einen Teil zurück, dort wären 83 von 100 GiB nicht 83 %, sondern zum Beispiel 87,4 %
-    let v = o.belegt?.attr.belegt_prozent ?? o[rest]?.attr.belegt_prozent ?? null;
-    if (o[andere]) v = o[andere].ok ? 100 - o[andere].v : null;
-    else if (v == null && belegt != null && uebrig != null && belegt + uebrig > 0) v = (belegt / (belegt + uebrig)) * 100;
-    else if (v == null && rest === "verfuegbar" && gesamt && (belegt ?? uebrig) != null) v = ((belegt ?? gesamt - uebrig) / gesamt) * 100;
+    const genau = [o.belegt, o[rest]].find((w) => w?.ok && w.attr.belegt_prozent != null);
+    // Nur beim RAM folgt der Anteil auch aus "gesamt": Laufwerke halten einen Teil zurück, dort wären 83 von 100 GiB
+    // nicht 83 %, sondern zum Beispiel 87,4 %
+    const ganzes = rest === "verfuegbar" ? gesamt : null;
+    let v = null;
+    if (o[andere]?.ok) [quelle, v] = [o[andere], 100 - o[andere].v];
+    else if (genau) [quelle, v] = [genau, genau.attr.belegt_prozent];
+    else if (belegt != null && uebrig != null && belegt + uebrig > 0) [quelle, v] = [o.belegt, (belegt / (belegt + uebrig)) * 100];
+    else if (ganzes && belegt != null) [quelle, v] = [o.belegt, (belegt / ganzes) * 100];
+    else if (ganzes && uebrig != null) [quelle, v] = [o[rest], ((ganzes - uebrig) / ganzes) * 100];
     // Eine Menge allein bleibt als Menge stehen. Ihr Anteil bestimmt dann nur Balken, Farbe und Meldung
-    const mehrere = o[andere] || [o.belegt, o[rest], o.gesamt].filter(Boolean).length > 1;
+    const mehrere = o.belegt_prozent || o[andere] || [o.belegt, o[rest], o.gesamt].filter(Boolean).length > 1;
     if (mehrere && (v != null || !quelle.ok)) o.belegt_prozent = errechnet(hass, quelle, v);
     else o.anteil = v;
   }
-  if (!o[andere] && o.belegt_prozent) o[andere] = errechnet(hass, o.belegt_prozent, o.belegt_prozent.ok ? 100 - o.belegt_prozent.v : null);
+  // Beide zusammen sind immer 100 %, also folgt daraus auch das Gegenstück
+  const voll = o.belegt_prozent;
+  if (voll && (!o[andere] || (voll.ok && !o[andere].ok))) o[andere] = errechnet(hass, voll, voll.ok ? 100 - voll.v : null);
 }
 
 /** Direkt nach dem Öffnen der Seite hat Home Assistant die Listen der Entitäten und Geräte noch nicht. */
@@ -294,6 +306,8 @@ function lies(hass) {
     const da = gibt("cpu_auslastung_kern").map((e) => wert(hass, e)).filter((k) => k.ok);
     const v = da.length ? da.reduce((summe, k) => summe + k.v, 0) / da.length : null;
     d.cpu.auslastung = { ...errechnet(hass, kerne[0], v), id: undefined };
+    // Gehört damit zum Modul: Solange ein Kern misst, auch ein ausgeblendeter, heißt es nicht "kein Signal"
+    module.get(d.cpu).push(d.cpu.auslastung);
   }
   for (const m of ["temperatur", "datentraeger", "netzwerk"]) {
     d[m] = d[m].filter((o) => zeigbar(m, o)).sort((a, b) => rang(m, a.kennung) - rang(m, b.kennung));
@@ -338,7 +352,7 @@ function lies(hass) {
   const einzeln = { cpu: "CPU", ram: "RAM", laufzeit: t("Laufzeit", "Uptime") };
   d.stumm = still.sort((a, b) => platz(a) - platz(b)).map(([o, [{ modul }]]) =>
     modul === "temperatur" ? `${t("Temperatur", "Temperature")} ${o.name}` : einzeln[modul] ?? o.name);
-  if (d.alle.every((w) => !w.ok)) d.stumm = [d.name || "Home Assistant"];
+  if ([...module.values()].flat().every((w) => !w.ok)) d.stumm = [d.name || "Home Assistant"];
   // Mengen ohne Anteil: Hier gibt es weder Alarm noch Entwarnung
   d.offen = [["RAM", d.ram], ...d.datentraeger.map((p) => [p.name, p])]
     .filter(([, o]) => anteil(o) == null && Object.values(o).some((w) => w?.ok)).map(([name]) => name);

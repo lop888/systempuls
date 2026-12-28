@@ -170,6 +170,53 @@ def test_schnelle_doppelabfrage(rechner, monkeypatch) -> None:
     assert lesen() == (10, 1, 30)
 
 
+@pytest.mark.parametrize("betroffen", ["beide Zähler", "nur einer"])
+def test_zaehlerreset_bei_einer_doppelabfrage(rechner, uhr, betroffen) -> None:
+    """Er zählt sofort. Sonst gälte noch einmal die alte Rate und danach fehlte eine."""
+    q = LokaleQuelle()
+    ziele = {"datentraeger": {"/config"}, "netzwerk": {"end0"}}
+
+    def raten() -> tuple:
+        w = q.lesen(set(ziele), ziele)
+        netz, platte = w["netzwerk"]["end0"], w["datentraeger"]["/config"]
+        return (
+            *(netz.get(k) for k in ("empfangen", "senden", "senden_prozent")),
+            *(platte.get(k) for k in RATEN),
+        )
+
+    def zaehler(byte: int, sektoren: int, ms: int, zweiter: int = 0) -> None:
+        """zweiter: Vorsprung für Senden und Schreiben."""
+        rechner.netz(empfangen=byte, gesendet=byte + zweiter)
+        rechner.platte(gelesen=sektoren, geschrieben=sektoren + zweiter, ms=ms)
+
+    keine, normal = (None,) * 6, (10, 10, 1, 1, 1, 50)
+    zaehler(10**9, 10**6, 10**5)
+    assert raten() == keine
+    uhr[0] += 10
+    zaehler(10**9 + 12_500_000, 10**6 + 20480, 10**5 + 5000)
+    assert raten() == normal
+    uhr[0] += 0.2
+    rest = 0 if betroffen == "beide Zähler" else 2 * 10**9
+    zaehler(0, 0, 0, zweiter=rest)
+    assert raten() == keine
+    uhr[0] += 0.2  # noch eine Doppelabfrage: Basis bleibt die Messung nach dem Reset
+    assert raten() == keine
+    uhr[0] += 9.8
+    zaehler(12_500_000, 20480, 5000, zweiter=rest)
+    assert raten() == normal
+
+
+def test_doppelabfrage_verschiebt_die_basis_nicht(rechner, uhr) -> None:
+    """Die nächste Rate gilt für die ganze Zeit seit der letzten echten Messung."""
+    q, empfangen = LokaleQuelle(), []
+    for pause, byte in ((0, 0), (10, 12_500_000), (0.2, 13_500_000), (9.8, 37_500_000)):
+        uhr[0] += pause
+        rechner.netz(empfangen=byte, gesendet=0)
+        w = q.lesen({"netzwerk"}, {"netzwerk": {"end0"}})["netzwerk"]["end0"]
+        empfangen.append(w.get("empfangen"))
+    assert empfangen == [None, 10, 10, 20]
+
+
 RATEN = ("lesen", "schreiben", "auslastung")
 
 
