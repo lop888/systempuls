@@ -248,10 +248,13 @@ def test_anderes_laufwerk_am_selben_pfad(rechner, uhr, luecke) -> None:
     assert [_config(q)[k] for k in RATEN] == [2, 1, 50]
 
 
-def test_dasselbe_laufwerk_nach_einer_luecke(rechner, uhr) -> None:
-    """Nach dem Aushängen beginnt die Messung neu, auch wenn der Zähler weiterlief."""
+@pytest.mark.parametrize("grund", ["ausgehängt", "Netzlaufwerk darüber"])
+def test_dasselbe_laufwerk_nach_einer_luecke(rechner, uhr, grund) -> None:
+    """Danach beginnt die Messung neu, auch wenn der Zähler weiterlief."""
     q, gelesen = LokaleQuelle(), []
     da, weg = "/dev/sda8 /config ext4 rw 0 0\n", "overlay / overlay rw 0 0\n"
+    if grund != "ausgehängt":
+        weg = f"{da}//nas/x /config cifs rw 0 0\n"
     for nr, mounts in enumerate((da, da, weg, da, da)):
         rechner.datei("proc/self/mounts", mounts)
         rechner.platte(gelesen=2048 + nr * 20480, geschrieben=4096, ms=1000)
@@ -344,6 +347,217 @@ def test_laufwerke(rechner) -> None:
     assert "lesen" not in q.kann_ziel("datentraeger", "/media/Müllers Platte")
 
 
+# Was nacheinander eingehängt wurde -> was davon zu sehen ist. Ohne Angabe ext4
+UEBEREINANDER = {
+    "Netzlaufwerk über der Platte": ("sda8 /config, nas /config", {}),
+    "Platte über dem Netzlaufwerk": ("nas /config, sda8 /config", {"/config": "sda8"}),
+    "Automount": ("systemd-1 /config, sda8 /config", {"/config": "sda8"}),
+    "zwei Platten": ("sda8 /config, sdb1 /config", {"/config": "sdb1"}),
+    "dieselbe Platte zweimal": ("sda8 /config, sda8 /config", {"/config": "sda8"}),
+    "drei Lagen": ("sda8 /config, nas /config, sdb1 /config", {"/config": "sdb1"}),
+    "woanders noch zu sehen": (
+        "sda8 /config, sda8 /ssl, nas /config",
+        {"/ssl": "sda8"},
+    ),
+    "Netzlaufwerk eine Ebene höher": ("sdb1 /media/usb, nas /media", {}),
+    "danach wieder eingehängt": (
+        "sdb1 /media/usb, nas /media, sdb1 /media/usb",
+        {"/media/usb": "sdb1"},
+    ),
+    "nur ähnlicher Name": ("sdb1 /media/usb2, nas /media/usb", {"/media/usb2": "sdb1"}),
+    "Wurzel steht weiter hinten": (
+        "sdb1 /media/usb, overlay /, sda8 /config",
+        {"/config": "sda8", "/media/usb": "sdb1"},
+    ),
+}
+KEINE_PLATTE = {"nas": "cifs", "systemd-1": "autofs", "overlay": "overlay"}
+
+
+@pytest.mark.parametrize("lage", UEBEREINANDER)
+def test_ueberlagerter_mount(rechner, monkeypatch, lage) -> None:
+    """Es zählt, was obenauf liegt. Was verdeckt ist, wird nicht einmal angefasst.
+
+    Der Zugriff ginge sonst an das Laufwerk darüber und hinge, wenn dessen Server weg ist.
+    """
+    haengt, sichtbar = UEBEREINANDER[lage]
+    punkte = [eintrag.split() for eintrag in haengt.split(", ")]
+    zeilen = ""
+    for geraet, pfad in punkte:
+        (rechner.wurzel / pfad[1:]).mkdir(parents=True, exist_ok=True)
+        art = KEINE_PLATTE.get(geraet)
+        zeilen += (
+            f"{geraet if art else f'/dev/{geraet}'} {pfad} {art or 'ext4'} rw 0 0\n"
+        )
+    rechner.datei("proc/self/mounts", zeilen)
+
+    angefasst = set()
+
+    def belauschen(echt):
+        def merken(ort, *args, **kwargs):
+            angefasst.add(f"/{ort.relative_to(rechner.wurzel).as_posix()}")
+            return echt(ort, *args, **kwargs)
+
+        return merken
+
+    monkeypatch.setattr(quelle.Path, "is_dir", belauschen(quelle.Path.is_dir))
+    monkeypatch.setattr(quelle.os, "statvfs", belauschen(quelle.os.statvfs))
+    q = LokaleQuelle()
+    namen = {pfad: f"{pfad} ({geraet}, ext4)" for pfad, geraet in sichtbar.items()}
+    assert q.ziele("datentraeger") == namen
+    ziele = {"datentraeger": {pfad for _, pfad in punkte}}
+    assert set(q.lesen({"datentraeger"}, ziele)["datentraeger"]) == set(sichtbar)
+    assert angefasst == set(sichtbar)
+
+
+def test_home_assistant_os(rechner) -> None:
+    """So hängt der Supervisor ein NAS und eine USB-Platte ein, gesehen in HA OS 18.4."""
+    zeilen = "overlay / overlay rw 0 0\n"
+    for geraet, pfad, art in (
+        ("/dev/sda8", "/config", "ext4"),
+        ("/dev/sda8", "/media", "ext4"),
+        ("systemd-1", "/media/nas", "autofs"),
+        ("//nas/daten", "/media/nas", "cifs"),
+        ("systemd-1", "/media/usb", "autofs"),
+        ("/dev/sdc", "/media/usb", "ext4"),
+        ("/dev/sda8", "/share", "ext4"),
+    ):
+        (rechner.wurzel / pfad[1:]).mkdir(parents=True, exist_ok=True)
+        zeilen += f"{geraet} {pfad} {art} rw 0 0\n"
+    rechner.datei("proc/self/mounts", zeilen)
+    assert list(LokaleQuelle().ziele("datentraeger")) == ["/config", "/media/usb"]
+
+
+# Zeile in /proc/diskstats -> ob sie zum angedockten Laufwerk gehört
+KAPUTTE_ZEILE = {
+    "8 2": False,
+    "": False,
+    "8 16 sdb 1 0 x 5 1 0 y 5 0 z 10": False,
+    "8 16 sd\udcff 1 0 \udcff 5 1 0 9 5 0 9 10": False,  # kein gültiges UTF-8
+    "8 8 sda8": True,
+    "8 8 sda8 1 0 2048 5 1 0 4096 5 0": True,
+    "8 8 sda8 1 0 viel 5 1 0 4096 5 0 1000 10": True,
+    "8 8 sda8 1 0 -5 5 1 0 4096 5 0 1000 10": True,
+    "8 8 sda8 1 0 2048 5 1 0 ² 5 0 1000 10": True,
+}
+
+
+@pytest.mark.parametrize("zeile", KAPUTTE_ZEILE)
+def test_defekte_diskstats_belegung_bleibt(rechner, uhr, caplog, zeile) -> None:
+    """Sie kostet höchstens ihr eigenes Laufwerk den Durchsatz, und nur so lange."""
+    eigene, q, gelesen = KAPUTTE_ZEILE[zeile], LokaleQuelle(), []
+    for nr in range(5):
+        rechner.platte(gelesen=2048 + nr * 20480, geschrieben=4096, ms=1000)
+        if nr == 2:
+            datei = rechner.wurzel / "proc/diskstats"
+            zeilen = [zeile] if eigene else [zeile, datei.read_text(), zeile]
+            datei.write_bytes("\n".join(zeilen).encode("utf-8", "surrogateescape"))
+        werte = _config(q)
+        assert 0 <= werte["belegt_prozent"] <= 100
+        gelesen.append(werte.get("lesen"))
+        uhr[0] += 10
+    assert gelesen == ([None, 1, None, None, 1] if eigene else [None, 1, 1, 1, 1])
+    assert not caplog.records
+
+
+# Zeile in /proc/net/dev -> ob sie zum angedockten Anschluss gehört
+DEFEKTER_ANSCHLUSS = {
+    "veth9: 5 1": False,
+    "veth9": False,
+    "": False,
+    "veth9: x 1 0 0 0 0 0 0 5 1": False,
+    "v\udcff: 5 1 0 0 0 0 0 0 5 1": False,  # kein gültiges UTF-8
+    "end0:": True,
+    "end0: 5 1 0 0": True,
+    "end0: 5 1 0 0 0 0 0 0 -5 1": True,
+}
+
+
+@pytest.mark.parametrize("zeile", DEFEKTER_ANSCHLUSS)
+def test_defekte_zeile_beim_netzwerk(rechner, uhr, caplog, zeile) -> None:
+    """Sie kostet höchstens ihren eigenen Anschluss die Werte, und nur so lange."""
+    eigene, q, empfangen = DEFEKTER_ANSCHLUSS[zeile], LokaleQuelle(), []
+    for nr in range(5):
+        rechner.netz(empfangen=nr * 12_500_000, gesendet=0)
+        if nr == 2:
+            _stoeren(rechner, "proc/net/dev", zeile, statt="end0" if eigene else None)
+        werte = q.lesen({"netzwerk"}, {"netzwerk": {"end0"}})["netzwerk"]
+        empfangen.append(werte.get("end0", {}).get("empfangen"))
+        uhr[0] += 10
+    assert empfangen == ([None, 10, None, None, 10] if eigene else [None, *[10] * 4])
+    assert not caplog.records
+
+
+# Tabelle in /proc -> wie viele Zeilen Überschrift sie hat
+TABELLEN = {
+    "proc/meminfo": 0,
+    "proc/stat": 0,
+    "proc/diskstats": 0,
+    "proc/self/mounts": 0,
+    "proc/net/dev": 2,
+    "proc/net/route": 1,
+}
+
+
+def _stoeren(rechner, datei: str, zeile: str, statt: str | None = None) -> None:
+    """Eine Zeile gegen eine defekte tauschen oder vorn und hinten eine einschieben."""
+    pfad = rechner.wurzel / datei
+    zeilen = pfad.read_text("utf-8").splitlines()
+    if statt:
+        zeilen = [zeile if z.startswith(statt) else z for z in zeilen]
+    else:
+        zeilen.insert(TABELLEN[datei], zeile)
+        zeilen.append(zeile)
+    pfad.write_bytes("\n".join(zeilen).encode("utf-8", "surrogateescape"))
+
+
+@pytest.mark.parametrize("zeile", ["Name:", "x \udcff", "", "nas  cifs rw 0 0"])
+@pytest.mark.parametrize("datei", TABELLEN)
+def test_fremde_defekte_zeile_aendert_nichts(
+    rechner, monkeypatch, caplog, datei, zeile
+) -> None:
+    """Weder an den Werten noch an der Auswahl."""
+    voll = SimpleNamespace(f_blocks=100, f_bfree=40, f_bavail=40, f_frsize=4096)
+    monkeypatch.setattr(quelle.os, "statvfs", lambda _: voll)
+
+    def alles():
+        q = LokaleQuelle()
+        auswahl = {modul: q.ziele(modul) for modul in ("datentraeger", "netzwerk")}
+        ziele = {modul: set(namen) for modul, namen in auswahl.items()}
+        return auswahl, q.lesen({"ram", "cpu", *ziele}, ziele)
+
+    vorher = alles()
+    assert all(vorher[0].values())
+    assert all(vorher[1].values())
+    _stoeren(rechner, datei, zeile)
+    assert alles() == vorher
+    assert not caplog.records
+
+
+@pytest.mark.parametrize("name", ["MemTotal", "MemFree", "MemAvailable", "SwapFree"])
+def test_ram_luecke_statt_falscher_werte(rechner, name) -> None:
+    """Ohne „SwapFree“ stünde dort sonst, der Swap sei voll."""
+    rechner.datei(
+        "proc/meminfo",
+        "MemTotal: 8000 kB\nMemFree: 1000 kB\nMemAvailable: 6000 kB\n"
+        "SwapTotal: 4000 kB\nSwapFree: 3000 kB\n",
+    )
+    assert LokaleQuelle().lesen({"ram"})["ram"]["swap_belegt_prozent"] == 25
+    _stoeren(rechner, "proc/meminfo", f"{name}: ? kB", statt=name)
+    assert LokaleQuelle().lesen({"ram"})["ram"] == {}
+
+
+def test_auswahl_trotz_haengendem_laufwerk(rechner, haengt) -> None:
+    """Etwa eine Platte in einem Ordner eines Netzlaufwerks, dessen Server weg ist."""
+    q = LokaleQuelle()
+    haengt(quelle.Path, "is_dir", "Müllers Platte")
+    assert list(q.ziele("datentraeger")) == ["/config"]
+    haengt(quelle.os, "statvfs", "config")
+    assert q.kann_ziel("datentraeger", "/config") == set()
+    kann = q.kann()
+    assert kann["datentraeger"] == set()
+    assert "belegt" in kann["ram"]
+
+
 def test_anschluesse(rechner) -> None:
     """Der Weg ins Internet zuerst; lo und veth fehlen."""
     q = LokaleQuelle()
@@ -389,6 +603,24 @@ def test_raspberry_pi(rechner) -> None:
     assert "takt" in kann["cpu"]
     assert "swap_gesamt" not in kann["ram"]
     assert "schreiben" in kann["datentraeger"]
+
+
+@pytest.mark.parametrize(
+    ("labels", "bester"),
+    [
+        (("Tctl", "Tccd1", "Tccd2"), "Tctl"),
+        (("Tctl", "Tdie", "Tccd1"), "Tdie"),
+        ((None,), "temp1"),  # vor Zen gab es noch keine Namen
+    ],
+)
+def test_amd(rechner, labels, bester) -> None:
+    """Ältere Ryzen zeigen unter Tctl absichtlich 10 bis 27 °C zu viel, Tdie stimmt."""
+    shutil.rmtree(rechner.wurzel / "sys/class/hwmon")
+    rechner.fuehler(0, "nvme", 38850, label="Composite")
+    rechner.fuehler(1, "amdgpu", 47000, label="edge")
+    for nr, label in enumerate(labels, 1):
+        rechner.fuehler(2, "k10temp", 50000 + nr * 1000, label=label, temp=nr)
+    assert _bester_fuehler(LokaleQuelle().fuehler()) == f"hwmon:k10temp:{bester}"
 
 
 def test_rk3588(rechner) -> None:

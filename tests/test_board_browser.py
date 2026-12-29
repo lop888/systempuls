@@ -777,6 +777,11 @@ def test_gleiche_fuehler_unterscheidbar(seite, kennung, titel, name) -> None:
         ("warm", {"model": "Prozessor"}, "Prozessor"),
         (
             "warm",
+            {"model": "Temperatur k10temp · Tdie", "hw_version": "hwmon:k10temp:Tdie"},
+            "CPU",
+        ),
+        (
+            "warm",
             {
                 "model": "Temperatur nct6775 · SYSTIN (platform)",
                 "hw_version": "hwmon:nct6775:SYSTIN@platform",

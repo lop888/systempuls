@@ -13,9 +13,12 @@ import os
 import re
 import time
 from collections import Counter
-from collections.abc import Iterable
+from collections.abc import Callable, Iterable
 from datetime import UTC, datetime, timedelta
+from functools import partial
+from itertools import accumulate
 from pathlib import Path
+from threading import Thread
 from typing import Any, NamedTuple
 
 _LOGGER = logging.getLogger(__name__)
@@ -24,6 +27,7 @@ MIB = 1024  # /proc/meminfo liefert KiB
 MIB_BYTE = 1024 * 1024
 SEKTOR = 512  # /proc/diskstats zählt immer in 512 Byte
 MINDESTABSTAND = 0.5  # Sekunden; darunter gilt die letzte Rate weiter
+FRIST = 10  # Sekunden; so lange wartet ein Dialog auf ein Laufwerk
 
 # Netzlaufwerke fehlen bewusst: hängt der Server, hinge die Abfrage mit.
 DATEISYSTEME = {"ext2", "ext3", "ext4", "xfs", "btrfs", "f2fs", "zfs", "vfat", "exfat"}
@@ -35,6 +39,7 @@ MIT_ZIEL = ("temperatur", "datentraeger", "netzwerk")  # lesen nur Angedocktes
 # CPU-Fühler, die besten zuerst: Intel, AMD, Raspberry Pi/ARM
 CPU_FUEHLER = (
     "hwmon:coretemp:Package",
+    "hwmon:k10temp:Tdie",  # gibt es nur, wenn Tctl absichtlich zu viel anzeigt
     "hwmon:k10temp:Tctl",
     "hwmon:k10temp:",
     "hwmon:zenpower:",
@@ -68,6 +73,31 @@ class Messung(NamedTuple):
 
 def _anteil(teil: float, ganzes: float, stellen: int = 1) -> float | None:
     return round(teil / ganzes * 100, stellen) if ganzes else None
+
+
+def _zahlen(felder: list[str], *stellen: int) -> tuple[int, ...] | None:
+    """Die Zahlen an diesen Stellen einer Zeile, None bei einer defekten Zeile.
+
+    So kostet sie nur das, was in ihr steht, und nicht das ganze Modul.
+    """
+    werte = [felder[i] for i in stellen if i < len(felder)]
+    if len(werte) < len(stellen) or not all(w.isdecimal() for w in werte):
+        return None
+    return tuple(int(w) for w in werte)
+
+
+def _mit_frist[T](aufgabe: Callable[[], T], sonst: T) -> T:
+    """Ergebnis der Aufgabe oder der Ersatz, wenn sie hängt.
+
+    So geht ein Dialog auch dann auf, wenn ein Laufwerk nie antwortet, etwa in einem
+    Ordner eines Netzlaufwerks, dessen Server weg ist. Abbrechen lässt sich so ein
+    Zugriff nicht, er endet erst mit der Störung.
+    """
+    ergebnis: list[T] = []
+    faden = Thread(target=lambda: ergebnis.append(aufgabe()), daemon=True)
+    faden.start()
+    faden.join(FRIST)
+    return ergebnis[0] if ergebnis else sonst
 
 
 class LokaleQuelle:
@@ -133,7 +163,8 @@ class LokaleQuelle:
 
     def kann_ziel(self, modul: str, ziel: str) -> set[str]:
         """Welche Werte genau dieses Laufwerk oder dieser Anschluss liefert."""
-        werte = LokaleQuelle(str(self._w)).lesen({modul}, {modul: {ziel}})[modul]
+        probe = partial(LokaleQuelle(str(self._w)).lesen, {modul}, {modul: {ziel}})
+        werte = _mit_frist(probe, {modul: {}})[modul]
         kann = {k for k, v in werte.get(ziel, {}).items() if v is not None}
         # Raten brauchen zwei Messungen, sind beim ersten Lesen noch leer
         if "gelesen_gesamt" in kann:
@@ -194,15 +225,16 @@ class LokaleQuelle:
 
     def _ram(self) -> dict[str, Any]:
         m: dict[str, int] = {}
-        for zeile in (self._w / "proc/meminfo").read_text().splitlines():
+        for zeile in self._zeilen("proc/meminfo"):
             name, _, rest = zeile.partition(":")
-            m[name] = int(rest.split()[0])
+            if zahlen := _zahlen(rest.split(), 0):
+                m[name] = zahlen[0]
         gesamt, frei = m["MemTotal"], m["MemFree"]
         verfuegbar = m["MemAvailable"]
         belegt = gesamt - verfuegbar
         swap, swap_belegt = m.get("SwapTotal", 0), 0
         if swap:
-            swap_belegt = swap - m.get("SwapFree", 0)
+            swap_belegt = swap - m["SwapFree"]
         return {
             "gesamt": round(gesamt / MIB),
             "belegt": round(belegt / MIB),
@@ -218,7 +250,7 @@ class LokaleQuelle:
 
     def _cpu(self) -> dict[str, Any]:
         jetzt: dict[str, tuple[int, int]] = {}
-        for zeile in (self._w / "proc/stat").read_text().splitlines():
+        for zeile in self._zeilen("proc/stat"):
             if not zeile.startswith("cpu"):
                 continue
             name, *zahlen = zeile.split()
@@ -313,15 +345,25 @@ class LokaleQuelle:
         return erg
 
     def _einhaengepunkte(self) -> dict[str, tuple[str, str]]:
-        """Pfad -> (Gerät, Dateisystem), nur echte lokale Datenträger."""
-        punkte = {}
+        """Pfad -> (Gerät, Dateisystem), nur lokale Datenträger, die man dort sieht."""
+        punkte: dict[str, tuple[str, str]] = {}
+        darueber: set[str] = set()
         text = (self._w / "proc/self/mounts").read_text("utf-8", "replace")
-        for zeile in filter(None, text.split("\n")):
-            geraet, pfad, art = zeile.split(" ")[:3]
-            if art in DATEISYSTEME:
-                # Leerzeichen und Ähnliches stehen dort oktal, z. B. \040
-                pfad = re.sub(r"\\([0-7]{3})", lambda m: chr(int(m[1], 8)), pfad)
+        # Von hinten gelesen, denn spätere Zeilen liegen obenauf
+        for zeile in reversed(text.split("\n")):
+            felder = zeile.split(" ")
+            if len(felder) < 3 or not felder[1].startswith("/"):
+                continue  # leer oder defekt
+            geraet, pfad, art = felder[:3]
+            # Leerzeichen und Ähnliches stehen dort oktal, z. B. \040
+            pfad = re.sub(r"\\([0-7]{3})", lambda m: chr(int(m[1], 8)), pfad)
+            # /a/b ist verdeckt, wenn danach etwas auf /a/b oder /a kam. Ein Zugriff
+            # träfe dann das Laufwerk darüber. Die Wurzel zählt nicht dazu, ihre Zeile
+            # steht oft erst hinter anderen
+            kette = accumulate(pfad.split("/"), "{}/{}".format)
+            if art in DATEISYSTEME and darueber.isdisjoint(kette):
                 punkte[pfad] = (geraet, art)
+            darueber.add(pfad)
         return punkte
 
     def _laufwerke(self) -> dict[str, str]:
@@ -331,7 +373,8 @@ class LokaleQuelle:
         gesehen: set[str] = set()
         for pfad in sorted(punkte, key=lambda p: (p != "/config", p != "/", len(p), p)):
             geraet, art = punkte[pfad]
-            if geraet in gesehen or not (self._w / pfad.lstrip("/")).is_dir():
+            ort = self._w / pfad.lstrip("/")
+            if geraet in gesehen or not _mit_frist(ort.is_dir, False):
                 continue
             gesehen.add(geraet)
             erg[pfad] = f"{pfad} ({geraet.removeprefix('/dev/')}, {art})"
@@ -340,15 +383,16 @@ class LokaleQuelle:
     def _datentraeger(self, ziele: set[str]) -> dict[str, dict[str, Any]]:
         vorher = {pfad: self._zaehler.pop(f"d:{pfad}", None) for pfad in ziele}
         punkte = self._einhaengepunkte()
-        platten: dict[str, list[str]] = {}
+        platten: dict[str, tuple[int, ...]] = {}
         nummern: dict[str, str] = {}
         # Gehört zu den Zählern: Hängt unten ein Laufwerk, vergehen bis dahin Minuten
         zeit = time.monotonic()
         try:
-            for zeile in (self._w / "proc/diskstats").read_text().splitlines():
+            for zeile in self._zeilen("proc/diskstats"):
                 f = zeile.split()
-                platten[f[2]] = f
-                nummern[f"{f[0]}:{f[1]}"] = f[2]
+                if zahlen := _zahlen(f, 5, 9, 12):
+                    platten[f[2]] = zahlen
+                    nummern[f"{f[0]}:{f[1]}"] = f[2]
         except OSError:
             pass  # Belegung geht auch ohne Durchsatz
         erg = {}
@@ -376,9 +420,9 @@ class LokaleQuelle:
             name = os.path.basename(punkte[pfad][0])
             if name not in platten:  # z. B. /dev/mapper/...
                 name = nummern.get(f"{os.major(nr)}:{os.minor(nr)}", "")
-            if f := platten.get(name):
-                gelesen, geschrieben = int(f[5]) * SEKTOR, int(f[9]) * SEKTOR
-                stand = (gelesen, geschrieben, int(f[12]))
+            if zahlen := platten.get(name):
+                gelesen, geschrieben = zahlen[0] * SEKTOR, zahlen[1] * SEKTOR
+                stand = (gelesen, geschrieben, zahlen[2])
                 geraet = (name, self._laufnummer(name))
                 raten = self._rate(f"d:{pfad}", vorher[pfad], geraet, zeit, stand)
                 w["gelesen_gesamt"] = round(gelesen / MIB_BYTE)
@@ -398,20 +442,21 @@ class LokaleQuelle:
         ordner = Path(os.path.realpath(self._w / "sys/class/block" / name))
         return self._text(ordner / "diskseq") or self._text(ordner.parent / "diskseq")
 
-    def _netzdaten(self) -> dict[str, tuple[int, int]]:
+    def _netzdaten(self) -> dict[str, tuple[int, ...]]:
+        """Anschluss -> (empfangen, gesendet) in Byte."""
         erg = {}
-        for zeile in (self._w / "proc/net/dev").read_text().splitlines()[2:]:
+        for zeile in self._zeilen("proc/net/dev")[2:]:
             name, _, rest = zeile.partition(":")
-            z = rest.split()
-            erg[name.strip()] = (int(z[0]), int(z[8]))
+            if zahlen := _zahlen(rest.split(), 0, 8):
+                erg[name.strip()] = zahlen
         return erg
 
     def _anschluesse(self) -> dict[str, str]:
         standard = None
         try:
-            for zeile in (self._w / "proc/net/route").read_text().splitlines()[1:]:
+            for zeile in self._zeilen("proc/net/route")[1:]:
                 f = zeile.split()
-                if f[1] == "00000000":
+                if f[1:2] == ["00000000"]:
                     standard = f[0]
                     break
         except OSError:
@@ -522,6 +567,10 @@ class LokaleQuelle:
         elif not fehler and teil in self._gemeldet:
             self._gemeldet.discard(teil)
             _LOGGER.info("Laufwerk %s wieder lesbar", pfad)
+
+    def _zeilen(self, datei: str) -> list[str]:
+        """Zeilen einer Tabelle aus /proc. Ungültige Zeichen stören nur ihre Zeile."""
+        return (self._w / datei).read_text("utf-8", "replace").splitlines()
 
     @staticmethod
     def _text(datei: Path) -> str | None:

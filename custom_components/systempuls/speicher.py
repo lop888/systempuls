@@ -8,9 +8,8 @@ from typing import Any
 
 from .const import FENSTER_STUNDEN
 
-# So viele Stunden und Sekunden seit 1970 sind es im Jahr 9000
+# So viele Stunden seit 1970 sind es im Jahr 9000
 STUNDEN_MAX = 61_600_000
-SEKUNDEN_MAX = STUNDEN_MAX * 3600
 
 type Treppe = list[tuple[float, float]]  # [(Zeit, Wert), ...]
 
@@ -39,12 +38,13 @@ def _stunde_gut(nummer: Any, eintrag: Any) -> bool:
         and nummer.isascii()
         and nummer.isdecimal()
         and len(nummer) < 9
+        and nummer == str(int(nummer))  # "01" fände die Auswertung nicht wieder
         and int(nummer) < STUNDEN_MAX
         and isinstance(eintrag, list)
         and len(eintrag) == 4
         and all(map(_zahl, eintrag))
         and eintrag[0] <= eintrag[2]
-        and all(0 <= zeit < SEKUNDEN_MAX for zeit in eintrag[1::2])
+        and all(zeit // 3600 == int(nummer) for zeit in eintrag[1::2])
     )
 
 

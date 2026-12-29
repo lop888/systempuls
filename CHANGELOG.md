@@ -2,6 +2,37 @@
 
 Neueste Version oben.
 
+## 0.3.6 – 2026-12-29
+
+Module, Entitäten und 7-Tage-Werte bleiben erhalten. Am Board hat sich nur der Name eines
+AMD-Fühlers geändert. Was geprüft wurde, steht im [Testbericht](TESTBERICHT.md).
+
+**Behoben: Netzlaufwerk über einem lokalen Laufwerk**
+
+- War ein Netzlaufwerk über einem lokalen Laufwerk eingehängt, am selben Pfad oder eine Ebene höher,
+  bot Systempuls das verdeckte Laufwerk trotzdem an. Gezeigt wurde dann die Belegung des
+  Netzlaufwerks mit dem Durchsatz des lokalen. Antwortete der Server nicht, hing der Dialog zum
+  Hinzufügen. Jetzt zählt nur, was an einem Pfad wirklich zu sehen ist.
+- Auch ein lokales Laufwerk in einem Ordner des Netzlaufwerks hält die Dialoge nicht mehr auf.
+  Antwortet der Server nicht, gehen sie nach 10 Sekunden auf, und dieses Laufwerk fehlt darin.
+
+**Behoben: CPU-Temperatur bei älteren AMD Ryzen**
+
+- Ryzen 5 1600X, Ryzen 7 1700X, 1800X und 2700X sowie Threadripper der Reihen 1900 und 2900 zeigen
+  unter „Tctl“ absichtlich 10 bis 27 °C zu viel, das ist für die Lüfter gedacht. Vorgeschlagen wird
+  dort jetzt „Tdie“, die echte Temperatur, und auch dieser Fühler heißt auf dem Board „CPU“. Wer
+  „Tctl“ schon angedockt hat, behält ihn und kann ihn im Modul gegen „Tdie“ tauschen.
+
+**Behoben: Kaputte Einträge**
+
+- Messung: Eine einzige defekte Zeile in einer Tabelle aus `/proc` ließ alles ausfallen, was darin
+  steht: alle Laufwerke, alle Netzwerkanschlüsse oder den ganzen RAM. Jetzt kostet sie höchstens das,
+  wozu sie gehört, zum Beispiel den Durchsatz des einen Laufwerks.
+- Speicherdatei: Stunden mit führender Null oder mit einem Zeitpunkt aus einer anderen Stunde werden
+  ebenfalls übergangen. Sonst konnten Max und Min 7 Tage einen Zeitpunkt in der Zukunft nennen.
+  Systempuls selbst schreibt so etwas nicht, es entsteht nur durch Änderungen von Hand oder eine
+  beschädigte Datei.
+
 ## 0.3.5 – 2026-12-28
 
 Module, Entitäten und 7-Tage-Werte bleiben erhalten. Am Board hat sich nichts geändert. Was geprüft

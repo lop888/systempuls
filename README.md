@@ -265,7 +265,7 @@ Die Bilder zeigen Beispielwerte.
 - Nach dem Einspielen einer Sicherung steht „Unsauber beendet“ einmal auf „Problem“: Die Sicherung
   entstand im laufenden Betrieb, das Ende fehlt darin.
 - Netzlaufwerke (NFS, SMB) fehlen absichtlich: Hängt der Server dahinter, würde die ganze Abfrage
-  mithängen.
+  mithängen. Ist eins über einem lokalen Laufwerk eingehängt, fehlt so lange auch dieses.
 - Kommt später ein zweiter gleicher Fühler dazu, etwa eine zweite NVMe, muss der bisherige im Modul
   einmal neu ausgewählt werden.
 - Andere Rechner im Netz kann Systempuls noch nicht zeigen.
@@ -317,8 +317,8 @@ python3 -m venv .venv-board
 .venv-board/bin/python -m pytest --noconftest tests/test_board_browser.py
 ```
 
-Version 0.3.5 ist mit Home Assistant 2026.12.3 geprüft, 0.3.4 auch mit 2026.8.0 und 2026.10.4. Änderungen je Version stehen im
-[Changelog](CHANGELOG.md), was für die aktuelle Version geprüft wurde, im
+Version 0.3.6 ist mit Home Assistant 2026.8.0, 2026.10.4 und 2026.12.3 geprüft. Änderungen je Version
+stehen im [Changelog](CHANGELOG.md), was für die aktuelle Version geprüft wurde, im
 [Testbericht](TESTBERICHT.md).
 
 ## Entstehung

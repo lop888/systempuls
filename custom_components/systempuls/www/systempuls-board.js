@@ -134,7 +134,7 @@ function wert(hass, eintrag) {
 }
 
 const FUEHLER = [
-  [/Package|Tctl|x86_pkg|zenpower|cpu[-_ ]?thermal|soc/i, () => "CPU"],
+  [/Package|Tctl|Tdie|x86_pkg|zenpower|cpu[-_ ]?thermal|soc/i, () => "CPU"],
   [/Core \d+/, ([kern]) => kern],
   [/nvme/i, () => "NVMe"],
   [/drivetemp/i, () => "SATA"],

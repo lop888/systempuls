@@ -2,11 +2,15 @@
 
 from __future__ import annotations
 
+import asyncio
 import copy
 import errno
+import json
 import logging
+import random
 import re
 import threading
+import time
 from pathlib import Path
 
 import pytest
@@ -35,6 +39,7 @@ README = Path(__file__).parent.parent / "README.md"
 # --- Speicherdatei ---------------------------------------------------------------------
 
 GUT = {"1": [40.0, 3600.0, 71.0, 3700.0]}
+JETZT = int(time.time() // 3600)
 UNSINN = {
     "gar kein Verzeichnis": lambda d: ["kaputt"],
     "Verlauf ist ein Text": lambda d: d | {"verlauf": "kaputt"},
@@ -58,8 +63,25 @@ UNSINN = {
     "Zeit im Jahr 300000": lambda d: (
         d | {"verlauf": {KENNUNG: {"1": [40.0, 1e13, 71.0, 1e13]}}}
     ),
+    "Stunde im Jahr 13000": lambda d: (
+        d | {"verlauf": {KENNUNG: {"99999999": [40.0, 99999999 * 3600.0] * 2}}}
+    ),
+    "führende Null": lambda d: (
+        d | {"verlauf": {KENNUNG: {f"0{JETZT}": _stunde(JETZT, JETZT)}}}
+    ),
+    "Höchstwert aus der Zukunft": lambda d: (
+        d | {"verlauf": {KENNUNG: {f"{JETZT - 1}": _stunde(JETZT - 1, JETZT + 5)}}}
+    ),
+    "Tiefstwert aus der Stunde davor": lambda d: (
+        d | {"verlauf": {KENNUNG: {f"{JETZT - 1}": _stunde(JETZT - 2, JETZT - 1)}}}
+    ),
     "sauber ist eine Zahl": lambda d: d | {"sauber": 0},
 }
+
+
+def _stunde(tief: int, hoch: int) -> list[float]:
+    """20 °C am Ende der einen Stunde, 90 °C am Ende der anderen."""
+    return [20.0, tief * 3600 + 3599.0, 90.0, hoch * 3600 + 3599.0]
 
 
 @pytest.mark.parametrize("art", UNSINN)
@@ -78,6 +100,7 @@ async def test_unsinn_in_der_speicherdatei(
     e = ids(hass, entry)
     for wert in ("temperatur_aktuell", "temperatur_max_7_tage", "ram_belegt"):
         assert hass.states.get(e[wert]).state not in ("unavailable", "unknown")
+    assert hass.states.get(e["temperatur_max_7_tage"]).state == "45.0"
     assert hass.states.get(e["laufzeit_unsauber_beendet"]).state == "off"
     assert caplog.text.count("unbrauchbar") == 1
     # Home Assistant selbst schreibt für NaN ein null
@@ -108,6 +131,56 @@ def test_nur_das_unbrauchbare_faellt_weg() -> None:
     assert Verlauf(daten["verlauf"]).auswerten("a", 7000)["max"] == 71
     assert brauchbares(daten) == daten
     assert brauchbares(None) == {}
+
+
+@pytest.mark.parametrize("null_zuerst", [True, False])
+def test_stundenschluessel_mit_nullen(null_zuerst) -> None:
+    """Steht dieselbe Stunde zweimal da, gilt die Schreibweise von Systempuls."""
+    paare = [("01", [30.0, 3700.0, 75.0, 4200.0]), ("1", GUT["1"])]
+    stunden = dict(paare if null_zuerst else paare[::-1])
+    v = Verlauf(brauchbares({"verlauf": {"a": stunden}})["verlauf"])
+    assert v.daten == {"a": GUT}
+    assert v.auswerten("a", 3650)["max"] == 40  # die 71 kommt erst noch
+    assert v.auswerten("a", 3800)["max"] == 71
+    v.neu("a", 80, 4000)
+    assert (v.auswerten("a", 7200)["max"], len(v.daten["a"])) == (80, 1)
+
+
+def test_fremder_zeitstempel() -> None:
+    """Er kostet nur seine Stunde, nicht die davor und danach."""
+    gut = {"1": [40.0, 3600.0, 71.0, 7199.9], "4": [35.0, 14400.0, 60.0, 14400.0]}
+    fremd = {"2": [30.0, 7300.0, 99.0, 36000.0], "3": [10.0, 10799.9, 50.0, 10800.0]}
+    daten = brauchbares({"verlauf": {"a": gut | fremd, "b": gut}})["verlauf"]
+    assert daten == {"a": gut, "b": gut}
+    werte = Verlauf(daten).auswerten("a", 5 * 3600)
+    assert (werte["max"], werte["max_zeit"]) == (71, 7199.9)
+    assert (werte["min"], werte["min_zeit"], werte["stunden"]) == (35, 14400, 2)
+
+
+def test_gespeichertes_zaehlt_nach_einer_uhrkorrektur() -> None:
+    """Stunden aus der Zukunft bleiben gespeichert und zählen, wenn die Uhr dort ist."""
+    v = Verlauf()
+    for stunde, grad in ((10, 40), (500, 70), (11, 50)):  # die 500 war falsch gestellt
+        v.neu("a", grad, stunde * 3600 + 5.5)
+    roh = {"verlauf": json.loads(json.dumps(v.daten))}
+    neu = Verlauf(brauchbares(roh)["verlauf"])
+    assert neu.daten == v.daten
+    hoechste = [neu.auswerten("a", s * 3600 + 9)["max"] for s in (10, 11, 500)]
+    assert hoechste == [40, 50, 70]
+
+
+@pytest.mark.parametrize("samen", range(4))
+def test_eigene_daten_sind_immer_brauchbar(samen) -> None:
+    """Auch bei springender Uhr und krummen Zeiten knapp vor der vollen Stunde."""
+    zufall, v, zeit = random.Random(samen), Verlauf(), 1.7e9
+    for _ in range(4000):
+        zeit += zufall.choice((2, 30, 900, 40_000, -1800, -90_000)) * zufall.random()
+        if zufall.random() < 0.1:
+            zeit = zeit // 3600 * 3600 + zufall.choice((0, 1e-6, -1e-6, 3599.9999999))
+        v.neu(zufall.choice("ab"), round(zufall.uniform(-20, 110), 1), zeit)
+    roh = {"verlauf": json.loads(json.dumps(v.daten))}
+    assert len(roh["verlauf"]["a"]) > 100
+    assert brauchbares(roh) == roh
 
 
 async def test_gesunde_datei_macht_keinen_wirbel(
@@ -157,6 +230,42 @@ async def test_lesefehler_steht_einmal_im_log(
         assert hass.states.get(e["datentraeger_belegt"]).state != "unavailable"
         zeilen = [r for r in caplog.records if "/config" in r.getMessage()]
         assert [r.levelname for r in zeilen] == ["INFO"]
+
+
+async def test_dialoge_trotz_haengendem_laufwerk(hass, rechner, haengt) -> None:
+    """Hinzufügen und Ändern gehen auf, auch wenn das Laufwerk nie antwortet."""
+    entry = await einrichten(hass, ["datentraeger"])
+    sub, flows = modul(entry, "datentraeger"), hass.config_entries.subentries
+    haengt(quelle.os, "statvfs", "config")
+    haengt(quelle.Path, "is_dir", "Müllers Platte")
+    async with asyncio.timeout(5):
+        f = await flows.async_init(
+            (entry.entry_id, "datentraeger"),
+            context={"source": "reconfigure", "subentry_id": sub.subentry_id},
+        )
+        (werte,) = f["data_schema"].schema
+        assert werte.default() == list(sub.data["werte"])  # nichts geht verloren
+        f = await flows.async_init(
+            (entry.entry_id, "datentraeger"), context={"source": "user"}
+        )
+        assert f["reason"] == "alle_vergeben"  # was nicht antwortet, fehlt
+
+
+async def test_defekte_zeilen_im_betrieb(hass, rechner, freezer, caplog) -> None:
+    """In jeder Tabelle aus /proc eine: Trotzdem laufen alle Werte weiter."""
+    entry = await einrichten(hass, ["ram", "cpu", "datentraeger", "netzwerk"])
+    e = ids(hass, entry)
+    for nr, tabellen in enumerate(
+        ((), ("meminfo", "stat", "diskstats", "self/mounts", "net/dev", "net/route"))
+    ):
+        rechner.cpu(belegt=1300 + nr * 100, leer=9700)
+        for tabelle in tabellen:
+            with (rechner.wurzel / "proc" / tabelle).open("a") as datei:
+                datei.write("defekt:\n")
+        await weiter(hass, freezer)
+        fehlt = [k for k, x in e.items() if hass.states.get(x).state == "unavailable"]
+        assert fehlt == []
+    assert "nicht lesbar" not in caplog.text
 
 
 # --- Hardware, die fehlt oder dazukommt ---------------------------------------------------
@@ -348,7 +457,7 @@ async def test_zwanzigmal_neu_laden(hass, rechner, freezer) -> None:
 async def test_beispielkarte_aus_der_readme(hass, rechner) -> None:
     """Die Namen darin gibt es bei der üblichen Einrichtung auf Deutsch wirklich."""
     bloecke = re.findall(
-        r"^ *```yaml\n(.*?)^ *```", README.read_text("utf-8"), re.S | re.M
+        r"^ *```yaml\n(.*?)^ *```", README.read_text("utf-8"), re.DOTALL | re.MULTILINE
     )
     karten = [yaml.safe_load(b) for b in bloecke]
     assert [k["type"] for k in karten] == ["custom:systempuls-board", "vertical-stack"]

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import threading
 from pathlib import Path
 
 import pytest
@@ -121,6 +122,29 @@ def rechner(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Rechner:
         lambda self, wurzel=str(r.wurzel): echt(self, wurzel),
     )
     return r
+
+
+@pytest.fixture
+def haengt(monkeypatch: pytest.MonkeyPatch):
+    """haengt(objekt, name, ziel): Dieser Zugriff wartet, bis der Test zu Ende ist."""
+    monkeypatch.setattr(quelle, "FRIST", 0.05, raising=False)
+    weiter_gehts, vorher = threading.Event(), set(threading.enumerate())
+
+    def einrichten(objekt, name: str, ziel: str) -> None:
+        echt = getattr(objekt, name)
+
+        def langsam(*args, **kwargs):
+            if str(args[-1]).endswith(ziel):
+                weiter_gehts.wait(10)
+            return echt(*args, **kwargs)
+
+        monkeypatch.setattr(objekt, name, langsam)
+
+    yield einrichten
+    weiter_gehts.set()
+    for faden in set(threading.enumerate()) - vorher:
+        if faden.daemon:
+            faden.join(5)
 
 
 @pytest.fixture(autouse=True)
