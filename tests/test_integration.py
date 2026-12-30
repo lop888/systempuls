@@ -81,13 +81,14 @@ async def weiter(hass, freezer, sekunden=31):
     await hass.async_block_till_done(wait_background_tasks=True)
 
 
-async def messtakt(hass, freezer, entry, anzahl=1):
-    """Nur die Messungen zwischen zwei Abfragen."""
+async def messtakt(hass, freezer, entry, anzahl=1, haengt=None):
+    """Nur die Messungen zwischen zwei Abfragen. Auf den, der hängt, wartet es nicht."""
     for _ in range(anzahl):
         freezer.tick(koordinator.MESSTAKT)
         async_fire_time_changed(hass)
-        if messung := entry.runtime_data._messung:
-            await messung  # läuft an Home Assistant vorbei
+        for kennung, messung in entry.runtime_data._messungen.items():
+            if kennung != haengt:
+                await messung  # läuft an Home Assistant vorbei
         await hass.async_block_till_done()
 
 
@@ -416,6 +417,95 @@ async def test_gar_nichts_mehr_lesbar(hass, rechner) -> None:
     assert (f["type"], f["reason"]) == ("abort", "nicht_unterstuetzt")
 
 
+async def test_einrichtung_mit_haengendem_fuehler(hass, rechner, haengt) -> None:
+    """Hier ging der Dialog nicht auf, auch nicht für jemanden, der nur RAM will."""
+    haengt(LokaleQuelle, "_grad", "hwmon1/temp1_input")
+    async with asyncio.timeout(5):
+        entry = await einrichten(hass, ["ram", "temperatur"])
+        assert modul(entry, "temperatur").unique_id == "hwmon:nvme:Composite"
+        await auswaehlen(hass, entry, "ram", werte=["frei"])
+        assert float(hass.states.get(ids(hass, entry)["ram_frei"]).state) == 1
+
+        # Der angedockte antwortet nicht mehr und bleibt trotzdem änderbar
+        haengt(LokaleQuelle, "_grad", "hwmon0/temp1_input")
+        angaben = {"fuehler": "hwmon:nvme:Composite", "werte": ["aktuell"]}
+        flows = hass.config_entries.subentries
+        kontext = {
+            "source": "reconfigure",
+            "subentry_id": modul(entry, "temperatur").subentry_id,
+        }
+        f = await flows.async_init((entry.entry_id, "temperatur"), context=kontext)
+        assert f["type"] == "form"
+        haengt.loesen()
+        f = await flows.async_configure(f["flow_id"], angaben)
+        assert f["reason"] == "reconfigure_successful"
+        await hass.async_block_till_done()
+
+
+async def test_kaputte_platte_waehrend_der_einrichtung(
+    hass, rechner, haengt, monkeypatch
+) -> None:
+    """Ihr Fühler und ihr Laufwerk hängen beide. Gewartet wird einmal, nicht je Teil."""
+    haengt(LokaleQuelle, "_grad", "hwmon0/temp1_input")
+    haengt(quelle.os, "statvfs", "Müllers Platte")
+    monkeypatch.setattr(quelle, "FRIST", 1)
+    flows, dauer = hass.config_entries.flow, []
+
+    async def messen(schritt):
+        beginn = time.monotonic()
+        ergebnis = await schritt
+        dauer.append(time.monotonic() - beginn)
+        return ergebnis
+
+    f = await messen(flows.async_init(DOMAIN, context={"source": "user"}))
+    f = await messen(flows.async_configure(f["flow_id"], {}))
+    assert f["type"] == "create_entry"
+    await hass.async_block_till_done()
+    (entry,) = hass.config_entries.async_entries(DOMAIN)
+    assert len(entry.subentries) == len(MODULE)
+    f = await messen(
+        hass.config_entries.subentries.async_init(
+            (entry.entry_id, "datentraeger"), context={"source": "user"}
+        )
+    )
+    oeffnen, absenden, laufwerk = dauer
+    assert 1 <= oeffnen < 1.9
+    assert absenden < 0.9  # was hängt, ist schon bekannt
+    assert laufwerk < 0.9
+
+
+async def test_faellt_beim_absenden_aus(hass, rechner, haengt, monkeypatch) -> None:
+    """Dann wartet auch das Absenden, aber auf alles zugleich."""
+    flows = hass.config_entries.flow
+    f = await flows.async_init(DOMAIN, context={"source": "user"})
+    haengt(LokaleQuelle, "_grad", "hwmon0/temp1_input")
+    haengt(quelle.os, "statvfs", "Müllers Platte")
+    monkeypatch.setattr(quelle, "FRIST", 1)
+    beginn = time.monotonic()
+    f = await flows.async_configure(f["flow_id"], {})
+    assert f["type"] == "create_entry"
+    assert 1 <= time.monotonic() - beginn < 1.9
+    await hass.async_block_till_done()
+
+
+async def test_fuehler_einmal_je_dialogschritt(hass, rechner, monkeypatch) -> None:
+    """Zweimal gelesen, wären Angebot und Auswahl nicht unbedingt derselbe Stand."""
+    entry = await einrichten(hass, [])
+    gelesen, grad = [], LokaleQuelle._grad
+    monkeypatch.setattr(
+        LokaleQuelle, "_grad", lambda q, d: gelesen.append(str(d)) or grad(q, d)
+    )
+    flows = hass.config_entries.subentries
+    f = await flows.async_init(
+        (entry.entry_id, "temperatur"), context={"source": "user"}
+    )
+    assert len(gelesen) == len(set(gelesen)) == 3
+    gelesen.clear()
+    f = await flows.async_configure(f["flow_id"], {"fuehler": CPU, "werte": []})
+    assert f["errors"] == {"werte": "nichts_gewaehlt"}
+    assert len(gelesen) == len(set(gelesen)) == 3
+
+
 async def test_fuehler_waehrend_des_dialogs_weg(hass, rechner) -> None:
     """In einem zweiten Fenster angedockt oder abgezogen: neu fragen."""
     rechner.fuehler(2, "drivetemp", 31000)
@@ -540,6 +630,138 @@ async def test_fremder_fuehler_unter_der_nummer_der_cpu(hass, rechner, freezer) 
     assert 50 < aktuell < 52  # 2 von rund 9 Messungen
 
 
+ZWEITE_CPU = "hwmon:coretemp:Package id 1"
+
+
+async def zwei_prozessoren(hass, rechner):
+    rechner.fuehler(2, "coretemp", 50000, label="Package id 1")
+    entry = await einrichten(hass, ["temperatur"])
+    neu = ConfigSubentry(
+        data=MappingProxyType(
+            {"fuehler": ZWEITE_CPU, "werte": ["aktuell", "max_7_tage"]}
+        ),
+        subentry_type="temperatur",
+        title="Zweiter",
+        unique_id=ZWEITE_CPU,
+    )
+    hass.config_entries.async_add_subentry(entry, neu)
+    await hass.async_block_till_done()
+    assert entry.runtime_data.schnelle == {CPU, ZWEITE_CPU}
+    return entry
+
+
+async def test_ein_prozessor_haengt(hass, rechner, freezer, monkeypatch) -> None:
+    """Der andere wird weiter alle zwei Sekunden gemessen. Hier fehlten seine Spitzen."""
+    entry = await zwei_prozessoren(hass, rechner)
+    k, zweite = entry.runtime_data, "sys/class/hwmon/hwmon2/temp1_input"
+    weiter_gehts, grad, gemessen = threading.Event(), LokaleQuelle._grad, []
+
+    def haengt(q, datei):
+        gemessen.append(datei.parent.name)
+        if datei.parent.name == "hwmon1":
+            weiter_gehts.wait(10)
+        return grad(q, datei)
+
+    monkeypatch.setattr(LokaleQuelle, "_grad", haengt)
+    for milligrad in (50000, 88000, 50000, 50000):
+        rechner.datei(zweite, str(milligrad))
+        await messtakt(hass, freezer, entry, haengt=CPU)
+    assert gemessen.count("hwmon2") == 4
+    assert gemessen.count("hwmon1") == 1  # nicht verdoppelt
+    jetzt = dt_util.utcnow().timestamp()
+    assert k.verlauf.auswerten(ZWEITE_CPU, jetzt)["max"] == 88
+    assert k.verlauf.auswerten(CPU, jetzt)["max"] == 45
+
+    weiter_gehts.set()
+    await k._messungen[CPU]
+    rechner.datei(FUEHLER, "61000")
+    await messtakt(hass, freezer, entry, 2)
+    assert gemessen.count("hwmon1") == 3
+    await weiter(hass, freezer, 25)
+    jetzt = dt_util.utcnow().timestamp()
+    assert k.verlauf.auswerten(CPU, jetzt)["max"] == 61
+    assert set(k.data["temperatur"]) == {CPU, ZWEITE_CPU}
+
+
+async def test_nvme_stirbt(hass, rechner, monkeypatch, caplog) -> None:
+    """Ab Linux 6.18 sperrt der Kernel dann auch ihren Namen. Die CPU misst weiter."""
+    entry = await einrichten(hass, ["temperatur", "ram"])
+    neu = {"fuehler": "hwmon:nvme:Composite", "werte": ["aktuell"]}
+    hass.config_entries.async_add_subentry(
+        entry,
+        ConfigSubentry(
+            data=MappingProxyType(neu),
+            subentry_type="temperatur",
+            title="NVMe",
+            unique_id=neu["fuehler"],
+        ),
+    )
+    await hass.async_block_till_done()
+    k = entry.runtime_data
+    assert set(k.data["temperatur"]) == {CPU, neu["fuehler"]}
+    monkeypatch.setattr(koordinator, "ZEITLIMIT", 0.3)
+    weiter_gehts, text = threading.Event(), LokaleQuelle._text
+
+    def gesperrt(datei):
+        if datei.parent.name == "hwmon0" and datei.name != "name":
+            weiter_gehts.wait(10)
+        return text(datei)
+
+    monkeypatch.setattr(LokaleQuelle, "_text", staticmethod(gesperrt))
+    try:
+        for _ in range(3):
+            await k.async_refresh()
+            assert set(k.data["temperatur"]) == {CPU}
+            assert k.data["ram"]["belegt_prozent"] == 25
+        assert caplog.text.count("NVMe antwortet nicht") == 1
+        assert caplog.text.count("antwortet nicht") == 1
+    finally:
+        weiter_gehts.set()
+    await k._auftraege[("temperatur", neu["fuehler"])]
+    await k.async_refresh()
+    assert set(k.data["temperatur"]) == {CPU, neu["fuehler"]}
+
+
+async def test_neu_laden_mit_haengendem_fuehler(
+    hass, rechner, monkeypatch, hass_storage
+) -> None:
+    """Es wartet nicht auf ihn und nimmt Home Assistant keinen seiner Fäden weg.
+
+    Davon gibt es nur 64. Nach gut 60 Mal Neuladen stand hier alles still.
+    """
+    entry = await zwei_prozessoren(hass, rechner)
+    monkeypatch.setattr(koordinator, "ZEITLIMIT", 0.3)
+    weiter_gehts, grad, haengen = threading.Event(), LokaleQuelle._grad, []
+
+    def haengt(q, datei):
+        if datei.parent.name == "hwmon1":
+            haengen.append(threading.current_thread())
+            weiter_gehts.wait(10)
+            return 99.0  # kommt erst, wenn längst ein anderer misst
+        return grad(q, datei)
+
+    monkeypatch.setattr(LokaleQuelle, "_grad", haengt)
+    entry.runtime_data._zwischenmessen(None)
+    try:
+        for _ in range(4):
+            async with asyncio.timeout(3):
+                await hass.config_entries.async_reload(entry.entry_id)
+            assert entry.state is ConfigEntryState.LOADED
+            assert set(entry.runtime_data.data["temperatur"]) == {ZWEITE_CPU}
+        async with asyncio.timeout(3):
+            assert await hass.config_entries.async_unload(entry.entry_id)
+    finally:
+        weiter_gehts.set()
+    assert len(haengen) == 5
+    for faden in haengen:
+        assert faden.daemon  # die von Home Assistant sind es nicht
+        await hass.async_add_executor_job(faden.join, 5)
+    await hass.async_block_till_done()
+    await asyncio.sleep(0)
+    gespeichert = hass_storage[f"{DOMAIN}.{entry.entry_id}"]["data"]
+    assert {h[2] for h in gespeichert["verlauf"][CPU].values()} == {45.0}
+
+
 async def test_mittelwert_hoechstens_eine_minute(hass, rechner) -> None:
     k = (await einrichten(hass, ["temperatur"])).runtime_data
     k._proben[CPU].clear()
@@ -592,7 +814,7 @@ async def test_messung_laeuft_ueber_die_abfrage_hinaus(
     freezer.tick(1)
     await k.async_refresh()
     fertig.set()
-    await k._messung
+    await k._messungen[CPU]
     freezer.tick(5)
     rechner.datei(FUEHLER, "25000")
     await k.async_refresh()
@@ -686,9 +908,9 @@ async def test_haengender_fuehler(hass, rechner, monkeypatch, caplog) -> None:
             for _ in range(3):
                 await k.async_refresh()
         k._zwischenmessen(None)
-        erste = k._messung
+        erste = k._messungen[CPU]
         k._zwischenmessen(None)
-        assert k._messung is erste and not erste.done()
+        assert k._messungen[CPU] is erste and not erste.done()
         assert float(hass.states.get(e["ram_belegt_prozent"]).state) == 90
         assert hass.states.get(e["temperatur_aktuell"]).state == "unavailable"
         assert caplog.text.count("antwortet nicht") == 1
@@ -852,6 +1074,23 @@ async def test_mengen_nennen_den_anteil(
     assert "belegt_prozent" in menge.state_info["unrecorded_attributes"]
     gesamt = hass.states.get(e[f"{art}_gesamt"])
     assert "belegt_prozent" not in gesamt.attributes
+
+
+async def test_load_nicht_lesbar(hass, rechner, freezer) -> None:
+    """Er fehlt allein. Auslastung und Kerne laufen weiter, und er kommt von selbst wieder."""
+    rechner.datei("sys/devices/system/cpu/cpu0/cpufreq/scaling_cur_freq", "1800000\n")
+    entry = await einrichten(hass, ["cpu"])
+    await auswaehlen(hass, entry, "cpu", werte=[w.key for w in MODULE["cpu"].werte])
+    e = ids(hass, entry)
+    for nr, load in enumerate(("", "0.50 0.40 0.30 1/200 999\n"), 1):
+        rechner.datei("proc/loadavg", load)
+        rechner.cpu(belegt=1000 + nr * 300, leer=9000 + nr * 700)
+        await weiter(hass, freezer)
+        fehlt = {k for k, x in e.items() if hass.states.get(x).state == "unavailable"}
+        werte = {f"cpu_load_{x}" for x in ("1", "5", "15", "prozent")}
+        assert fehlt == (set() if load else werte)
+        assert float(hass.states.get(e["cpu_auslastung"]).state) == 30
+        assert float(hass.states.get(e["cpu_auslastung_kern-1"]).state) == 30
 
 
 async def test_laufzeit_nicht_lesbar(hass, rechner, freezer) -> None:

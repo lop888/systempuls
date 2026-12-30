@@ -2,14 +2,20 @@
 
 from __future__ import annotations
 
+import socket
 import threading
 from pathlib import Path
 
+import freezegun.api
 import pytest
 
 from custom_components.systempuls import quelle
 
 GIB = 1024 * 1024  # in KiB, wie /proc/meminfo
+
+# Die gestellte Uhr soll auch in den Fäden gelten, in denen Systempuls liest. Mit den
+# voreingestellten 5 Ebenen sieht freezegun dort „threading“ und nimmt die echte
+freezegun.api.call_stack_inspection_limit = 3
 
 
 class Rechner:
@@ -38,10 +44,7 @@ class Rechner:
             (wurzel / ordner).mkdir(parents=True)
         self.platte(gelesen=2048, geschrieben=4096, ms=1000)
         self.netz(empfangen=10**9, gesendet=10**8)
-        self.datei(
-            "proc/net/route",
-            "Iface Destination Gateway\nend0 0000A8C0 0\nend0 00000000 0101A8C0\n",
-        )
+        self.routen("end0 0.0.0.0/0 100", "end0 192.168.0.0/24 100")
         self.datei("sys/class/net/end0/speed", "1000\n")
         self.datei("sys/class/net/wlan0/speed", "-1\n")
         self.fuehler(0, "nvme", 38850, label="Composite")
@@ -82,6 +85,24 @@ class Rechner:
         ):
             zeilen += f"{name}: {rx} 1 0 0 0 0 0 0 {tx} 1 0 0 0 0 0 0\n"
         self.datei("proc/net/dev", zeilen)
+
+    def routen(self, *routen: str) -> None:
+        """Je „Anschluss Ziel/Länge Metrik Flags“, die letzten beiden nach Bedarf."""
+        kopf = "Iface\tDestination\tGateway \tFlags\tRefCnt\tUse\tMetric\tMask\t\tMTU"
+        zeilen = [f"{kopf}\tWindow\tIRTT"]
+        for route in routen:
+            teile = route.split()
+            name, ziel, metrik, flags = (*teile, *("0", "0003")[len(teile) - 2 :])
+            adresse, _, laenge = ziel.partition("/")
+            maske = (0xFFFFFFFF << (32 - int(laenge)) & 0xFFFFFFFF).to_bytes(4)
+            ziel, maske = (
+                teil[::-1].hex().upper() for teil in (socket.inet_aton(adresse), maske)
+            )
+            zeilen.append(
+                f"{name}\t{ziel}\t0101A8C0\t{flags}\t0\t0\t{metrik}\t{maske}\t0\t0\t0"
+            )
+        # Der Kernel füllt jede Zeile auf 127 Zeichen auf
+        self.datei("proc/net/route", "".join(f"{z:<127}\n" for z in zeilen))
 
     def fuehler(
         self,
@@ -126,8 +147,11 @@ def rechner(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Rechner:
 
 @pytest.fixture
 def haengt(monkeypatch: pytest.MonkeyPatch):
-    """haengt(objekt, name, ziel): Dieser Zugriff wartet, bis der Test zu Ende ist."""
-    monkeypatch.setattr(quelle, "FRIST", 0.05, raising=False)
+    """haengt(objekt, name, ziel): Dieser Zugriff wartet, bis der Test zu Ende ist.
+
+    haengt.loesen() beendet die Störung schon vorher.
+    """
+    monkeypatch.setattr(quelle, "FRIST", 0.25)
     weiter_gehts, vorher = threading.Event(), set(threading.enumerate())
 
     def einrichten(objekt, name: str, ziel: str) -> None:
@@ -140,11 +164,15 @@ def haengt(monkeypatch: pytest.MonkeyPatch):
 
         monkeypatch.setattr(objekt, name, langsam)
 
+    def loesen() -> None:
+        weiter_gehts.set()
+        for faden in set(threading.enumerate()) - vorher:
+            if faden.daemon:
+                faden.join(5)
+
+    einrichten.loesen = loesen
     yield einrichten
-    weiter_gehts.set()
-    for faden in set(threading.enumerate()) - vorher:
-        if faden.daemon:
-            faden.join(5)
+    loesen()
 
 
 @pytest.fixture(autouse=True)

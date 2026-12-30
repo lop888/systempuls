@@ -1,104 +1,112 @@
-# Testbericht 0.3.7
+# Testbericht 0.3.8
 
-Stand 30.12.2026. Anlass war ein Prüfbericht zu 0.3.6 mit zwei Fehlern, zwei Verdachtsfällen und drei Vorschlägen zur Optimierung.
-**Alle vier Fälle sind am Original bestätigt und in 0.3.7 behoben.** Beim zweiten Verdachtsfall steckte dieselbe Schwäche noch an einer
-weiteren Stelle (Nummer 5). Von den drei Vorschlägen ist einer umgesetzt, die beiden anderen bringen gemessen nichts. Die Befunde der
-Runden davor bleiben behoben, dazu gibt es den [Testbericht zu 0.3.6](https://github.com/lop888/systempuls/blob/v0.3.6/TESTBERICHT.md).
+Stand 30.12.2026. Anlass war ein unabhängiger Prüfbericht zu 0.3.7 mit sechs Befunden und einem Vorschlag zur Optimierung.
+**Alle sechs Befunde sind am Original bestätigt und in 0.3.8 behoben.** Beim Nachstellen kamen zwei weitere Fehler dazu (Nummer 7 und 8),
+auch sie sind behoben. Der Vorschlag ist zum Teil umgesetzt. Die Befunde der Runden davor bleiben behoben, dazu gibt es den
+[Testbericht zu 0.3.7](https://github.com/lop888/systempuls/blob/v0.3.7/TESTBERICHT.md).
 
 ## Stand je Befund
 
 | | Reproduziert | Ursache | Behebung |
 |---|---|---|---|
-| **1** Fremder Messwert im CPU-Verlauf (1.1) | ja, auch mit echtem Kernel | Die Messung zwischen zwei Abfragen merkte sich nur den Dateipfad. Entlädt jemand den Treiber der CPU, gibt Linux dessen Nummer an den nächsten, der sich meldet | Zum Pfad werden Chip, Gerät und Messkanal gemerkt und vor dem Ablesen verglichen, damit kein fremder Fühler angefasst wird. Danach noch einmal, falls gerade in diesem Moment gewechselt wurde. Dasselbe gilt für die reguläre Abfrage |
-| **2** Leeres Modul bei der Einrichtung (1.2) | ja, bei Datenträger und Netzwerk | Genommen wurde immer das erste Ziel, auch wenn es nichts lieferte | Genommen wird das erste mit nutzbaren Werten. Liefert ein gewähltes Modul gar nichts, sagt der Dialog das und behält die Eingaben. Das gilt für alle sechs Module: RAM, CPU und Laufzeit entstanden sonst ebenfalls leer, die übrigen fehlten danach ohne Hinweis |
-| **3** Mehrere hängende Laufwerke (Verdacht 1) | ja, mit echten Laufwerken | Die 10 Sekunden galten je Laufwerk, eins nach dem anderen und beim Absenden doppelt | Alle werden zugleich gefragt, höchstens 16. Beim Absenden wird jedes Ziel nur noch einmal geprüft |
-| **4** Verspäteter Fehler eines alten Designs (Verdacht 2) | ja, im Browser | Der Fehlerpfad prüfte nicht, ob das Design noch gewollt ist. Das Board blieb danach auch bei neuen Werten weg | Der Hinweis kommt nur noch, wenn das zuletzt gewählte Design scheitert |
-| **5** Dasselbe bei der Sprache (beim Beheben gefunden) | ja, im Browser | Kam das Wörterbuch einer schon wieder abgewählten Sprache zuletzt an, stand die Auswahl der Designs in dieser Sprache da | Es zählt die zuletzt eingestellte |
+| **1** Einrichtung wartet auf einen Fühler | ja, auch mit echtem Kernel | Die Auswahl las alle Fühler nacheinander und ohne Frist, auch wenn nur RAM gefragt war | Alle werden zugleich gefragt, höchstens 10 Sekunden lang. Wer nicht antwortet, fehlt. Je Fühler läuft nur ein Zugriff, der nächste Dialog wartet auf denselben und nur, bis dessen Frist um ist. Verfügbarkeit und Liste stammen aus einem Durchgang |
+| **2** Ein CPU-Fühler hält die anderen auf | ja, auch in einem laufenden Home Assistant | Die Messungen zwischen zwei Abfragen teilten sich einen Auftrag | Jeder CPU-Fühler hat seinen eigenen, höchstens einen zugleich. Die Werte zählen einzeln |
+| **3** Falscher Anschluss „Internet“ | ja | Geprüft wurde nur das Ziel, nicht die Netzmaske | Es zählen aktive Routen mit Maske 0, die beste Metrik gewinnt. Sind zwei gleich gut oder gibt es keine, steht „Internet“ an keinem Anschluss |
+| **4** Unmögliche Temperatur im Verlauf | ja | Beim Laden fehlte die Prüfung, die beim Messen gilt | Dieselben Grenzen an beiden Stellen, −60 bis 200 °C. Beide Grenzen selbst sind gespeichert erlaubt, denn 199,96 wird auf 200,0 gerundet. Verworfen wird nur die Stunde, der alte Inhalt landet in `.unlesbar` |
+| **5** Rücksprung in die vorige Stunde | ja | Die Zwischenstände gab es nur für eine Stunde | Es bleiben die der letzten beiden. Gespeichert wird davon weiter nichts |
+| **6** Leeres `loadavg` | ja | Ein Fehler dort galt für das ganze Modul | Der Load wird für sich gelesen. Fehlt er, steht das einmal im Log, alles andere läuft weiter |
+| **7** Eine NVMe nimmt alle Temperaturen mit (beim Nachstellen gefunden) | ja, mit echtem Kernel | Seit Linux 6.18 sperrt der Kernel einen Chip, solange dort eine Messung läuft, und mit ihm auch die Namen seiner Fühler. Jede Abfrage las die Namen aller Chips | Gelesen werden nur noch die Namen der Chips, die zum gesuchten Fühler passen, bei zwei gleichen nur der am richtigen Gerät |
+| **8** Neuladen legt Home Assistant lahm (beim Prüfen des Entladens gefunden) | ja | Gelesen wurde in den 64 Fäden, die sich alle Integrationen teilen. Ein Zugriff, der hängt, gibt seinen nicht zurück, und jedes Neuladen band den nächsten | Systempuls liest in eigenen Fäden |
 
-Offen ist davon nichts. Geändert sind `quelle.py` (1, 3), `config_flow.py` und `translations/` (2) und `www/systempuls-board.js` (4, 5).
+Im Prüfbericht steht zu Befund 2, die reguläre Abfrage könne weiter funktionieren. Das stimmt nur bis Linux 6.17. Home Assistant OS 18 hat
+6.18.
+
+Offen ist nichts. Geändert sind `quelle.py` (1, 2, 3, 6, 7), `coordinator.py` (2, 8), `config_flow.py` (1), `speicher.py` (4, 5) und
+`const.py` (4).
 
 | | Tests dazu |
 |---|---|
-| **1** | `test_nummer_geht_an_einen_fremden_fuehler`, `test_nummer_wechselt_mitten_in_der_messung`, `test_abfrage_ueberholt_das_nachmessen`, `test_treiber_neu_geladen`, auf Coordinator-Ebene `test_fremder_fuehler_unter_der_nummer_der_cpu` |
-| **2** | im echten Dialog `test_einrichtung_nimmt_das_erste_brauchbare_ziel`, `test_modul_faellt_waehrend_der_einrichtung_aus`, `test_modul_fehlt_nur_kurz`, `test_gar_nichts_mehr_lesbar` |
-| **3** | `test_mehrere_haengende_laufwerke`, `test_eine_platte_an_zwei_orten` |
-| **4**, **5** | im Browser `test_design_scheitert_verspaetet`, `test_sprache_schnell_zweimal_umgestellt` |
+| **1** | `test_auswahl_trotz_haengendem_fuehler`, `test_anderer_kanal_am_selben_chip`, `test_gleicher_fuehler_haengt`, `test_alle_fuehler_haengen`, `test_viele_haengen_zugleich`, `test_haengt_es_lange_wird_neu_gefragt`, im echten Dialog `test_einrichtung_mit_haengendem_fuehler`, `test_kaputte_platte_waehrend_der_einrichtung`, `test_faellt_beim_absenden_aus`, `test_fuehler_einmal_je_dialogschritt` |
+| **2** | `test_nachmessen_haengt_nur_beim_haengenden`, `test_ein_prozessor_haengt` |
+| **3** | `test_weg_ins_internet` mit zwölf Routentabellen im Format des Kernels |
+| **4** | `test_unmoegliche_temperatur_kostet_nur_ihre_stunde`, `test_grenzen_der_temperatur`, zwei neue Fälle in `test_unsinn_in_der_speicherdatei` |
+| **5** | `test_uhr_springt_in_die_vorige_stunde`, `test_uhrsprung_bis_zu_einer_stunde_ist_genau`, `test_geloeschte_stunde_bleibt_geloescht` |
+| **6** | `test_cpu_ohne_load`, `test_load_nicht_lesbar` |
+| **7** | `test_abfrage_ruehrt_fremde_chips_nicht_an`, `test_nvme_stirbt` |
+| **8** | `test_neu_laden_mit_haengendem_fuehler` |
 
 ## Ergebnis je Testlauf
 
-Ausgangsstand war `systempuls-v0.3.6-github.zip`. Die Prüfsumme stimmt mit der im Prüfbericht überein.
+Ausgangsstand war `systempuls-v0.3.7-github.zip`. Die Prüfsumme stimmt mit der im Prüfbericht überein.
 
-| Testlauf | 0.3.6 | 0.3.7 |
+| Testlauf | 0.3.7 | 0.3.8 |
 |---|---|---|
-| Beide Tests aus dem Prüfbericht, unverändert | 0 von 2 | **2 von 2** |
-| Mitgelieferte Python-Suite von 0.3.6 | 379 von 379 | **379 von 379** |
-| Neue Python-Tests in dieser Version | 3 von 22 | **22 von 22** |
-| Python-Suite 0.3.7, Home Assistant 2026.12.4 | | **401 von 401** |
-| Python-Suite 0.3.7, Home Assistant 2026.12.3 | | **401 von 401** |
-| Python-Suite 0.3.7, Home Assistant 2026.10.4 | | **401 von 401** |
-| Python-Suite 0.3.7, Home Assistant 2026.8.0 | | **401 von 401** |
-| Browser-Suite, alle acht Designs, davon fünf Tests neu | 291 von 294 | **294 von 294** |
-| 60.000 zufällige Schritte mit Treiberwechseln, fremde Werte als CPU-Temperatur | 2.507 | **0** |
-| 25 Sekunden Treiberwechsel im Millisekundentakt, während drei Threads messen, fremde Werte | 140.984 | **0** |
-| 1.200 zufällige Anlagen mit defekten und hängenden Laufwerken, leeres Modul angelegt | 410 | **0** |
-| dabei die Auswahl der Laufwerke anders als erwartet | 0 | **0** |
+| `Zusatztests.py` aus dem Prüfbericht, unverändert | 2 von 8 | **8 von 8** |
+| Mitgelieferte Python-Suite von 0.3.7 | 401 von 401 | **401 von 401** (1) |
+| Neue Python-Tests in dieser Version | 6 von 48 | **48 von 48** |
+| Python-Suite 0.3.8, Home Assistant 2026.12.4 | | **449 von 449** |
+| Python-Suite 0.3.8, Home Assistant 2026.12.3 | | **449 von 449** |
+| Python-Suite 0.3.8, Home Assistant 2026.10.4 | | **449 von 449** |
+| Python-Suite 0.3.8, Home Assistant 2026.8.0 | | **449 von 449** |
+| Browser-Suite, alle acht Designs | 294 von 294 | **294 von 294** |
+| 1.400 zufällige Rechner, auf denen nichts hängt: Auswahl, Module und 28.000 Abfragen mit 0.3.7 verglichen | | **kein Unterschied** |
+| 60.000 Messungen im Verlauf bei normal laufender Uhr mit 0.3.7 verglichen, auch die Speicherdatei | | **kein Unterschied** |
+| 80 Mal neu laden bei hängendem Fühler, danach liest Home Assistant noch | nein | **ja** |
 | `ruff` 0.17.8 | keine Hinweise | **keine Hinweise** |
 | `hassfest` 2026.12.4 | | **keine Hinweise** |
 
-Die Python-Suite meldet „1 skipped“: Das ist die Browser-Suite, sie läuft getrennt. Die drei neuen Tests, die auch 0.3.6 besteht, halten
-fest, was sich nicht ändern sollte. Von den fremden Werten im Millisekundentakt kamen 103 aus der regulären Abfrage.
+(1) Zwei Stellen sind dafür überbrückt: Fünf Tests sehen eine interne Variable an, die es jetzt je CPU-Fühler gibt. Und die gestellte Uhr
+der Tests galt in eigenen Fäden nicht von selbst.
+
+Die Python-Suite meldet „1 skipped“: Das ist die Browser-Suite, sie läuft getrennt. Die sechs neuen Tests, die auch 0.3.7 besteht, halten
+fest, was sich nicht ändern sollte.
 
 ## Umgebungen
 
-**Nachgebauter Rechner aus Textdateien** (Linux, Python 3.14): die Python-Suite und die Zufallsläufe.
+**Nachgebauter Rechner aus Textdateien** (Linux, Python 3.14): die Python-Suite und die Vergleiche.
 
-**Echter Kernel.** Ubuntu-Kernel 6.8 in einer virtuellen Maschine, mit den Treibern `k10temp` für die CPU und `nvme` für die Platte. Der
-Prozessor ist emuliert, seine Temperatur lässt sich setzen.
+**Echter Kernel.** Eine virtuelle Maschine mit zwei NVMe, gestartet mit drei Kerneln: Linux 6.8 und 7.0 aus Ubuntu und dem Original aus Home
+Assistant OS 18.4, Linux 6.18.58. Einer NVMe wird im Betrieb der Zugriff auf Speicher und Bus entzogen, danach beantwortet sie keinen Befehl
+mehr. Nach 62 Sekunden gibt der Kernel auf und setzt sie zurück. Bis dahin:
 
-| Lage | 0.3.6 | 0.3.7 |
+| | Kernel | 0.3.7 | 0.3.8 |
+|---|---|---|---|
+| Temperatur der gesunden NVMe abfragen | 6.8 | 0,1 s | 0,1 s |
+| | 6.18 und 7.0 | hängt mit | **0,1 s** |
+| Fühler für die Auswahl suchen | alle drei | bis zum Ende der Störung | **10 s**, die gesunde ist dabei |
+| gleich noch einmal, die Störung dauert an | alle drei | | **0,1 s** |
+| danach alle Module prüfen | alle drei | | **0,3 s** |
+
+**Laufendes Home Assistant 2026.12.3** als eigener Prozess, mit einem nachgebauten Rechner mit zwei Prozessoren. Der Fühler des ersten blockiert
+wirklich, es ist eine Pipe, in die niemand schreibt:
+
+| | 0.3.7 | 0.3.8 |
 |---|---|---|
-| CPU-Treiber entladen, danach NVMe geladen: Sie bekommt `hwmon0` | 49,9 °C der NVMe als CPU | kein Wert |
-| CPU-Treiber wieder da, jetzt als `hwmon1`, vor der nächsten Abfrage | 49,9 °C der NVMe | kein Wert |
-| nach der nächsten Abfrage | richtig | richtig |
-| CPU-Treiber neu geladen, gleiche Nummer, ohne neue Abfrage | richtig | richtig |
+| 4,5 Sekunden Lastspitze mit 93 °C am zweiten Prozessor | fehlt, Max bleibt bei 52 °C | **Max 93 °C** |
+| „Modul Temperatur hinzufügen“ | nach 40 s noch nicht offen | **nach 10 s**, mit allen Fühlern, die antworten |
+| Home Assistant beenden | 30,7 s | **0,7 s** |
 
-**Echte Laufwerke.** ext4 in Ordnern eines Netzlaufwerks (FUSE), das mitten im Betrieb nicht mehr antwortet, dazu gesunde daneben.
-Gemessen im echten Dialog, die gesunden standen immer zur Wahl:
+**Umstieg** im selben Home Assistant von 0.3.7 auf 0.3.8 und wieder zurück: Eintrag, Module, Entitäts-IDs und der 7-Tage-Verlauf sind danach
+unverändert.
 
-| Hängende Laufwerke | Einrichtung öffnen | Einrichtung absenden | Laufwerk hinzufügen | Hängende Zugriffe danach |
-|---|---|---|---|---|
-| 1 | 10 → **10 s** | 20 → **10 s** | 10 → **10 s** | 4 → **3** |
-| 2 | 20 → **10 s** | 40 → **10 s** | 20 → **10 s** | 8 → **6** |
-| 4 | 40 → **10 s** | 80 → **10 s** | 40 → **10 s** | 16 → **12** |
+## Optimierung
 
-Antwortet alles, kostet das Nebeneinander kaum etwas: Drei Laufwerke zu prüfen dauert 2,7 statt 1,7 ms.
+Vorgeschlagen war eine gemeinsame Liste der Geräte und Kanäle je Messrunde. Durch Befund 7 liest jede Abfrage ohnehin nur noch, was sie braucht:
 
-**Laufendes Home Assistant 2026.12.3 mit Browser**, darin ein nachgebauter Rechner mit 45 °C warmer CPU:
+| | Dateizugriffe je Abfrage | Rechenzeit je Abfrage | Anteil an einem Kern bei 30 s |
+|---|---|---|---|
+| Modell aus dem Prüfbericht, 12 Fühler angedockt | 324 → **192** | 8,8 → **6,2 ms** | 0,029 → **0,021 %** |
+| Mini-PC mit 11 Fühlern, 2 angedockt | 38 → **23** | 0,83 → **0,59 ms** | 0,003 → **0,002 %** |
 
-| | 0.3.6 | 0.3.7 |
-|---|---|---|
-| Nummer der CPU geht an eine 81 °C warme NVMe, 34 Sekunden später | „Aktuell“ 74,2 °C, „Max 7 Tage“ 81 °C | 45 °C und 45 °C |
-| 6 Sekunden Lastspitze, nachdem die CPU ihre neue Nummer hat | | im Max enthalten |
-| Alle Laufwerke fallen aus, während die Einrichtung offen ist | Modul fehlt danach ohne ein Wort | Hinweis, Name und Auswahl bleiben, zweites Absenden klappt |
+Die gemeinsame Liste brächte bei zwölf Fühlern noch einmal 5 ms, beim Mini-PC 0,2 ms. **Nicht umgesetzt:** Dafür bräuchte es einen Schritt vor
+den einzelnen Aufträgen, auf den alle warten.
 
-**Umstieg** im selben Home Assistant von 0.3.6 auf 0.3.7 und wieder zurück: Eintrag, Module, Entitäts-IDs, Geräte und der 7-Tage-Verlauf
-sind danach unverändert.
-
-## Optimierungen
-
-| Vorschlag | Gemessen | |
-|---|---|---|
-| Tabellen aus `/proc` je Abfrage nur einmal lesen | Bei vier Laufwerken 10 statt 16 Dateizugriffe und 0,3 ms weniger Rechenzeit. Alle 30 Sekunden sind das 0,001 % eines Kerns | **nicht geändert.** Dafür bräuchte es einen gemeinsamen Schritt vor den einzelnen Aufträgen, und nur weil die getrennt sind, hält ein hängendes Laufwerk die anderen nicht auf |
-| Im Einrichtungsdialog nichts doppelt ermitteln | Beim Absenden wurden Fühler und Laufwerke zweimal gelesen | **umgesetzt**, jetzt einmal. Vor dem Speichern wird weiter neu nachgesehen |
-| Temperaturverlauf je Fühler nur einmal auswerten | 6 Auswertungen je Abfrage zu je 26 µs, zusammen 0,0005 % eines Kerns | **nicht geändert** |
-
-Die Prüfung aus Befund 1 kostet etwas: Eine Messung zwischen zwei Abfragen öffnet 5 statt 1 Datei und dauert 0,09 statt 0,005 ms. Alle
-2 Sekunden sind das 0,005 % eines Kerns, unabhängig von der Zahl der CPU-Kerne.
+Zwei Dinge kosten jetzt mehr. Ein eigener Faden statt eines geliehenen braucht je Messung 0,02 ms mehr Rechenzeit. Und die Suche für die Auswahl
+dauert 5 statt 0,4 ms, weil alle Fühler zugleich gefragt werden.
 
 ## Was gleich geblieben ist
 
-Speicherformat, Einstellungen, Entitäten und die Reihenfolge der Ziele: Ein funktionierendes `/config` hat weiter Vorrang. Der Weg zurück
-auf 0.3.6 geht. Neu ist ein Hinweistext in allen 44 Sprachen.
+Speicherformat, Einstellungen, Entitäten, Übersetzungen, das Board und die Kennungen der Fühler. Der Weg zurück auf 0.3.7 geht.
 
 ## Bewusst so
 
@@ -129,9 +137,9 @@ Entscheidungen und Grenzen, die beim Prüfen wie Fehler aussehen können:
   Die Langzeitstatistik zählt den Unterschied dann mit.
 - **Gleichnamige Laufwerke** erkennt die Integration an einer Nummer, die Linux ab 5.15 vergibt. Auf
   älteren Kerneln fällt ein Tausch zwischen zwei Abfragen nicht auf.
-- **Uhr zurückgestellt:** Von einer schon abgeschlossenen Stunde sind nur Max und Min bekannt. Lagen sie
-  nach der neuen Uhrzeit, kann bis zu eine Stunde lang ein Extremwert fehlen. Bis zu 168 Stunden aus der
-  Zukunft bleiben zusätzlich gespeichert.
+- **Uhr zurückgestellt:** Wie Min und Max zustande kamen, weiß Systempuls nur für die laufende und die vorige Stunde, und nur bis zum nächsten
+  Neustart. Springt die Uhr weiter zurück, kann bis zu eine Stunde lang ein Extremwert fehlen. Bei einem Sprung in eine frühere Stunde fehlt
+  außerdem die älteste der 168, denn die ist dann schon gelöscht. Bis zu 168 Stunden aus der Zukunft bleiben zusätzlich gespeichert.
 - **Nicht jeder angehakte Wert kommt aufs Board.** Von einem Laufwerk mit nur „Gesamt“ oder „Lesen“ und
   vom RAM mit nur „Gesamt“ oder „Frei“ meldet es nur den Ausfall. Der Vitalmonitor hat Platz für einen
   Netzwerkanschluss, die Abfahrtstafel für zwei, die Zeitung für drei. Gewarnt wird für alle.
@@ -140,14 +148,22 @@ Entscheidungen und Grenzen, die beim Prüfen wie Fehler aussehen können:
 - **Übereinander eingehängte Laufwerke:** Was obenauf liegt, folgt aus der Reihenfolge in `/proc/self/mounts`. Falsch ist die nur,
   wenn jemand ein älteres Laufwerk mit `mount --move` über ein neueres schiebt oder mit `mount --beneath` eins darunter. Unter
   systemd lehnte der Kernel das Verschieben ab. Wo es geht, hängen die Dialoge trotzdem nicht mehr.
-- **Laufwerk, das nicht antwortet:** Die Dialoge warten bis zu 10 Sekunden, denn eine schlafende Platte braucht manchmal so lange. Alle
-  Laufwerke werden zugleich gefragt. Ist dieselbe Platte mehrfach eingehängt, geht es bei ihr der Reihe nach bis zum ersten Ort, der
-  antwortet. So bleibt ein Ort in einem toten Netzlaufwerk unberührt, wenn sie woanders zu sehen ist. Abbrechen lässt sich ein
-  hängender Zugriff nicht: Je Dialogschritt bleibt einer pro Laufwerk übrig, bis die Störung endet. Für die laufende Abfrage gilt wie
-  bisher die Grenze von 5 Sekunden.
+- **Laufwerk oder Fühler, der nicht antwortet:** Die Dialoge warten bis zu 10 Sekunden, denn eine schlafende Platte braucht manchmal so lange.
+  Alle werden zugleich gefragt, höchstens 16. Ist dieselbe Platte mehrfach eingehängt, geht es bei ihr der Reihe nach bis zum ersten Ort, der
+  antwortet. So bleibt ein Ort in einem toten Netzlaufwerk unberührt, wenn sie woanders zu sehen ist. Hängt ein Laufwerk schon beim Suchen
+  und ein anderes erst beim Lesen, sind es zweimal 10 Sekunden. Für die laufende Abfrage gilt wie bisher die Grenze von 5 Sekunden.
+- **Abbrechen lässt sich ein hängender Zugriff nicht.** Von den Dialogen bleibt je Laufwerk und Fühler höchstens einer übrig, bis die Störung
+  endet. Hängt er länger als 5 Minuten, darf der nächste Dialog einen neuen versuchen. Von der laufenden Abfrage bleibt einer übrig, bei
+  CPU-Fühlern zwei, und jedes Neuladen versucht es einmal neu. Sie laufen in eigenen Fäden und halten nichts anderes auf.
+- **Hängt einer von zwei gleichen Fühlern**, zeigt die Auswahl den anderen gleich mit Gerät, zum Beispiel „nvme · Composite (nvme1)“. Ohne das
+  Gerät wäre seine Kennung nicht mehr eindeutig, sobald der erste wieder misst.
+- **„Internet“ steht nicht am VPN**, wenn es nur 0.0.0.0/1 und 128.0.0.0/1 über die Standardroute legt, obwohl der Verkehr dann hindurchgeht.
+  Er läuft außerdem über den Anschluss dahinter, und der ist auch ohne VPN da. Setzt ein VPN selbst die bevorzugte Standardroute, steht es
+  am VPN. Ohne IPv4 steht es nirgends.
+- **Load:** Die drei Werte und „Load Prozent“ fehlen zusammen, auch wenn nur einer davon nicht zu lesen ist.
 - **Verdecktes Laufwerk:** Es gilt wie ein ausgehängtes. Seine Werte fehlen, im Log steht dazu nichts.
-- **Jedes Laufwerk, jeder Anschluss und jeder Fühler liest für sich**, und doppelte Namen zählt `count()`. Warum, steht oben bei den
-  Optimierungen und im Testbericht zu 0.3.6.
+- **Jedes Laufwerk, jeder Anschluss und jeder Fühler liest für sich**, und doppelte Namen zählt `count()`. Warum, steht oben bei der
+  Optimierung und in den Testberichten zu 0.3.6 und 0.3.7.
 - **CPU-Fühler nach einem Treiberwechsel:** Hat er danach eine andere Nummer, findet ihn erst die nächste Abfrage. So lange fehlen die
   Messungen dazwischen. Kommt er unter derselben Nummer wieder, geht es sofort weiter. Unbemerkt bliebe nur ein Wechsel hin und zurück
   innerhalb einer einzigen Messung, also in weniger als einer Millisekunde.
@@ -160,13 +176,13 @@ Entscheidungen und Grenzen, die beim Prüfen wie Fehler aussehen können:
 
 ## Nicht geprüft
 
-- Wie oft der Fall aus Befund 1 auf echten Anlagen vorkommt. Dazu muss der Treiber der CPU im laufenden Betrieb entladen werden, und ein
-  anderer Fühler muss seine Nummer bekommen. Nach einem Neustart sucht Systempuls ohnehin neu.
+- Eine wirklich sterbende Platte. In der virtuellen Maschine erholt sich die NVMe, sobald der Kernel sie zurücksetzt.
+- Befund 3 mit einem echten VPN. Die Routentabellen sind im Format des Kernels nachgebaut.
 - Echte Geräte mit Raspberry Pi oder AMD und ein echtes NAS.
-- NFS, SMB, Home Assistant OS und Raspberry Pi in virtuellen Maschinen. Das lief zuletzt mit 0.3.6. Welche Laufwerke als verdeckt
-  gelten, entscheidet unveränderter Code.
+- NFS, SMB und Raspberry Pi in virtuellen Maschinen. Das lief zuletzt mit 0.3.6. Welche Laufwerke als verdeckt gelten, entscheidet
+  unveränderter Code.
 - Windows, denn dort läuft Systempuls nicht.
-- Der neue Hinweistext in den 43 Sprachen außer Deutsch durch Muttersprachler.
+- Die Texte in den 43 Sprachen außer Deutsch durch Muttersprachler. In dieser Version ist keiner dazugekommen.
 
 ## Selbst nachprüfen
 

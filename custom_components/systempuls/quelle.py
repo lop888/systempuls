@@ -3,7 +3,7 @@
 Nur lesend, ohne Zusatzpakete. Eine spätere Quelle übers Netz (ein zweiter
 Server) muss nur dieselben Methoden anbieten: lesen(), nachmessen(), fuehler(),
 kann(), ziele(), kann_ziele() und kann_ziel().
-Alle Methoden blockieren und gehören in den Executor.
+Alle Methoden blockieren und gehören in einen eigenen Faden.
 """
 
 from __future__ import annotations
@@ -13,14 +13,16 @@ import os
 import re
 import time
 from collections import Counter
-from collections.abc import Callable, Iterable
+from collections.abc import Callable, Hashable, Iterable
 from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime, timedelta
 from functools import partial
 from itertools import accumulate
 from pathlib import Path
-from threading import Thread
+from threading import Lock, Thread
 from typing import Any, NamedTuple
+
+from .const import GRAD_MAX, GRAD_MIN
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -28,8 +30,9 @@ MIB = 1024  # /proc/meminfo liefert KiB
 MIB_BYTE = 1024 * 1024
 SEKTOR = 512  # /proc/diskstats zählt immer in 512 Byte
 MINDESTABSTAND = 0.5  # Sekunden; darunter gilt die letzte Rate weiter
-FRIST = 10  # Sekunden; so lange wartet ein Dialog auf ein Laufwerk
-HELFER = 16  # so viele Laufwerke oder Anschlüsse prüft ein Dialog zugleich
+FRIST = 10  # Sekunden; so lange wartet ein Dialog auf ein Laufwerk oder einen Fühler
+ERNEUT = 300  # Sekunden; hängt es so lange, darf der nächste Dialog es neu versuchen
+HELFER = 16  # so viele davon prüft ein Dialog zugleich
 
 # Netzlaufwerke fehlen bewusst: hängt der Server, hinge die Abfrage mit.
 DATEISYSTEME = {"ext2", "ext3", "ext4", "xfs", "btrfs", "f2fs", "zfs", "vfat", "exfat"}
@@ -52,6 +55,19 @@ CPU_FUEHLER = (
     "thermal:soc",
     "hwmon:coretemp:",
 )
+
+# Spalten in /proc/net/route: Anschluss, Ziel, Gateway, Flags, RefCnt, Use, Metrik,
+# Maske. Fehlen hinten welche, gelten diese Werte
+ROUTE = ("", "", "00000000", "0001", "0", "0", "0", "00000000")
+
+
+class Chip(NamedTuple):
+    """Ein Ordner mit Temperaturfühlern: ein Chip oder eine Thermalzone."""
+
+    ordner: Path
+    name: str
+    geraet: str
+    kennung: str  # so beginnt sie bei jedem seiner Fühler
 
 
 class Fuehler(NamedTuple):
@@ -89,25 +105,41 @@ def _zahlen(felder: list[str], *stellen: int) -> tuple[int, ...] | None:
     return tuple(int(w) for w in werte)
 
 
-def _mit_frist[T](aufgabe: Callable[[], T], sonst: T) -> T:
+# Der letzte Zugriff eines Dialogs je Ort: (Ende seiner Frist, Faden, Ergebnis)
+_zugriffe: dict[Hashable, tuple[float, Thread, list[Any]]] = {}
+_sperre = Lock()
+
+
+def _mit_frist[T](ort: Hashable, aufgabe: Callable[[], T], sonst: T) -> T:
     """Ergebnis der Aufgabe oder der Ersatz, wenn sie hängt.
 
-    So geht ein Dialog auch dann auf, wenn ein Laufwerk nie antwortet, etwa in einem
-    Ordner eines Netzlaufwerks, dessen Server weg ist. Abbrechen lässt sich so ein
-    Zugriff nicht, er endet erst mit der Störung.
+    So geht ein Dialog auch dann auf, wenn ein Laufwerk oder Fühler nie antwortet, etwa
+    eine sterbende Platte oder ein Ordner eines Netzlaufwerks, dessen Server weg ist.
+    Abbrechen lässt sich so ein Zugriff nicht, er endet erst mit der Störung. Damit sich
+    keine ansammeln, wartet der nächste Dialog auf denselben, und das nur, bis dessen
+    Frist um ist.
     """
-    ergebnis: list[T] = []
-    faden = Thread(target=lambda: ergebnis.append(aufgabe()), daemon=True)
-    faden.start()
-    faden.join(FRIST)
+    with _sperre:
+        jetzt = time.monotonic()
+        ende, faden, ergebnis = _zugriffe.get(ort, (0.0, None, []))
+        if faden is None or not faden.is_alive() or jetzt > ende + ERNEUT:
+            ende, ergebnis = jetzt + FRIST, []
+            faden = Thread(target=lambda: ergebnis.append(aufgabe()), daemon=True)
+            faden.start()
+            _zugriffe[ort] = (ende, faden, ergebnis)
+    faden.join(max(0.0, ende - time.monotonic()))
     return ergebnis[0] if ergebnis else sonst
 
 
-def _zugleich[T](aufgabe: Callable[[str], T], namen: Iterable[str]) -> dict[str, T]:
-    """Ergebnis je Name. Hängen mehrere Laufwerke, dauert es nicht länger als bei einem."""
-    namen = list(namen)
+def _zugleich[K: Hashable, T](
+    aufgabe: Callable[[K], T], ziele: Iterable[K]
+) -> dict[K, T]:
+    """Ergebnis je Ziel. Hängen mehrere, dauert es nicht länger als bei einem."""
+    ziele = list(ziele)
+    if len(ziele) < 2:
+        return {ziel: aufgabe(ziel) for ziel in ziele}  # lohnt keinen eigenen Faden
     with ThreadPoolExecutor(HELFER) as helfer:
-        return dict(zip(namen, helfer.map(aufgabe, namen), strict=True))
+        return dict(zip(ziele, helfer.map(aufgabe, ziele), strict=True))
 
 
 class LokaleQuelle:
@@ -151,22 +183,20 @@ class LokaleQuelle:
 
     def kann(self, module: Iterable[str] = MODULE) -> dict[str, set[str]]:
         """Welche Werte diese Hardware überhaupt liefert."""
-        probe = LokaleQuelle(str(self._w))
-        kann: dict[str, set[str]] = {}
-        for modul in module:
-            if modul == "temperatur":
-                alle = {"aktuell", "max_7_tage", "min_7_tage"}
-                kann[modul] = alle if self.fuehler() else set()
-            elif modul in MIT_ZIEL:
-                kann[modul] = set().union(*self.kann_ziele(modul).values())
-            else:
-                werte = probe.lesen({modul})[modul]
-                kann[modul] = {k for k, v in werte.items() if v is not None}
-        if "kerne" in kann.get("cpu", ()):
+        return _zugleich(self._kann_modul, module)
+
+    def _kann_modul(self, modul: str) -> set[str]:
+        if modul == "temperatur":
+            return {"aktuell", "max_7_tage", "min_7_tage"} if self.fuehler() else set()
+        if modul in MIT_ZIEL:
+            return set().union(*self.kann_ziele(modul).values())
+        werte = LokaleQuelle(str(self._w)).lesen({modul})[modul]
+        kann = {k for k, v in werte.items() if v is not None}
+        if "kerne" in kann:
             # brauchen zwei Messungen, sind beim ersten Lesen noch leer
-            kann["cpu"] |= {"auslastung", "auslastung_kern"}
-        if kann.get("laufzeit"):
-            kann["laufzeit"].add("unsauber_beendet")
+            kann |= {"auslastung", "auslastung_kern"}
+        if modul == "laufzeit" and kann:
+            kann.add("unsauber_beendet")
         return kann
 
     def kann_ziele(self, modul: str) -> dict[str, set[str]]:
@@ -176,7 +206,7 @@ class LokaleQuelle:
     def kann_ziel(self, modul: str, ziel: str) -> set[str]:
         """Welche Werte genau dieses Laufwerk oder dieser Anschluss liefert."""
         probe = partial(LokaleQuelle(str(self._w)).lesen, {modul}, {modul: {ziel}})
-        werte = _mit_frist(probe, {modul: {}})[modul]
+        werte = _mit_frist((self._w, modul, ziel), probe, {modul: {}})[modul]
         kann = {k for k, v in werte.get(ziel, {}).items() if v is not None}
         # Raten brauchen zwei Messungen, sind beim ersten Lesen noch leer
         if "gelesen_gesamt" in kann:
@@ -201,22 +231,26 @@ class LokaleQuelle:
     def fuehler(self) -> dict[str, dict[str, Any]]:
         """Alle Temperaturfühler mit Messwert: Kennung -> Name und Wert.
 
-        Nur für die Auswahl gedacht, denn das liest jeden Fühler einmal.
+        Nur für die Auswahl gedacht, denn das liest jeden Fühler einmal. Wer nicht
+        antwortet, fehlt darin und hält die anderen nicht auf.
         """
-        roh = [
-            (f, grad)
-            for f in self._fuehlerliste()
-            if (grad := self._grad(f.datei)) is not None
-        ]
-        anzahl = Counter(f.kurz for f, _ in roh)
+        chips = _zugleich(self._durchmessen, self._chips())
+        alle = [messung for messungen in chips.values() for messung in messungen or ()]
+        roh = [(f, grad) for f, _, grad in alle if grad is not None]
+        # Wer hängt, zählt hier mit. Sonst bekäme ein gleicher Fühler die kurze Kennung,
+        # und die wäre nicht mehr eindeutig, sobald der andere wieder misst
+        anzahl = Counter(
+            f.kurz for f, haengt, grad in alle if haengt or grad is not None
+        )
+        stumm = {chip.name for chip, messungen in chips.items() if messungen is None}
         # Der Kernel zeigt jede thermal_zone noch einmal unter hwmon, und
         # x86_pkg_temp ist derselbe Fühler wie "Package" bei coretemp.
         zonen = {f.geraet for f, _ in roh if f.kurz.startswith("thermal:")}
-        package = any(k.startswith("hwmon:coretemp:Package") for k in anzahl)
+        package = any(f.kurz.startswith("hwmon:coretemp:Package") for f, _ in roh)
         ergebnis = {}
         for f, grad in roh:
             kennung, name = f.kurz, f.name
-            if anzahl[f.kurz] > 1:
+            if anzahl[f.kurz] > 1 or f.ausweis[0] in stumm:
                 kennung, name = f.genau, f"{f.name} ({f.geraet})"
             ergebnis[kennung] = {
                 "name": name,
@@ -228,21 +262,22 @@ class LokaleQuelle:
         return ergebnis
 
     def nachmessen(self, kennungen: Iterable[str]) -> dict[str, float]:
-        """Fühler noch einmal ablesen, ohne sie neu zu suchen.
+        """Fühler noch einmal ablesen, jeden für sich und ohne sie neu zu suchen.
 
         Wird ein Treiber entladen, geht seine Nummer an den nächsten, der sich meldet.
         Ein fremder Fühler wird hier nicht angefasst. Wo der eigene jetzt ist, findet
         lesen() heraus. Nur das merkt sich Fühler, so kommen sich beide nicht in die
         Quere, wenn sie gleichzeitig laufen.
         """
-        erg = {}
-        for kennung in kennungen:
+
+        def messen(kennung: str) -> float | None:
             f = self._gefunden.get(kennung)
             if f is None or self._ausweis(f.datei) != f.ausweis:
-                continue
-            if (grad := self._ablesen(f)) is not None:
-                erg[kennung] = grad
-        return erg
+                return None
+            return self._ablesen(f)
+
+        werte = _zugleich(messen, kennungen)
+        return {kennung: grad for kennung, grad in werte.items() if grad is not None}
 
     # --- Module ---------------------------------------------------------
 
@@ -295,9 +330,7 @@ class LokaleQuelle:
             self._cpu_last = {n: last(n) for n in jetzt}
             self._cpu_vorher, self._cpu_zeit = jetzt, zeit
         kerne = {int(n[3:]): self._cpu_last.get(n) for n in jetzt if n != "cpu"}
-        l1, l5, l15 = (
-            float(x) for x in (self._w / "proc/loadavg").read_text().split()[:3]
-        )
+        l1, l5, l15 = self._load()
         takte = [
             int(text) / 1000
             for datei in (self._w / "sys/devices/system/cpu").glob(
@@ -311,35 +344,91 @@ class LokaleQuelle:
             "load_1": l1,
             "load_5": l5,
             "load_15": l15,
-            "load_prozent": _anteil(l1, len(kerne)),
+            "load_prozent": None if l1 is None else _anteil(l1, len(kerne)),
             "kerne": len(kerne),
             "takt": round(sum(takte) / len(takte)) if takte else None,
         }
 
-    def _fuehlerliste(self) -> list[Fuehler]:
-        """Alle Fühler, ohne sie zu messen.
+    def _load(self) -> tuple[float | None, ...]:
+        """Load der letzten 1, 5 und 15 Minuten. Fehlt er, fehlt nicht die ganze CPU."""
+        try:
+            l1, l5, l15 = map(float, (self._w / "proc/loadavg").read_text().split()[:3])
+        except (OSError, ValueError) as fehler:
+            self._gestoert("Load", fehler)
+            return None, None, None
+        self._gestoert("Load", None)
+        return l1, l5, l15
+
+    def _chips(self) -> list[Chip]:
+        """Alle Chips und Thermalzonen. Das hängt nie, es fragt noch keinen Treiber.
 
         Die Nummern hwmon0, hwmon1 ... können nach einem Neustart wechseln,
         deshalb besteht die Kennung aus dem Namen des Fühlers.
         """
+        chips = []
+        for muster, kennung in (
+            ("hwmon/hwmon*", "hwmon:{}:"),
+            ("thermal/thermal_zone*", "thermal:{}"),
+        ):
+            for ordner in sorted((self._w / "sys/class").glob(muster)):
+                name, geraet = self._chip(ordner)
+                chips.append(Chip(ordner, name, geraet, kennung.format(name)))
+        return chips
+
+    def _fuehler_an(self, chip: Chip) -> list[Fuehler]:
+        """Die Fühler eines Chips, ohne sie zu messen.
+
+        Hängt einer davon, hängt ab Linux 6.18 auch das: Der Kernel gibt dann nicht
+        einmal mehr die Namen her.
+        """
+        ordner, chipname, geraet, anfang = chip
+        if ordner.name.startswith("thermal_zone"):
+            datei = ordner / "temp"
+            genau, ausweis = f"{anfang}@{geraet}", (chipname, geraet, datei.name)
+            return [Fuehler(anfang, genau, chipname, geraet, datei, ausweis)]
         liste = []
-        for ordner in sorted((self._w / "sys/class/hwmon").glob("hwmon*")):
-            chip, geraet = self._chip(ordner)
-            dateien = sorted(ordner.glob("temp*_input"))
-            kanaele = [self._kanal(datei) for datei in dateien]
-            for datei, kanal in zip(dateien, kanaele, strict=True):
-                label = kanal
-                if kanaele.count(kanal) > 1:  # manche Chips nennen zwei "Other"
-                    label = f"{kanal} {datei.name.removesuffix('_input')}"
-                kurz, name = f"hwmon:{chip}:{label}", f"{chip} · {label}"
-                genau, ausweis = f"{kurz}@{geraet}", (chip, geraet, kanal)
-                liste.append(Fuehler(kurz, genau, name, geraet, datei, ausweis))
-        for ordner in sorted((self._w / "sys/class/thermal").glob("thermal_zone*")):
-            art, nr = self._chip(ordner)
-            kurz, datei = f"thermal:{art}", ordner / "temp"
-            ausweis = (art, nr, datei.name)
-            liste.append(Fuehler(kurz, f"{kurz}@{nr}", art, nr, datei, ausweis))
+        dateien = sorted(ordner.glob("temp*_input"))
+        kanaele = [self._kanal(datei) for datei in dateien]
+        for datei, kanal in zip(dateien, kanaele, strict=True):
+            label = kanal
+            if kanaele.count(kanal) > 1:  # manche Chips nennen zwei "Other"
+                label = f"{kanal} {datei.name.removesuffix('_input')}"
+            kurz, name = f"{anfang}{label}", f"{chipname} · {label}"
+            genau, ausweis = f"{kurz}@{geraet}", (chipname, geraet, kanal)
+            liste.append(Fuehler(kurz, genau, name, geraet, datei, ausweis))
         return liste
+
+    def _durchmessen(
+        self, chip: Chip
+    ) -> list[tuple[Fuehler, bool, float | None]] | None:
+        """Für Dialoge: je Fühler eines Chips, ob er hängt und was er misst.
+
+        None, wenn schon die Namen hängen.
+        """
+
+        def messen(f: Fuehler) -> tuple[bool, float | None]:
+            return _mit_frist(
+                f.datei, lambda: (False, self._grad(f.datei)), (True, None)
+            )
+
+        liste = _mit_frist(chip.ordner, partial(self._fuehler_an, chip), None)
+        if liste is None:
+            return None
+        return [(f, *ergebnis) for f, ergebnis in _zugleich(messen, liste).items()]
+
+    def _suche(self, kennung: str, chips: list[Chip]) -> list[Fuehler]:
+        """Fühler, auf die diese Kennung passt.
+
+        Fremde Chips bleiben dabei unberührt. Sonst hielte einer, der hängt, alle auf.
+        """
+        chips = [chip for chip in chips if kennung.startswith(chip.kennung)]
+        genau = [chip for chip in chips if kennung.endswith(f"@{chip.geraet}")]
+        return [
+            f
+            for chip in genau or chips
+            for f in self._fuehler_an(chip)
+            if kennung in (f.kurz, f.genau)
+        ]
 
     def _chip(self, ordner: Path) -> tuple[str, str]:
         """Name und Gerät eines Chips oder einer Thermalzone."""
@@ -368,14 +457,12 @@ class LokaleQuelle:
         Schon das Ablesen kann eine Festplatte am Einschlafen hindern. Passt eine
         kurze Kennung auf mehrere Fühler, zählt sie nur, wenn genau einer misst.
         """
-        liste = self._fuehlerliste()
-        erg = {}
+        chips, erg = self._chips(), {}
         for kennung in ziele:
             werte = [
                 (f, grad)
-                for f in liste
-                if kennung in (f.kurz, f.genau)
-                and (grad := self._ablesen(f)) is not None
+                for f in self._suche(kennung, chips)
+                if (grad := self._ablesen(f)) is not None
             ]
             if len(werte) == 1:
                 self._gefunden[kennung], erg[kennung] = werte[0]
@@ -415,7 +502,8 @@ class LokaleQuelle:
         def erster_ordner(geraet: str) -> str | None:
             # Im Container ist dieselbe Platte oft vielfach eingehängt: einmal zeigen
             for pfad in orte[geraet]:
-                if _mit_frist((self._w / pfad.lstrip("/")).is_dir, False):
+                ordner = self._w / pfad.lstrip("/")
+                if _mit_frist(ordner, ordner.is_dir, False):
                     return pfad
             return None
 
@@ -450,9 +538,9 @@ class LokaleQuelle:
                 s = os.statvfs(ort)
                 nr = os.stat(ort).st_dev
             except OSError as fehler:
-                self._gestoert(pfad, fehler)
+                self._gestoert(f"Laufwerk {pfad}", fehler)
                 continue
-            self._gestoert(pfad, None)
+            self._gestoert(f"Laufwerk {pfad}", None)
             belegt = (s.f_blocks - s.f_bfree) * s.f_frsize
             frei = s.f_bavail * s.f_frsize
             anteil = _anteil(belegt, belegt + frei)  # wie df
@@ -498,22 +586,33 @@ class LokaleQuelle:
         return erg
 
     def _anschluesse(self) -> dict[str, str]:
-        standard = None
-        try:
-            for zeile in self._zeilen("proc/net/route")[1:]:
-                f = zeile.split()
-                if f[1:2] == ["00000000"]:
-                    standard = f[0]
-                    break
-        except OSError:
-            pass
-        namen = [n for n in self._netzdaten() if n != "lo" and not n.startswith("veth")]
+        namen = {n for n in self._netzdaten() if n != "lo" and not n.startswith("veth")}
+        internet = self._standardwege(namen)
 
         def echt(n: str) -> bool:
             return (self._w / "sys/class/net" / n / "device").exists()
 
-        namen.sort(key=lambda n: (n != standard, not echt(n), n))
-        return {n: f"{n} (Internet)" if n == standard else n for n in namen}
+        reihe = sorted(namen, key=lambda n: (n not in internet, not echt(n), n))
+        # Führen zwei gleich gut dorthin, wäre die Angabe geraten
+        return {n: f"{n} (Internet)" if internet == {n} else n for n in reihe}
+
+    def _standardwege(self, namen: set[str]) -> set[str]:
+        """Anschlüsse mit Standardroute. Bei mehreren die, die der Kernel vorzieht."""
+        wege: dict[str, int] = {}
+        try:
+            zeilen = self._zeilen("proc/net/route")[1:]
+        except OSError:
+            return set()
+        for zeile in zeilen:
+            f = zeile.split()
+            name, ziel, _, flags, _, _, metrik, maske = (*f[:8], *ROUTE[len(f) :])
+            # Ein VPN legt gern 0.0.0.0/1 darüber. Das fängt genauso an wie die
+            # Standardroute, erst die Maske unterscheidet beide
+            standard = ziel == maske == "00000000" and name in namen
+            aktiv = flags[-1] in "13579BDF"  # unterstes Bit
+            if standard and aktiv and metrik.isdecimal():
+                wege[name] = min(int(metrik), wege.get(name, int(metrik)))
+        return {name for name, m in wege.items() if m == min(wege.values())}
 
     def _netzwerk(self, ziele: set[str]) -> dict[str, dict[str, Any]]:
         vorher = {name: self._zaehler.pop(f"n:{name}", None) for name in ziele}
@@ -600,19 +699,19 @@ class LokaleQuelle:
             self._start[name] = neu
         return self._start[name]
 
-    def _gestoert(self, pfad: str, fehler: OSError | None) -> None:
+    def _gestoert(self, was: str, fehler: Exception | None) -> None:
         """Beginn und Ende eines Lesefehlers je einmal ins Log."""
-        teil = ("laufwerk", pfad)
+        teil = ("gestoert", was)
         if fehler and teil not in self._gemeldet:
             self._gemeldet.add(teil)
             _LOGGER.warning(
-                "Laufwerk %s nicht lesbar, seine Werte fehlen so lange: %s",
-                pfad,
-                fehler.strerror or fehler,
+                "%s nicht lesbar, die Werte fehlen so lange: %s",
+                was,
+                getattr(fehler, "strerror", None) or fehler,
             )
         elif not fehler and teil in self._gemeldet:
             self._gemeldet.discard(teil)
-            _LOGGER.info("Laufwerk %s wieder lesbar", pfad)
+            _LOGGER.info("%s wieder lesbar", was)
 
     def _zeilen(self, datei: str) -> list[str]:
         """Zeilen einer Tabelle aus /proc. Ungültige Zeichen stören nur ihre Zeile."""
@@ -632,4 +731,6 @@ class LokaleQuelle:
         except ValueError:
             return None
         # abgeklemmte Fühler melden gern -273 oder über 200
-        return round(grad, 1) if grad is not None and -60 < grad < 200 else None
+        if grad is None or not GRAD_MIN < grad < GRAD_MAX:
+            return None
+        return round(grad, 1)

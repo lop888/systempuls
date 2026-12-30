@@ -6,8 +6,11 @@ import asyncio
 import logging
 import time
 from collections import deque
+from collections.abc import Callable
+from concurrent.futures import Future
 from datetime import datetime, timedelta
 from functools import partial
+from threading import Thread
 from typing import Any
 from uuid import uuid4
 
@@ -85,7 +88,8 @@ class SystempulsCoordinator(DataUpdateCoordinator[dict[str, dict[str, Any]]]):
         self._proben: dict[str, deque[tuple[float, float]]] = {
             k: deque(maxlen=MITTEL_HOECHSTENS // MESSTAKT + 1) for k in self.schnelle
         }
-        self._messung: asyncio.Future[dict[str, float]] | None = None
+        # Je CPU-Fühler die Messung zwischen zwei Abfragen
+        self._messungen: dict[str, asyncio.Future[dict[str, float]]] = {}
         # Wann zuletzt abgefragt wurde. Anders als die Uhrzeit springt diese Uhr nie
         self._abgefragt = 0.0
         self._auftraege: dict[Teil, asyncio.Future[dict[str, dict[str, Any]]]] = {}
@@ -159,13 +163,14 @@ class SystempulsCoordinator(DataUpdateCoordinator[dict[str, dict[str, Any]]]):
 
     @callback
     def _zwischenmessen(self, _: datetime) -> None:
-        """CPU-Fühler auch zwischen zwei Abfragen messen."""
-        if self._messung is not None and not self._messung.done():
-            return  # hängt: nicht verdoppeln, die Abfrage meldet das
-        self._messung = self.hass.loop.run_in_executor(
-            None, self.quelle.nachmessen, self.schnelle
-        )
-        self._messung.add_done_callback(partial(self._zwischenwert, time.monotonic()))
+        """CPU-Fühler auch zwischen zwei Abfragen messen, jeden für sich."""
+        for kennung in self.schnelle:
+            messung = self._messungen.get(kennung)
+            if messung is not None and not messung.done():
+                continue  # hängt: nicht verdoppeln, die Abfrage meldet das
+            messung = self._im_faden(self.quelle.nachmessen, {kennung})
+            messung.add_done_callback(partial(self._zwischenwert, time.monotonic()))
+            self._messungen[kennung] = messung
 
     @callback
     def _zwischenwert(
@@ -210,10 +215,7 @@ class SystempulsCoordinator(DataUpdateCoordinator[dict[str, dict[str, Any]]]):
             if auftrag is None or auftrag.done():
                 modul, ziel = teil
                 ziele = {modul: {ziel}} if ziel else {}
-                # Nicht über hass: der würde beim Start und Beenden darauf warten
-                auftrag = self.hass.loop.run_in_executor(
-                    None, self.quelle.lesen, {modul}, ziele
-                )
+                auftrag = self._im_faden(self.quelle.lesen, {modul}, ziele)
                 self._auftraege[teil] = auftrag
             elif teil in self._stumm:
                 continue  # hängt schon länger: weder verdoppeln noch abwarten
@@ -236,6 +238,25 @@ class SystempulsCoordinator(DataUpdateCoordinator[dict[str, dict[str, Any]]]):
                     "%s antwortet nicht, die Werte fehlen so lange", self.teile[teil]
                 )
         return daten
+
+    def _im_faden[T](self, lies: Callable[..., T], *args: Any) -> asyncio.Future[T]:
+        """Lesen in einem eigenen Faden, nicht in einem von Home Assistant.
+
+        Dort gibt es nur 64 für alles zusammen. Was hängt, gibt seinen nicht mehr her,
+        und mit jedem Neuladen käme einer dazu, bis ganz Home Assistant stillsteht.
+        Außerdem würde es beim Beenden darauf warten.
+        """
+        ergebnis: Future[T] = Future()
+        ergebnis.set_running_or_notify_cancel()  # läuft und lässt sich nicht abbrechen
+
+        def lauf() -> None:
+            try:
+                ergebnis.set_result(lies(*args))
+            except BaseException as fehler:  # noqa: BLE001 - meldet die Abfrage
+                ergebnis.set_exception(fehler)
+
+        Thread(target=lauf, name=DOMAIN, daemon=True).start()
+        return asyncio.wrap_future(ergebnis, loop=self.hass.loop)
 
     def _inhalt(self) -> dict[str, Any]:
         self._geplant = False

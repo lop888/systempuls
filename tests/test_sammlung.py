@@ -75,13 +75,22 @@ UNSINN = {
     "Tiefstwert aus der Stunde davor": lambda d: (
         d | {"verlauf": {KENNUNG: {f"{JETZT - 1}": _stunde(JETZT - 2, JETZT - 1)}}}
     ),
+    "heißer als möglich": lambda d: (
+        d | {"verlauf": {KENNUNG: {f"{JETZT - 1}": _stunde(JETZT - 1, max_grad=999)}}}
+    ),
+    "kälter als möglich": lambda d: (
+        d | {"verlauf": {KENNUNG: {f"{JETZT - 1}": _stunde(JETZT - 1, min_grad=-273)}}}
+    ),
     "sauber ist eine Zahl": lambda d: d | {"sauber": 0},
 }
 
 
-def _stunde(tief: int, hoch: int) -> list[float]:
-    """20 °C am Ende der einen Stunde, 90 °C am Ende der anderen."""
-    return [20.0, tief * 3600 + 3599.0, 90.0, hoch * 3600 + 3599.0]
+def _stunde(
+    tief: int, hoch: int | None = None, min_grad: float = 20, max_grad: float = 90
+) -> list[float]:
+    """Min am Ende der einen Stunde, Max am Ende der anderen."""
+    hoch = tief if hoch is None else hoch
+    return [min_grad, tief * 3600 + 3599.0, max_grad, hoch * 3600 + 3599.0]
 
 
 @pytest.mark.parametrize("art", UNSINN)
@@ -155,6 +164,35 @@ def test_fremder_zeitstempel() -> None:
     werte = Verlauf(daten).auswerten("a", 5 * 3600)
     assert (werte["max"], werte["max_zeit"]) == (71, 7199.9)
     assert (werte["min"], werte["min_zeit"], werte["stunden"]) == (35, 14400, 2)
+
+
+def test_unmoegliche_temperatur_kostet_nur_ihre_stunde() -> None:
+    """999 °C aus einer beschädigten Datei standen sonst 7 Tage lang als Max da."""
+    gut = {"1": GUT["1"], "3": [35.0, 10800.0, 60.0, 10900.0]}
+    falsch = {"2": [30.0, 7200.0, 999.0, 7300.0], "4": [-273.0, 14400.0, 50.0, 14500.0]}
+    daten = brauchbares({"verlauf": {"a": gut | falsch, "b": gut}})["verlauf"]
+    assert daten == {"a": gut, "b": gut}
+    werte = Verlauf(daten).auswerten("a", 5 * 3600)
+    assert (werte["min"], werte["max"], werte["stunden"]) == (35, 71, 2)
+
+
+@pytest.mark.parametrize("grenze", [-60, 200])
+def test_grenzen_der_temperatur(rechner, grenze) -> None:
+    """Gespeichert gilt genau das, was ein Fühler gerundet liefern kann.
+
+    199,999 °C liest Systempuls noch und schreibt 200,0. Das darf beim nächsten Start
+    nicht als beschädigt gelten.
+    """
+    q, geliefert, moeglich = quelle.LokaleQuelle(), set(), set()
+    for milligrad in range(grenze * 1000 - 200, grenze * 1000 + 201):
+        datei = rechner.datei("fuehler", f"{milligrad}\n")
+        geliefert.add(q._grad(datei))
+        moeglich.add(round(milligrad / 1000, 1))
+    assert {None, float(grenze)} < geliefert
+    for grad in moeglich:
+        stunde = {"0": [min(grad, 40.0), 0.0, max(grad, 40.0), 1.0]}
+        behalten = brauchbares({"verlauf": {"a": stunde}})["verlauf"]["a"]
+        assert (behalten == stunde) == (grad in geliefert)
 
 
 def test_gespeichertes_zaehlt_nach_einer_uhrkorrektur() -> None:

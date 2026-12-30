@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 from typing import Any
 
 import voluptuous as vol
@@ -149,11 +150,11 @@ class SystempulsConfigFlow(ConfigFlow, domain=DOMAIN):
         quelle = LokaleQuelle()
         fehler: dict[str, str] = {}
         if user_input is not None:
-            # Noch einmal nachsehen: Seit dem Öffnen kann etwas ausgefallen sein
-            unter = [
-                await _untereintrag(self.hass, quelle, m)
-                for m in user_input[CONF_MODULE]
-            ]
+            # Noch einmal nachsehen: Seit dem Öffnen kann etwas ausgefallen sein. Alle
+            # zugleich, denn von einer kaputten Platte hängen Fühler und Laufwerk
+            unter = await asyncio.gather(
+                *(_untereintrag(self.hass, quelle, m) for m in user_input[CONF_MODULE])
+            )
             if all(unter):
                 return self.async_create_entry(
                     title=user_input[CONF_NAME],
@@ -260,15 +261,18 @@ class ModulFlow(ConfigSubentryFlow):
         if not modul.mehrfach and vergeben:
             return self.async_abort(reason="already_configured")
 
-        quelle = LokaleQuelle()
-        kann = await self.hass.async_add_executor_job(quelle.kann, (self.modul,))
-        kann = kann[self.modul]
+        quelle, lies = LokaleQuelle(), self.hass.async_add_executor_job
+        alle: dict[str, dict[str, Any]] = {}
+        if self.modul == "temperatur":  # einmal nachsehen reicht für alles
+            alle = await lies(quelle.fuehler)
+            kann = {w.key for w in modul.werte} if alle else set()
+        else:
+            kann = (await lies(quelle.kann, (self.modul,)))[self.modul]
         bisher = list(eigener.data[CONF_WERTE]) if eigener else []
         werte = [w.key for w in modul.werte if w.key in kann or w.key in bisher]
 
         fuehler: dict[str, dict[str, Any]] = {}
         if self.modul == "temperatur":
-            alle = await self.hass.async_add_executor_job(quelle.fuehler)
             fuehler = {
                 k: v
                 for k, v in alle.items()

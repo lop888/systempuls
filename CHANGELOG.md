@@ -2,6 +2,45 @@
 
 Neueste Version oben.
 
+## 0.3.8 – 2026-12-30
+
+Module, Entitäten und 7-Tage-Werte bleiben erhalten. Am Board hat sich nichts geändert. Was geprüft
+wurde, steht im [Testbericht](TESTBERICHT.md).
+
+**Behoben: Ein Temperaturfühler antwortet nicht mehr**
+
+Das kommt zum Beispiel vor, wenn eine NVMe stirbt.
+
+- Die Einrichtung und der Dialog für Temperaturfühler gingen erst auf, wenn die Störung vorbei war,
+  auch wenn man nur RAM wollte. Jetzt warten sie höchstens 10 Sekunden und zeigen alle Fühler, die
+  antworten.
+- Ab Linux 6.18, also mit Home Assistant OS 18, fielen mit der NVMe auch alle anderen Temperaturen
+  aus, sogar die der CPU. Jetzt fehlt nur ihre eigene.
+- Bei mehreren CPU-Fühlern wurden auch die anderen zwischen zwei Abfragen nicht mehr gemessen. Kurze
+  Lastspitzen fehlten dann im Max.
+- Jedes Neuladen von Systempuls belegte dauerhaft einen der 64 Plätze, die sich alle Integrationen
+  teilen. Nach gut 60 Mal stand ganz Home Assistant still. Ein hängendes Laufwerk hatte dieselbe
+  Folge. Auch das Beenden von Home Assistant dauerte eine halbe Minute länger.
+
+**Behoben: Netzwerk**
+
+- Manche VPN, zum Beispiel OpenVPN, legen zwei halbe Routen über die normale. Die Einrichtung hielt
+  dann das VPN für den Anschluss ins Internet und schlug es vor. Jetzt zählt nur die echte
+  Standardroute, bei mehreren die bevorzugte. Ist keine eindeutig, steht „Internet“ an keinem
+  Anschluss.
+
+**Behoben: CPU**
+
+- Ließ sich der Load nicht lesen, fiel das ganze Modul aus. Jetzt fehlt nur er, und im Log steht,
+  warum.
+
+**Behoben: 7-Tage-Werte**
+
+- Stand in einer beschädigten Speicherdatei eine unmögliche Temperatur, etwa 999 °C, blieb sie 7 Tage
+  lang als Max stehen. Jetzt wird die betroffene Stunde übergangen. Der alte Inhalt liegt wie bisher
+  daneben in einer Datei mit der Endung `.unlesbar`.
+- Wurde die Uhr in die vorige Stunde zurückgestellt, konnte dort ein Min oder Max fehlen.
+
 ## 0.3.7 – 2026-12-30
 
 Module, Entitäten und 7-Tage-Werte bleiben erhalten. Seiten mit dem Board, die beim Update offen

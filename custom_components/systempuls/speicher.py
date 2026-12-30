@@ -6,10 +6,11 @@ from bisect import bisect_right
 from math import inf, isfinite
 from typing import Any
 
-from .const import FENSTER_STUNDEN
+from .const import FENSTER_STUNDEN, GRAD_MAX, GRAD_MIN
 
 # So viele Stunden seit 1970 sind es im Jahr 9000
 STUNDEN_MAX = 61_600_000
+GENAUE_STUNDEN = 2  # die laufende und die davor
 
 type Treppe = list[tuple[float, float]]  # [(Zeit, Wert), ...]
 
@@ -43,7 +44,7 @@ def _stunde_gut(nummer: Any, eintrag: Any) -> bool:
         and isinstance(eintrag, list)
         and len(eintrag) == 4
         and all(map(_zahl, eintrag))
-        and eintrag[0] <= eintrag[2]
+        and GRAD_MIN <= eintrag[0] <= eintrag[2] <= GRAD_MAX
         and all(zeit // 3600 == int(nummer) for zeit in eintrag[1::2])
     )
 
@@ -72,10 +73,9 @@ def brauchbares(roh: Any) -> dict[str, Any]:
 
 
 class Stunde:
-    """Wie Min und Max der laufenden Stunde zustande kamen. Wird nicht gespeichert."""
+    """Wie Min und Max einer Stunde zustande kamen. Wird nicht gespeichert."""
 
-    def __init__(self, nummer: str, eintrag: list[float]) -> None:
-        self.nummer = nummer
+    def __init__(self, eintrag: list[float]) -> None:
         self._tief: Treppe = []  # mit umgekehrtem Vorzeichen
         self._hoch: Treppe = []
         self.neu(eintrag[0], eintrag[1])
@@ -105,13 +105,16 @@ class Verlauf:
 
     def __init__(self, daten: dict[str, dict[str, list[float]]] | None = None) -> None:
         self.daten = daten or {}
-        self._stunden: dict[str, Stunde] = {}  # je Fühler die gerade laufende
+        # Je Fühler die zuletzt gebrauchten Stunden, die letzte hinten
+        self._genau: dict[str, dict[str, Stunde]] = {}
 
     def _stunde(self, kennung: str, nummer: str) -> Stunde:
-        stunde = self._stunden.get(kennung)
-        if stunde is None or stunde.nummer != nummer:
-            stunde = Stunde(nummer, self.daten[kennung][nummer])
-            self._stunden[kennung] = stunde
+        """Auch die vorige bleibt, falls die Uhr dorthin zurückgestellt wird."""
+        genau = self._genau.setdefault(kennung, {})
+        stunde = genau.pop(nummer, None) or Stunde(self.daten[kennung][nummer])
+        genau[nummer] = stunde
+        if len(genau) > GENAUE_STUNDEN:
+            del genau[next(iter(genau))]
         return stunde
 
     def neu(self, kennung: str, wert: float, zeit: float) -> bool:
@@ -129,6 +132,7 @@ class Verlauf:
             for teil in (alle[:jetzt], alle[jetzt:]):
                 for alt in teil[:-FENSTER_STUNDEN]:
                     del stunden[alt]
+                    self._genau.get(kennung, {}).pop(alt, None)
             return True
         stunde = self._stunde(kennung, nummer)
         stunde.neu(wert, zeit)

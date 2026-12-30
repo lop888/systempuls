@@ -233,7 +233,8 @@ Die Bilder zeigen Beispielwerte.
   von vorn, fehlen dessen Werte „pro Sekunde“ einmal ein Intervall lang.
 - Antwortet ein Laufwerk oder Fühler nicht mehr, sind nach 5 Sekunden nur dessen Werte „nicht
   verfügbar“. Alle anderen laufen weiter. Im Log steht einmal je Ausfall, welches es ist, bei einem
-  Lesefehler auch die Ursache.
+  Lesefehler auch die Ursache. Dialoge warten höchstens 10 Sekunden darauf, danach fehlt es dort in
+  der Auswahl.
 - Ist die Speicherdatei beschädigt, startet Systempuls trotzdem und behält, was noch zu lesen ist. Der
   alte Inhalt liegt dann in `.storage/` in einer Datei mit der Endung `.unlesbar`.
 - Gemessen werden nur angedockte Fühler, und alle außer der CPU nur einmal je Abfrage. Manche
@@ -317,7 +318,7 @@ python3 -m venv .venv-board
 .venv-board/bin/python -m pytest --noconftest tests/test_board_browser.py
 ```
 
-Version 0.3.7 ist mit Home Assistant 2026.8.0, 2026.10.4, 2026.12.3 und 2026.12.4 geprüft. Änderungen
+Version 0.3.8 ist mit Home Assistant 2026.8.0, 2026.10.4, 2026.12.3 und 2026.12.4 geprüft. Änderungen
 je Version stehen im [Changelog](CHANGELOG.md), was für die aktuelle Version geprüft wurde, im
 [Testbericht](TESTBERICHT.md).
 

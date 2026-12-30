@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import random
 import shutil
+import threading
 import time
 from datetime import UTC, datetime, timedelta
 from types import SimpleNamespace
@@ -55,6 +57,30 @@ def test_takt_ohne_zahl_stoert_die_cpu_nicht(rechner) -> None:
     assert cpu["kerne"] == 2
     rechner.datei("sys/devices/system/cpu/cpu1/cpufreq/scaling_cur_freq", "1800000\n")
     assert LokaleQuelle().lesen({"cpu"})["cpu"]["takt"] == 1800
+
+
+@pytest.mark.parametrize("load", [None, "", "0.5 0.4", "a b c", "0.5 0.4 \udcff"])
+def test_cpu_ohne_load(rechner, uhr, caplog, load) -> None:
+    """Hier fielen mit dem Load auch Auslastung, Kerne und Takt aus."""
+    caplog.set_level("INFO")
+    rechner.datei("sys/devices/system/cpu/cpu0/cpufreq/scaling_cur_freq", "1800000\n")
+    datei, q, verlauf = rechner.wurzel / "proc/loadavg", LokaleQuelle(), []
+    for nr in range(5):
+        if nr == 1 and load is None:
+            datei.unlink()
+        elif nr == 1:
+            datei.write_bytes(load.encode("utf-8", "surrogateescape"))
+        elif nr == 4:
+            datei.write_text("0.50 0.40 0.30 1/200 999\n")
+        rechner.cpu(belegt=1000 + nr * 300, leer=9000 + nr * 700)
+        cpu = q.lesen({"cpu"})["cpu"]
+        assert (cpu["kerne"], cpu["takt"]) == (2, 1800)
+        assert cpu["auslastung"] == cpu["auslastung_kern"][1] == (30 if nr else None)
+        verlauf.append([cpu[f"load_{x}"] for x in (1, 5, 15, "prozent")])
+        uhr[0] += 10
+    da, fehlt = [0.5, 0.4, 0.3, 25], [None] * 4
+    assert verlauf == [da, fehlt, fehlt, fehlt, da]
+    assert [r.levelname for r in caplog.records] == ["WARNING", "INFO"]
 
 
 def test_ein_defektes_modul_trifft_nur_sich(rechner) -> None:
@@ -131,6 +157,140 @@ def test_nachmessen(rechner) -> None:
     assert q.nachmessen({cpu}) == {cpu: 61.0}
     datei.unlink()
     assert q.nachmessen({cpu}) == {}
+
+
+def test_nachmessen_haengt_nur_beim_haengenden(rechner, haengt) -> None:
+    """Zwei Prozessoren: Antwortet der eine nicht, wird der andere trotzdem gemessen."""
+    zweite = "hwmon:coretemp:Package id 1"
+    rechner.fuehler(2, "coretemp", 52000, label="Package id 1")
+    q, gemessen = LokaleQuelle(), threading.Event()
+    q.lesen({"temperatur"}, {"temperatur": {CPU, zweite}})
+    haengt(LokaleQuelle, "_grad", "hwmon1/temp1_input")
+    grad = q._grad
+
+    def merken(datei):
+        if datei.parent.name == "hwmon2":
+            gemessen.set()
+        return grad(datei)
+
+    q._grad, ergebnis = merken, []
+    faden = threading.Thread(
+        target=lambda: ergebnis.append(q.nachmessen([CPU, zweite])), daemon=True
+    )
+    faden.start()
+    assert gemessen.wait(2)
+    haengt.loesen()
+    assert ergebnis == [{CPU: 45, zweite: 52}]
+
+
+# Was vom Chip der NVMe hängt. Ab Linux 6.18 sind auch die Namen gesperrt, solange dort
+# eine Messung läuft
+HAENGT = {"Messwert": "_grad", "Name": "_kanal"}
+
+
+@pytest.mark.parametrize("kennung", [CPU, "hwmon:nvme:Composite@nvme1"])
+@pytest.mark.parametrize("was", HAENGT)
+def test_abfrage_ruehrt_fremde_chips_nicht_an(rechner, haengt, was, kennung) -> None:
+    """Sonst fehlt mit einer sterbenden NVMe auch die Temperatur der CPU."""
+    rechner.fuehler(2, "nvme", 41000, label="Composite", geraet="nvme1")
+    haengt(LokaleQuelle, HAENGT[was], "hwmon0/temp1_input")
+    q, beginn = LokaleQuelle(), time.monotonic()
+    grad = 45 if kennung == CPU else 41
+    assert _grade(q, kennung) == q.nachmessen({kennung}) == {kennung: grad}
+    assert time.monotonic() - beginn < 2
+
+
+@pytest.mark.parametrize("was", HAENGT)
+def test_auswahl_trotz_haengendem_fuehler(rechner, haengt, monkeypatch, was) -> None:
+    """Die Auswahl zeigt, wer antwortet. Je Fühler bleibt höchstens ein Zugriff übrig."""
+    zugriffe, echt = [], getattr(LokaleQuelle, HAENGT[was])
+    monkeypatch.setattr(
+        LokaleQuelle,
+        HAENGT[was],
+        lambda q, d: zugriffe.append(d.parent.name) or echt(q, d),
+    )
+    haengt(LokaleQuelle, HAENGT[was], "hwmon0/temp1_input")
+    for _ in range(5):  # so oft geht der Dialog auf
+        assert list(LokaleQuelle().fuehler()) == [CPU]
+    kann = LokaleQuelle().kann()
+    assert "belegt" in kann["ram"]
+    assert "aktuell" in kann["temperatur"]
+    assert "hwmon0" not in zugriffe  # er wartet noch davor
+
+    haengt.loesen()
+    assert zugriffe.count("hwmon0") == 1
+    assert set(LokaleQuelle().fuehler()) == {CPU, "hwmon:nvme:Composite"}
+
+
+def test_anderer_kanal_am_selben_chip(rechner, haengt) -> None:
+    rechner.fuehler(2, "dell_smm", 43000, label="CPU")
+    rechner.fuehler(2, "dell_smm", 44000, label="GPU", temp=2)
+    haengt(LokaleQuelle, "_grad", "hwmon2/temp1_input")
+    namen = [v["name"] for v in LokaleQuelle().fuehler().values()]
+    assert "dell_smm · GPU" in namen
+    assert "dell_smm · CPU" not in namen
+
+
+@pytest.mark.parametrize("was", HAENGT)
+def test_gleicher_fuehler_haengt(rechner, haengt, was) -> None:
+    """Der andere bekommt gleich die lange Kennung. Die kurze gälte nur, bis er antwortet."""
+    rechner.fuehler(2, "nvme", 41000, label="Composite", geraet="nvme1")
+    haengt(LokaleQuelle, HAENGT[was], "hwmon0/temp1_input")
+    q, gesund = LokaleQuelle(), "hwmon:nvme:Composite@nvme1"
+    vorher = q.fuehler()
+    assert set(vorher) == {CPU, gesund}
+    assert vorher[gesund]["name"] == "nvme · Composite (nvme1)"
+    haengt.loesen()
+    assert set(q.fuehler()) == {CPU, gesund, "hwmon:nvme:Composite@hwmon0"}
+    assert _grade(q, gesund) == {gesund: 41}
+
+
+def test_alle_fuehler_haengen(rechner, haengt) -> None:
+    haengt(LokaleQuelle, "_grad", "_input")
+    q = LokaleQuelle()
+    assert q.fuehler() == {}
+    kann = q.kann()
+    assert kann["temperatur"] == set()
+    assert "belegt" in kann["ram"]
+
+
+def test_viele_haengen_zugleich(rechner, haengt, monkeypatch) -> None:
+    """Fühler und Laufwerke, etwa am selben Controller: Es bleibt bei einer Frist."""
+    for nr in range(2, 8):
+        rechner.fuehler(nr, "drivetemp", 31000, label="weg", geraet=f"{nr}:0:0:0")
+    haengt(LokaleQuelle, "_grad", "1_input")
+    haengt(quelle.Path, "is_dir", "Müllers Platte")
+    haengt(quelle.os, "statvfs", "config")
+    monkeypatch.setattr(quelle, "FRIST", 0.6)
+    dauer = []
+    for _ in range(2):
+        beginn = time.monotonic()
+        kann = LokaleQuelle().kann()
+        dauer.append(time.monotonic() - beginn)
+        assert kann["temperatur"] == kann["datentraeger"] == set()
+        assert "belegt" in kann["ram"]
+    # Erst is_dir, dann statvfs. Beim zweiten Mal ist schon bekannt, was hängt
+    assert 1.2 <= dauer[0] < 1.8
+    assert dauer[1] < 0.6
+
+
+def test_haengt_es_lange_wird_neu_gefragt(rechner, haengt, uhr, monkeypatch) -> None:
+    """Sonst sperrte ein Zugriff, der nie endet, seinen Fühler bis zum Neustart aus."""
+    zugriffe, grad = [], LokaleQuelle._grad
+    haengt(LokaleQuelle, "_grad", "hwmon0/temp1_input")
+    wartet = LokaleQuelle._grad
+    monkeypatch.setattr(
+        LokaleQuelle, "_grad", lambda q, d: zugriffe.append(d) or wartet(q, d)
+    )
+    nvme = rechner.wurzel / "sys/class/hwmon/hwmon0/temp1_input"
+    for pause, bisher in ((0, 1), (1, 1), (quelle.ERNEUT, 2), (1, 2)):
+        uhr[0] += pause
+        assert list(LokaleQuelle().fuehler()) == [CPU]
+        assert zugriffe.count(nvme) == bisher
+    # Der alte hängt noch, aber der Fühler antwortet wieder
+    monkeypatch.setattr(LokaleQuelle, "_grad", grad)
+    uhr[0] += quelle.ERNEUT
+    assert len(LokaleQuelle().fuehler()) == 2
 
 
 def _grade(q: LokaleQuelle, kennung: str = CPU) -> dict[str, float]:
@@ -718,6 +878,44 @@ def test_anschluesse(rechner) -> None:
     assert q.ziele("netzwerk") == {"wlan0": "wlan0 (Internet)", "end0": "end0"}
 
 
+# Routen in der Reihenfolge des Kernels -> Anschlüsse, die vorn stehen
+WEGE = {
+    "VPN legt zwei Hälften darüber": (
+        ("tun0 0.0.0.0/1", "wlan0 0.0.0.0/0 600", "tun0 128.0.0.0/1"),
+        ["wlan0"],
+    ),
+    "nur eine Hälfte": (("tun0 0.0.0.0/1",), []),
+    "WLAN neben dem Kabel": (("end0 0.0.0.0/0 100", "wlan0 0.0.0.0/0 600"), ["end0"]),
+    "andersherum": (("wlan0 0.0.0.0/0 600", "end0 0.0.0.0/0 100"), ["end0"]),
+    "VPN als Standard": (("tun0 0.0.0.0/0 50", "end0 0.0.0.0/0 100"), ["tun0"]),
+    "einer doppelt": (
+        ("wlan0 0.0.0.0/0 50", "end0 0.0.0.0/0 100", "wlan0 0.0.0.0/0 600"),
+        ["wlan0"],
+    ),
+    "gleich gut": (("wlan0 0.0.0.0/0 100", "tun0 0.0.0.0/0 100"), ["tun0", "wlan0"]),
+    "gesperrt": (("* 0.0.0.0/0 0 0201", "wlan0 0.0.0.0/0 600"), ["wlan0"]),
+    "nicht aktiv": (("end0 0.0.0.0/0 0 0002", "wlan0 0.0.0.0/0 600"), ["wlan0"]),
+    "unbekannter Anschluss": (("ppp0 0.0.0.0/0", "wlan0 0.0.0.0/0 600"), ["wlan0"]),
+    "defekte Metrik": (("end0 0.0.0.0/0 x", "wlan0 0.0.0.0/0 600"), ["wlan0"]),
+    "kein Weg hinaus": (("end0 192.168.0.0/24 100",), []),
+}
+
+
+@pytest.mark.parametrize("lage", WEGE)
+def test_weg_ins_internet(rechner, lage) -> None:
+    """0.0.0.0/1 beginnt wie die Standardroute. Hier hieß dann das VPN „Internet“."""
+    routen, vorn = WEGE[lage]
+    with (rechner.wurzel / "proc/net/dev").open("a") as datei:
+        datei.write("tun0: 7 1 0 0 0 0 0 0 7 1 0 0 0 0 0 0\n")
+    rechner.routen(*routen)
+    ziele = LokaleQuelle().ziele("netzwerk")
+    alle = ["end0", "tun0", "wlan0"]
+    assert list(ziele) == vorn + [n for n in alle if n not in vorn]
+    # Bei zweien, die gleich gut sind, wäre die Angabe geraten
+    internet = vorn if len(vorn) == 1 else []
+    assert [n for n, name in ziele.items() if name != n] == internet
+
+
 def test_belegt_wie_df(rechner, monkeypatch) -> None:
     """ext4 hält einen Teil zurück: belegt + frei ist weniger als gesamt."""
     gib = 1024**3 // 4096
@@ -876,6 +1074,58 @@ def test_zurueckgestellte_uhr_in_derselben_stunde() -> None:
     assert werte(50) is None  # davor war noch nichts
     # Ging nur gerade die Uhr nach, ist nichts verloren
     assert werte(1200) == (10, 1100, 95, 1000)
+
+
+def test_uhr_springt_in_die_vorige_stunde() -> None:
+    """Auch von ihr sind die Zwischenstände noch da. Hier stand als Min die 42."""
+    v = Verlauf()
+    for grad, zeit in ((40, 100), (95, 900), (20, 1200), (50, 3700), (55, 3800)):
+        v.neu("a", grad, zeit)
+    v.neu("a", 42, 200)
+    werte = v.auswerten("a", 200)
+    assert (werte["min"], werte["min_zeit"]) == (40, 100)
+    assert (werte["max"], werte["max_zeit"]) == (42, 200)
+    werte = v.auswerten("a", 3900)  # und wieder zurück: nichts verloren
+    assert (werte["min"], werte["max"], werte["stunden"]) == (20, 95, 2)
+
+
+@pytest.mark.parametrize("samen", range(3))
+def test_uhrsprung_bis_zu_einer_stunde_ist_genau(samen) -> None:
+    """Verglichen mit allen einzelnen Messungen, die nach der neuen Uhrzeit schon da waren."""
+    zufall, v, zeit, vorn = random.Random(samen), Verlauf(), 1e6, 1e6
+    messungen: list[tuple[float, float]] = []
+    for nr in range(3000):
+        if zeit >= vorn and zufall.random() < 0.05:
+            zeit -= zufall.uniform(0, 3600)
+        else:
+            zeit += zufall.uniform(0, 900)
+        vorn = max(vorn, zeit)
+        messungen.append((zeit, round(zufall.uniform(-20, 110), 1)))
+        v.neu("a", messungen[-1][1], zeit)
+        if nr % 5 and zeit == vorn:
+            continue
+        grade = [  # die 168 Stunden vor der spätesten Messung, mehr ist nicht gespeichert
+            grad
+            for t, grad in messungen[-2000:]
+            if t <= zeit and t // 3600 > vorn // 3600 - 168
+        ]
+        werte = v.auswerten("a", zeit)
+        assert (werte["min"], werte["max"]) == (min(grade), max(grade))
+    assert len(v._genau["a"]) == 2  # mehr als die beiden letzten merkt es sich nicht
+
+
+def test_geloeschte_stunde_bleibt_geloescht() -> None:
+    """Springt die Uhr hin und her, kommen ihre Zwischenstände nicht zurück."""
+    v = Verlauf()
+    for grad, zeit in ((90, 100), (91, 200)):
+        v.neu("a", grad, zeit)
+    for stunde in range(1, 169):  # die letzte verdrängt die erste
+        v.daten["a"][str(stunde)] = [40, stunde * 3600, 40, stunde * 3600]
+    v.neu("a", 40, 169 * 3600)
+    assert "0" not in v.daten["a"]
+    for zeit in (300, 400):
+        v.neu("a", 50, zeit)
+    assert v.auswerten("a", 400)["max"] == 50
 
 
 def test_zurueckgestellte_uhr_nach_einem_neustart() -> None:
