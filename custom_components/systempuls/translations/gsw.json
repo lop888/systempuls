@@ -15,6 +15,9 @@
         }
       }
     },
+    "error": {
+      "modul_ohne_werte": "Mindeschtens eis usgwählts Modul liferet grad kei Wärt. Bitte d Uswahl prüefe und nomal abschicke."
+    },
     "abort": {
       "already_configured": "De Rächner isch scho ygrichtet.",
       "nicht_unterstuetzt": "Kei läsbari Wärt uf däm System (nume Linux)."

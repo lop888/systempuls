@@ -15,6 +15,9 @@
         }
       }
     },
+    "error": {
+      "modul_ohne_werte": "Co najmniej jeden wybrany moduł nie udostępnia teraz żadnych wartości. Sprawdź wybór i wyślij ponownie."
+    },
     "abort": {
       "already_configured": "Ten komputer jest już skonfigurowany.",
       "nicht_unterstuetzt": "Brak możliwych do odczytu wartości w tym systemie (tylko Linux)."

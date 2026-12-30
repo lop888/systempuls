@@ -97,8 +97,8 @@ Assistant neu starten.
    Name steckt später in jeder Entität, zum Beispiel `sensor.ha_server_ram_belegt`.
 
 Für Temperatur, Datenträger und Netzwerk nimmt Systempuls dabei zuerst den CPU-Fühler, das Laufwerk
-von Home Assistant und den Anschluss ins Internet. Alles Weitere geht jederzeit auf der Seite der
-Integration:
+von Home Assistant und den Anschluss ins Internet. Liefert eins davon gerade keine Werte, nimmt es das
+nächste, das funktioniert. Alles Weitere geht jederzeit auf der Seite der Integration:
 
 | Was | Wo |
 |---|---|
@@ -317,8 +317,8 @@ python3 -m venv .venv-board
 .venv-board/bin/python -m pytest --noconftest tests/test_board_browser.py
 ```
 
-Version 0.3.6 ist mit Home Assistant 2026.8.0, 2026.10.4 und 2026.12.3 geprüft. Änderungen je Version
-stehen im [Changelog](CHANGELOG.md), was für die aktuelle Version geprüft wurde, im
+Version 0.3.7 ist mit Home Assistant 2026.8.0, 2026.10.4, 2026.12.3 und 2026.12.4 geprüft. Änderungen
+je Version stehen im [Changelog](CHANGELOG.md), was für die aktuelle Version geprüft wurde, im
 [Testbericht](TESTBERICHT.md).
 
 ## Entstehung

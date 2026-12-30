@@ -15,6 +15,9 @@
         }
       }
     },
+    "error": {
+      "modul_ohne_werte": "Minstens één gekozen module levert op dit moment geen waarden. Controleer de keuze en verzend opnieuw."
+    },
     "abort": {
       "already_configured": "Deze computer is al ingesteld.",
       "nicht_unterstuetzt": "Geen leesbare waarden op dit systeem (alleen Linux)."

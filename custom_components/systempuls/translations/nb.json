@@ -15,6 +15,9 @@
         }
       }
     },
+    "error": {
+      "modul_ohne_werte": "Minst én valgt modul gir ingen verdier akkurat nå. Kontroller valget og send inn på nytt."
+    },
     "abort": {
       "already_configured": "Denne datamaskinen er allerede satt opp.",
       "nicht_unterstuetzt": "Ingen lesbare verdier på dette systemet (kun Linux)."

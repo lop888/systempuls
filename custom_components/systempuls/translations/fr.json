@@ -15,6 +15,9 @@
         }
       }
     },
+    "error": {
+      "modul_ohne_werte": "Au moins un module sélectionné ne fournit aucune valeur pour le moment. Vérifiez la sélection et validez à nouveau."
+    },
     "abort": {
       "already_configured": "Cette machine est déjà configurée.",
       "nicht_unterstuetzt": "Aucune valeur lisible sur ce système (Linux uniquement)."

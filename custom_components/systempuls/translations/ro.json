@@ -15,6 +15,9 @@
         }
       }
     },
+    "error": {
+      "modul_ohne_werte": "Cel puțin un modul selectat nu oferă valori în acest moment. Verifică selecția și trimite din nou."
+    },
     "abort": {
       "already_configured": "Acest computer este deja configurat.",
       "nicht_unterstuetzt": "Nicio valoare lizibilă pe acest sistem (doar Linux)."

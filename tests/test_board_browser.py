@@ -884,6 +884,88 @@ def test_ohne_verbindung_steht_die_kurve(seite) -> None:
     assert seite.evaluate("anzahl") == 2
 
 
+def aufhalten(seite, datei: str) -> list:
+    """Diese Datei lädt so lange, bis der Test sie beantwortet."""
+    wartet: list = []
+    seite.context.route(f"**/{datei}*", lambda route: wartet.append(route))
+    return wartet
+
+
+ZU_SEHEN = """() => {
+  const board = probe.shadowRoot.querySelector(".board");
+  return board ? board.className : texte(probe).join(" ").slice(0, 35);
+}"""
+
+
+@pytest.mark.parametrize(
+    ("gewaehlt", "zu_sehen"),
+    [
+        (["vital", "klar"], "board klar"),
+        (["klar", "vital", "tafel"], "board tafel"),
+        (["vital", "klar", "vital"], "Design konnte nicht geladen werden."),
+        (["vital"], "Design konnte nicht geladen werden."),
+    ],
+    ids=["vorbei", "zwischendurch", "doch wieder", "gewollt"],
+)
+def test_design_scheitert_verspaetet(seite, gewaehlt, zu_sehen) -> None:
+    """Der Fehler eines Designs, das keiner mehr will, räumte das richtige vom Board."""
+    wartet = aufhalten(seite, "designs/vital.js")
+    seite.evaluate(
+        """async ([geraete, werte, gewaehlt]) => {
+          window.probe = document.createElement("systempuls-ansicht");
+          document.body.append(probe);
+          probe.hass = nachbau(geraete, werte);
+          for (const design of gewaehlt) {
+            probe.design = design;
+            await warte(100);
+          }
+        }""",
+        [GERAETE, WERTE, gewaehlt],
+    )
+    assert len(wartet) == 1
+    wartet[0].abort()
+    seite.wait_for_timeout(150)
+    assert seite.evaluate(ZU_SEHEN) == zu_sehen
+    if not zu_sehen.startswith("board"):
+        return
+    # Und es lebt: Neue Werte kommen an
+    neu = mit("cpu_auslastung", 99, "%")
+    text = seite.evaluate(
+        """async ([geraete, werte]) => {
+          probe.hass = { ...probe.hass, states: nachbau(geraete, werte).states };
+          await setzen(probe);
+          return texte(probe).join(" | ");
+        }""",
+        [GERAETE, neu],
+    )
+    assert "99,0" in text
+
+
+def test_sprache_schnell_zweimal_umgestellt(seite) -> None:
+    """Das Wörterbuch der ersten kommt zuletzt: Die Auswahl bleibt bei der zweiten."""
+    wartet = aufhalten(seite, "sprachen/fr.json")
+    seite.evaluate(
+        """async ([geraete, werte]) => {
+          window.probe = document.createElement("systempuls-seite");
+          document.body.append(probe);
+          for (const language of ["fr", "es"]) {
+            probe.hass = nachbau(geraete, werte, { language, locale: { language } });
+            await warte(100);
+          }
+        }""",
+        [GERAETE, WERTE],
+    )
+    namen = (
+        """() => [...probe.shadowRoot.querySelectorAll("option")].map((o) => o.text)"""
+    )
+    vorher = seite.evaluate(namen)
+    assert "Acuario" in vorher
+    franzoesisch = (WWW / "sprachen/fr.json").read_bytes()
+    wartet[0].fulfill(body=franzoesisch, content_type="application/json")
+    seite.wait_for_timeout(150)
+    assert seite.evaluate(namen) == vorher
+
+
 def test_gewaehltes_design_bleibt_ohne_speicher(seite) -> None:
     """Privates Fenster: Home Assistant setzt die Seite nach einem Neustart erneut."""
     ergebnis = seite.evaluate(

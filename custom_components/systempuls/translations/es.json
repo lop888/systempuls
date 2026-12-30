@@ -15,6 +15,9 @@
         }
       }
     },
+    "error": {
+      "modul_ohne_werte": "Al menos un módulo seleccionado no ofrece valores en este momento. Revisa la selección y envíala de nuevo."
+    },
     "abort": {
       "already_configured": "Este equipo ya está configurado.",
       "nicht_unterstuetzt": "No hay valores legibles en este sistema (solo Linux)."

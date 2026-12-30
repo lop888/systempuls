@@ -14,6 +14,8 @@ from custom_components.systempuls.config_flow import _bester_fuehler
 from custom_components.systempuls.quelle import LokaleQuelle
 from custom_components.systempuls.speicher import Verlauf
 
+CPU = "hwmon:coretemp:Package id 0"
+
 
 @pytest.fixture
 def ohne_pause(monkeypatch) -> None:
@@ -129,6 +131,108 @@ def test_nachmessen(rechner) -> None:
     assert q.nachmessen({cpu}) == {cpu: 61.0}
     datei.unlink()
     assert q.nachmessen({cpu}) == {}
+
+
+def _grade(q: LokaleQuelle, kennung: str = CPU) -> dict[str, float]:
+    return q.lesen({"temperatur"}, {"temperatur": {kennung}})["temperatur"]
+
+
+def _neue_nummer(rechner, ordner: str) -> None:
+    """Der Treiber wurde neu geladen und meldet sich als hwmon9 oder thermal_zone9."""
+    alt = rechner.wurzel / "sys/class" / ordner
+    alt.rename(alt.with_name(alt.name[:-1] + "9"))
+
+
+# Kennung, ihr Ordner, und wer danach unter dessen Nummer steckt
+NEUER_FUEHLER = {
+    "anderer Chip": (
+        CPU,
+        "hwmon/hwmon1",
+        lambda r: r.fuehler(1, "nvme", 81000, label="Composite"),
+    ),
+    "zweiter Prozessor": (
+        CPU,
+        "hwmon/hwmon1",
+        lambda r: r.fuehler(1, "coretemp", 81000, label="Package id 1"),
+    ),
+    "gleicher Chip an einem anderen Gerät": (
+        "hwmon:k10temp:Tctl@18.3",
+        "hwmon/hwmon2",
+        lambda r: r.fuehler(2, "k10temp", 81000, label="Tctl", geraet="1a.3"),
+    ),
+    "andere Thermalzone": (
+        "thermal:cpu-thermal",
+        "thermal/thermal_zone0",
+        lambda r: r.zone(0, "gpu-thermal", 81000),
+    ),
+}
+
+
+@pytest.mark.parametrize("lage", NEUER_FUEHLER)
+def test_nummer_geht_an_einen_fremden_fuehler(rechner, monkeypatch, lage) -> None:
+    """Hier standen die 81 °C einer NVMe als Temperatur der CPU."""
+    kennung, ordner, kommt = NEUER_FUEHLER[lage]
+    for nr, geraet in ((2, "18.3"), (3, "19.3")):
+        rechner.fuehler(nr, "k10temp", 45000, label="Tctl", geraet=geraet)
+    rechner.zone(0, "cpu-thermal", 45000)
+    q = LokaleQuelle()
+    assert _grade(q, kennung) == q.nachmessen({kennung}) == {kennung: 45}
+
+    _neue_nummer(rechner, ordner)
+    kommt(rechner)
+    gemessen, grad = [], q._grad
+    monkeypatch.setattr(q, "_grad", lambda d: gemessen.append(d) or grad(d))
+    assert q.nachmessen({kennung}) == {}
+    assert gemessen == []  # auch das Ablesen allein hielte eine Festplatte wach
+    # Die nächste Abfrage findet ihn wieder, danach geht es wie vorher weiter
+    assert _grade(q, kennung) == q.nachmessen({kennung}) == {kennung: 45}
+
+
+@pytest.mark.parametrize("wie", ["Abfrage", "Nachmessen"])
+def test_nummer_wechselt_mitten_in_der_messung(rechner, monkeypatch, wie) -> None:
+    """Zwischen Erkennen und Ablesen liegen Mikrosekunden, aber ein Max bleibt 7 Tage."""
+    q = LokaleQuelle()
+    assert _grade(q) == {CPU: 45}
+    grad = q._grad
+
+    def dazwischen(datei):
+        monkeypatch.setattr(q, "_grad", grad)
+        _neue_nummer(rechner, "hwmon/hwmon1")
+        rechner.fuehler(1, "nvme", 81000, label="Composite")
+        return grad(datei)
+
+    monkeypatch.setattr(q, "_grad", dazwischen)
+    assert (_grade(q) if wie == "Abfrage" else q.nachmessen({CPU})) == {}
+    assert _grade(q) == {CPU: 45}
+
+
+def test_abfrage_ueberholt_das_nachmessen(rechner, monkeypatch) -> None:
+    """Beides läuft nebeneinander. Was die Abfrage neu gefunden hat, bleibt gemerkt."""
+    q = LokaleQuelle()
+    _grade(q)
+    _neue_nummer(rechner, "hwmon/hwmon1")
+    rechner.fuehler(1, "nvme", 81000, label="Composite")
+    ausweis = q._ausweis
+
+    def ueberholt(datei):
+        fremd = ausweis(datei)
+        monkeypatch.setattr(q, "_ausweis", ausweis)
+        assert _grade(q) == {CPU: 45}
+        return fremd
+
+    monkeypatch.setattr(q, "_ausweis", ueberholt)
+    assert q.nachmessen({CPU}) == {}
+    assert q.nachmessen({CPU}) == {CPU: 45}
+
+
+def test_treiber_neu_geladen(rechner) -> None:
+    """Kommt er unter derselben Nummer wieder, geht es ohne neue Suche weiter."""
+    q = LokaleQuelle()
+    _grade(q)
+    shutil.rmtree(rechner.wurzel / "sys/class/hwmon/hwmon1")
+    assert q.nachmessen({CPU}) == {}
+    rechner.fuehler(1, "coretemp", 52000, label="Package id 0")
+    assert q.nachmessen({CPU}) == {CPU: 52}
 
 
 def test_nur_angedockte_fuehler_werden_gemessen(rechner, monkeypatch) -> None:
@@ -556,6 +660,51 @@ def test_auswahl_trotz_haengendem_laufwerk(rechner, haengt) -> None:
     kann = q.kann()
     assert kann["datentraeger"] == set()
     assert "belegt" in kann["ram"]
+
+
+@pytest.fixture
+def viele_platten(rechner) -> list[str]:
+    """/config und fünf Platten in Ordnern eines Netzlaufwerks."""
+    pfade = [f"/media/nas/{x}-weg" for x in "abcde"]
+    zeilen = "/dev/sda8 /config ext4 rw 0 0\n"
+    for pfad in pfade:
+        (rechner.wurzel / pfad[1:]).mkdir(parents=True)
+        zeilen += f"/dev/sd{pfad[-5]}1 {pfad} ext4 rw 0 0\n"
+    rechner.datei("proc/self/mounts", zeilen)
+    return pfade
+
+
+@pytest.mark.parametrize("zugriff", ["is_dir", "statvfs"])
+def test_mehrere_haengende_laufwerke(
+    viele_platten, haengt, monkeypatch, zugriff
+) -> None:
+    """Sie warteten nacheinander: bei zweien 20 s, bei fünfen 50 s. Jetzt zählt eine Frist."""
+    haengt(quelle.Path if zugriff == "is_dir" else quelle.os, zugriff, "-weg")
+    monkeypatch.setattr(quelle, "FRIST", 0.4)
+    q, beginn = LokaleQuelle(), time.monotonic()
+    assert "belegt" in q.kann(["datentraeger"])["datentraeger"]
+    assert time.monotonic() - beginn < 1.2
+    ziele = q.kann_ziele("datentraeger")
+    assert "belegt" in ziele.pop("/config")  # das gesunde bleibt wählbar
+    assert ziele == ({} if zugriff == "is_dir" else {p: set() for p in viele_platten})
+
+
+def test_eine_platte_an_zwei_orten(rechner, monkeypatch, haengt) -> None:
+    """Es zählt der erste, der antwortet. Steht er fest, wird der andere nicht gefragt."""
+    haengt(quelle.Path, "is_dir", "config")
+    gefragt, is_dir = [], quelle.Path.is_dir
+    monkeypatch.setattr(
+        quelle.Path, "is_dir", lambda p: gefragt.append(p.name) or is_dir(p)
+    )
+    for orte, erwartet in (
+        (("config", "ssl"), ["config", "ssl"]),
+        (("ssl", "media/config"), ["ssl"]),
+    ):
+        zeilen = [f"/dev/sda8 /{ort} ext4 rw 0 0\n" for ort in orte]
+        rechner.datei("proc/self/mounts", "".join(zeilen))
+        gefragt.clear()
+        assert list(LokaleQuelle().ziele("datentraeger")) == ["/ssl"]
+        assert gefragt == erwartet
 
 
 def test_anschluesse(rechner) -> None:

@@ -15,6 +15,9 @@
         }
       }
     },
+    "error": {
+      "modul_ohne_werte": "Op syn minst ien keazen module leveret no gjin wearden. Kontrolearje de kar en ferstjoer opnij."
+    },
     "abort": {
       "already_configured": "Dizze kompjûter is al ynsteld.",
       "nicht_unterstuetzt": "Gjin lêsbere wearden op dit systeem (allinnich Linux)."

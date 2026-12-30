@@ -15,6 +15,9 @@
         }
       }
     },
+    "error": {
+      "modul_ohne_werte": "Op d’mannst ee gewielte Modul liwwert grad keng Wäerter. Kuck w.e.g. d’Auswiel no a schéck se nach eng Kéier."
+    },
     "abort": {
       "already_configured": "Dëse Rechner ass schonn ageriicht.",
       "nicht_unterstuetzt": "Keng liesbar Wäerter op dësem System (nëmme Linux)."

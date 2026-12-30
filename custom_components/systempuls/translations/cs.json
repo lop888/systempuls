@@ -15,6 +15,9 @@
         }
       }
     },
+    "error": {
+      "modul_ohne_werte": "Nejméně jeden vybraný modul teď neposkytuje žádné hodnoty. Zkontrolujte prosím výběr a odešlete jej znovu."
+    },
     "abort": {
       "already_configured": "Tento počítač je již nastaven.",
       "nicht_unterstuetzt": "V tomto systému nejsou žádné čitelné hodnoty (pouze Linux)."

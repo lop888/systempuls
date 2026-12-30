@@ -15,6 +15,9 @@
         }
       }
     },
+    "error": {
+      "modul_ohne_werte": "Vähemalt üks valitud moodul ei paku praegu väärtusi. Kontrolli valikut ja saada uuesti."
+    },
     "abort": {
       "already_configured": "See arvuti on juba seadistatud.",
       "nicht_unterstuetzt": "Selles süsteemis pole loetavaid väärtusi (ainult Linux)."

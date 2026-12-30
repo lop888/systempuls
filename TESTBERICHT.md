@@ -1,136 +1,104 @@
-# Testbericht 0.3.6
+# Testbericht 0.3.7
 
-Stand 29.12.2026. Anlass war ein Prüfbericht zu 0.3.5 mit vier Grenzfällen und einem Patch dazu. **Alle vier sind am Original
-bestätigt und in 0.3.6 behoben.** Der Patch ist nur zum Teil übernommen, weil er auch einwandfreie Laufwerke ausgeblendet hätte.
-Dieselbe Schwäche wie bei Befund 4 steckte auch beim Netzwerk, beim RAM und bei den Einhängepunkten (Nummer 5). Zwei weitere
-fanden sich, als NFS- und SMB-Server, Automount, Home Assistant OS, Raspberry Pi und AMD in virtuellen Maschinen nachgestellt
-wurden (Nummern 6 und 7). Auch das ist alles behoben. Die Befunde der Runden davor bleiben behoben, dazu gibt es den
-[Testbericht zu 0.3.5](https://github.com/lop888/systempuls/blob/v0.3.5/TESTBERICHT.md).
+Stand 30.12.2026. Anlass war ein Prüfbericht zu 0.3.6 mit zwei Fehlern, zwei Verdachtsfällen und drei Vorschlägen zur Optimierung.
+**Alle vier Fälle sind am Original bestätigt und in 0.3.7 behoben.** Beim zweiten Verdachtsfall steckte dieselbe Schwäche noch an einer
+weiteren Stelle (Nummer 5). Von den drei Vorschlägen ist einer umgesetzt, die beiden anderen bringen gemessen nichts. Die Befunde der
+Runden davor bleiben behoben, dazu gibt es den [Testbericht zu 0.3.6](https://github.com/lop888/systempuls/blob/v0.3.6/TESTBERICHT.md).
+
+## Stand je Befund
+
+| | Reproduziert | Ursache | Behebung |
+|---|---|---|---|
+| **1** Fremder Messwert im CPU-Verlauf (1.1) | ja, auch mit echtem Kernel | Die Messung zwischen zwei Abfragen merkte sich nur den Dateipfad. Entlädt jemand den Treiber der CPU, gibt Linux dessen Nummer an den nächsten, der sich meldet | Zum Pfad werden Chip, Gerät und Messkanal gemerkt und vor dem Ablesen verglichen, damit kein fremder Fühler angefasst wird. Danach noch einmal, falls gerade in diesem Moment gewechselt wurde. Dasselbe gilt für die reguläre Abfrage |
+| **2** Leeres Modul bei der Einrichtung (1.2) | ja, bei Datenträger und Netzwerk | Genommen wurde immer das erste Ziel, auch wenn es nichts lieferte | Genommen wird das erste mit nutzbaren Werten. Liefert ein gewähltes Modul gar nichts, sagt der Dialog das und behält die Eingaben. Das gilt für alle sechs Module: RAM, CPU und Laufzeit entstanden sonst ebenfalls leer, die übrigen fehlten danach ohne Hinweis |
+| **3** Mehrere hängende Laufwerke (Verdacht 1) | ja, mit echten Laufwerken | Die 10 Sekunden galten je Laufwerk, eins nach dem anderen und beim Absenden doppelt | Alle werden zugleich gefragt, höchstens 16. Beim Absenden wird jedes Ziel nur noch einmal geprüft |
+| **4** Verspäteter Fehler eines alten Designs (Verdacht 2) | ja, im Browser | Der Fehlerpfad prüfte nicht, ob das Design noch gewollt ist. Das Board blieb danach auch bei neuen Werten weg | Der Hinweis kommt nur noch, wenn das zuletzt gewählte Design scheitert |
+| **5** Dasselbe bei der Sprache (beim Beheben gefunden) | ja, im Browser | Kam das Wörterbuch einer schon wieder abgewählten Sprache zuletzt an, stand die Auswahl der Designs in dieser Sprache da | Es zählt die zuletzt eingestellte |
+
+Offen ist davon nichts. Geändert sind `quelle.py` (1, 3), `config_flow.py` und `translations/` (2) und `www/systempuls-board.js` (4, 5).
+
+| | Tests dazu |
+|---|---|
+| **1** | `test_nummer_geht_an_einen_fremden_fuehler`, `test_nummer_wechselt_mitten_in_der_messung`, `test_abfrage_ueberholt_das_nachmessen`, `test_treiber_neu_geladen`, auf Coordinator-Ebene `test_fremder_fuehler_unter_der_nummer_der_cpu` |
+| **2** | im echten Dialog `test_einrichtung_nimmt_das_erste_brauchbare_ziel`, `test_modul_faellt_waehrend_der_einrichtung_aus`, `test_modul_fehlt_nur_kurz`, `test_gar_nichts_mehr_lesbar` |
+| **3** | `test_mehrere_haengende_laufwerke`, `test_eine_platte_an_zwei_orten` |
+| **4**, **5** | im Browser `test_design_scheitert_verspaetet`, `test_sprache_schnell_zweimal_umgestellt` |
 
 ## Ergebnis je Testlauf
 
-Ausgangsstand war `systempuls-v0.3.5-github.zip`. Die Prüfsumme stimmt mit der im Prüfbericht überein, der Inhalt mit dem Tag
-`v0.3.5`. „Patch“ ist 0.3.5 mit dem unveränderten Patch aus dem Prüfbericht.
+Ausgangsstand war `systempuls-v0.3.6-github.zip`. Die Prüfsumme stimmt mit der im Prüfbericht überein.
 
-| Testlauf | 0.3.5 | Patch | 0.3.6 |
-|---|---|---|---|
-| Vier Zusatztests aus dem Prüfbericht, unverändert | 0 von 4 | 4 von 4 | **4 von 4** |
-| Mitgelieferte Python-Suite von 0.3.5 | 303 von 303 | 303 von 303 | **303 von 303** |
-| Neue Python-Tests in dieser Version | 28 von 76 | 40 von 76 | **76 von 76** |
-| Python-Suite 0.3.6, Home Assistant 2026.12.3 | | | **379 von 379** |
-| Python-Suite 0.3.6, Home Assistant 2026.10.4 | | | **379 von 379** |
-| Python-Suite 0.3.6, Home Assistant 2026.8.0 | | | **379 von 379** |
-| Browser-Suite, alle acht Designs, davon ein Test neu | 288 von 289 | | **289 von 289** |
-| 5.000 zufällige Folgen von Ein- und Aushängen, falsch beurteilt | 2.354 | 2.928 | **0** |
-| 120.000 zufällige Speicherinhalte, Absturz oder Zeitpunkt in der Zukunft | 3.092 | 0 | **0** |
-| 40.000 zufällige Inhalte von `/proc/diskstats`, Belegung verloren | 24.616 | 4.844 | **0** |
-| 30.000-mal fremde Zeilen in sechs Tabellen aus `/proc` beschädigt, Werte oder Auswahl verändert | 16.397 | 15.019 | **0** |
-| Lesezeit bei 2.000 Einhängepunkten, etwa ein großer ZFS-Server | 2,0 ms | | **4,9 ms** |
-| `ruff` 0.17.8 | 2 Hinweise (Tests) | | **keine Hinweise** |
-| `hassfest` 2026.12.3 | | | **keine Hinweise** |
-
-Umgebung: Linux, Python 3.14, Chromium mit Playwright. Die Python-Suite meldet „1 skipped“: Das ist die Browser-Suite, sie
-läuft getrennt. Die sieben Tests, die im Prüfbericht unter Windows ausgeschlossen waren, sind hier enthalten und bestanden.
-
-## Befunde
-
-| | Ursache | Behebung |
+| Testlauf | 0.3.6 | 0.3.7 |
 |---|---|---|
-| **1** Überlagerte Einhängepunkte | Netzlaufwerke wurden in `/proc/self/mounts` übersprungen, auch wenn sie ein lokales Laufwerk verdeckten. Mit einem wirklich toten Netzlaufwerk hing dann der Dialog zum Hinzufügen | Es zählt, was obenauf liegt. Was am selben Pfad oder darunter vorher eingehängt war, ist verdeckt. Es fehlt und wird nicht angefasst |
-| **2** Führende Null im Stundenschlüssel | Die Prüfung ließ „01“ durch, die Auswertung sucht „1“ | Nur die Schreibweise von Systempuls gilt. Stehen beide da, bleibt „1“ |
-| **3** Zeitpunkt aus einer anderen Stunde | Geprüft wurde nur, ob es den Zeitpunkt geben kann | Beide Zeitpunkte müssen in ihrer Stunde liegen. Sonst fällt nur diese Stunde weg |
-| **4** Defekte Zeile in `/proc/diskstats` | Sie brach das Lesen für alle Laufwerke ab | Sie wird übersprungen. Gehört sie zum angedockten Laufwerk, fehlt nur dessen Durchsatz |
-| **5** Dasselbe in `net/dev`, `net/route`, `meminfo` und `self/mounts` (beim Beheben gefunden) | Wie bei 4. Es fehlten alle Anschlüsse, die Auswahl der Anschlüsse, der ganze RAM oder alle Laufwerke | Alle Tabellen aus `/proc` werden auf dieselbe Weise gelesen: Eine defekte Zeile kostet nur, wozu sie gehört |
-| **6** Lokales Laufwerk in einem Ordner eines Netzlaufwerks (beim Simulieren gefunden) | Die Dialoge fragten jedes Laufwerk ohne Zeitgrenze. War der Server weg, hingen sie | Sie warten höchstens 10 Sekunden auf ein Laufwerk und lassen es dann weg |
-| **7** CPU-Temperatur bei älteren AMD Ryzen (beim Simulieren gefunden) | Vorgeschlagen wurde „Tctl“. Der zeigt dort absichtlich 10 bis 27 °C zu viel | Gibt es „Tdie“, wird der vorgeschlagen. Auf dem Board heißt auch er „CPU“ |
+| Beide Tests aus dem Prüfbericht, unverändert | 0 von 2 | **2 von 2** |
+| Mitgelieferte Python-Suite von 0.3.6 | 379 von 379 | **379 von 379** |
+| Neue Python-Tests in dieser Version | 3 von 22 | **22 von 22** |
+| Python-Suite 0.3.7, Home Assistant 2026.12.4 | | **401 von 401** |
+| Python-Suite 0.3.7, Home Assistant 2026.12.3 | | **401 von 401** |
+| Python-Suite 0.3.7, Home Assistant 2026.10.4 | | **401 von 401** |
+| Python-Suite 0.3.7, Home Assistant 2026.8.0 | | **401 von 401** |
+| Browser-Suite, alle acht Designs, davon fünf Tests neu | 291 von 294 | **294 von 294** |
+| 60.000 zufällige Schritte mit Treiberwechseln, fremde Werte als CPU-Temperatur | 2.507 | **0** |
+| 25 Sekunden Treiberwechsel im Millisekundentakt, während drei Threads messen, fremde Werte | 140.984 | **0** |
+| 1.200 zufällige Anlagen mit defekten und hängenden Laufwerken, leeres Modul angelegt | 410 | **0** |
+| dabei die Auswahl der Laufwerke anders als erwartet | 0 | **0** |
+| `ruff` 0.17.8 | keine Hinweise | **keine Hinweise** |
+| `hassfest` 2026.12.4 | | **keine Hinweise** |
 
-Zu 3: Stunden aus der Zukunft, die in sich stimmen, bleiben gespeichert und zählen, sobald die Uhr dort ist. Zufällige Verläufe mit
-springender Uhr, geschrieben mit jeder Version seit 0.2.1, bestehen die strengere Prüfung vollständig.
+Die Python-Suite meldet „1 skipped“: Das ist die Browser-Suite, sie läuft getrennt. Die drei neuen Tests, die auch 0.3.6 besteht, halten
+fest, was sich nicht ändern sollte. Von den fremden Werten im Millisekundentakt kamen 103 aus der regulären Abfrage.
 
-## Bewertung des Patches
+## Umgebungen
 
-**Übernommen:** die strengere Prüfung der Stunden (2 und 3) und das Überspringen defekter Zeilen (4). Das gilt jetzt für alle
-Tabellen aus `/proc` und auch dann, wenn eine Zeile kein gültiges UTF-8 ist.
+**Nachgebauter Rechner aus Textdateien** (Linux, Python 3.14): die Python-Suite und die Zufallsläufe.
 
-**Anders gelöst:** die Einhängepunkte (1). Der Patch verwirft jeden Pfad, der mehrfach in der Liste steht. Geprüft mit echten
-Laufwerken, der Container mit Docker 29.10:
+**Echter Kernel.** Ubuntu-Kernel 6.8 in einer virtuellen Maschine, mit den Treibern `k10temp` für die CPU und `nvme` für die Platte. Der
+Prozessor ist emuliert, seine Temperatur lässt sich setzen.
 
-| Lage | Zu sehen ist | 0.3.5 | Patch | 0.3.6 |
-|---|---|---|---|---|
-| Totes Netzlaufwerk über einer Platte | Netzlaufwerk | hängt | richtig | **richtig** |
-| Totes Netzlaufwerk eine Ebene höher | Netzlaufwerk | hängt | hängt | **richtig** |
-| Platte über einem Netzlaufwerk (umgekehrte Reihenfolge) | Platte | richtig | fehlt | **richtig** |
-| Platte über einem Automount von systemd, so bindet auch Home Assistant OS USB-Platten ein | Platte | richtig | fehlt | **richtig** |
-| Zwei Platten am selben Pfad | die zweite | richtig | fehlt | **richtig** |
-| Docker: USB-Platte, eingehängt nach dem Start des Containers | USB-Platte | richtig | fehlt | **richtig** |
-| Docker: danach ein totes Netzlaufwerk darüber | Netzlaufwerk | hängt | richtig | **richtig** |
-| Platte auf sich selbst gebunden, auch samt Unterordnern | Platte | richtig | fehlt | **richtig** |
-
-**Nicht übernommen:** `Counter` statt `labels.count()`. Bis etwa zehn Fühler je Chip ist `count()` schneller (7 Fühler: 1,1 statt
-1,5 µs). Bei einem Server mit 57 Fühlern spart `Counter` 0,04 ms. Beides ist in einer Abfrage nicht zu merken.
-
-## Messauftrag: Dateizugriffe bei mehreren Fühlern
-
-Gemessen mit `strace` an einem nachgestellten Intel-Rechner mit 6 Chips, 14 Fühlern und 5 Thermalzonen:
-
-| Angedockte Fühler | Zugriffe je Abfrage | mit gemeinsamer Liste | CPU-Zeit | mit gemeinsamer Liste |
-|---|---|---|---|---|
-| 1 | 40 | 40 | 0,9 ms | 0,9 ms |
-| 2 | 80 | 41 | 1,6 ms | 0,9 ms |
-| 4 | 160 | 43 | 3,5 ms | 1,0 ms |
-| 8 | 320 | 47 | 6,4 ms | 1,0 ms |
-
-**Nicht geändert.** Eine gemeinsame Liste ginge, wenn sie je Abfrage neu entsteht, sie bräuchte aber einen eigenen Schritt mit
-eigenem Zeitlimit vor den einzelnen Aufträgen. Gewonnen wären selbst bei 8 Fühlern und 30 Sekunden Abstand 0,02 % eines Kerns. Die
-Suche liest nur Namen und keine Messwerte, sie weckt also auch keine Festplatte.
-
-## Probe im laufenden Home Assistant
-
-Home Assistant 2026.12.3 mit echten ext4-Laufwerken. Das Netzlaufwerk ist ein FUSE-Dateisystem, das nie antwortet, so wie sshfs
-mit totem Server.
-
-| Im Betrieb | 0.3.5 | 0.3.6 |
+| Lage | 0.3.6 | 0.3.7 |
 |---|---|---|
-| Netzlaufwerk legt sich über das angedockte Laufwerk | dessen Werte fehlen, die Abfrage hängt | dessen Werte fehlen, nichts hängt |
-| Währenddessen „Datenträger hinzufügen“ | hängt | Dialog kommt sofort |
-| Netzlaufwerk wieder weg | Belegung sofort da, Durchsatz eine Abfrage später | ebenso |
-| Defekte Zeile in `/proc/diskstats` | alle Laufwerke „nicht verfügbar“ | alle Werte bleiben |
-| Defekte Zeile in `/proc/meminfo` | der ganze RAM „nicht verfügbar“ | alle Werte bleiben |
+| CPU-Treiber entladen, danach NVMe geladen: Sie bekommt `hwmon0` | 49,9 °C der NVMe als CPU | kein Wert |
+| CPU-Treiber wieder da, jetzt als `hwmon1`, vor der nächsten Abfrage | 49,9 °C der NVMe | kein Wert |
+| nach der nächsten Abfrage | richtig | richtig |
+| CPU-Treiber neu geladen, gleiche Nummer, ohne neue Abfrage | richtig | richtig |
 
-## Simulierte Anlagen
+**Echte Laufwerke.** ext4 in Ordnern eines Netzlaufwerks (FUSE), das mitten im Betrieb nicht mehr antwortet, dazu gesunde daneben.
+Gemessen im echten Dialog, die gesunden standen immer zur Wahl:
 
-Alles in virtuellen Maschinen (QEMU), mit echtem Linux-Kernel und echten Treibern, aber ohne echte Hardware. In Home Assistant OS
-lief das ganze Home Assistant, sonst die Messung samt den Abfragen hinter den Dialogen.
+| Hängende Laufwerke | Einrichtung öffnen | Einrichtung absenden | Laufwerk hinzufügen | Hängende Zugriffe danach |
+|---|---|---|---|---|
+| 1 | 10 → **10 s** | 20 → **10 s** | 10 → **10 s** | 4 → **3** |
+| 2 | 20 → **10 s** | 40 → **10 s** | 20 → **10 s** | 8 → **6** |
+| 4 | 40 → **10 s** | 80 → **10 s** | 40 → **10 s** | 16 → **12** |
 
-**NFS- und SMB-Server, Automount.** Ubuntu 24.04 mit systemd, NFS 4.2 und SMB 3.1.1. „Server weg“ heißt: Er antwortet mitten im
-Betrieb nicht mehr. NFS und SMB verhielten sich gleich.
+Antwortet alles, kostet das Nebeneinander kaum etwas: Drei Laufwerke zu prüfen dauert 2,7 statt 1,7 ms.
 
-| Lage | 0.3.5 | Patch | 0.3.6 |
-|---|---|---|---|
-| Netzlaufwerk über einer Platte, Server läuft | Größe des NAS, Durchsatz der Platte | richtig | **richtig** |
-| Derselbe Fall, Server weg | Dialog hängt | richtig | **richtig** |
-| Netzlaufwerk eine Ebene höher, Server weg | Dialog hängt | Dialog hängt | **richtig** |
-| Platte über dem Netzlaufwerk, Server weg | richtig | Platte fehlt | **richtig** |
-| Platte in einem Ordner des Netzlaufwerks, Server weg | Dialog hängt | Dialog hängt | **Dialog nach 10 s, ohne diese Platte** |
-| Automount mit lokaler Platte | richtig | Platte fehlt | **richtig** |
+**Laufendes Home Assistant 2026.12.3 mit Browser**, darin ein nachgebauter Rechner mit 45 °C warmer CPU:
 
-**Home Assistant OS 18.4.** Das echte Abbild mit Supervisor 2026.10.4. Netzwerkspeicher und USB-Platten hängt der Supervisor als
-Automount ein. Der Patch hätte dort jede so eingebundene USB-Platte ausgeblendet. Home Assistant 2026.12.3 lief mit 0.3.6 in einem
-eigenen Container mit denselben Einhängungen, denn der fertige war von der Testumgebung aus nicht zu laden. Ein totes NAS störte
-nichts. Beim Abziehen der USB-Platte fielen nur deren Werte aus.
+| | 0.3.6 | 0.3.7 |
+|---|---|---|
+| Nummer der CPU geht an eine 81 °C warme NVMe, 34 Sekunden später | „Aktuell“ 74,2 °C, „Max 7 Tage“ 81 °C | 45 °C und 45 °C |
+| 6 Sekunden Lastspitze, nachdem die CPU ihre neue Nummer hat | | im Max enthalten |
+| Alle Laufwerke fallen aus, während die Einrichtung offen ist | Modul fehlt danach ohne ein Wort | Hinweis, Name und Auswahl bleiben, zweites Absenden klappt |
 
-**Raspberry Pi 3.** Emuliert, mit dem Kernel aus Home Assistant OS 18.5. CPU-Fühler, Last, RAM, SD-Karte, Netzwerk und Laufzeit
-stimmten. Der Takt fehlte, weil der Emulator ihn nicht nachbildet.
+**Umstieg** im selben Home Assistant von 0.3.6 auf 0.3.7 und wieder zurück: Eintrag, Module, Entitäts-IDs, Geräte und der 7-Tage-Verlauf
+sind danach unverändert.
 
-**AMD.** Der echte Treiber `k10temp` mit nachgebildeten Prozessoren. Vorgeschlagen wird beim Ryzen 5 3600 „Tctl“, beim Ryzen 7
-2700X und beim Threadripper 2950X „Tdie“. Die Temperatur steht bei diesen dreien im Emulator fest auf 0. Beim älteren Phenom ließ
-sie sich setzen, 52,5 und 88,0 °C kamen richtig an. Um wie viel „Tctl“ abweicht, steht im Treiber: 20 °C bei 1600X, 1700X und
-1800X, 10 °C beim 2700X und 27 °C bei den Threadrippern der Reihen 1900 und 2900.
+## Optimierungen
+
+| Vorschlag | Gemessen | |
+|---|---|---|
+| Tabellen aus `/proc` je Abfrage nur einmal lesen | Bei vier Laufwerken 10 statt 16 Dateizugriffe und 0,3 ms weniger Rechenzeit. Alle 30 Sekunden sind das 0,001 % eines Kerns | **nicht geändert.** Dafür bräuchte es einen gemeinsamen Schritt vor den einzelnen Aufträgen, und nur weil die getrennt sind, hält ein hängendes Laufwerk die anderen nicht auf |
+| Im Einrichtungsdialog nichts doppelt ermitteln | Beim Absenden wurden Fühler und Laufwerke zweimal gelesen | **umgesetzt**, jetzt einmal. Vor dem Speichern wird weiter neu nachgesehen |
+| Temperaturverlauf je Fühler nur einmal auswerten | 6 Auswertungen je Abfrage zu je 26 µs, zusammen 0,0005 % eines Kerns | **nicht geändert** |
+
+Die Prüfung aus Befund 1 kostet etwas: Eine Messung zwischen zwei Abfragen öffnet 5 statt 1 Datei und dauert 0,09 statt 0,005 ms. Alle
+2 Sekunden sind das 0,005 % eines Kerns, unabhängig von der Zahl der CPU-Kerne.
 
 ## Was gleich geblieben ist
 
-Speicherformat, Einstellungen und Sprachen. Geändert sind nur `quelle.py`, `speicher.py` und auf dem Board der Name von „Tdie“. Der
-Weg zurück auf 0.3.5 geht.
+Speicherformat, Einstellungen, Entitäten und die Reihenfolge der Ziele: Ein funktionierendes `/config` hat weiter Vorrang. Der Weg zurück
+auf 0.3.6 geht. Neu ist ein Hinweistext in allen 44 Sprachen.
 
 ## Bewusst so
 
@@ -172,19 +140,33 @@ Entscheidungen und Grenzen, die beim Prüfen wie Fehler aussehen können:
 - **Übereinander eingehängte Laufwerke:** Was obenauf liegt, folgt aus der Reihenfolge in `/proc/self/mounts`. Falsch ist die nur,
   wenn jemand ein älteres Laufwerk mit `mount --move` über ein neueres schiebt oder mit `mount --beneath` eins darunter. Unter
   systemd lehnte der Kernel das Verschieben ab. Wo es geht, hängen die Dialoge trotzdem nicht mehr.
-- **Laufwerk, das nicht antwortet:** Die Dialoge warten je Laufwerk bis zu 10 Sekunden, denn eine schlafende Platte braucht manchmal
-  so lange. Für die laufende Abfrage gilt wie bisher die Grenze von 5 Sekunden.
+- **Laufwerk, das nicht antwortet:** Die Dialoge warten bis zu 10 Sekunden, denn eine schlafende Platte braucht manchmal so lange. Alle
+  Laufwerke werden zugleich gefragt. Ist dieselbe Platte mehrfach eingehängt, geht es bei ihr der Reihe nach bis zum ersten Ort, der
+  antwortet. So bleibt ein Ort in einem toten Netzlaufwerk unberührt, wenn sie woanders zu sehen ist. Abbrechen lässt sich ein
+  hängender Zugriff nicht: Je Dialogschritt bleibt einer pro Laufwerk übrig, bis die Störung endet. Für die laufende Abfrage gilt wie
+  bisher die Grenze von 5 Sekunden.
 - **Verdecktes Laufwerk:** Es gilt wie ein ausgehängtes. Seine Werte fehlen, im Log steht dazu nichts.
-- **Jeder Fühler sucht für sich**, und doppelte Namen zählt `labels.count()`. Warum, steht oben bei Patch und Messauftrag.
+- **Jedes Laufwerk, jeder Anschluss und jeder Fühler liest für sich**, und doppelte Namen zählt `count()`. Warum, steht oben bei den
+  Optimierungen und im Testbericht zu 0.3.6.
+- **CPU-Fühler nach einem Treiberwechsel:** Hat er danach eine andere Nummer, findet ihn erst die nächste Abfrage. So lange fehlen die
+  Messungen dazwischen. Kommt er unter derselben Nummer wieder, geht es sofort weiter. Unbemerkt bliebe nur ein Wechsel hin und zurück
+  innerhalb einer einzigen Messung, also in weniger als einer Millisekunde.
+- **Gleiche Fühler ohne Gerät dahinter**, etwa zwei Thermalzonen derselben Art, unterscheidet nur ihre Nummer. Tauschen sie die, fällt
+  es nicht auf. Das gilt für die Abfrage und die Messungen dazwischen gleich.
+- **„Modul hinzufügen“ zeigt auch Laufwerke, die da sind, aber gerade keine Werte liefern.** Wer so eines wählt, erfährt es im nächsten
+  Schritt. Nur bei der ersten Einrichtung sucht Systempuls selbst aus.
 - **Defekte Zeile bei CPU und RAM:** Trifft sie einen Wert, der gebraucht wird, fehlt das Modul für diese Abfrage ganz. Sonst
   stünde dort etwas Falsches, etwa ein Kern zu wenig oder ein voller Swap.
 
 ## Nicht geprüft
 
-- Echte Geräte mit Raspberry Pi oder AMD und ein echtes NAS. Alles oben ist simuliert.
-- Der fertige Home-Assistant-Container in Home Assistant OS.
-- Eine echte defekte Zeile in `/proc`. Sie ist untergeschoben, denn von sich aus schreibt der Kernel so etwas nicht.
-- Wie oft die Fälle auf echten Anlagen vorkommen.
+- Wie oft der Fall aus Befund 1 auf echten Anlagen vorkommt. Dazu muss der Treiber der CPU im laufenden Betrieb entladen werden, und ein
+  anderer Fühler muss seine Nummer bekommen. Nach einem Neustart sucht Systempuls ohnehin neu.
+- Echte Geräte mit Raspberry Pi oder AMD und ein echtes NAS.
+- NFS, SMB, Home Assistant OS und Raspberry Pi in virtuellen Maschinen. Das lief zuletzt mit 0.3.6. Welche Laufwerke als verdeckt
+  gelten, entscheidet unveränderter Code.
+- Windows, denn dort läuft Systempuls nicht.
+- Der neue Hinweistext in den 43 Sprachen außer Deutsch durch Muttersprachler.
 
 ## Selbst nachprüfen
 

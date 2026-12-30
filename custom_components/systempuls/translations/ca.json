@@ -15,6 +15,9 @@
         }
       }
     },
+    "error": {
+      "modul_ohne_werte": "Almenys un dels mòduls seleccionats no ofereix cap valor ara mateix. Revisa la selecció i torna-la a enviar."
+    },
     "abort": {
       "already_configured": "Aquest ordinador ja està configurat.",
       "nicht_unterstuetzt": "No hi ha valors llegibles en aquest sistema (només Linux)."

@@ -15,6 +15,9 @@
         }
       }
     },
+    "error": {
+      "modul_ohne_werte": "Barem jedan odabrani modul trenutačno ne pruža vrijednosti. Provjerite odabir i pošaljite ponovno."
+    },
     "abort": {
       "already_configured": "Ovo je računalo već postavljeno.",
       "nicht_unterstuetzt": "Na ovom sustavu nema čitljivih vrijednosti (samo Linux)."

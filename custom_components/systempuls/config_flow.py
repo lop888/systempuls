@@ -102,6 +102,39 @@ async def _titel(hass: HomeAssistant, modul: str, name: str | None = None) -> st
     return f"{titel} {name}" if name else titel
 
 
+async def _untereintrag(
+    hass: HomeAssistant, quelle: LokaleQuelle, modul: str
+) -> dict[str, Any] | None:
+    """Ein Modul mit dem ersten brauchbaren Ziel und den voreingestellten Werten.
+
+    None, wenn es gerade nichts liefert. Leer angelegt hätte es keine einzige Entität.
+    """
+    lies = hass.async_add_executor_job
+    if modul == "temperatur":
+        fuehler = await lies(quelle.fuehler)
+        if (uid := _bester_fuehler(fuehler)) is None:
+            return None
+        werte = [w.key for w in MODULE[modul].werte if w.standard]
+        daten, name = {CONF_FUEHLER: uid}, fuehler[uid]["name"]
+    elif MODULE[modul].ziel:
+        ziele = await lies(quelle.kann_ziele, modul)
+        gut = ((z, w) for z, kann in ziele.items() if (w := _standard(modul, kann)))
+        uid, werte = next(gut, (None, []))
+        daten, name = {CONF_ZIEL: uid}, uid
+    else:
+        kann = await lies(quelle.kann, (modul,))
+        uid, werte = modul, _standard(modul, kann[modul])
+        daten, name = {}, None
+    if not werte:
+        return None
+    return {
+        "data": {**daten, CONF_WERTE: werte},
+        "subentry_type": modul,
+        "title": await _titel(hass, modul, name),
+        "unique_id": uid,
+    }
+
+
 class SystempulsConfigFlow(ConfigFlow, domain=DOMAIN):
     """Haupteintrag anlegen, auf Wunsch gleich mit Modulen."""
 
@@ -114,65 +147,49 @@ class SystempulsConfigFlow(ConfigFlow, domain=DOMAIN):
         await self.async_set_unique_id("lokal", raise_on_progress=False)
         self._abort_if_unique_id_configured()
         quelle = LokaleQuelle()
+        fehler: dict[str, str] = {}
+        if user_input is not None:
+            # Noch einmal nachsehen: Seit dem Öffnen kann etwas ausgefallen sein
+            unter = [
+                await _untereintrag(self.hass, quelle, m)
+                for m in user_input[CONF_MODULE]
+            ]
+            if all(unter):
+                return self.async_create_entry(
+                    title=user_input[CONF_NAME],
+                    data={},
+                    options={k: user_input[k] for k in (CONF_INTERVALL, CONF_BOARD)},
+                    subentries=unter,
+                )
+            fehler[CONF_MODULE] = "modul_ohne_werte"
+
         kann = await self.hass.async_add_executor_job(quelle.kann)
-        module = [m for m in MODULE if kann.get(m)]
+        module = [m for m in MODULE if _standard(m, kann.get(m, set()))]
         if not module:
             return self.async_abort(reason="nicht_unterstuetzt")
-
-        if user_input is not None:
-            fuehler = await self.hass.async_add_executor_job(quelle.fuehler)
-            ziele = {
-                m: await self.hass.async_add_executor_job(quelle.ziele, m)
-                for m in user_input[CONF_MODULE]
-                if MODULE[m].ziel
-            }
-            unter = []
-            for m in user_input[CONF_MODULE]:
-                daten: dict[str, Any] = {CONF_WERTE: _standard(m, kann[m])}
-                titel, uid = await _titel(self.hass, m), m
-                if m == "temperatur":
-                    kennung = _bester_fuehler(fuehler)
-                    if kennung is None:
-                        continue
-                    daten[CONF_FUEHLER] = kennung
-                    titel = await _titel(self.hass, m, fuehler[kennung]["name"])
-                    uid = kennung
-                elif MODULE[m].ziel:
-                    uid = next(iter(ziele[m]), None)
-                    if uid is None:
-                        continue
-                    moeglich = await self.hass.async_add_executor_job(
-                        quelle.kann_ziel, m, uid
-                    )
-                    daten = {CONF_ZIEL: uid, CONF_WERTE: _standard(m, moeglich)}
-                    titel = await _titel(self.hass, m, uid)
-                unter.append(
-                    {
-                        "data": daten,
-                        "subentry_type": m,
-                        "title": titel,
-                        "unique_id": uid,
-                    }
-                )
-            return self.async_create_entry(
-                title=user_input[CONF_NAME],
-                data={},
-                options={k: user_input[k] for k in (CONF_INTERVALL, CONF_BOARD)},
-                subentries=unter,
-            )
-
+        vorgabe = {
+            CONF_NAME: "HA-Server",
+            CONF_INTERVALL: INTERVALL_STANDARD,
+            CONF_MODULE: module,
+            CONF_BOARD: BOARD_AUS,
+            **(user_input or {}),
+        }
+        gewaehlt = [m for m in module if m in vorgabe[CONF_MODULE]]
         return self.async_show_form(
             step_id="user",
             data_schema=vol.Schema(
                 {
-                    vol.Required(CONF_NAME, default="HA-Server"): TextSelector(),
+                    vol.Required(CONF_NAME, default=vorgabe[CONF_NAME]): TextSelector(),
                     vol.Required(
-                        CONF_INTERVALL, default=INTERVALL_STANDARD
+                        CONF_INTERVALL, default=vorgabe[CONF_INTERVALL]
                     ): INTERVALL_FELD,
-                    vol.Optional(CONF_MODULE, default=module): _liste(module, "module"),
-                    vol.Required(CONF_BOARD, default=BOARD_AUS): BOARD_FELD,
+                    vol.Optional(CONF_MODULE, default=gewaehlt): _liste(
+                        module, "module"
+                    ),
+                    vol.Required(CONF_BOARD, default=vorgabe[CONF_BOARD]): BOARD_FELD,
                 }
             ),
+            errors=fehler,
         )
 
     @staticmethod

@@ -15,6 +15,9 @@
         }
       }
     },
+    "error": {
+      "modul_ohne_werte": "Ainakin yksi valittu moduuli ei tarjoa juuri nyt arvoja. Tarkista valinta ja lähetä uudelleen."
+    },
     "abort": {
       "already_configured": "Tämä tietokone on jo määritetty.",
       "nicht_unterstuetzt": "Tässä järjestelmässä ei ole luettavia arvoja (vain Linux)."

@@ -15,6 +15,9 @@
         }
       }
     },
+    "error": {
+      "modul_ohne_werte": "Mindestens ein gewähltes Modul liefert gerade keine Werte. Bitte die Auswahl prüfen und noch einmal bestätigen."
+    },
     "abort": {
       "already_configured": "Dieser Rechner ist schon eingerichtet.",
       "nicht_unterstuetzt": "Dieses System liefert keine lesbaren Werte (nur Linux)."

@@ -15,6 +15,9 @@
         }
       }
     },
+    "error": {
+      "modul_ohne_werte": "Níl modúl amháin ar a laghad de na modúil roghnaithe ag tabhairt luachanna faoi láthair. Seiceáil an rogha agus cuir isteach arís í."
+    },
     "abort": {
       "already_configured": "Tá an ríomhaire seo socraithe cheana.",
       "nicht_unterstuetzt": "Níl luachanna inléite ar an gcóras seo (Linux amháin)."

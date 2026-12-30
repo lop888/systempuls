@@ -15,6 +15,9 @@
         }
       }
     },
+    "error": {
+      "modul_ohne_werte": "Vsaj en izbrani modul trenutno ne ponuja vrednosti. Preverite izbiro in pošljite znova."
+    },
     "abort": {
       "already_configured": "Ta računalnik je že nastavljen.",
       "nicht_unterstuetzt": "V tem sistemu ni berljivih vrednosti (samo Linux)."

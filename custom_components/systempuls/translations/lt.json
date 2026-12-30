@@ -15,6 +15,9 @@
         }
       }
     },
+    "error": {
+      "modul_ohne_werte": "Bent vienas pasirinktas modulis šiuo metu neteikia reikšmių. Patikrinkite pasirinkimą ir pateikite dar kartą."
+    },
     "abort": {
       "already_configured": "Šis kompiuteris jau nustatytas.",
       "nicht_unterstuetzt": "Šioje sistemoje nėra nuskaitomų reikšmių (tik Linux)."

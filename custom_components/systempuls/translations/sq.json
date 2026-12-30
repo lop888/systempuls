@@ -15,6 +15,9 @@
         }
       }
     },
+    "error": {
+      "modul_ohne_werte": "Të paktën një modul i zgjedhur nuk jep vlera për momentin. Kontrollo zgjedhjen dhe dërgoje përsëri."
+    },
     "abort": {
       "already_configured": "Ky kompjuter është konfiguruar tashmë.",
       "nicht_unterstuetzt": "Nuk ka vlera të lexueshme në këtë sistem (vetëm Linux)."

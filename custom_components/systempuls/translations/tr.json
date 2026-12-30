@@ -15,6 +15,9 @@
         }
       }
     },
+    "error": {
+      "modul_ohne_werte": "Seçilen modüllerden en az biri şu anda değer sunmuyor. Lütfen seçimi kontrol edip yeniden gönderin."
+    },
     "abort": {
       "already_configured": "Bu bilgisayar zaten ayarlanmış.",
       "nicht_unterstuetzt": "Bu sistemde okunabilir değer yok (yalnızca Linux)."

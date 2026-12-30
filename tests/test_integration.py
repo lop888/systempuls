@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import os
+import shutil
 import threading
 import time
 from datetime import timedelta
@@ -319,6 +320,102 @@ async def test_abgebrochene_einrichtung_sperrt_nicht(hass, rechner) -> None:
     assert f["reason"] == "single_instance_allowed"
 
 
+@pytest.mark.parametrize("art", ["datentraeger", "netzwerk"])
+async def test_einrichtung_nimmt_das_erste_brauchbare_ziel(
+    hass, rechner, monkeypatch, art
+) -> None:
+    """Liefert /config gerade nichts, entstand ein Modul ohne eine einzige Entität."""
+    ziele = list(LokaleQuelle().ziele(art))
+    kann = LokaleQuelle.kann_ziel
+    monkeypatch.setattr(
+        LokaleQuelle,
+        "kann_ziel",
+        lambda q, modul, ziel: set() if ziel == ziele[0] else kann(q, modul, ziel),
+    )
+    entry = await einrichten(hass, [art])
+    sub = modul(entry, art)
+    assert (sub.data["ziel"], sub.unique_id) == (ziele[1], ziele[1])
+    assert ziele[1] in sub.title
+    assert list(sub.data["werte"]) == [w.key for w in MODULE[art].werte if w.standard]
+    da = [
+        e
+        for e in ids(hass, entry).values()
+        if hass.states.get(e).state != "unavailable"
+    ]
+    assert len(da) >= 2
+
+
+# Modul -> womit es ausfällt
+AUSFALL = {
+    "ram": lambda r: (r.wurzel / "proc/meminfo").unlink(),
+    "cpu": lambda r: (r.wurzel / "proc/stat").unlink(),
+    "temperatur": lambda r: shutil.rmtree(r.wurzel / "sys/class/hwmon"),
+    "datentraeger": lambda r: r.datei("proc/self/mounts", "overlay / overlay rw 0 0\n"),
+    "netzwerk": lambda r: r.datei("proc/net/dev", "Inter-|\n face |\n"),
+    "laufzeit": lambda r: (r.wurzel / "proc/uptime").unlink(),
+}
+
+
+@pytest.mark.parametrize("weg", AUSFALL)
+async def test_modul_faellt_waehrend_der_einrichtung_aus(hass, rechner, weg) -> None:
+    """Es entsteht kein leeres Modul. Der Dialog sagt das, und die Eingaben bleiben."""
+    flows = hass.config_entries.flow
+    f = await flows.async_init(DOMAIN, context={"source": "user"})
+    AUSFALL[weg](rechner)
+    angaben = {
+        "name": "Kiste",
+        "intervall": 45,
+        "module": list(MODULE),
+        "board": "karte",
+    }
+    f = await flows.async_configure(f["flow_id"], angaben)
+    assert (f["type"], f["errors"]) == ("form", {"module": "modul_ohne_werte"})
+    assert not hass.config_entries.async_entries(DOMAIN)
+
+    felder = f["data_schema"].schema
+    angaben["module"].remove(weg)
+    assert {k.schema: k.default() for k in felder} == angaben
+    assert felder["module"].config["options"] == angaben["module"]
+    f = await flows.async_configure(f["flow_id"], {})  # so noch einmal absenden
+    await hass.async_block_till_done()
+    assert f["type"] == "create_entry"
+    (entry,) = hass.config_entries.async_entries(DOMAIN)
+    assert (entry.title, entry.options["intervall"]) == ("Kiste", 45)
+    subs = entry.subentries.values()
+    assert [s.subentry_type for s in subs] == angaben["module"]
+    assert all(s.data["werte"] for s in subs)
+
+
+async def test_modul_fehlt_nur_kurz(hass, rechner, monkeypatch) -> None:
+    """Etwa eine Platte, die erst anlaufen muss. Beim zweiten Absenden ist sie dabei."""
+    flows = hass.config_entries.flow
+    f = await flows.async_init(DOMAIN, context={"source": "user"})
+    kann, pannen = LokaleQuelle.kann_ziel, ["/config", "/media/Müllers Platte"]
+
+    def anfangs_nicht(q, modul, ziel):
+        if ziel in pannen:
+            pannen.remove(ziel)
+            return set()
+        return kann(q, modul, ziel)
+
+    monkeypatch.setattr(LokaleQuelle, "kann_ziel", anfangs_nicht)
+    f = await flows.async_configure(f["flow_id"], {"module": ["datentraeger"]})
+    assert f["errors"] == {"module": "modul_ohne_werte"}
+    f = await flows.async_configure(f["flow_id"], {})
+    await hass.async_block_till_done()
+    (entry,) = hass.config_entries.async_entries(DOMAIN)
+    assert modul(entry, "datentraeger").data["ziel"] == "/config"
+
+
+async def test_gar_nichts_mehr_lesbar(hass, rechner) -> None:
+    flows = hass.config_entries.flow
+    f = await flows.async_init(DOMAIN, context={"source": "user"})
+    for ausfall in AUSFALL.values():
+        ausfall(rechner)
+    f = await flows.async_configure(f["flow_id"], {"module": ["ram"]})
+    assert (f["type"], f["reason"]) == ("abort", "nicht_unterstuetzt")
+
+
 async def test_fuehler_waehrend_des_dialogs_weg(hass, rechner) -> None:
     """In einem zweiten Fenster angedockt oder abgezogen: neu fragen."""
     rechner.fuehler(2, "drivetemp", 31000)
@@ -411,6 +508,36 @@ async def test_cpu_zwischen_den_abfragen(hass, rechner, freezer) -> None:
     # Die Spitze fällt nach dem nächsten Abstand wieder heraus
     await weiter(hass, freezer)
     assert werte() == (22, 38, 22)
+
+
+async def test_fremder_fuehler_unter_der_nummer_der_cpu(hass, rechner, freezer) -> None:
+    """Seine 81 °C stehen weder im Mittelwert noch 7 Tage lang als Höchstwert da."""
+    entry = await einrichten(hass, ["temperatur"])
+    e, hwmon = ids(hass, entry), rechner.wurzel / "sys/class/hwmon"
+
+    def werte():
+        return tuple(
+            float(hass.states.get(e[f"temperatur_{k}"]).state)
+            for k in ("aktuell", "max_7_tage", "min_7_tage")
+        )
+
+    rechner.datei(FUEHLER, "47000")
+    await messtakt(hass, freezer, entry, 3)
+    # Der Treiber der CPU wird neu geladen, die NVMe ist schneller
+    (hwmon / "hwmon1").rename(hwmon / "hwmon5")
+    rechner.fuehler(1, "nvme", 81000, label="Composite")
+    await messtakt(hass, freezer, entry, 5)
+    await weiter(hass, freezer, 15)
+    assert werte() == (47, 47, 45)
+    # Unter der neuen Nummer geht es alle zwei Sekunden weiter
+    rechner.datei("sys/class/hwmon/hwmon5/temp1_input", "63000")
+    await messtakt(hass, freezer, entry, 2)
+    rechner.datei("sys/class/hwmon/hwmon5/temp1_input", "47000")
+    await messtakt(hass, freezer, entry, 5)
+    await weiter(hass, freezer, 17)
+    aktuell, hoch, tief = werte()
+    assert (hoch, tief) == (63, 45)
+    assert 50 < aktuell < 52  # 2 von rund 9 Messungen
 
 
 async def test_mittelwert_hoechstens_eine_minute(hass, rechner) -> None:

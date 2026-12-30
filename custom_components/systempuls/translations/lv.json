@@ -15,6 +15,9 @@
         }
       }
     },
+    "error": {
+      "modul_ohne_werte": "Vismaz viens izvēlētais modulis pašlaik nesniedz vērtības. Pārbaudiet izvēli un iesniedziet vēlreiz."
+    },
     "abort": {
       "already_configured": "Šis dators jau ir iestatīts.",
       "nicht_unterstuetzt": "Šajā sistēmā nav nolasāmu vērtību (tikai Linux)."

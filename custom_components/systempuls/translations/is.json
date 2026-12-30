@@ -15,6 +15,9 @@
         }
       }
     },
+    "error": {
+      "modul_ohne_werte": "Að minnsta kosti einn valinn módúll gefur engin gildi núna. Farðu yfir valið og sendu aftur."
+    },
     "abort": {
       "already_configured": "Þessi tölva er þegar uppsett.",
       "nicht_unterstuetzt": "Engin læsileg gildi á þessu kerfi (aðeins Linux)."

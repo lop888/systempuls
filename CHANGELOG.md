@@ -2,6 +2,36 @@
 
 Neueste Version oben.
 
+## 0.3.7 – 2026-12-30
+
+Module, Entitäten und 7-Tage-Werte bleiben erhalten. Seiten mit dem Board, die beim Update offen
+waren, danach einmal neu laden. Was geprüft wurde, steht im [Testbericht](TESTBERICHT.md).
+
+**Behoben: Fremde Temperatur bei der CPU**
+
+- Wird der Treiber des CPU-Fühlers im laufenden Betrieb entladen, kann Linux dessen Nummer an einen
+  anderen Fühler geben, zum Beispiel an den einer NVMe. Bis zur nächsten Abfrage galt dann deren
+  Temperatur als die der CPU, und ein zu hoher Wert stand 7 Tage lang als Max da. Jetzt wird bei jeder
+  Messung geprüft, ob es noch derselbe Fühler ist. Solange er fehlt, fehlt auch der Wert.
+
+**Behoben: Einrichtung**
+
+- Lieferte das erste Laufwerk oder der erste Netzwerkanschluss gerade keine Werte, entstand ein Modul
+  ohne eine einzige Entität. Jetzt nimmt die Einrichtung das nächste, das funktioniert. Wer so ein
+  leeres Modul hat, hakt die Werte über das Zahnrad am Modul an.
+- Fiel ein gewähltes Modul aus, während der Dialog offen war, wurde es leer angelegt oder
+  stillschweigend weggelassen. Jetzt sagt der Dialog Bescheid, und die Eingaben bleiben stehen.
+- Antworteten mehrere Laufwerke nicht, warteten die Dialoge auf jedes einzeln. Bei zwei Laufwerken
+  dauerte die Einrichtung so eine Minute. Jetzt fragen sie alle zugleich, und es bleibt bei
+  10 Sekunden je Schritt.
+
+**Behoben: Board**
+
+- Schlug das Laden eines Designs erst fehl, als schon ein anderes gewählt war, verschwand das richtige
+  vom Board. Stattdessen stand dort bis zum Neuladen der Seite „Design konnte nicht geladen werden“.
+- Wurde die Sprache zweimal kurz nacheinander umgestellt, konnten die Namen der Designs in der Auswahl
+  in der ersten stehen bleiben.
+
 ## 0.3.6 – 2026-12-29
 
 Module, Entitäten und 7-Tage-Werte bleiben erhalten. Am Board hat sich nur der Name eines

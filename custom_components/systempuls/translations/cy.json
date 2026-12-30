@@ -15,6 +15,9 @@
         }
       }
     },
+    "error": {
+      "modul_ohne_werte": "Nid yw o leiaf un modiwl a ddewiswyd yn darparu gwerthoedd ar hyn o bryd. Gwiriwch y dewis a’i gyflwyno eto."
+    },
     "abort": {
       "already_configured": "Mae’r cyfrifiadur hwn eisoes wedi’i osod.",
       "nicht_unterstuetzt": "Dim gwerthoedd darllenadwy ar y system hon (Linux yn unig)."

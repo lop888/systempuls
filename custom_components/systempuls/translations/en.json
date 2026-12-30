@@ -15,6 +15,9 @@
         }
       }
     },
+    "error": {
+      "modul_ohne_werte": "At least one selected module is not delivering any values right now. Please check the selection and submit again."
+    },
     "abort": {
       "already_configured": "This host is already set up.",
       "nicht_unterstuetzt": "No readable values on this system (Linux only)."

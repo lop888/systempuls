@@ -15,6 +15,9 @@
         }
       }
     },
+    "error": {
+      "modul_ohne_werte": "Hautatutako moduluetako batek gutxienez ez du baliorik ematen une honetan. Egiaztatu hautapena eta bidali berriro."
+    },
     "abort": {
       "already_configured": "Ordenagailu hau konfiguratuta dago jada.",
       "nicht_unterstuetzt": "Ez dago balio irakurgarririk sistema honetan (Linux soilik)."

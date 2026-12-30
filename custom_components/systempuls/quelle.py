@@ -1,8 +1,8 @@
 """Lokale Quelle: liest die Werte direkt aus /proc und /sys.
 
 Nur lesend, ohne Zusatzpakete. Eine spätere Quelle übers Netz (ein zweiter
-Server) muss nur dieselben Methoden anbieten: lesen(), fuehler(), kann(),
-ziele() und kann_ziel().
+Server) muss nur dieselben Methoden anbieten: lesen(), nachmessen(), fuehler(),
+kann(), ziele(), kann_ziele() und kann_ziel().
 Alle Methoden blockieren und gehören in den Executor.
 """
 
@@ -14,6 +14,7 @@ import re
 import time
 from collections import Counter
 from collections.abc import Callable, Iterable
+from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime, timedelta
 from functools import partial
 from itertools import accumulate
@@ -28,6 +29,7 @@ MIB_BYTE = 1024 * 1024
 SEKTOR = 512  # /proc/diskstats zählt immer in 512 Byte
 MINDESTABSTAND = 0.5  # Sekunden; darunter gilt die letzte Rate weiter
 FRIST = 10  # Sekunden; so lange wartet ein Dialog auf ein Laufwerk
+HELFER = 16  # so viele Laufwerke oder Anschlüsse prüft ein Dialog zugleich
 
 # Netzlaufwerke fehlen bewusst: hängt der Server, hinge die Abfrage mit.
 DATEISYSTEME = {"ext2", "ext3", "ext4", "xfs", "btrfs", "f2fs", "zfs", "vfat", "exfat"}
@@ -60,6 +62,7 @@ class Fuehler(NamedTuple):
     name: str
     geraet: str
     datei: Path
+    ausweis: tuple[str, str, str]  # Chip, Gerät, Messkanal: daran erkennt man ihn
 
 
 class Messung(NamedTuple):
@@ -100,6 +103,13 @@ def _mit_frist[T](aufgabe: Callable[[], T], sonst: T) -> T:
     return ergebnis[0] if ergebnis else sonst
 
 
+def _zugleich[T](aufgabe: Callable[[str], T], namen: Iterable[str]) -> dict[str, T]:
+    """Ergebnis je Name. Hängen mehrere Laufwerke, dauert es nicht länger als bei einem."""
+    namen = list(namen)
+    with ThreadPoolExecutor(HELFER) as helfer:
+        return dict(zip(namen, helfer.map(aufgabe, namen), strict=True))
+
+
 class LokaleQuelle:
     """Der Rechner, auf dem Home Assistant selbst läuft."""
 
@@ -110,7 +120,7 @@ class LokaleQuelle:
         self._cpu_last: dict[str, float | None] = {}
         self._zaehler: dict[str, Messung] = {}  # Laufwerk oder Anschluss
         self._start: dict[str, datetime] = {}
-        self._dateien: dict[str, Path] = {}  # zuletzt gelesene Fühler
+        self._gefunden: dict[str, Fuehler] = {}  # zuletzt gelesene Fühler
         self._gemeldet: set[tuple[str, ...]] = set()
 
     # --- öffentliche Schnittstelle -------------------------------------
@@ -148,9 +158,7 @@ class LokaleQuelle:
                 alle = {"aktuell", "max_7_tage", "min_7_tage"}
                 kann[modul] = alle if self.fuehler() else set()
             elif modul in MIT_ZIEL:
-                kann[modul] = set()
-                for ziel in self.ziele(modul):
-                    kann[modul] |= self.kann_ziel(modul, ziel)
+                kann[modul] = set().union(*self.kann_ziele(modul).values())
             else:
                 werte = probe.lesen({modul})[modul]
                 kann[modul] = {k for k, v in werte.items() if v is not None}
@@ -160,6 +168,10 @@ class LokaleQuelle:
         if kann.get("laufzeit"):
             kann["laufzeit"].add("unsauber_beendet")
         return kann
+
+    def kann_ziele(self, modul: str) -> dict[str, set[str]]:
+        """Ziel -> Werte, die es gerade liefert, in der Reihenfolge von ziele()."""
+        return _zugleich(partial(self.kann_ziel, modul), self.ziele(modul))
 
     def kann_ziel(self, modul: str, ziel: str) -> set[str]:
         """Welche Werte genau dieses Laufwerk oder dieser Anschluss liefert."""
@@ -216,10 +228,21 @@ class LokaleQuelle:
         return ergebnis
 
     def nachmessen(self, kennungen: Iterable[str]) -> dict[str, float]:
-        """Fühler noch einmal ablesen, ohne sie neu zu suchen."""
-        dateien = {k: d for k in kennungen if (d := self._dateien.get(k))}
-        werte = {k: self._grad(d) for k, d in dateien.items()}
-        return {k: w for k, w in werte.items() if w is not None}
+        """Fühler noch einmal ablesen, ohne sie neu zu suchen.
+
+        Wird ein Treiber entladen, geht seine Nummer an den nächsten, der sich meldet.
+        Ein fremder Fühler wird hier nicht angefasst. Wo der eigene jetzt ist, findet
+        lesen() heraus. Nur das merkt sich Fühler, so kommen sich beide nicht in die
+        Quere, wenn sie gleichzeitig laufen.
+        """
+        erg = {}
+        for kennung in kennungen:
+            f = self._gefunden.get(kennung)
+            if f is None or self._ausweis(f.datei) != f.ausweis:
+                continue
+            if (grad := self._ablesen(f)) is not None:
+                erg[kennung] = grad
+        return erg
 
     # --- Module ---------------------------------------------------------
 
@@ -301,27 +324,43 @@ class LokaleQuelle:
         """
         liste = []
         for ordner in sorted((self._w / "sys/class/hwmon").glob("hwmon*")):
-            chip = self._text(ordner / "name") or ordner.name
-            link = ordner / "device"
-            geraet = os.path.basename(os.path.realpath(link)) if link.exists() else ""
-            geraet = geraet or ordner.name
+            chip, geraet = self._chip(ordner)
             dateien = sorted(ordner.glob("temp*_input"))
-            nummern = [d.name.removesuffix("_input") for d in dateien]
-            labels = [self._text(ordner / f"{nr}_label") or nr for nr in nummern]
-            for datei, nr, label in zip(dateien, nummern, labels, strict=True):
-                if labels.count(label) > 1:  # manche Chips nennen zwei "Other"
-                    label = f"{label} {nr}"
-                kurz = f"hwmon:{chip}:{label}"
-                liste.append(
-                    Fuehler(
-                        kurz, f"{kurz}@{geraet}", f"{chip} · {label}", geraet, datei
-                    )
-                )
+            kanaele = [self._kanal(datei) for datei in dateien]
+            for datei, kanal in zip(dateien, kanaele, strict=True):
+                label = kanal
+                if kanaele.count(kanal) > 1:  # manche Chips nennen zwei "Other"
+                    label = f"{kanal} {datei.name.removesuffix('_input')}"
+                kurz, name = f"hwmon:{chip}:{label}", f"{chip} · {label}"
+                genau, ausweis = f"{kurz}@{geraet}", (chip, geraet, kanal)
+                liste.append(Fuehler(kurz, genau, name, geraet, datei, ausweis))
         for ordner in sorted((self._w / "sys/class/thermal").glob("thermal_zone*")):
-            art = self._text(ordner / "type") or ordner.name
-            kurz, nr = f"thermal:{art}", ordner.name
-            liste.append(Fuehler(kurz, f"{kurz}@{nr}", art, nr, ordner / "temp"))
+            art, nr = self._chip(ordner)
+            kurz, datei = f"thermal:{art}", ordner / "temp"
+            ausweis = (art, nr, datei.name)
+            liste.append(Fuehler(kurz, f"{kurz}@{nr}", art, nr, datei, ausweis))
         return liste
+
+    def _chip(self, ordner: Path) -> tuple[str, str]:
+        """Name und Gerät eines Chips oder einer Thermalzone."""
+        if ordner.name.startswith("thermal_zone"):
+            return self._text(ordner / "type") or ordner.name, ordner.name
+        link = ordner / "device"
+        geraet = os.path.basename(os.path.realpath(link)) if link.exists() else ""
+        return self._text(ordner / "name") or ordner.name, geraet or ordner.name
+
+    def _kanal(self, datei: Path) -> str:
+        nr = datei.name.removesuffix("_input")
+        return self._text(datei.with_name(f"{nr}_label")) or nr
+
+    def _ausweis(self, datei: Path) -> tuple[str, str, str]:
+        """Welcher Fühler jetzt hinter dieser Datei steckt, ohne ihn abzulesen."""
+        return (*self._chip(datei.parent), self._kanal(datei))
+
+    def _ablesen(self, f: Fuehler) -> float | None:
+        """Messwert. None auch dann, wenn währenddessen ein anderer dorthin kam."""
+        grad = self._grad(f.datei)
+        return grad if self._ausweis(f.datei) == f.ausweis else None
 
     def _temperatur(self, ziele: set[str]) -> dict[str, float]:
         """Nur die angedockten Fühler messen.
@@ -333,15 +372,15 @@ class LokaleQuelle:
         erg = {}
         for kennung in ziele:
             werte = [
-                (f.datei, grad)
+                (f, grad)
                 for f in liste
                 if kennung in (f.kurz, f.genau)
-                and (grad := self._grad(f.datei)) is not None
+                and (grad := self._ablesen(f)) is not None
             ]
             if len(werte) == 1:
-                self._dateien[kennung], erg[kennung] = werte[0]
+                self._gefunden[kennung], erg[kennung] = werte[0]
             else:
-                self._dateien.pop(kennung, None)
+                self._gefunden.pop(kennung, None)
         return erg
 
     def _einhaengepunkte(self) -> dict[str, tuple[str, str]]:
@@ -367,18 +406,25 @@ class LokaleQuelle:
         return punkte
 
     def _laufwerke(self) -> dict[str, str]:
-        # Im Container ist dieselbe Platte oft vielfach eingehängt: einmal zeigen
         punkte = self._einhaengepunkte()
-        erg: dict[str, str] = {}
-        gesehen: set[str] = set()
-        for pfad in sorted(punkte, key=lambda p: (p != "/config", p != "/", len(p), p)):
-            geraet, art = punkte[pfad]
-            ort = self._w / pfad.lstrip("/")
-            if geraet in gesehen or not _mit_frist(ort.is_dir, False):
-                continue
-            gesehen.add(geraet)
-            erg[pfad] = f"{pfad} ({geraet.removeprefix('/dev/')}, {art})"
-        return erg
+        pfade = sorted(punkte, key=lambda p: (p != "/config", p != "/", len(p), p))
+        orte: dict[str, list[str]] = {}
+        for pfad in pfade:
+            orte.setdefault(punkte[pfad][0], []).append(pfad)
+
+        def erster_ordner(geraet: str) -> str | None:
+            # Im Container ist dieselbe Platte oft vielfach eingehängt: einmal zeigen
+            for pfad in orte[geraet]:
+                if _mit_frist((self._w / pfad.lstrip("/")).is_dir, False):
+                    return pfad
+            return None
+
+        gezeigt = set(_zugleich(erster_ordner, orte).values())
+        return {
+            pfad: f"{pfad} ({punkte[pfad][0].removeprefix('/dev/')}, {punkte[pfad][1]})"
+            for pfad in pfade
+            if pfad in gezeigt
+        }
 
     def _datentraeger(self, ziele: set[str]) -> dict[str, dict[str, Any]]:
         vorher = {pfad: self._zaehler.pop(f"d:{pfad}", None) for pfad in ziele}

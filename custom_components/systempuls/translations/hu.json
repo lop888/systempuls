@@ -15,6 +15,9 @@
         }
       }
     },
+    "error": {
+      "modul_ohne_werte": "Legalább egy kiválasztott modul jelenleg nem ad értékeket. Ellenőrizd a kiválasztást, és küldd el újra."
+    },
     "abort": {
       "already_configured": "Ez a számítógép már be van állítva.",
       "nicht_unterstuetzt": "Nincsenek olvasható értékek ezen a rendszeren (csak Linux)."

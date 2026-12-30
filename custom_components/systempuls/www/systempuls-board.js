@@ -513,6 +513,7 @@ class SystempulsAnsicht extends HTMLElement {
       [design] = await Promise.all([lade(id), woerterbuch(this._hass)]);
     } catch (fehler) {
       console.error("Systempuls: Design nicht geladen", id, fehler);
+      if (lauf !== this._baulauf) return; // inzwischen anderes Design gewählt, das bleibt stehen
       this._hinweis("Design konnte nicht geladen werden. Bitte die Seite neu laden.", "The design could not be loaded. Please reload the page.");
       return;
     }
@@ -837,6 +838,7 @@ class SystempulsSeite extends HTMLElement {
       this.shadowRoot.querySelector("button").setAttribute("aria-label", hass.localize?.("ui.sidebar.sidebar_toggle") || "Menu");
       this._wahl.setAttribute("aria-label", "Design");
       woerterbuch(hass).then(() => {
+        if (this._sprache !== sprache(hass)) return; // inzwischen wieder umgestellt
         this._wahl.replaceChildren(...Object.entries(DESIGNS).map(([id, namen]) => new Option(uebersetze(hass, ...namen), id)));
         this._wahl.value = this._ansicht.design;
       });
