@@ -16,6 +16,7 @@
       }
     },
     "error": {
+      "name_fehlt": "Bitte einen Namen eingeben.",
       "modul_ohne_werte": "Mindestens ein gewähltes Modul liefert gerade keine Werte. Bitte die Auswahl prüfen und noch einmal bestätigen."
     },
     "abort": {
@@ -351,13 +352,23 @@
         "name": "Gesamt"
       },
       "ram_belegt": {
-        "name": "Belegt"
+        "name": "Belegt",
+        "state_attributes": {
+          "belegt_prozent": {
+            "name": "Belegt Prozent"
+          }
+        }
       },
       "ram_belegt_prozent": {
         "name": "Belegt Prozent"
       },
       "ram_verfuegbar": {
-        "name": "Verfügbar"
+        "name": "Verfügbar",
+        "state_attributes": {
+          "belegt_prozent": {
+            "name": "Belegt Prozent"
+          }
+        }
       },
       "ram_verfuegbar_prozent": {
         "name": "Verfügbar Prozent"
@@ -405,22 +416,54 @@
         "name": "Aktuell"
       },
       "temperatur_max_7_tage": {
-        "name": "Max 7 Tage"
+        "name": "Max 7 Tage",
+        "state_attributes": {
+          "zeitpunkt": {
+            "name": "Zeitpunkt"
+          },
+          "stunden_mit_daten": {
+            "name": "Stunden mit Daten"
+          },
+          "stunden_gesamt": {
+            "name": "Stunden gesamt"
+          }
+        }
       },
       "temperatur_min_7_tage": {
-        "name": "Min 7 Tage"
+        "name": "Min 7 Tage",
+        "state_attributes": {
+          "zeitpunkt": {
+            "name": "Zeitpunkt"
+          },
+          "stunden_mit_daten": {
+            "name": "Stunden mit Daten"
+          },
+          "stunden_gesamt": {
+            "name": "Stunden gesamt"
+          }
+        }
       },
       "datentraeger_gesamt": {
         "name": "Gesamt"
       },
       "datentraeger_belegt": {
-        "name": "Belegt"
+        "name": "Belegt",
+        "state_attributes": {
+          "belegt_prozent": {
+            "name": "Belegt Prozent"
+          }
+        }
       },
       "datentraeger_belegt_prozent": {
         "name": "Belegt Prozent"
       },
       "datentraeger_frei": {
-        "name": "Frei"
+        "name": "Frei",
+        "state_attributes": {
+          "belegt_prozent": {
+            "name": "Belegt Prozent"
+          }
+        }
       },
       "datentraeger_frei_prozent": {
         "name": "Frei Prozent"

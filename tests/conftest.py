@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import shutil
 import socket
 import threading
 from pathlib import Path
@@ -57,16 +58,22 @@ class Rechner:
         ziel.write_text(text, "utf-8")
         return ziel
 
-    def cpu(self, belegt: int, leer: int) -> None:
-        """Zwei gleich belastete Kerne."""
+    def cpu(self, belegt: int, leer: int, kerne: int = 2) -> None:
+        """Gleich belastete Kerne."""
         zeile = "{} {} 0 0 {} 0 0 0 0 0 0\n"
         self.datei(
             "proc/stat",
-            zeile.format("cpu", belegt * 2, leer * 2)
-            + zeile.format("cpu0", belegt, leer)
-            + zeile.format("cpu1", belegt, leer)
+            zeile.format("cpu", belegt * kerne, leer * kerne)
+            + "".join(zeile.format(f"cpu{nr}", belegt, leer) for nr in range(kerne))
             + "intr 5\n",
         )
+
+    def eingebaut(self, kerne: int) -> None:
+        """So viele Kerne hat der Rechner, auch wenn einige davon abgeschaltet sind."""
+        ordner = self.wurzel / "sys/devices/system/cpu"
+        shutil.rmtree(ordner, ignore_errors=True)
+        for name in ("cpufreq", *(f"cpu{nr}" for nr in range(kerne))):
+            (ordner / name).mkdir(parents=True)
 
     def platte(self, gelesen: int, geschrieben: int, ms: int) -> None:
         """Zähler in Sektoren zu 512 Byte, dazu die beschäftigte Zeit."""
@@ -122,6 +129,28 @@ class Rechner:
             (self.wurzel / geraet).mkdir(parents=True, exist_ok=True)
             (self.wurzel / ordner / "device").symlink_to(self.wurzel / geraet)
         return self.datei(f"{ordner}/temp{temp}_input", f"{milligrad}\n")
+
+    def platten(self, nvme: str = "34", vorher: int = 0) -> None:
+        """Zwei NVMe und zwei SATA, nummeriert wie nach einem Start von Linux.
+
+        nvme nennt ihre Steckplätze in der Reihenfolge, in der sie fertig waren: Bei
+        "43" heißt die an 0000:04:00.0 nvme0. Meldet sich vor den SATA-Platten etwas
+        anderes, etwa ein USB-Stick, verschieben sich auch deren Nummern.
+        """
+        for ordner in ("class/hwmon", "devices/pci0000:00"):
+            shutil.rmtree(self.wurzel / "sys" / ordner, ignore_errors=True)
+        pci = "sys/devices/pci0000:00/0000:00"
+        for nr, platz in enumerate(nvme):
+            ordner = f"{pci}:1d.0/0000:0{platz}:00.0/nvme/nvme{nr}"
+            grad = int(platz) * 11_000
+            self.fuehler(nr, "nvme", grad, label="Composite", geraet=ordner)
+            self.datei(f"{ordner}/model", f"Modell {platz}\n")
+        for port in (1, 2):
+            ata, host = f"ata{port + vorher}", port - 1 + vorher
+            ordner = f"{pci}:17.0/{ata}"
+            self.datei(f"{ordner}/ata_port/{ata}/port_no", f"{port}\n")
+            ordner += f"/host{host}/target{host}:0:0/{host}:0:0:0"
+            self.fuehler(1 + port, "drivetemp", 20_000 + port * 1000, geraet=ordner)
 
     def zone(self, nr: int, art: str, milligrad: int, *, hwmon: int | None = None):
         """Eine thermal_zone; der Kernel spiegelt sie auf Wunsch unter hwmon."""

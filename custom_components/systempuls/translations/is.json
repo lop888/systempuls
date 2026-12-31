@@ -16,6 +16,7 @@
       }
     },
     "error": {
+      "name_fehlt": "Nafn er nauðsynlegt.",
       "modul_ohne_werte": "Að minnsta kosti einn valinn módúll gefur engin gildi núna. Farðu yfir valið og sendu aftur."
     },
     "abort": {
@@ -351,13 +352,23 @@
         "name": "Samtals"
       },
       "ram_belegt": {
-        "name": "Notað"
+        "name": "Notað",
+        "state_attributes": {
+          "belegt_prozent": {
+            "name": "Notað í prósentum"
+          }
+        }
       },
       "ram_belegt_prozent": {
         "name": "Notað í prósentum"
       },
       "ram_verfuegbar": {
-        "name": "Tiltækt"
+        "name": "Tiltækt",
+        "state_attributes": {
+          "belegt_prozent": {
+            "name": "Notað í prósentum"
+          }
+        }
       },
       "ram_verfuegbar_prozent": {
         "name": "Tiltækt í prósentum"
@@ -405,22 +416,54 @@
         "name": "Núverandi"
       },
       "temperatur_max_7_tage": {
-        "name": "Hámark 7 dagar"
+        "name": "Hámark 7 dagar",
+        "state_attributes": {
+          "zeitpunkt": {
+            "name": "Tími"
+          },
+          "stunden_mit_daten": {
+            "name": "Klukkustundir með gögnum"
+          },
+          "stunden_gesamt": {
+            "name": "Klukkustundir samtals"
+          }
+        }
       },
       "temperatur_min_7_tage": {
-        "name": "Lágmark 7 dagar"
+        "name": "Lágmark 7 dagar",
+        "state_attributes": {
+          "zeitpunkt": {
+            "name": "Tími"
+          },
+          "stunden_mit_daten": {
+            "name": "Klukkustundir með gögnum"
+          },
+          "stunden_gesamt": {
+            "name": "Klukkustundir samtals"
+          }
+        }
       },
       "datentraeger_gesamt": {
         "name": "Samtals"
       },
       "datentraeger_belegt": {
-        "name": "Notað"
+        "name": "Notað",
+        "state_attributes": {
+          "belegt_prozent": {
+            "name": "Notað í prósentum"
+          }
+        }
       },
       "datentraeger_belegt_prozent": {
         "name": "Notað í prósentum"
       },
       "datentraeger_frei": {
-        "name": "Laust"
+        "name": "Laust",
+        "state_attributes": {
+          "belegt_prozent": {
+            "name": "Notað í prósentum"
+          }
+        }
       },
       "datentraeger_frei_prozent": {
         "name": "Laust í prósentum"

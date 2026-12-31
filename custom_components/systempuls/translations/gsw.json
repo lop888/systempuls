@@ -16,6 +16,7 @@
       }
     },
     "error": {
+      "name_fehlt": "En Name isch nötig.",
       "modul_ohne_werte": "Mindeschtens eis usgwählts Modul liferet grad kei Wärt. Bitte d Uswahl prüefe und nomal abschicke."
     },
     "abort": {
@@ -351,13 +352,23 @@
         "name": "Total"
       },
       "ram_belegt": {
-        "name": "Bruucht"
+        "name": "Bruucht",
+        "state_attributes": {
+          "belegt_prozent": {
+            "name": "Bruucht Prozänt"
+          }
+        }
       },
       "ram_belegt_prozent": {
         "name": "Bruucht Prozänt"
       },
       "ram_verfuegbar": {
-        "name": "Verfüegbar"
+        "name": "Verfüegbar",
+        "state_attributes": {
+          "belegt_prozent": {
+            "name": "Bruucht Prozänt"
+          }
+        }
       },
       "ram_verfuegbar_prozent": {
         "name": "Verfüegbar Prozänt"
@@ -405,22 +416,54 @@
         "name": "Aktuell"
       },
       "temperatur_max_7_tage": {
-        "name": "Max 7 Täg"
+        "name": "Max 7 Täg",
+        "state_attributes": {
+          "zeitpunkt": {
+            "name": "Ziitpunkt"
+          },
+          "stunden_mit_daten": {
+            "name": "Stunde mit Date"
+          },
+          "stunden_gesamt": {
+            "name": "Stunde total"
+          }
+        }
       },
       "temperatur_min_7_tage": {
-        "name": "Min 7 Täg"
+        "name": "Min 7 Täg",
+        "state_attributes": {
+          "zeitpunkt": {
+            "name": "Ziitpunkt"
+          },
+          "stunden_mit_daten": {
+            "name": "Stunde mit Date"
+          },
+          "stunden_gesamt": {
+            "name": "Stunde total"
+          }
+        }
       },
       "datentraeger_gesamt": {
         "name": "Total"
       },
       "datentraeger_belegt": {
-        "name": "Bruucht"
+        "name": "Bruucht",
+        "state_attributes": {
+          "belegt_prozent": {
+            "name": "Bruucht Prozänt"
+          }
+        }
       },
       "datentraeger_belegt_prozent": {
         "name": "Bruucht Prozänt"
       },
       "datentraeger_frei": {
-        "name": "Frei"
+        "name": "Frei",
+        "state_attributes": {
+          "belegt_prozent": {
+            "name": "Bruucht Prozänt"
+          }
+        }
       },
       "datentraeger_frei_prozent": {
         "name": "Frei Prozänt"

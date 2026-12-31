@@ -2,6 +2,88 @@
 
 Neueste Version oben.
 
+## 0.3.9 – 2026-12-30
+
+Module, Entitäten und 7-Tage-Werte bleiben erhalten. Seiten mit dem Board, die beim Update offen
+waren, danach einmal neu laden. Was geprüft wurde, steht im [Testbericht](TESTBERICHT.md).
+
+**Behoben: Zwei gleiche Platten wurden vertauscht**
+
+- Linux nummeriert NVMe bei jedem Start des Rechners neu. Waren zwei angedockt, konnte ein Modul danach
+  die Temperatur der anderen zeigen, auch im 7-Tage-Max. Außerhalb von Home Assistant OS konnte das mit
+  einem USB-Stick auch SATA-Platten treffen. Jetzt zählt, wo die Platte steckt. Angedockte Module stellt
+  das Update selbst um, dabei gilt die Platte, die das Modul gerade zeigt. Haben sich Werte schon
+  vermischt, verschwinden sie nach 7 Tagen.
+- Die Auswahl nennt bei gleichen Platten jetzt auch das Modell.
+
+**Behoben: Home Assistant ist abgestürzt, und das Board merkt es nicht**
+
+- War Home Assistant nicht mehr zu erreichen, zeigte das Board weiter die letzten Werte und „Keine
+  Alarme“, der Puls schlug weiter, und die Uhr blieb stehen. Jetzt steht dort nach 5 Sekunden „kein
+  Signal“, und die Uhr geht richtig.
+
+**Behoben: Seite in der Seitenleiste**
+
+- Beim Scrollen verschwand die Kopfzeile mit Menü und Design-Auswahl. Jetzt bleibt sie stehen.
+- War die Seitenleiste immer ausgeblendet, fehlte am PC und auf großen Tablets der Menüknopf.
+- Auf Handys mit Kerbe war die Seite etwas zu hoch und ließ sich unnötig scrollen.
+
+**Behoben: Karte im eigenen Dashboard**
+
+- Hatte die Karte eine feste Höhe, lag sie auf den nächsten Karten. Jetzt bleibt sie in ihrem Feld, und
+  was nicht hineinpasst, lässt sich darin scrollen.
+
+**Behoben: CPU-Kurve in Terminal und Zeitung**
+
+- Nach einem Wechsel zu einer anderen Ansicht und zurück stand für die Zeit dazwischen eine gerade Linie
+  da. Jetzt holt sich die Kurve die echten Werte.
+- War Home Assistant zweimal in einer Stunde aus, fehlte die erste Lücke. Jetzt sieht man beide.
+
+**Behoben: Sprache und Uhrzeit**
+
+- In Sprachen, die von rechts nach links laufen, standen Zahlen rückwärts da: Auf Hebräisch wurde aus
+  19:58 ein 85:91.
+- In Sprachen, die es im Board nicht gibt, mischte sich Englisch mit Wörtern wie „3 日“. Jetzt steht dort
+  alles auf Englisch.
+- Uhrzeiten standen immer mit 24 Stunden und in der Zeitzone des Browsers da. Jetzt gilt beides, wie es
+  im Benutzerprofil eingestellt ist.
+- Zusatzangaben wie „Zeitpunkt“ und „Stunden mit Daten“ standen in jeder Sprache auf Deutsch da.
+
+**Behoben: Temperaturfühler**
+
+- Misst ein Fühler nichts Lesbares mehr oder verschwindet er, steht das jetzt im Log, einmal je Ausfall
+  und mit der Ursache.
+- Wer im Modul einen anderen Fühler wählte, verlor den eigenen Namen des Moduls.
+- In der Auswahl stand auf Deutsch „38.9 °C“ und manchmal nur eine technische Kennung. Jetzt stehen dort
+  ganze Grad in der Einheit der Anlage und immer ein Name.
+- Auf dem Board heißen auch ältere AMD-Prozessoren und mehr ARM-Rechner „CPU“ und stehen vorn. Das
+  Aquarium zeigte dort eventuell die Temperatur der NVMe.
+
+**Behoben: Einrichtung, Kerne und Laufzeit**
+
+- Bei der Einrichtung galten auch Leerzeichen als Name. Jetzt fragt der Dialog nach.
+- Hat der Rechner einen Prozessorkern weniger, etwa eine verkleinerte virtuelle Maschine, blieb dessen
+  Entität für immer „nicht verfügbar“. Jetzt verschwindet sie mit dem nächsten Start von Home Assistant.
+  Kommt der Kern zurück, ist sie wieder da, auch mit eigenem Namen. Ist er nur abgeschaltet, bleibt sie
+  stehen.
+- Ließ sich die Laufzeit des Rechners nicht lesen, fehlte auch „HA gestartet“.
+
+**Behoben: Einzelne Designs**
+
+- Abfahrtstafel: Bei langen Namen fehlte der Pfeil, Empfangen und Senden sahen gleich aus.
+- Armaturenbrett: `/media/backup` und `/share/backup` hießen dort beide „backup“. Auf der Abfahrtstafel
+  ging es längeren Pfaden genauso. Jetzt steht so viel vom Pfad da, wie es zum Unterscheiden braucht.
+- Abfahrtstafel und Terminal: Sähen zwei gekürzte Namen gleich aus, fehlt jetzt die Mitte statt des
+  Endes, zum Beispiel „enx0…4c680001“.
+- Blaupause und Armaturenbrett: Zeigt Home Assistant °F an, gilt das jetzt auch für die Skala. Bisher
+  stand dort „max 159,8“ neben einer Skala bis 100.
+- Terminal: Wer mit der Tastatur bedient, verlor mit jedem neuen Wert seine Stelle.
+- Brach beim Öffnen die Verbindung ab, fehlte einem Design seine Schrift, bis man die Seite neu lud. Jetzt
+  kommt sie von selbst nach.
+
+**Gut zu wissen, falls es zurückgehen soll:** Auf 0.3.8 müssen zwei gleiche Platten im Modul einmal neu
+ausgewählt werden. Alles andere läuft dort weiter.
+
 ## 0.3.8 – 2026-12-30
 
 Module, Entitäten und 7-Tage-Werte bleiben erhalten. Am Board hat sich nichts geändert. Was geprüft

@@ -54,7 +54,7 @@ const SYMBOL = {
   rechts: "M13 5l8 7-8 7v-4H4V9h9z",
 };
 
-export function bauen(el, d, { t, klein: kleinbuchstabe, h, s, knopf, prozent, anteil, fluss, gib, luecken, stufe, kennt, leitungen, seit }) {
+export function bauen(el, d, { t, klein: kleinbuchstabe, h, s, knopf, prozent, anteil, grad, ordner, fluss, gib, luecken, stufe, kennt, leitungen, seit }) {
   const neu = [];
   const bogen = (r, a, b) => {
     const p = (w) => [Math.sin((w * Math.PI) / 180) * r, -Math.cos((w * Math.PI) / 180) * r].map((x) => x.toFixed(2)).join(" ");
@@ -67,8 +67,8 @@ export function bauen(el, d, { t, klein: kleinbuchstabe, h, s, knopf, prozent, a
     const laenge = [...text].reduce((n, z) => n + (fremd ? 1.44 : /[MWmw]/.test(z) ? 1.5 : /[ .,:()filrtjI1-]/.test(z) ? 0.6 : 1), 0);
     return Math.min(hoechstens, breite / laenge / 0.43).toFixed(1);
   };
-  /** Rundinstrument von 0 bis 100. hole(d) liefert den Wert, text(d) die Anzeige, zusatz(d) die kleine Zeile. */
-  const instrument = (name, { hole, text, zusatz, w, grenze = 101, gross = false, rand, enden }) => {
+  /** Rundinstrument von 0 bis 100. hole(d) liefert den Wert, text(d) die Anzeige, zusatz(d) die kleine Zeile, skala(v) die Zahl am Rand. */
+  const instrument = (name, { hole, text, zusatz, w, grenze = 101, gross = false, rand, enden, skala = (v) => v }) => {
     const [von, bis] = gross ? [-130, 130] : [-118, 118];
     const winkel = (v) => von + ((bis - von) * Math.min(100, Math.max(0, v))) / 100;
     const svg = s("svg", { viewBox: "-108 -108 216 216" });
@@ -86,7 +86,7 @@ export function bauen(el, d, { t, klein: kleinbuchstabe, h, s, knopf, prozent, a
       svg.append(s("line", { y1: -88, y2: haupt ? -72 : mitte ? -77 : -81, stroke: "var(--creme)", "stroke-width": haupt ? 3 : 1.4, transform: `rotate(${winkel(v)})` }));
       if (haupt && (gross || enden || v % 50 === 0)) {
         const [x, y] = [Math.sin((winkel(v) * Math.PI) / 180) * 57, -Math.cos((winkel(v) * Math.PI) / 180) * 57];
-        const wort = enden ? { 0: enden[0], 50: "½", 100: enden[1] }[v] : v;
+        const wort = enden ? { 0: enden[0], 50: "½", 100: enden[1] }[v] : skala(v);
         if (wort != null) svg.append(s("text", { x, y: y + 7, "font-size": gross ? 20 : 21, text: wort }));
       }
     }
@@ -123,13 +123,13 @@ export function bauen(el, d, { t, klein: kleinbuchstabe, h, s, knopf, prozent, a
       zusatz: (x) => x.ram.belegt?.text,
     }));
   }
-  d.temperatur.forEach((f, i) => klein.push(instrument(f.name, { grenze: 75, w: f.aktuell || f.max_7_tage, hole: (x) => x.temperatur[i].aktuell?.v, text: (x) => x.temperatur[i].aktuell?.text ?? "–", rand: (x) => [x.temperatur[i].max_7_tage?.v, x.temperatur[i].min_7_tage?.v] })));
+  d.temperatur.forEach((f, i) => klein.push(instrument(f.name, { grenze: 75, w: f.aktuell || f.max_7_tage, hole: (x) => x.temperatur[i].aktuell?.v, text: (x) => x.temperatur[i].aktuell?.text ?? "–", rand: (x) => [x.temperatur[i].max_7_tage?.v, x.temperatur[i].min_7_tage?.v], skala: (v) => grad(v, f.aktuell || f.max_7_tage) })));
   d.datentraeger.forEach((p, i) => {
     const voll = (x) => anteil(x.datentraeger[i]);
     const frei = (x) => x.datentraeger[i].frei_prozent?.v ?? (voll(x) == null ? null : 100 - voll(x));
     // Ist nur die Menge angehakt, steht sie auch da; der Zeiger geht trotzdem richtig
     const nurMenge = (x) => (x.datentraeger[i].frei_prozent?.v == null ? x.datentraeger[i].frei?.text : null);
-    klein.push(instrument(p.name.split("/").pop() || p.name, { zusatz: () => kleinbuchstabe(t("Frei", "Free")), w: p.frei || p.frei_prozent || p.belegt_prozent || p.belegt, enden: [t("L", "E"), t("V", "F")], hole: frei, text: (x) => nurMenge(x) ?? prozent(frei(x)) }));
+    klein.push(instrument(ordner(d, p.name), { zusatz: () => kleinbuchstabe(t("Frei", "Free")), w: p.frei || p.frei_prozent || p.belegt_prozent || p.belegt, enden: [t("L", "E"), t("V", "F")], hole: frei, text: (x) => nurMenge(x) ?? prozent(frei(x)) }));
   });
 
   // Neben den großen Instrumenten ist Platz für bis zu vier kleine

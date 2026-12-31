@@ -16,6 +16,7 @@
       }
     },
     "error": {
+      "name_fehlt": "Namme is fereaske.",
       "modul_ohne_werte": "Op syn minst ien keazen module leveret no gjin wearden. Kontrolearje de kar en ferstjoer opnij."
     },
     "abort": {
@@ -351,13 +352,23 @@
         "name": "Totaal"
       },
       "ram_belegt": {
-        "name": "Brûkt"
+        "name": "Brûkt",
+        "state_attributes": {
+          "belegt_prozent": {
+            "name": "Brûkt persint"
+          }
+        }
       },
       "ram_belegt_prozent": {
         "name": "Brûkt persint"
       },
       "ram_verfuegbar": {
-        "name": "Beskikber"
+        "name": "Beskikber",
+        "state_attributes": {
+          "belegt_prozent": {
+            "name": "Brûkt persint"
+          }
+        }
       },
       "ram_verfuegbar_prozent": {
         "name": "Beskikber persint"
@@ -405,22 +416,54 @@
         "name": "Aktueel"
       },
       "temperatur_max_7_tage": {
-        "name": "Max 7 dagen"
+        "name": "Max 7 dagen",
+        "state_attributes": {
+          "zeitpunkt": {
+            "name": "Tiid"
+          },
+          "stunden_mit_daten": {
+            "name": "Oeren mei gegevens"
+          },
+          "stunden_gesamt": {
+            "name": "Oeren yn totaal"
+          }
+        }
       },
       "temperatur_min_7_tage": {
-        "name": "Min 7 dagen"
+        "name": "Min 7 dagen",
+        "state_attributes": {
+          "zeitpunkt": {
+            "name": "Tiid"
+          },
+          "stunden_mit_daten": {
+            "name": "Oeren mei gegevens"
+          },
+          "stunden_gesamt": {
+            "name": "Oeren yn totaal"
+          }
+        }
       },
       "datentraeger_gesamt": {
         "name": "Totaal"
       },
       "datentraeger_belegt": {
-        "name": "Brûkt"
+        "name": "Brûkt",
+        "state_attributes": {
+          "belegt_prozent": {
+            "name": "Brûkt persint"
+          }
+        }
       },
       "datentraeger_belegt_prozent": {
         "name": "Brûkt persint"
       },
       "datentraeger_frei": {
-        "name": "Frij"
+        "name": "Frij",
+        "state_attributes": {
+          "belegt_prozent": {
+            "name": "Brûkt persint"
+          }
+        }
       },
       "datentraeger_frei_prozent": {
         "name": "Frij persint"

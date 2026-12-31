@@ -16,6 +16,7 @@
       }
     },
     "error": {
+      "name_fehlt": "Le nom est requis.",
       "modul_ohne_werte": "Au moins un module sélectionné ne fournit aucune valeur pour le moment. Vérifiez la sélection et validez à nouveau."
     },
     "abort": {
@@ -351,13 +352,23 @@
         "name": "Total"
       },
       "ram_belegt": {
-        "name": "Utilisé"
+        "name": "Utilisé",
+        "state_attributes": {
+          "belegt_prozent": {
+            "name": "Utilisé en pourcentage"
+          }
+        }
       },
       "ram_belegt_prozent": {
         "name": "Utilisé en pourcentage"
       },
       "ram_verfuegbar": {
-        "name": "Disponible"
+        "name": "Disponible",
+        "state_attributes": {
+          "belegt_prozent": {
+            "name": "Utilisé en pourcentage"
+          }
+        }
       },
       "ram_verfuegbar_prozent": {
         "name": "Disponible en pourcentage"
@@ -405,22 +416,54 @@
         "name": "Actuelle"
       },
       "temperatur_max_7_tage": {
-        "name": "Max 7 jours"
+        "name": "Max 7 jours",
+        "state_attributes": {
+          "zeitpunkt": {
+            "name": "Heure"
+          },
+          "stunden_mit_daten": {
+            "name": "Heures avec données"
+          },
+          "stunden_gesamt": {
+            "name": "Total d’heures"
+          }
+        }
       },
       "temperatur_min_7_tage": {
-        "name": "Min 7 jours"
+        "name": "Min 7 jours",
+        "state_attributes": {
+          "zeitpunkt": {
+            "name": "Heure"
+          },
+          "stunden_mit_daten": {
+            "name": "Heures avec données"
+          },
+          "stunden_gesamt": {
+            "name": "Total d’heures"
+          }
+        }
       },
       "datentraeger_gesamt": {
         "name": "Total"
       },
       "datentraeger_belegt": {
-        "name": "Utilisé"
+        "name": "Utilisé",
+        "state_attributes": {
+          "belegt_prozent": {
+            "name": "Utilisé en pourcentage"
+          }
+        }
       },
       "datentraeger_belegt_prozent": {
         "name": "Utilisé en pourcentage"
       },
       "datentraeger_frei": {
-        "name": "Libre"
+        "name": "Libre",
+        "state_attributes": {
+          "belegt_prozent": {
+            "name": "Utilisé en pourcentage"
+          }
+        }
       },
       "datentraeger_frei_prozent": {
         "name": "Libre en pourcentage"

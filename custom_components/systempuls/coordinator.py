@@ -107,7 +107,14 @@ class SystempulsCoordinator(DataUpdateCoordinator[dict[str, dict[str, Any]]]):
                 rest.key,
             )
             await rest.async_save(roh)
-        self.verlauf = Verlauf(daten.get("verlauf"))
+        verlauf = daten.get("verlauf", {})
+        if fremd := verlauf.keys() - self.fuehler:
+            # Seit 0.3.9 heißen manche Fühler anders, ihr Verlauf zieht mit um
+            umzug = await self.hass.async_add_executor_job(
+                self.quelle.feste_kennungen, fremd
+            )
+            verlauf = {umzug[k]: verlauf[k] for k in umzug} | verlauf
+        self.verlauf = Verlauf(verlauf)
         self.verlauf.behalten(self.fuehler)
         if daten.get("prozess") == PROZESS:
             self.unsauber = daten.get("unsauber", False)  # nur neu geladen

@@ -16,6 +16,7 @@
       }
     },
     "error": {
+      "name_fehlt": "Namn krävs.",
       "modul_ohne_werte": "Minst en vald modul ger inga värden just nu. Kontrollera valet och skicka igen."
     },
     "abort": {
@@ -351,13 +352,23 @@
         "name": "Totalt"
       },
       "ram_belegt": {
-        "name": "Använt"
+        "name": "Använt",
+        "state_attributes": {
+          "belegt_prozent": {
+            "name": "Använt procent"
+          }
+        }
       },
       "ram_belegt_prozent": {
         "name": "Använt procent"
       },
       "ram_verfuegbar": {
-        "name": "Tillgängligt"
+        "name": "Tillgängligt",
+        "state_attributes": {
+          "belegt_prozent": {
+            "name": "Använt procent"
+          }
+        }
       },
       "ram_verfuegbar_prozent": {
         "name": "Tillgängligt procent"
@@ -405,22 +416,54 @@
         "name": "Aktuell"
       },
       "temperatur_max_7_tage": {
-        "name": "Max 7 dagar"
+        "name": "Max 7 dagar",
+        "state_attributes": {
+          "zeitpunkt": {
+            "name": "Tidpunkt"
+          },
+          "stunden_mit_daten": {
+            "name": "Timmar med data"
+          },
+          "stunden_gesamt": {
+            "name": "Timmar totalt"
+          }
+        }
       },
       "temperatur_min_7_tage": {
-        "name": "Min 7 dagar"
+        "name": "Min 7 dagar",
+        "state_attributes": {
+          "zeitpunkt": {
+            "name": "Tidpunkt"
+          },
+          "stunden_mit_daten": {
+            "name": "Timmar med data"
+          },
+          "stunden_gesamt": {
+            "name": "Timmar totalt"
+          }
+        }
       },
       "datentraeger_gesamt": {
         "name": "Totalt"
       },
       "datentraeger_belegt": {
-        "name": "Använt"
+        "name": "Använt",
+        "state_attributes": {
+          "belegt_prozent": {
+            "name": "Använt procent"
+          }
+        }
       },
       "datentraeger_belegt_prozent": {
         "name": "Använt procent"
       },
       "datentraeger_frei": {
-        "name": "Ledigt"
+        "name": "Ledigt",
+        "state_attributes": {
+          "belegt_prozent": {
+            "name": "Använt procent"
+          }
+        }
       },
       "datentraeger_frei_prozent": {
         "name": "Ledigt procent"

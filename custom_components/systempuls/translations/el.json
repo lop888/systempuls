@@ -16,6 +16,7 @@
       }
     },
     "error": {
+      "name_fehlt": "Το όνομα είναι υποχρεωτικό.",
       "modul_ohne_werte": "Τουλάχιστον μία επιλεγμένη ενότητα δεν παρέχει τιμές αυτή τη στιγμή. Ελέγξτε την επιλογή και υποβάλετε ξανά."
     },
     "abort": {
@@ -351,13 +352,23 @@
         "name": "Σύνολο"
       },
       "ram_belegt": {
-        "name": "Κατειλημμένο"
+        "name": "Κατειλημμένο",
+        "state_attributes": {
+          "belegt_prozent": {
+            "name": "Κατειλημμένο σε ποσοστό"
+          }
+        }
       },
       "ram_belegt_prozent": {
         "name": "Κατειλημμένο σε ποσοστό"
       },
       "ram_verfuegbar": {
-        "name": "Διαθέσιμο"
+        "name": "Διαθέσιμο",
+        "state_attributes": {
+          "belegt_prozent": {
+            "name": "Κατειλημμένο σε ποσοστό"
+          }
+        }
       },
       "ram_verfuegbar_prozent": {
         "name": "Διαθέσιμο σε ποσοστό"
@@ -405,22 +416,54 @@
         "name": "Τρέχουσα"
       },
       "temperatur_max_7_tage": {
-        "name": "Μέγ 7 ημέρες"
+        "name": "Μέγ 7 ημέρες",
+        "state_attributes": {
+          "zeitpunkt": {
+            "name": "Ώρα"
+          },
+          "stunden_mit_daten": {
+            "name": "Ώρες με δεδομένα"
+          },
+          "stunden_gesamt": {
+            "name": "Σύνολο ωρών"
+          }
+        }
       },
       "temperatur_min_7_tage": {
-        "name": "Ελάχ 7 ημέρες"
+        "name": "Ελάχ 7 ημέρες",
+        "state_attributes": {
+          "zeitpunkt": {
+            "name": "Ώρα"
+          },
+          "stunden_mit_daten": {
+            "name": "Ώρες με δεδομένα"
+          },
+          "stunden_gesamt": {
+            "name": "Σύνολο ωρών"
+          }
+        }
       },
       "datentraeger_gesamt": {
         "name": "Σύνολο"
       },
       "datentraeger_belegt": {
-        "name": "Κατειλημμένο"
+        "name": "Κατειλημμένο",
+        "state_attributes": {
+          "belegt_prozent": {
+            "name": "Κατειλημμένο σε ποσοστό"
+          }
+        }
       },
       "datentraeger_belegt_prozent": {
         "name": "Κατειλημμένο σε ποσοστό"
       },
       "datentraeger_frei": {
-        "name": "Ελεύθερο"
+        "name": "Ελεύθερο",
+        "state_attributes": {
+          "belegt_prozent": {
+            "name": "Κατειλημμένο σε ποσοστό"
+          }
+        }
       },
       "datentraeger_frei_prozent": {
         "name": "Ελεύθερο σε ποσοστό"

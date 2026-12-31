@@ -16,6 +16,7 @@
       }
     },
     "error": {
+      "name_fehlt": "Navn er påkrævet.",
       "modul_ohne_werte": "Mindst ét valgt modul leverer ingen værdier lige nu. Kontrollér valget, og send igen."
     },
     "abort": {
@@ -351,13 +352,23 @@
         "name": "Samlet"
       },
       "ram_belegt": {
-        "name": "Brugt"
+        "name": "Brugt",
+        "state_attributes": {
+          "belegt_prozent": {
+            "name": "Brugt procent"
+          }
+        }
       },
       "ram_belegt_prozent": {
         "name": "Brugt procent"
       },
       "ram_verfuegbar": {
-        "name": "Tilgængelig"
+        "name": "Tilgængelig",
+        "state_attributes": {
+          "belegt_prozent": {
+            "name": "Brugt procent"
+          }
+        }
       },
       "ram_verfuegbar_prozent": {
         "name": "Tilgængelig procent"
@@ -405,22 +416,54 @@
         "name": "Aktuel"
       },
       "temperatur_max_7_tage": {
-        "name": "Maks 7 dage"
+        "name": "Maks 7 dage",
+        "state_attributes": {
+          "zeitpunkt": {
+            "name": "Tidspunkt"
+          },
+          "stunden_mit_daten": {
+            "name": "Timer med data"
+          },
+          "stunden_gesamt": {
+            "name": "Timer i alt"
+          }
+        }
       },
       "temperatur_min_7_tage": {
-        "name": "Min 7 dage"
+        "name": "Min 7 dage",
+        "state_attributes": {
+          "zeitpunkt": {
+            "name": "Tidspunkt"
+          },
+          "stunden_mit_daten": {
+            "name": "Timer med data"
+          },
+          "stunden_gesamt": {
+            "name": "Timer i alt"
+          }
+        }
       },
       "datentraeger_gesamt": {
         "name": "Samlet"
       },
       "datentraeger_belegt": {
-        "name": "Brugt"
+        "name": "Brugt",
+        "state_attributes": {
+          "belegt_prozent": {
+            "name": "Brugt procent"
+          }
+        }
       },
       "datentraeger_belegt_prozent": {
         "name": "Brugt procent"
       },
       "datentraeger_frei": {
-        "name": "Ledig"
+        "name": "Ledig",
+        "state_attributes": {
+          "belegt_prozent": {
+            "name": "Brugt procent"
+          }
+        }
       },
       "datentraeger_frei_prozent": {
         "name": "Ledig procent"

@@ -128,7 +128,8 @@ Board“, dann lädt der Browser nichts davon.
   alle steht in den Einstellungen der Integration.
 - **Als Karte im eigenen Dashboard:** Karte hinzufügen → „Nach Karte“ → „Systempuls“. Fehlt sie in der
   Auswahl oder zeigt sie kurz nach einem Start von Home Assistant „Konfigurationsfehler“, die Seite im
-  Browser einmal neu laden. Mit „Nur als Karte“ entfällt der Eintrag in der Seitenleiste. In YAML:
+  Browser einmal neu laden. Bekommt sie im Layout eine feste Höhe, lässt sich der Rest darin scrollen. Mit
+  „Nur als Karte“ entfällt der Eintrag in der Seitenleiste. In YAML:
 
   ```yaml
   type: custom:systempuls-board
@@ -139,7 +140,8 @@ Board“, dann lädt der Browser nichts davon.
   Lesen und Schreiben eines Laufwerks zum Beispiel gibt es nur als Entität. Antippen öffnet den Verlauf
   des Werts. Sind nur die einzelnen Kerne angehakt, zählt als CPU-Last ihr Durchschnitt, auch
   ausgeblendete Kerne zählen dabei mit. Fehlt ein Messwert, bleibt die Stelle leer oder zeigt „–“.
-  Antwortet ein ganzes Modul nicht, steht dort „kein Signal“.
+  Antwortet ein ganzes Modul nicht oder ist Home Assistant selbst länger als 5 Sekunden nicht zu
+  erreichen, steht dort „kein Signal“.
 - **Farbe ab:** CPU und Netzwerk 80 %, RAM und Datenträger 85 %, Temperatur 75 °C. Kritisch ab 95 %
   oder 90 °C. Die Grenzen gelten auch, wenn Home Assistant °F anzeigt. Beim RAM reicht dafür auch
   „Belegt“ oder „Verfügbar“ in GiB, beim Datenträger „Belegt“ oder „Frei“. Beim Netzwerk muss
@@ -150,7 +152,8 @@ Board“, dann lädt der Browser nichts davon.
 ## Sprachen
 
 Einstellungen und Board richten sich nach der Sprache im Benutzerprofil, die Namen der Entitäten nach
-der Sprache von Home Assistant selbst. Dabei sind:
+der Sprache von Home Assistant selbst. Zahlen, 12 oder 24 Stunden und die Zeitzone nimmt das Board
+ebenfalls aus dem Benutzerprofil. Diese Sprachen sind dabei:
 
 Albanisch, Armenisch, Baskisch, Bosnisch, Bulgarisch, Dänisch, Deutsch, Englisch, Estnisch, Finnisch,
 Französisch, Friesisch, Galicisch, Georgisch, Griechisch, Irisch, Isländisch, Italienisch,
@@ -232,9 +235,13 @@ Die Bilder zeigen Beispielwerte.
   Laufwerk oder Anschluss kurz weg, steckt am selben Platz jetzt ein anderer oder beginnt sein Zähler
   von vorn, fehlen dessen Werte „pro Sekunde“ einmal ein Intervall lang.
 - Antwortet ein Laufwerk oder Fühler nicht mehr, sind nach 5 Sekunden nur dessen Werte „nicht
-  verfügbar“. Alle anderen laufen weiter. Im Log steht einmal je Ausfall, welches es ist, bei einem
-  Lesefehler auch die Ursache. Dialoge warten höchstens 10 Sekunden darauf, danach fehlt es dort in
+  verfügbar“. Alle anderen laufen weiter. Im Log steht einmal je Ausfall, welches es ist, und wenn es
+  bekannt ist, auch die Ursache. Dialoge warten höchstens 10 Sekunden darauf, danach fehlt es dort in
   der Auswahl.
+- Zwei gleiche NVMe oder SATA-Platten unterscheidet Systempuls daran, wo sie stecken: „01:00.0“ ist die
+  PCI-Adresse der NVMe, „00:17.0-ata-2“ der zweite Anschluss am SATA-Controller, auf dem Board kurz
+  „SATA 2“. Namen wie `nvme0` taugen dafür nicht, die vergibt Linux bei jedem Start des Rechners neu.
+  Steckt man eine Platte um, misst das Modul weiter an der alten Stelle.
 - Ist die Speicherdatei beschädigt, startet Systempuls trotzdem und behält, was noch zu lesen ist. Der
   alte Inhalt liegt dann in `.storage/` in einer Datei mit der Endung `.unlesbar`.
 - Gemessen werden nur angedockte Fühler, und alle außer der CPU nur einmal je Abfrage. Manche
@@ -257,7 +264,8 @@ Die Bilder zeigen Beispielwerte.
 - **Docker:** CPU, RAM und Temperatur gelten für den ganzen Rechner. Laufwerke erscheinen nur, wenn
   sie in den Container eingebunden sind, Netzwerkwerte des Rechners nur mit `network_mode: host`.
 - **Virtuelle Maschine:** Sichtbar ist nur, was ihr zugeteilt ist. Temperatur und
-  Linkgeschwindigkeit fehlen dort meist.
+  Linkgeschwindigkeit fehlen dort meist. Nimmt man ihr Prozessorkerne weg, verschwinden deren
+  Entitäten mit dem nächsten Start von Home Assistant.
 
 **Grenzen**
 
@@ -268,7 +276,7 @@ Die Bilder zeigen Beispielwerte.
 - Netzlaufwerke (NFS, SMB) fehlen absichtlich: Hängt der Server dahinter, würde die ganze Abfrage
   mithängen. Ist eins über einem lokalen Laufwerk eingehängt, fehlt so lange auch dieses.
 - Kommt später ein zweiter gleicher Fühler dazu, etwa eine zweite NVMe, muss der bisherige im Modul
-  einmal neu ausgewählt werden.
+  einmal neu ausgewählt werden. Darauf weist auch das Log hin.
 - Andere Rechner im Netz kann Systempuls noch nicht zeigen.
 
 ## Entfernen
@@ -318,7 +326,7 @@ python3 -m venv .venv-board
 .venv-board/bin/python -m pytest --noconftest tests/test_board_browser.py
 ```
 
-Version 0.3.8 ist mit Home Assistant 2026.8.0, 2026.10.4, 2026.12.3 und 2026.12.4 geprüft. Änderungen
+Version 0.3.9 ist mit Home Assistant 2026.8.0, 2026.10.4, 2026.12.3 und 2026.12.4 geprüft. Änderungen
 je Version stehen im [Changelog](CHANGELOG.md), was für die aktuelle Version geprüft wurde, im
 [Testbericht](TESTBERICHT.md).
 

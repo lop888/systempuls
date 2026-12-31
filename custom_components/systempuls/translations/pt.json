@@ -16,6 +16,7 @@
       }
     },
     "error": {
+      "name_fehlt": "O nome é obrigatório.",
       "modul_ohne_werte": "Pelo menos um módulo selecionado não fornece valores neste momento. Verifique a seleção e envie novamente."
     },
     "abort": {
@@ -351,13 +352,23 @@
         "name": "Total"
       },
       "ram_belegt": {
-        "name": "Usado"
+        "name": "Usado",
+        "state_attributes": {
+          "belegt_prozent": {
+            "name": "Usado em percentagem"
+          }
+        }
       },
       "ram_belegt_prozent": {
         "name": "Usado em percentagem"
       },
       "ram_verfuegbar": {
-        "name": "Disponível"
+        "name": "Disponível",
+        "state_attributes": {
+          "belegt_prozent": {
+            "name": "Usado em percentagem"
+          }
+        }
       },
       "ram_verfuegbar_prozent": {
         "name": "Disponível em percentagem"
@@ -405,22 +416,54 @@
         "name": "Atual"
       },
       "temperatur_max_7_tage": {
-        "name": "Máx 7 dias"
+        "name": "Máx 7 dias",
+        "state_attributes": {
+          "zeitpunkt": {
+            "name": "Hora"
+          },
+          "stunden_mit_daten": {
+            "name": "Horas com dados"
+          },
+          "stunden_gesamt": {
+            "name": "Total de horas"
+          }
+        }
       },
       "temperatur_min_7_tage": {
-        "name": "Mín 7 dias"
+        "name": "Mín 7 dias",
+        "state_attributes": {
+          "zeitpunkt": {
+            "name": "Hora"
+          },
+          "stunden_mit_daten": {
+            "name": "Horas com dados"
+          },
+          "stunden_gesamt": {
+            "name": "Total de horas"
+          }
+        }
       },
       "datentraeger_gesamt": {
         "name": "Total"
       },
       "datentraeger_belegt": {
-        "name": "Usado"
+        "name": "Usado",
+        "state_attributes": {
+          "belegt_prozent": {
+            "name": "Usado em percentagem"
+          }
+        }
       },
       "datentraeger_belegt_prozent": {
         "name": "Usado em percentagem"
       },
       "datentraeger_frei": {
-        "name": "Livre"
+        "name": "Livre",
+        "state_attributes": {
+          "belegt_prozent": {
+            "name": "Usado em percentagem"
+          }
+        }
       },
       "datentraeger_frei_prozent": {
         "name": "Livre em percentagem"

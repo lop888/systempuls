@@ -11,12 +11,12 @@ export const stil = `
 .terminal .fremd{font:400 clamp(12px,1.36cqw,18px)/1.4 ui-monospace,Menlo,Consolas,"DejaVu Sans Mono",monospace}
 .terminal i{font-style:normal;color:#a86a12}.terminal b{font-weight:400;color:#ffe2a6}
 .terminal u{text-decoration:none;background:#ffb338;color:#1a0f02;text-shadow:none}
-.terminal .messen{position:absolute;visibility:hidden}
+.terminal .messen{position:absolute;top:0;left:0;visibility:hidden}
 @media (prefers-reduced-motion:no-preference){.terminal .zeiger{animation:sp-blinken 1.1s steps(1) infinite}}
 @keyframes sp-blinken{50%{opacity:0}}
 `;
 
-export function bauen(el, d, { t, versal, einheit, prozent, h, knopf, anteil, stufe, seit, dauer, datum, ende, verlauf }) {
+export function bauen(el, d, { t, versal, einheit, prozent, h, knopf, anteil, kuerzen, stufe, seit, dauer, uhrzeit, ende, verlauf }) {
   // VT323 kennt nur lateinische Buchstaben; gemischte Schriften würden die Spalten verschieben
   const fremd = /[^\0-\u024f]/.test(t("Netzwerk", "Network")) && "fremd";
   const schirm = h("pre", { class: fremd });
@@ -42,7 +42,7 @@ export function bauen(el, d, { t, versal, einheit, prozent, h, knopf, anteil, st
       zeile(links(name, 7), "[", ["|".repeat(voll), stufe(w.modul, v) ? "u" : "b"], ["·".repeat(platz - voll), "i"], [angabe, "b", w], "]");
     };
     const kopf = `SYSTEMPULS  ${x.name}`;
-    const zeit = datum(Date.now(), { hour: "2-digit", minute: "2-digit" });
+    const zeit = uhrzeit();
     zeile([links(kopf, n - zeit.length) + zeit, "u"]);
     const oben = [];
     const ms = seit(x, "rechner") ?? seit(x, "ha");
@@ -69,17 +69,22 @@ export function bauen(el, d, { t, versal, einheit, prozent, h, knopf, anteil, st
 
     if (x.temperatur.length) {
       zeile("");
-      const [a, b] = [eng ? 12 : 18, eng ? 8 : 12];
+      const b = eng ? 8 : 12;
       const tage = (art) => x.temperatur.some((f) => f[art]);
       const woche = versal(einheit(7, "day", "narrow").replace(/\s/, ""));
       const jetzt = versal(t("Aktuell", "Current"));
       const c = Math.max(b, jetzt.length + 1);
+      // Zwei gleiche Platten unterscheiden sich erst am Ende ihres Namens. Ist noch Platz, steht er ganz da
+      const namen = x.temperatur.map((f) => f.name);
+      const platz = n - c - b * ["min_7_tage", "max_7_tage"].filter(tage).length;
+      const a = Math.max(eng ? 12 : 18, Math.min(platz, 1 + Math.max(...namen.map((name) => name.length))));
       zeile([links(versal(t("Temperatur", "Temperature")), a) + rechts(jetzt, c) + (tage("min_7_tage") ? rechts(`MIN ${woche}`, b) : "") + (tage("max_7_tage") ? rechts(`MAX ${woche}`, b) : ""), "i"]);
       for (const f of x.temperatur) {
-        zeile(links(f.name, a), [rechts(f.aktuell?.text ?? "", c), "b", f.aktuell], ...["min_7_tage", "max_7_tage"].filter(tage).map((art) => [rechts(f[art]?.zahl ?? "", b), "", f[art]]));
+        zeile(links(kuerzen(f.name, a, namen), a), [rechts(f.aktuell?.text ?? "", c), "b", f.aktuell], ...["min_7_tage", "max_7_tage"].filter(tage).map((art) => [rechts(f[art]?.zahl ?? "", b), "", f[art]]));
       }
     }
     if (x.netzwerk.length) {
+      const namen = x.netzwerk.map((p) => p.name);
       zeile("");
       const titel = [t("Empfangen", "Receiving"), t("Senden", "Sending"), t("Empfangen gesamt", "Total received"), t("Gesendet gesamt", "Total sent")].map(versal);
       const laengste = (liste) => Math.max(...liste.map((text) => (text ?? "").length));
@@ -87,12 +92,12 @@ export function bauen(el, d, { t, versal, einheit, prozent, h, knopf, anteil, st
       if (eng) {
         // Auf dem Handy zählt jedes Zeichen: "enp0s20f0u1" und "enp0s20f0u2" sollen unterscheidbar bleiben
         b = Math.max(13, laengste(x.netzwerk.flatMap((p) => [p.rein?.text, p.raus?.text])) + 1);
-        a = Math.max(8, Math.min(18, n - 2 * b, laengste(x.netzwerk.map((p) => p.name)) + 1));
+        a = Math.max(8, Math.min(18, n - 2 * b, laengste(namen) + 1));
       }
       const summen = n >= a + 4 * b;
       zeile([links(versal(t("Netzwerk", "Network")), a) + titel.slice(0, summen ? 4 : 2).map((wort) => rechts(wort, b)).join(""), "i"]);
       for (const p of x.netzwerk) {
-        zeile(links(p.name, a), [rechts(p.rein?.text ?? "", b), "b", p.rein], [rechts(p.raus?.text ?? "", b), "b", p.raus],
+        zeile(links(kuerzen(p.name, a, namen), a), [rechts(p.rein?.text ?? "", b), "b", p.rein], [rechts(p.raus?.text ?? "", b), "b", p.raus],
           ...(summen ? [[rechts(p.empfangen_gesamt?.text ?? "", b), "", p.empfangen_gesamt], [rechts(p.gesendet_gesamt?.text ?? "", b), "", p.gesendet_gesamt]] : []));
       }
     }
@@ -114,13 +119,22 @@ export function bauen(el, d, { t, versal, einheit, prozent, h, knopf, anteil, st
     for (const name of x.offen) zeile(`${name}: – %`);
     if (![...x.meldungen, ...x.stumm, ...x.offen].length) zeile(t("Alles im normalen Bereich.", "Everything is within the normal range."));
 
+    // Was schon dasteht, bekommt nur neuen Text. Sonst ginge mit jedem Messwert die Stelle verloren, an der man mit der
+    // Tastatur steht, und ein Klick genau in dem Moment auch
     const knoten = zeilen.flatMap((teile) => [
-      ...teile.filter(([text]) => text).map(([text, art, w]) => {
+      ...teile.map(([text, art, w]) => {
         const k = h(art || "span", { text });
         return w?.id ? knopf(k, w) : k;
-      }), "\n",
+      }), h("span", { text: "\n" }),
     ]);
-    schirm.replaceChildren(...knoten, `${x.name.toLowerCase().replace(/[^a-z0-9-]+/g, "-")}:~$ `, h("span", { class: "zeiger", text: "_" }));
+    knoten.push(h("span", { text: `${x.name.toLowerCase().replace(/[^a-z0-9-]+/g, "-")}:~$ ` }), h("span", { class: "zeiger", text: "_" }));
+    knoten.forEach((k, i) => {
+      const da = schirm.children[i];
+      if (!da) schirm.append(k);
+      else if (da.localName !== k.localName || da.className !== k.className || da.dataset.id !== k.dataset.id) da.replaceWith(k);
+      else if (da.textContent !== k.textContent) da.textContent = k.textContent;
+    });
+    while (schirm.children.length > knoten.length) schirm.lastChild.remove();
   };
 
   const breite = new ResizeObserver(() => {

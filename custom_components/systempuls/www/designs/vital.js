@@ -35,7 +35,7 @@ const herz = (p) =>
 const welle = (p) => glocke(p, 0.24, 0.09, 1.08) + glocke(p, 0.5, 0.12, 0.5) - 0.12;
 const atem = (p) => 0.5 - 0.5 * Math.cos(2 * Math.PI * (p < 0.4 ? p / 0.8 : 0.5 + (p - 0.4) / 1.2));
 
-export function bauen(el, d, { t, klein, h, s, knopf, zahl, anteil, lage, fluss, takt, seit, dauer, datum, ende }) {
+export function bauen(el, d, { t, klein, h, s, knopf, zahl, anteil, lage, fluss, takt, seit, dauer, uhrzeit, ende }) {
   const kanaele = [];
   const uhr = h("time");
   const alarm = h("span", { class: "alarm" });
@@ -184,7 +184,7 @@ export function bauen(el, d, { t, klein, h, s, knopf, zahl, anteil, lage, fluss,
     const hz = kanaele.find((k) => k.herz)?.hz;
     puls.textContent = hz ? Math.round(hz * 60) : t("kein Signal", "no signal");
     neu.datentraeger.forEach((p, i) => beutel[i]?.setAttribute("y", 11 + (39 * (anteil(p) ?? 100)) / 100));
-    uhr.textContent = datum(Date.now(), { hour: "2-digit", minute: "2-digit" });
+    uhr.textContent = uhrzeit();
     const ms = seit(neu, "rechner") ?? seit(neu, "ha");
     wach.textContent = ms == null ? "" : `${t("Laufzeit", "Uptime")}: ${dauer(ms)}`;
     alarm.dataset.stufe = neu.stufe;

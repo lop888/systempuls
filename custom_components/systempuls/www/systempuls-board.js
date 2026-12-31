@@ -58,6 +58,7 @@ const GIB = {
 const STUNDEN = { ms: 1 / 36e5, s: 1 / 3600, min: 1 / 60, h: 1, d: 24, w: 168 };
 // Skalen und Grenzen gelten in °C. In den USA zeigt Home Assistant °F, das wären sonst lauter Hitzealarme
 const CELSIUS = { "°F": (v) => (v - 32) / 1.8, K: (v) => v - 273.15 };
+const VON_CELSIUS = { "°F": (v) => v * 1.8 + 32, K: (v) => v + 273.15 };
 
 // --- Sprache ----------------------------------------------------------------
 
@@ -72,6 +73,19 @@ const sprachcode = (hass) => hass?.locale?.language || hass?.language || documen
 function sprache(hass) {
   const code = sprachcode(hass);
   return [code, code.split("-")[0]].find((x) => ["de", "en", ...SPRACHEN].includes(x)) ?? "en";
+}
+
+/** Sprache für Wörter, die der Browser schreibt ("3 Tage", "Mittwoch"): Sie sollen zu den Texten daneben passen. */
+function wortsprache(hass) {
+  const [code, texte] = [sprachcode(hass), sprache(hass)];
+  return code.split("-")[0] === texte.split("-")[0] ? code : texte;
+}
+
+/** Uhrzeit mit AM und PM? Soll das die Sprache oder der Browser entscheiden, probiert es auch Home Assistant so aus. */
+function mitAmPm(hass) {
+  const wahl = hass.locale?.time_format;
+  if (wahl === "12" || wahl === "24") return wahl === "12";
+  return new Date(2023, 0, 1, 22).toLocaleString(wahl === "system" ? undefined : sprachcode(hass)).includes("10");
 }
 
 /** Wörterbuch der eingestellten Sprache laden. Ohne geht es auf Englisch weiter. */
@@ -116,7 +130,7 @@ const prozent = (hass, v, stellen) =>
 function wert(hass, eintrag) {
   // Solange Home Assistant hochfährt, fehlen die Entitäten ganz: genauso behandeln wie "nicht verfügbar"
   const s = hass.states[eintrag.entity_id] ?? { state: "unavailable", attributes: {} };
-  const ok = s.state !== "unavailable" && s.state !== "unknown";
+  const ok = !hass.getrennt && s.state !== "unavailable" && s.state !== "unknown";
   const einheit = s.attributes.unit_of_measurement || "";
   const text = ok ? hass.formatEntityState(s) : "–";
   const ohneEinheit = einheit && text.endsWith(einheit) ? text.slice(0, -einheit.length).trim() : text;
@@ -133,8 +147,9 @@ function wert(hass, eintrag) {
   };
 }
 
+// Kennungen wie "hwmon:coretemp:Package id 0". Welche davon die CPU sind, muss zu CPU_FUEHLER in quelle.py passen
 const FUEHLER = [
-  [/Package|Tctl|Tdie|x86_pkg|zenpower|cpu[-_ ]?thermal|soc/i, () => "CPU"],
+  [/Package|Tctl|Tdie|x86_pkg|zenpower|cpu[-_ ]?thermal|soc|^thermal:cpu|k10temp:temp/i, () => "CPU"],
   [/Core \d+/, ([kern]) => kern],
   [/nvme/i, () => "NVMe"],
   [/drivetemp/i, () => "SATA"],
@@ -148,13 +163,14 @@ function titel(geraet, modul) {
   // "Server Netzwerk eno1" ist nur ein anderer Vorsatz, "Internet (eno1)" ein eigener Name
   if (eigen && !(text && eigen.endsWith(text))) return eigen;
   // Woran das Modul hängt: "/config", "enp1s0" oder "hwmon:coretemp:Package id 0"
-  let teil = geraet?.hw_version || "";
-  if (modul === "temperatur") teil = teil.replace(/@.*/, "").replace(/^[^:]*:/, "").replace(":", " · ");
+  const kennung = geraet?.hw_version || "";
+  const fuehler = modul === "temperatur" && kennung.split("@")[0];
+  const teil = fuehler ? fuehler.replace(/^[^:]*:/, "").replace(":", " · ") : kennung;
   const ab = teil ? text.lastIndexOf(` ${teil}`) + 1 : 0;
-  // Dahinter steht höchstens noch das Gerät, etwa "(nvme0)". Alles andere ist ein eigener Titel des Moduls
+  // Dahinter steht höchstens noch das Gerät, etwa "(01:00.0)". Alles andere ist ein eigener Titel des Moduls
   if (!ab || !/^( \(.*\))?$/.test(text.slice(ab + teil.length))) return text;
-  for (const [muster, name] of modul === "temperatur" ? FUEHLER : []) {
-    const fund = muster.exec(text);
+  for (const [muster, name] of fuehler ? FUEHLER : []) {
+    const fund = muster.exec(fuehler);
     if (fund) return name(fund);
   }
   return text.slice(ab);
@@ -171,13 +187,29 @@ const zeigbar = (modul, o) => WICHTIG[modul].some((art) => o[art]);
 
 /** Das Wichtigste nach vorn: CPU-Fühler, Systemplatte, echter Netzwerkanschluss. Umbenennen ändert daran nichts. */
 function rang(modul, kennung) {
-  if (modul === "temperatur") return FUEHLER[0][0].test(kennung) ? 0 : 1;
+  // Einzelne Kerne und Chiplets der CPU kommen nach ihr, aber vor allem anderen
+  if (modul === "temperatur") return FUEHLER[0][0].test(kennung.split("@")[0]) ? 0 : /:(coretemp|k10temp):/.test(kennung) ? 0.5 : 1;
   if (modul === "datentraeger") return ["/config", "/data", "/"].includes(kennung) ? 0 : 1;
   return /^(en|eth|wl)[^.]*$/.test(kennung) ? 0 : 1; // mit Punkt ist es ein VLAN auf einem davon
 }
 
-/** Unterscheidet gleiche Kurznamen, etwa zwei NVMe: "nvme0" aus "hwmon:nvme:Composite@nvme0", sonst "Sensor 1" oder "0". */
-const zusatz = (kennung) => kennung.split("@")[1] || kennung.split(":").pop().replace("Package id ", "");
+/** Gleiche Kurznamen bekommen einen Zusatz: "NVMe 01:00.0" und "NVMe 04:00.0", "SATA 1" und "SATA 2", "CPU 0" und "CPU 1". */
+function unterscheiden(alle) {
+  for (const name of new Set(alle.map((f) => f.name))) {
+    const gleich = alle.filter((f) => f.name === name);
+    if (gleich.length < 2) continue;
+    // Das Gerät steht im Titel, "nvme · Composite (01:00.0)", und in der Kennung. Fehlt es, zählt der Messkanal
+    const geraete = gleich.map((f) => (name !== f.titel && /\(([^()]+)\)$/.exec(f.titel)?.[1]) || f.kennung.split("@")[1]?.replace(/^0000:/, ""));
+    const kanaele = gleich.map((f) => f.kennung.split("@")[0].split(":").pop().replace("Package id ", ""));
+    // "00:17.0-ata-2" ist der zweite Anschluss eines SATA-Controllers. Welcher das ist, zählt nur, wenn es mehrere gibt
+    const ata = geraete.map((g) => /^(.+)-ata-(.+)$/.exec(g));
+    const mehrere = new Set(ata.filter(Boolean).map(([, controller]) => controller)).size > 1;
+    const orte = geraete.map((g, i) => (ata[i] ? (mehrere ? `${ata[i][1]}-` : "") + ata[i][2] : g));
+    let zusatz = orte.map((ort, i) => ort || kanaele[i]);
+    if (new Set(zusatz).size < zusatz.length) zusatz = orte.map((ort, i) => [ort, kanaele[i]].filter(Boolean).join(" "));
+    gleich.forEach((f, i) => (f.name = `${name} ${zusatz[i]}`));
+  }
+}
 
 /** Zahl in Mbit/s bzw. GiB, egal welche Einheit jemand in HA eingestellt hat. */
 const mbit = (w) => (w?.ok && w.einheit !== "%" ? w.v * (MBIT[w.einheit] ?? 1) : null);
@@ -271,7 +303,7 @@ function lies(hass) {
     if (Array.isArray(ziel)) {
       ziel = je.get(e.device_id);
       if (!ziel) {
-        ziel = { name: titel(geraet, modul), kennung: geraet?.hw_version || "" };
+        ziel = { name: titel(geraet, modul), titel: geraet?.model || "", kennung: geraet?.hw_version || "" };
         je.set(e.device_id, ziel);
         d[modul].push(ziel);
       }
@@ -314,8 +346,7 @@ function lies(hass) {
   }
   // Als Empfangen und Senden steht die Rate da oder, wenn nur der angehakt ist, ihr Anteil am Link
   for (const n of d.netzwerk) Object.assign(n, { rein: n.empfangen || n.empfangen_prozent, raus: n.senden || n.senden_prozent });
-  const namen = d.temperatur.map((f) => f.name);
-  for (const f of d.temperatur) if (namen.filter((x) => x === f.name).length > 1) f.name += ` ${zusatz(f.kennung)}`;
+  unterscheiden(d.temperatur);
   // Einige Designs lassen bei Min und Max die Einheit weg. Das geht nur, wenn alle drei dieselbe haben
   for (const f of d.temperatur) {
     const grade = [f.aktuell, f.min_7_tage, f.max_7_tage].filter(Boolean);
@@ -362,7 +393,7 @@ function lies(hass) {
 // --- Ansicht: ein Design mit Werten ----------------------------------------
 
 const geladen = new Map();
-const schriftenDa = new Set();
+const schriftenDa = new Map(); // Datei -> FontFace
 
 function lade(id) {
   if (!geladen.has(id)) {
@@ -381,13 +412,15 @@ const ZEICHEN = {
 
 function schriftenLaden(liste = []) {
   for (const [name, grund, eigenschaften, mehr] of liste) {
-    if (schriftenDa.has(grund)) continue;
-    schriftenDa.add(grund);
     for (const teil of ["", ...(mehr?.split(" ") ?? [])]) {
       const datei = teil ? grund.replace(".", `-${teil}.`) : grund;
+      const alt = schriftenDa.get(datei);
+      if (alt && alt.status !== "error") continue;
+      if (alt) document.fonts.delete(alt); // ließ sich nicht laden, etwa ohne Netz: noch einmal versuchen
       const quelle = globalThis.SYSTEMPULS_SCHRIFTEN?.[datei] ?? adresse(`schriften/${datei}`);
       // Schriften gelten nur für das ganze Dokument, nicht im Shadow DOM
       const schrift = new FontFace(name, `url("${quelle}")`, { display: "swap", ...eigenschaften, ...(teil && { unicodeRange: ZEICHEN[teil] }) });
+      schriftenDa.set(datei, schrift);
       document.fonts.add(schrift);
       if (!teil) schrift.load().catch(() => {});
     }
@@ -409,6 +442,8 @@ function element(ns) {
 }
 
 const RUHIG = matchMedia("(prefers-reduced-motion: reduce)");
+const GEDULD = 5e3; // ms; so lange dürfen die letzten Werte ohne Verbindung noch stehen bleiben
+const PAUSE = 1e4; // ms; war das Board länger nicht auf der Seite, fehlen der Kurve Messwerte
 
 class SystempulsAnsicht extends HTMLElement {
   constructor() {
@@ -437,6 +472,8 @@ class SystempulsAnsicht extends HTMLElement {
   set hass(hass) {
     const alt = this._hass;
     this._hass = hass;
+    if (!alt) this._getrennt = hass.connected === false; // hat noch nie etwas gezeigt, worauf man warten könnte
+    this._verbindung();
     // hass wird bei jeder Änderung in ganz Home Assistant neu gesetzt
     let andere = !alt || alt.locale !== hass.locale;
     if (!alt || alt.entities !== hass.entities || alt.devices !== hass.devices) {
@@ -468,12 +505,22 @@ class SystempulsAnsicht extends HTMLElement {
       this._schalten();
     });
     this._beobachter.observe(this);
-    this._schalter = () => this._schalten();
+    this._schalter = () => {
+      this._verbindung();
+      this._schalten();
+    };
     document.addEventListener("visibilitychange", this._schalter);
     RUHIG.addEventListener("change", this._schalter);
-    // Laufzeiten. Ohne Verbindung bleibt alles stehen, sonst liefe die Kurve mit dem letzten Wert weiter
-    this._uhr = setInterval(() => !document.hidden && this._hass?.connected !== false && this._aktualisieren(), 30000);
-    if (this._hass && !this._gebaut) this._bauen();
+    // Uhr und Laufzeiten. Gerade getrennt bleibt alles stehen, sonst liefe die Kurve mit dem letzten Wert weiter
+    const lebt = () => !document.hidden && (this._getrennt || this._hass?.connected !== false);
+    this._uhr = setInterval(() => {
+      if (!lebt()) return;
+      schriftenLaden(this._schriften);
+      this._aktualisieren();
+    }, 30000);
+    this._verbindung();
+    // Wechselt man im Dashboard die Ansicht und kommt zurück, ist es noch dasselbe Element. Der Kurve fehlt dann ein Stück
+    if (this._hass && (!this._gebaut || Date.now() - this._weg > PAUSE)) this._bauen();
   }
 
   disconnectedCallback() {
@@ -481,8 +528,32 @@ class SystempulsAnsicht extends HTMLElement {
     document.removeEventListener("visibilitychange", this._schalter);
     RUHIG.removeEventListener("change", this._schalter);
     clearInterval(this._uhr);
+    this._weg = Date.now();
     this._sichtbar = false;
-    this._schalten();
+    this._schalter();
+  }
+
+  /**
+   * Ist Home Assistant abgestürzt oder nicht mehr zu erreichen, gilt nach ein paar Sekunden kein Wert mehr. Ein kurzer
+   * Aussetzer und das Aufwachen des Tablets sollen dagegen nicht jedes Mal alles leeren.
+   */
+  _verbindung() {
+    const weg = this._hass?.connected === false;
+    this._getrennt = weg && this._getrennt;
+    if (weg && !this._getrennt && !document.hidden && this.isConnected) {
+      this._frist ??= setTimeout(() => {
+        this._frist = null;
+        this._getrennt = true;
+        this._aktualisieren();
+      }, GEDULD);
+    } else {
+      clearTimeout(this._frist);
+      this._frist = null;
+    }
+  }
+
+  _lies() {
+    return lies(this._getrennt ? { ...this._hass, getrennt: true } : this._hass);
   }
 
   /** Bewegung nur, solange man das Board sieht und Bewegung erlaubt ist. */
@@ -518,8 +589,8 @@ class SystempulsAnsicht extends HTMLElement {
       return;
     }
     if (lauf !== this._baulauf || !this._hass) return; // inzwischen anderes Design gewählt
-    schriftenLaden(design.schriften);
-    const d = lies(this._hass);
+    schriftenLaden((this._schriften = design.schriften));
+    const d = this._lies();
     this._ids = d.ids;
     this._takte = [];
     this._aufraeumen?.();
@@ -533,10 +604,12 @@ class SystempulsAnsicht extends HTMLElement {
       return;
     }
     const stil = document.createElement("style");
-    stil.textContent = `:host{display:block;container-type:inline-size;overflow:hidden;
-      border-radius:var(--sp-rundung,var(--ha-card-border-radius,12px))}
+    // Hat die Karte im Dashboard eine feste Höhe, füllt das Board sie aus. Passt es nicht hinein, lässt es sich scrollen.
+    // Alle Sprachen des Boards laufen von links nach rechts, auch wenn Home Assistant auf Hebräisch eingestellt ist
+    stil.textContent = `:host{display:block;height:100%;container-type:inline-size;overflow-x:hidden;overflow-y:auto;scrollbar-width:thin;
+      direction:ltr;border-radius:var(--sp-rundung,var(--ha-card-border-radius,12px))}
       *{box-sizing:border-box;margin:0}[hidden]{display:none!important}
-      .board{min-height:var(--sp-hoehe,0px);-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
+      .board{min-height:var(--sp-hoehe,100%);-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
       [data-id]{cursor:pointer}[data-id]:focus-visible{outline:2px solid currentColor;outline-offset:3px}
       ${design.stil}`;
     const el = document.createElement("div");
@@ -572,9 +645,12 @@ class SystempulsAnsicht extends HTMLElement {
 
   _aktualisieren(d = null) {
     if (!this._neu) return;
-    const werte = (this._werte = d || lies(this._hass));
+    const stelle = this.shadowRoot.activeElement?.dataset.id;
+    const werte = (this._werte = d || this._lies());
     this._neu(werte);
     for (const el of this._el.querySelectorAll("[data-w]")) this._fuellen(el);
+    // Hat das Design die Stelle neu gebaut, an der man mit der Tastatur war, geht es dort weiter
+    if (stelle && !this.shadowRoot.activeElement) this._el.querySelector(`[data-id="${CSS.escape(stelle)}"]`)?.focus({ preventScroll: true });
     // Vorlesehilfen sollen nicht nur den Namen nennen, sondern auch den Wert
     const texte = new Map(werte.alle.map((w) => [w.id, `${w.name}: ${w.text}`]));
     for (const el of this._el.querySelectorAll("[data-id]")) {
@@ -587,8 +663,15 @@ class SystempulsAnsicht extends HTMLElement {
   _api() {
     const hass = () => this._hass;
     const t = (...x) => uebersetze(hass(), ...x);
-    const code = sprachcode(hass());
+    const code = wortsprache(hass());
     const einheit = (v, unit, unitDisplay) => new Intl.NumberFormat(code, { style: "unit", unit, unitDisplay }).format(v);
+    // Uhrzeiten wie im Benutzerprofil: 12 oder 24 Stunden, Zeitzone des Geräts oder die von Home Assistant
+    const hourCycle = mitAmPm(hass()) ? "h12" : "h23";
+    const zeitzone = () => (hass().locale?.time_zone === "server" ? hass().config?.time_zone : undefined);
+    const datum = (w, angaben) => {
+      const zeit = typeof w === "object" ? w?.v : w;
+      return zeit == null ? "–" : new Date(zeit).toLocaleString(code, { hourCycle, timeZone: zeitzone(), ...angaben });
+    };
     const h = element(null);
     // Georgisch kennt im Alltag keine Großbuchstaben, vielen Schriften fehlen sie
     const grossschreiben = (text) => (/^ka/.test(code) ? text : text.toLocaleUpperCase(code));
@@ -619,6 +702,25 @@ class SystempulsAnsicht extends HTMLElement {
       /** Satz zur Lage: Meldungen und Ausfälle, sonst der Text für "alles in Ordnung". */
       lage: (d, gut) => [...d.meldungen.map((m) => `${m.name} ${m.text}`.trim()), luecken(d)].filter(Boolean).join(", ") || gut,
       anteil,
+      /** Eine Stelle auf einer Skala in °C, beschriftet in der Einheit des Werts daneben: 50 oder 122. */
+      grad: (v, w) => Math.round(VON_CELSIUS[w?.einheit]?.(v) ?? v),
+      /** Kürzester Rest eines Pfads, den kein anderes Laufwerk hat: "backup" oder "media/backup". Eigene Namen bleiben. */
+      ordner: (d, name) => {
+        const teile = name.startsWith("/") ? name.split("/") : [];
+        const andere = d.datentraeger.map((p) => p.name).filter((x) => x !== name);
+        for (let n = 1; n < teile.length; n++) {
+          const ende = teile.slice(-n).join("/");
+          if (ende && !andere.some((x) => `/${x}`.endsWith(`/${ende}`))) return ende;
+        }
+        return name;
+      },
+      /** Name in höchstens so vielen Zeichen. Fingen danach zwei gleich an, fehlt statt des Endes die Mitte: "enx0…4c680001". */
+      kuerzen: (name, platz, alle = []) => {
+        const z = [...name];
+        const vorn = (x) => [...x].slice(0, platz).join("");
+        if (z.length <= platz || alle.every((x) => x === name || vorn(x) !== vorn(name))) return vorn(name);
+        return [...z.slice(0, 4), "…", ...z.slice(5 - platz)].join("");
+      },
       mbit,
       gib,
       /** Wie viel fließt, nur für die Bewegung: Mbit/s, ein Anteil zählt wie an einem Gigabit-Anschluss. */
@@ -668,17 +770,19 @@ class SystempulsAnsicht extends HTMLElement {
       /**
        * Die letzte Stunde eines Werts, wie Home Assistant sie aufgezeichnet hat. lesen(n) gibt
        * n Mittelwerte zurück; null heißt: kein Messwert, die Stelle bleibt leer. haStart ist die
-       * Entität "HA gestartet".
+       * Entität "HA gestartet"; auch frühere Starts stehen in der Aufzeichnung.
        */
       verlauf: (w, haStart, fertig) => {
-        let punkte = [];
+        let [punkte, starts] = [[], []];
         const stunde = 36e5;
         const start_time = new Date(Date.now() - stunde).toISOString();
-        const frage = { type: "history/history_during_period", start_time, entity_ids: [w.id], minimal_response: true, no_attributes: true };
+        const entity_ids = [w.id, haStart?.id].filter(Boolean);
+        const frage = { type: "history/history_during_period", start_time, entity_ids, minimal_response: true, no_attributes: true };
         Promise.resolve(hass().callWS?.(frage))
           .then((antwort) => {
             const alt = (antwort?.[w.id] || []).map((z) => [z.lu * 1000, z.s === "" || Number.isNaN(Number(z.s)) ? null : Number(z.s)]);
             punkte = [...alt, ...punkte];
+            starts = (antwort?.[haStart?.id] || []).map((z) => Date.parse(z.s));
             fertig();
           })
           .catch(() => {}); // ohne Recorder beginnt der Verlauf beim Öffnen
@@ -692,11 +796,11 @@ class SystempulsAnsicht extends HTMLElement {
             const breite = stunde / n;
             const felder = Array.from({ length: n }, () => [0, 0]);
             // Solange Home Assistant aus war, gab es keine Messung: Der letzte Wert davor gilt noch eine Minute
-            const an = Date.parse(hass().states[haStart?.id]?.state) || 0;
+            const an = [...starts, Date.parse(hass().states[haStart?.id]?.state)];
             punkte.forEach(([ab, v], i) => {
               if (v == null) return;
               let bis = punkte[i + 1]?.[0] ?? jetzt;
-              if (an - ab > 9e4 && bis >= an) bis = ab + 6e4;
+              if (an.some((start) => start - ab > 9e4 && bis >= start)) bis = ab + 6e4;
               for (let k = Math.max(0, Math.floor((ab - jetzt + stunde) / breite)); k < n; k++) {
                 const anfang = jetzt - stunde + k * breite;
                 if (anfang >= bis) break;
@@ -708,9 +812,15 @@ class SystempulsAnsicht extends HTMLElement {
           },
         };
       },
-      datum: (w, angaben) => {
-        const zeit = typeof w === "object" ? w?.v : w;
-        return zeit == null ? "–" : new Date(zeit).toLocaleString(code, { hourCycle: "h23", ...angaben });
+      datum,
+      /** "19:58" oder "7:58 PM" */
+      uhrzeit: (zeit = Date.now()) =>
+        datum(zeit, { hour: hourCycle === "h12" ? "numeric" : "2-digit", minute: "2-digit" }).replace(/\s/g, " "),
+      /** Der wievielte Tag des Jahres heute ist. */
+      jahrestag: () => {
+        const teile = new Intl.DateTimeFormat("en", { timeZone: zeitzone(), year: "numeric", month: "numeric", day: "numeric" }).formatToParts();
+        const { year, month, day } = Object.fromEntries(teile.map((x) => [x.type, x.value]));
+        return (Date.UTC(year, month - 1, day) - Date.UTC(year, 0, 0)) / 864e5;
       },
     };
     return this._api_;
@@ -777,17 +887,20 @@ class SystempulsSeite extends HTMLElement {
     super();
     this.attachShadow({ mode: "open" }).innerHTML = `
       <style>
-        :host{display:block;height:100%;overflow:auto;background:var(--primary-background-color);color:var(--primary-text-color)}
-        header{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:12px;height:56px;padding:0 12px;
-          font:400 20px/1 var(--ha-font-family-body,Roboto,sans-serif);
+        :host{display:block;background:var(--primary-background-color);color:var(--primary-text-color)}
+        header{position:sticky;top:var(--safe-area-inset-top,0px);z-index:2;display:flex;align-items:center;gap:12px;height:56px;padding:0 12px;
+          box-sizing:border-box;border-bottom:var(--app-header-border-bottom,none);font:400 20px/1 var(--ha-font-family-body,Roboto,sans-serif);
           background:var(--app-header-background-color,var(--primary-color));color:var(--app-header-text-color,#fff)}
+        :host([gescrollt]) header{box-shadow:var(--ha-box-shadow-s,0 2px 4px #0003)}
+        /* Neben der Kerbe eines Handys: dieselbe Farbe, sonst scrollte dort der Inhalt durch */
+        header::before{content:"";position:absolute;inset:calc(0px - var(--safe-area-inset-top,0px)) 0 100%;background:inherit}
         h1{flex:1;margin:0;font:inherit;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
         button{display:none;width:40px;height:40px;border:0;padding:8px;background:none;color:inherit;cursor:pointer}
-        :host([schmal]) button{display:block}
+        :host([menue]) button{display:block}
         select{height:40px;max-width:55vw;padding:0 8px;border:1px solid currentColor;border-radius:8px;
           background:transparent;color:inherit;font:16px var(--ha-font-family-body,Roboto,sans-serif);cursor:pointer}
         option{color:#111;background:#fff}
-        systempuls-ansicht{--sp-rundung:0;--sp-hoehe:calc(100dvh - 56px)}
+        systempuls-ansicht{--sp-rundung:0;--sp-hoehe:calc(100dvh - 56px - var(--safe-area-inset-top,0px) - var(--safe-area-inset-bottom,0px))}
       </style>
       <header>
         <button type="button"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg></button>
@@ -811,6 +924,16 @@ class SystempulsSeite extends HTMLElement {
     });
   }
 
+  connectedCallback() {
+    this._scrollen = () => this.toggleAttribute("gescrollt", scrollY > 0);
+    addEventListener("scroll", this._scrollen, { passive: true });
+    this._scrollen();
+  }
+
+  disconnectedCallback() {
+    removeEventListener("scroll", this._scrollen);
+  }
+
   set panel(panel) {
     let design = panel.config?.design || "klar";
     // Home Assistant setzt das nach jedem Neustart erneut. Ein hier gewähltes Design bleibt dann stehen
@@ -828,10 +951,20 @@ class SystempulsSeite extends HTMLElement {
   }
 
   set narrow(schmal) {
-    this.toggleAttribute("schmal", schmal);
+    this._schmal = schmal;
+    this._menueknopf();
+  }
+
+  /** Dieselben Regeln wie auf den Seiten von Home Assistant: Ohne sichtbare Seitenleiste braucht es den Knopf. */
+  _menueknopf() {
+    const hass = this._hass;
+    const anders = hass?.kioskMode || hass?.auth?.external?.config?.hasSidebar;
+    this.toggleAttribute("menue", !anders && (this._schmal || hass?.dockedSidebar === "always_hidden"));
   }
 
   set hass(hass) {
+    this._hass = hass;
+    this._menueknopf();
     if (this._sprache !== sprache(hass)) {
       this._sprache = sprache(hass);
       this.shadowRoot.querySelector("h1").textContent = "Systempuls";

@@ -3,11 +3,13 @@
 from __future__ import annotations
 
 import asyncio
+import json
 import os
 import shutil
 import threading
 import time
 from datetime import timedelta
+from pathlib import Path
 from types import MappingProxyType, SimpleNamespace
 
 import pytest
@@ -18,6 +20,7 @@ from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.update_coordinator import UpdateFailed
 from homeassistant.setup import async_setup_component
 from homeassistant.util import dt as dt_util
+from homeassistant.util.unit_system import US_CUSTOMARY_SYSTEM
 
 from custom_components.systempuls import coordinator as koordinator
 from custom_components.systempuls import quelle
@@ -32,6 +35,8 @@ except ImportError:  # Home Assistant vor 2026.12
 DOMAIN = "systempuls"
 FUEHLER = "sys/class/hwmon/hwmon1/temp1_input"
 CPU = "hwmon:coretemp:Package id 0"
+CPU_NAME = "coretemp · Package id 0"
+UEBERSETZUNGEN = Path(quelle.__file__).parent / "translations"
 
 
 async def einrichten(hass, module=tuple(MODULE)):
@@ -180,6 +185,42 @@ async def test_neuer_kern_im_betrieb(hass, rechner, freezer, caplog) -> None:
     assert "does not generate unique IDs" not in caplog.text
 
 
+async def test_kern_gibt_es_nicht_mehr(hass, rechner) -> None:
+    """In einer verkleinerten virtuellen Maschine blieb er für immer „nicht verfügbar“."""
+
+    async def neustart(laufend: int, eingebaut: int | None = None) -> dict[int, str]:
+        rechner.cpu(belegt=1000, leer=9000, kerne=laufend)
+        if eingebaut is not None:
+            rechner.eingebaut(eingebaut)
+        await hass.config_entries.async_reload(entry.entry_id)
+        await hass.async_block_till_done()
+        return {int(k.partition("-")[2]): v for k, v in ids(hass, entry).items()}
+
+    entry = await einrichten(hass, ["cpu"])
+    await auswaehlen(hass, entry, "cpu", werte=["auslastung_kern"])
+    vorher = await neustart(4, 4)
+    assert set(vorher) == {0, 1, 2, 3}
+    registry = er.async_get(hass)
+    registry.async_update_entity(vorher[3], new_entity_id="sensor.mein_kern")
+    vorher[3] = "sensor.mein_kern"
+
+    # Nur abgeschaltet, etwa um Strom zu sparen: Die Lücke soll man sehen
+    assert await neustart(3) == vorher
+    assert hass.states.get("sensor.mein_kern").state == "unavailable"
+    # Welche es gibt, lässt sich nicht sagen
+    (rechner.wurzel / "proc/stat").unlink()
+    rechner.eingebaut(2)
+    await hass.config_entries.async_reload(entry.entry_id)
+    assert set(ids(hass, entry).values()) == set(vorher.values())
+    assert await neustart(2, 0) == vorher
+
+    uebrig = await neustart(2, 2)
+    assert uebrig == {nr: vorher[nr] for nr in (0, 1)}
+    assert hass.states.get("sensor.mein_kern") is None
+    # Bekommt sie die Kerne zurück, ist alles wieder wie vorher
+    assert await neustart(4, 4) == vorher
+
+
 async def test_modul_entfernen(hass, rechner) -> None:
     entry = await einrichten(hass)
     geraete = dr.async_entries_for_config_entry(dr.async_get(hass), entry.entry_id)
@@ -296,6 +337,35 @@ async def test_eigener_name_bleibt(hass, rechner) -> None:
         assert list(modul(entry, art).data["werte"]) == werte
 
 
+@pytest.mark.parametrize(
+    ("titel", "danach"),
+    [
+        ("Systemplatte", "Systemplatte"),
+        ("nvme · Composite im Keller", "nvme · Composite im Keller"),
+        # Automatische in jeder Sprache und mit dem Gerät dahinter
+        ("Temperatur nvme · Composite", f"Temperature {CPU_NAME}"),
+        ("Température nvme · Composite (nvme0)", f"Temperature {CPU_NAME}"),
+        ("Temperature nvme · Composite (01:00.0)", f"Temperature {CPU_NAME}"),
+    ],
+)
+async def test_eigener_name_bleibt_bei_anderem_fuehler(
+    hass, rechner, titel, danach
+) -> None:
+    """Wer im Modul einen anderen Fühler wählt, verlor den eigenen Namen."""
+    entry = await einrichten(hass, ["temperatur"])
+    nvme = {"fuehler": "hwmon:nvme:Composite", "werte": ["aktuell"]}
+    sub = modul(entry, "temperatur")
+    hass.config_entries.async_update_subentry(
+        entry, sub, title=titel, data=nvme, unique_id=nvme["fuehler"]
+    )
+    await hass.async_block_till_done()
+    vorher = ids(hass, entry)
+    await auswaehlen(hass, entry, "temperatur", fuehler=CPU, werte=["aktuell"])
+    assert (sub.title, sub.unique_id) == (danach, CPU)
+    assert ids(hass, entry) == vorher
+    assert hass.states.get(vorher["temperatur_aktuell"]).state == "45.0"
+
+
 async def test_ohne_module_und_doppelt(hass, rechner) -> None:
     entry = await einrichten(hass, [])
     assert not entry.subentries
@@ -308,6 +378,25 @@ async def test_ohne_module_und_doppelt(hass, rechner) -> None:
             f = await flows.async_configure(f["flow_id"], {})
             assert f["type"] == "create_entry"
         await hass.async_block_till_done()
+
+
+async def test_einrichtung_ohne_namen(hass, rechner) -> None:
+    """Mit Leerzeichen als Namen hieß alles nur „  RAM“."""
+    flows = hass.config_entries.flow
+    f = await flows.async_init(DOMAIN, context={"source": "user"})
+    for name in ("", "  ", "\t"):
+        f = await flows.async_configure(f["flow_id"], {"name": name, "module": ["ram"]})
+        assert (f["type"], f["errors"]) == ("form", {"name": "name_fehlt"})
+        assert not hass.config_entries.async_entries(DOMAIN)
+    (rechner.wurzel / "proc/stat").unlink()
+    beides = {"name": " ", "module": ["ram", "cpu"]}
+    f = await flows.async_configure(f["flow_id"], beides)
+    assert f["errors"] == {"name": "name_fehlt", "module": "modul_ohne_werte"}
+    f = await flows.async_configure(f["flow_id"], {"name": " Kiste "})
+    await hass.async_block_till_done()
+    assert (f["type"], f["title"]) == ("create_entry", "Kiste")
+    (entry,) = hass.config_entries.async_entries(DOMAIN)
+    assert ids(hass, entry)["ram_belegt"] == "sensor.kiste_ram_used"
 
 
 async def test_abgebrochene_einrichtung_sperrt_nicht(hass, rechner) -> None:
@@ -346,14 +435,18 @@ async def test_einrichtung_nimmt_das_erste_brauchbare_ziel(
     assert len(da) >= 2
 
 
+def ohne(*dateien):
+    return lambda r: [(r.wurzel / "proc" / datei).unlink() for datei in dateien]
+
+
 # Modul -> womit es ausfällt
 AUSFALL = {
-    "ram": lambda r: (r.wurzel / "proc/meminfo").unlink(),
-    "cpu": lambda r: (r.wurzel / "proc/stat").unlink(),
+    "ram": ohne("meminfo"),
+    "cpu": ohne("stat"),
     "temperatur": lambda r: shutil.rmtree(r.wurzel / "sys/class/hwmon"),
     "datentraeger": lambda r: r.datei("proc/self/mounts", "overlay / overlay rw 0 0\n"),
     "netzwerk": lambda r: r.datei("proc/net/dev", "Inter-|\n face |\n"),
-    "laufzeit": lambda r: (r.wurzel / "proc/uptime").unlink(),
+    "laufzeit": ohne("uptime", "self/stat"),
 }
 
 
@@ -546,31 +639,176 @@ async def test_anschluss_in_zwei_fenstern(hass, rechner) -> None:
     assert len(entry.subentries) == 1
 
 
+async def fuehlerauswahl(hass, entry, aendern=False) -> tuple[str, dict[str, str]]:
+    """Was der Dialog vorschlägt und wie er die Fühler nennt."""
+    sub = modul(entry, "temperatur").subentry_id
+    kontext = {"source": "reconfigure", "subentry_id": sub}
+    flows = hass.config_entries.subentries
+    f = await flows.async_init(
+        (entry.entry_id, "temperatur"),
+        context=kontext if aendern else {"source": "user"},
+    )
+    flows.async_abort(f["flow_id"])
+    (feld,) = (k for k in f["data_schema"].schema if k == "fuehler")
+    optionen = f["data_schema"].schema[feld].config["options"]
+    return feld.default(), {o["value"]: o["label"] for o in optionen}
+
+
 async def test_doppelter_fuehler_bleibt_aenderbar(hass, rechner) -> None:
     """Neu wird er nicht mehr angeboten, ein angedockter zeigt seinen Namen."""
     rechner.zone(0, "acpitz", 27800, hwmon=2)
     entry = await einrichten(hass, ["temperatur"])
     sub = modul(entry, "temperatur")
     assert sub.unique_id == CPU
-    flows = hass.config_entries.subentries
-
-    async def auswahl(**kontext):
-        f = await flows.async_init((entry.entry_id, "temperatur"), context=kontext)
-        flows.async_abort(f["flow_id"])
-        feld = next(v for k, v in f["data_schema"].schema.items() if k == "fuehler")
-        return [o["label"] for o in feld.config["options"]]
-
-    assert await auswahl(source="user") == [
-        "nvme · Composite (38.9 °C)",
-        "acpitz (27.8 °C)",
-    ]
+    _, namen = await fuehlerauswahl(hass, entry)
+    assert list(namen.values()) == ["nvme · Composite (39 °C)", "acpitz (28 °C)"]
     alt = {"fuehler": "hwmon:acpitz:temp1", "werte": ["aktuell"]}
     hass.config_entries.async_update_subentry(
         entry, sub, data=alt, unique_id="hwmon:acpitz:temp1"
     )
     await hass.async_block_till_done()
-    aendern = {"source": "reconfigure", "subentry_id": sub.subentry_id}
-    assert "acpitz · temp1 (27.8 °C)" in await auswahl(**aendern)
+    gewaehlt, namen = await fuehlerauswahl(hass, entry, aendern=True)
+    assert namen[gewaehlt] == "acpitz · temp1 (28 °C)"
+
+
+async def test_auswahl_in_fahrenheit(hass, rechner) -> None:
+    """Punkt oder Komma weiß der Dialog nicht, deshalb gibt es ganze Grad."""
+    rechner.fuehler(2, "drivetemp", -300)
+    hass.config.units = US_CUSTOMARY_SYSTEM
+    entry = await einrichten(hass, ["temperatur"])
+    _, namen = await fuehlerauswahl(hass, entry)
+    assert list(namen.values()) == [
+        "nvme · Composite (102 °F)",
+        "drivetemp · temp1 (31 °F)",
+    ]
+
+
+async def test_auswahl_nennt_keine_kennung(hass, rechner) -> None:
+    """Mal ist der angedockte einer von zweien, mal der letzte. Er heißt immer gleich."""
+    entry = await einrichten(hass, ["temperatur"])
+    drei, vier = "hwmon:nvme:Composite@0000:03:00.0", "hwmon:nvme:Composite"
+    angaben = {"fuehler": vier, "werte": ["aktuell"]}
+    await auswaehlen(hass, entry, "temperatur", **angaben)
+
+    # Eine zweite kommt dazu: Welche von beiden gemeint war, ist nicht mehr zu sagen
+    rechner.platten()
+    gewaehlt, namen = await fuehlerauswahl(hass, entry, aendern=True)
+    assert gewaehlt == vier
+    assert [n for k, n in namen.items() if "nvme" in k] == [
+        "nvme · Composite (03:00.0) · Modell 3 (33 °C)",
+        "nvme · Composite (04:00.0) · Modell 4 (44 °C)",
+        "nvme · Composite",
+    ]
+    await auswaehlen(hass, entry, "temperatur", fuehler=drei, werte=["aktuell"])
+
+    # Die andere kommt weg: Es ist noch derselbe Fühler, auch ohne den Zusatz
+    rechner.platten("3")
+    gewaehlt, namen = await fuehlerauswahl(hass, entry, aendern=True)
+    assert gewaehlt == drei
+    assert [n for k, n in namen.items() if "nvme" in k] == ["nvme · Composite (33 °C)"]
+    assert "nvme" not in str((await fuehlerauswahl(hass, entry))[1])
+    e = ids(hass, entry)["temperatur_aktuell"]
+    assert hass.states.get(e).state == "33.0"
+
+    # Jetzt fehlt sie ganz. Auch dann steht dort ein Name und nicht ihre Kennung
+    rechner.platten("")
+    gewaehlt, namen = await fuehlerauswahl(hass, entry, aendern=True)
+    assert namen[gewaehlt] == "nvme · Composite (03:00.0)"
+
+
+async def von_038(hass, hass_storage, *angedockt):
+    """Module für zwei gleiche NVMe mit 7-Tage-Werten, so wie 0.3.8 sie anlegt."""
+    entry = await einrichten(hass, [])
+    await hass.config_entries.async_unload(entry.entry_id)
+    stunde, verlauf = int(time.time() // 3600) - 1, {}
+    for nr, kennung in enumerate(angedockt):
+        daten = {"fuehler": kennung, "werte": ["aktuell", "max_7_tage"]}
+        sub = ConfigSubentry(
+            data=MappingProxyType(daten),
+            subentry_type="temperatur",
+            title=f"Temperatur nvme · Composite ({kennung.rpartition('@')[2]})",
+            unique_id=kennung,
+        )
+        hass.config_entries.async_add_subentry(entry, sub)
+        zeit = stunde * 3600.0
+        verlauf[kennung] = {str(stunde): [20.0, zeit, 71.0 + nr, zeit + 60]}
+    hass_storage[f"{DOMAIN}.{entry.entry_id}"]["data"]["verlauf"] = verlauf
+    return entry
+
+
+def temperaturen(hass, entry) -> dict[str, tuple]:
+    """Titel -> Kennung, aktueller und höchster Wert, Entitäts-ID."""
+    erg = {}
+    for e in er.async_entries_for_config_entry(er.async_get(hass), entry.entry_id):
+        sub = entry.subentries[e.config_subentry_id]
+        wert = (hass.states.get(e.entity_id).state, e.entity_id)
+        erg.setdefault(sub.title, [sub.unique_id, sub.data["fuehler"]]).append(wert)
+    return erg
+
+
+async def test_zwei_nvme_nach_dem_update(hass, rechner, hass_storage) -> None:
+    """Ab dem ersten Start zählt, woran sie stecken. Zu sehen ist dasselbe wie vorher."""
+    rechner.platten("34")
+    alt, neu = "hwmon:nvme:Composite@nvme{}", "hwmon:nvme:Composite@0000:0{}:00.0"
+    entry = await von_038(hass, hass_storage, alt.format(0), alt.format(1))
+    speicher = f"{DOMAIN}.{entry.entry_id}"
+    laeufe = []
+    for nvme in (
+        "34",
+        "34",
+        "43",
+        "43",
+    ):  # Beim dritten Mal vertauscht Linux die Nummern
+        rechner.platten(nvme)
+        assert await hass.config_entries.async_setup(entry.entry_id)
+        await hass.async_block_till_done()
+        laeufe.append(temperaturen(hass, entry))
+        assert set(hass_storage[speicher]["data"]["verlauf"]) == {
+            neu.format(3),
+            neu.format(4),
+        }
+        assert await hass.config_entries.async_unload(entry.entry_id)
+    assert laeufe[0] == laeufe[1] == laeufe[2] == laeufe[3]
+    for nr, (titel, (uid, fuehler, aktuell, hoch)) in enumerate(laeufe[0].items()):
+        assert titel == f"Temperatur nvme · Composite (nvme{nr})"
+        assert uid == fuehler == neu.format(3 + nr)
+        assert (aktuell[0], hoch[0]) == (str(33.0 + 11 * nr), str(71.0 + nr))
+        assert f"nvme{nr}" in aktuell[1]
+
+
+async def test_umzug_trifft_auf_ein_neues_modul(hass, rechner, hass_storage) -> None:
+    """Beide meinen dieselbe Platte. Das alte bleibt dann stehen, statt alles zu stören."""
+    rechner.platten("34")
+    alt, neu = "hwmon:nvme:Composite@nvme0", "hwmon:nvme:Composite@0000:03:00.0"
+    entry = await von_038(hass, hass_storage, alt, neu)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    assert [s.unique_id for s in entry.subentries.values()] == [alt, neu]
+    werte = [w[2][0] for w in temperaturen(hass, entry).values()]
+    assert werte == ["unavailable", "33.0"]
+
+
+async def test_zusatzangaben_haben_einen_namen(hass, rechner) -> None:
+    """Sonst steht in jeder Sprache „Stunden mit daten“ da."""
+    entry = await einrichten(hass)
+    texte = json.loads((UEBERSETZUNGEN / "en.json").read_text("utf-8"))["entity"]
+    fremde = {"device_class", "friendly_name", "icon", "state_class"}
+    fremde |= {"unit_of_measurement", "options"}
+    gefunden = {}
+    for name, entity_id in ids(hass, entry).items():
+        eigene = set(hass.states.get(entity_id).attributes) - fremde
+        namen = texte[entity_id.partition(".")[0]][name].get("state_attributes", {})
+        if eigene or namen:
+            assert eigene == set(namen), name
+            gefunden[name] = len(eigene)
+    assert gefunden == {
+        "ram_belegt": 1,
+        "ram_verfuegbar": 1,
+        "temperatur_max_7_tage": 3,
+        "temperatur_min_7_tage": 3,
+        "datentraeger_belegt": 1,
+        "datentraeger_frei": 1,
+    }
 
 
 async def test_cpu_zwischen_den_abfragen(hass, rechner, freezer) -> None:
@@ -1096,7 +1334,7 @@ async def test_load_nicht_lesbar(hass, rechner, freezer) -> None:
 async def test_laufzeit_nicht_lesbar(hass, rechner, freezer) -> None:
     """„Unsauber beendet“ steht auch dann noch da. Darauf baut das Board."""
     entry = await einrichten(hass, ["laufzeit"])
-    (rechner.wurzel / "proc/uptime").unlink()
+    AUSFALL["laufzeit"](rechner)
     await weiter(hass, freezer)
     zustaende = {k: hass.states.get(v).state for k, v in ids(hass, entry).items()}
     assert zustaende == {
@@ -1104,6 +1342,38 @@ async def test_laufzeit_nicht_lesbar(hass, rechner, freezer) -> None:
         "laufzeit_ha_start": "unavailable",
         "laufzeit_unsauber_beendet": "off",
     }
+
+
+@pytest.mark.parametrize(
+    ("datei", "wer"), [("proc/uptime", "Rechner"), ("proc/self/stat", "HA")]
+)
+async def test_laufzeit_halb_lesbar(hass, rechner, freezer, caplog, datei, wer) -> None:
+    """Ohne /proc/uptime fehlte auch „HA gestartet“, das gar nicht darin steht."""
+    entry = await einrichten(hass, ["laufzeit"])
+    alle = [w.key for w in MODULE["laufzeit"].werte]
+    await auswaehlen(hass, entry, "laufzeit", werte=alle)
+    e = ids(hass, entry)
+
+    def ohne_wert() -> set[str]:
+        return {k for k, x in e.items() if hass.states.get(x).state == "unavailable"}
+
+    text = (rechner.wurzel / datei).read_text()
+    fehlt = {f"laufzeit_{wer.casefold()}_{x}" for x in ("start", "laufzeit")}
+    for kaputt in (None, "", "unlesbar 1 2"):
+        if kaputt is None:
+            (rechner.wurzel / datei).unlink()
+        else:
+            rechner.datei(datei, kaputt)
+        await weiter(hass, freezer)
+        assert ohne_wert() == fehlt
+    assert caplog.text.count(f"Laufzeit {wer} nicht lesbar") == 1
+    kann = await hass.async_add_executor_job(LokaleQuelle().kann, ("laufzeit",))
+    assert kann["laufzeit"] == set(alle) - {x.partition("_")[2] for x in fehlt}
+
+    rechner.datei(datei, text)
+    await weiter(hass, freezer)
+    assert not ohne_wert()
+    assert f"Laufzeit {wer} wieder lesbar" in caplog.text
 
 
 async def test_min_max_sieben_tage(hass, rechner, freezer) -> None:

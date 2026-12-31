@@ -16,6 +16,7 @@
       }
     },
     "error": {
+      "name_fehlt": "Emri është i detyrueshëm.",
       "modul_ohne_werte": "Të paktën një modul i zgjedhur nuk jep vlera për momentin. Kontrollo zgjedhjen dhe dërgoje përsëri."
     },
     "abort": {
@@ -351,13 +352,23 @@
         "name": "Gjithsej"
       },
       "ram_belegt": {
-        "name": "Zënë"
+        "name": "Zënë",
+        "state_attributes": {
+          "belegt_prozent": {
+            "name": "Zënë në përqindje"
+          }
+        }
       },
       "ram_belegt_prozent": {
         "name": "Zënë në përqindje"
       },
       "ram_verfuegbar": {
-        "name": "Në dispozicion"
+        "name": "Në dispozicion",
+        "state_attributes": {
+          "belegt_prozent": {
+            "name": "Zënë në përqindje"
+          }
+        }
       },
       "ram_verfuegbar_prozent": {
         "name": "Në dispozicion në përqindje"
@@ -405,22 +416,54 @@
         "name": "Aktuale"
       },
       "temperatur_max_7_tage": {
-        "name": "Maks 7 ditë"
+        "name": "Maks 7 ditë",
+        "state_attributes": {
+          "zeitpunkt": {
+            "name": "Koha"
+          },
+          "stunden_mit_daten": {
+            "name": "Orë me të dhëna"
+          },
+          "stunden_gesamt": {
+            "name": "Orë gjithsej"
+          }
+        }
       },
       "temperatur_min_7_tage": {
-        "name": "Min 7 ditë"
+        "name": "Min 7 ditë",
+        "state_attributes": {
+          "zeitpunkt": {
+            "name": "Koha"
+          },
+          "stunden_mit_daten": {
+            "name": "Orë me të dhëna"
+          },
+          "stunden_gesamt": {
+            "name": "Orë gjithsej"
+          }
+        }
       },
       "datentraeger_gesamt": {
         "name": "Gjithsej"
       },
       "datentraeger_belegt": {
-        "name": "Zënë"
+        "name": "Zënë",
+        "state_attributes": {
+          "belegt_prozent": {
+            "name": "Zënë në përqindje"
+          }
+        }
       },
       "datentraeger_belegt_prozent": {
         "name": "Zënë në përqindje"
       },
       "datentraeger_frei": {
-        "name": "Lirë"
+        "name": "Lirë",
+        "state_attributes": {
+          "belegt_prozent": {
+            "name": "Zënë në përqindje"
+          }
+        }
       },
       "datentraeger_frei_prozent": {
         "name": "Lirë në përqindje"

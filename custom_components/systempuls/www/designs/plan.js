@@ -27,7 +27,7 @@ export const stil = `
 .plan .schrift .name{font-size:22px;line-height:1.2}
 `;
 
-export function bauen(el, d, { t, klein, h, s, knopf, prozent, anteil, lage, kennt, fluss, stufe, seit, dauer, datum, takt }) {
+export function bauen(el, d, { t, klein, h, s, knopf, prozent, anteil, grad, lage, kennt, fluss, stufe, seit, dauer, datum, takt }) {
   const rahmen = h("div", { class: "rahmen" });
   el.append(rahmen);
   const neu = [];
@@ -139,7 +139,7 @@ export function bauen(el, d, { t, klein, h, s, knopf, prozent, anteil, lage, ken
     const a = teil(`${t("Temperatur", "Temperature")} ${f.name}`, "temperatur", (x) => x.temperatur[i].aktuell?.v,
       p("M90 24a11 11 0 0 1 22 0V170a22 22 0 1 1-22 0z"), s("circle", { cx: 101, cy: 189, r: 14, fill: "var(--strich)", stroke: "none" }), saeule,
       p(Array.from({ length: 21 }, (_, k) => `M84 ${y(k * 5)}h${k % 5 ? -8 : -16}`).join(""), "fein"),
-      ...[0, 25, 50, 75, 100].map((v) => text(50, y(v) + 6, v)), text(50, 10, "°C"),
+      ...[0, 25, 50, 75, 100].map((v) => text(50, y(v) + 6, grad(v, f.aktuell))), text(50, 10, f.aktuell.einheit || "°C"),
       text(222, 206, "", { class: "gross", "data-w": `temperatur.${i}.aktuell` }), spanne && klammer, spanne && hoch, spanne && tief);
     knopf(a, f.aktuell);
     neu.push((x) => {

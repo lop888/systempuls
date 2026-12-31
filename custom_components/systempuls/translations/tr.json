@@ -16,6 +16,7 @@
       }
     },
     "error": {
+      "name_fehlt": "Ad gerekli.",
       "modul_ohne_werte": "Seçilen modüllerden en az biri şu anda değer sunmuyor. Lütfen seçimi kontrol edip yeniden gönderin."
     },
     "abort": {
@@ -351,13 +352,23 @@
         "name": "Toplam"
       },
       "ram_belegt": {
-        "name": "Kullanılan"
+        "name": "Kullanılan",
+        "state_attributes": {
+          "belegt_prozent": {
+            "name": "Kullanılan (yüzde)"
+          }
+        }
       },
       "ram_belegt_prozent": {
         "name": "Kullanılan (yüzde)"
       },
       "ram_verfuegbar": {
-        "name": "Kullanılabilir"
+        "name": "Kullanılabilir",
+        "state_attributes": {
+          "belegt_prozent": {
+            "name": "Kullanılan (yüzde)"
+          }
+        }
       },
       "ram_verfuegbar_prozent": {
         "name": "Kullanılabilir (yüzde)"
@@ -405,22 +416,54 @@
         "name": "Güncel"
       },
       "temperatur_max_7_tage": {
-        "name": "Maks 7 gün"
+        "name": "Maks 7 gün",
+        "state_attributes": {
+          "zeitpunkt": {
+            "name": "Zaman"
+          },
+          "stunden_mit_daten": {
+            "name": "Veri olan saatler"
+          },
+          "stunden_gesamt": {
+            "name": "Toplam saat"
+          }
+        }
       },
       "temperatur_min_7_tage": {
-        "name": "Min 7 gün"
+        "name": "Min 7 gün",
+        "state_attributes": {
+          "zeitpunkt": {
+            "name": "Zaman"
+          },
+          "stunden_mit_daten": {
+            "name": "Veri olan saatler"
+          },
+          "stunden_gesamt": {
+            "name": "Toplam saat"
+          }
+        }
       },
       "datentraeger_gesamt": {
         "name": "Toplam"
       },
       "datentraeger_belegt": {
-        "name": "Kullanılan"
+        "name": "Kullanılan",
+        "state_attributes": {
+          "belegt_prozent": {
+            "name": "Kullanılan (yüzde)"
+          }
+        }
       },
       "datentraeger_belegt_prozent": {
         "name": "Kullanılan (yüzde)"
       },
       "datentraeger_frei": {
-        "name": "Boş"
+        "name": "Boş",
+        "state_attributes": {
+          "belegt_prozent": {
+            "name": "Kullanılan (yüzde)"
+          }
+        }
       },
       "datentraeger_frei_prozent": {
         "name": "Boş (yüzde)"

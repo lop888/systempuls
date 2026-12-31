@@ -16,6 +16,7 @@
       }
     },
     "error": {
+      "name_fehlt": "Numele este obligatoriu.",
       "modul_ohne_werte": "Cel puțin un modul selectat nu oferă valori în acest moment. Verifică selecția și trimite din nou."
     },
     "abort": {
@@ -351,13 +352,23 @@
         "name": "Total"
       },
       "ram_belegt": {
-        "name": "Folosit"
+        "name": "Folosit",
+        "state_attributes": {
+          "belegt_prozent": {
+            "name": "Folosit în procente"
+          }
+        }
       },
       "ram_belegt_prozent": {
         "name": "Folosit în procente"
       },
       "ram_verfuegbar": {
-        "name": "Disponibil"
+        "name": "Disponibil",
+        "state_attributes": {
+          "belegt_prozent": {
+            "name": "Folosit în procente"
+          }
+        }
       },
       "ram_verfuegbar_prozent": {
         "name": "Disponibil în procente"
@@ -405,22 +416,54 @@
         "name": "Actuală"
       },
       "temperatur_max_7_tage": {
-        "name": "Max 7 zile"
+        "name": "Max 7 zile",
+        "state_attributes": {
+          "zeitpunkt": {
+            "name": "Ora"
+          },
+          "stunden_mit_daten": {
+            "name": "Ore cu date"
+          },
+          "stunden_gesamt": {
+            "name": "Total ore"
+          }
+        }
       },
       "temperatur_min_7_tage": {
-        "name": "Min 7 zile"
+        "name": "Min 7 zile",
+        "state_attributes": {
+          "zeitpunkt": {
+            "name": "Ora"
+          },
+          "stunden_mit_daten": {
+            "name": "Ore cu date"
+          },
+          "stunden_gesamt": {
+            "name": "Total ore"
+          }
+        }
       },
       "datentraeger_gesamt": {
         "name": "Total"
       },
       "datentraeger_belegt": {
-        "name": "Folosit"
+        "name": "Folosit",
+        "state_attributes": {
+          "belegt_prozent": {
+            "name": "Folosit în procente"
+          }
+        }
       },
       "datentraeger_belegt_prozent": {
         "name": "Folosit în procente"
       },
       "datentraeger_frei": {
-        "name": "Liber"
+        "name": "Liber",
+        "state_attributes": {
+          "belegt_prozent": {
+            "name": "Folosit în procente"
+          }
+        }
       },
       "datentraeger_frei_prozent": {
         "name": "Liber în procente"

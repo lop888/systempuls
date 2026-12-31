@@ -41,6 +41,12 @@ def test_alle_werte_haben_namen(sprache: str) -> None:
         for wert in modul.werte:
             art = "binary_sensor" if wert.binaer else "sensor"
             assert texte["entity"][art][f"{modul.key}_{wert.key}"]["name"]
+    # Das Attribut heißt wie der eigene Wert dazu
+    sensoren = texte["entity"]["sensor"]
+    for name in ("ram_belegt", "ram_verfuegbar", "datentraeger_frei"):
+        attribut = sensoren[name]["state_attributes"]["belegt_prozent"]["name"]
+        anteil = f"{name.partition('_')[0]}_belegt_prozent"
+        assert attribut == sensoren[anteil]["name"]
 
 
 @pytest.mark.parametrize("sprache", SPRACHEN)
@@ -66,7 +72,8 @@ def test_platzhalter_und_eindeutige_namen(sprache: str) -> None:
         assert _platzhalter(text) == _platzhalter(vorlage[pfad]), pfad
         assert text == text.strip() != "", pfad
     for modul in MODULE:
-        namen = [t for p, t in texte.items() if re.match(rf"entity\.\w+\.{modul}_", p)]
+        muster = rf"entity\.\w+\.{modul}_\w+\.name"
+        namen = [t for p, t in texte.items() if re.fullmatch(muster, p)]
         assert len(namen) == len({n.casefold() for n in namen}), modul
 
 

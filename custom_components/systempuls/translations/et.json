@@ -16,6 +16,7 @@
       }
     },
     "error": {
+      "name_fehlt": "Nimi on kohustuslik.",
       "modul_ohne_werte": "Vähemalt üks valitud moodul ei paku praegu väärtusi. Kontrolli valikut ja saada uuesti."
     },
     "abort": {
@@ -351,13 +352,23 @@
         "name": "Kokku"
       },
       "ram_belegt": {
-        "name": "Kasutusel"
+        "name": "Kasutusel",
+        "state_attributes": {
+          "belegt_prozent": {
+            "name": "Kasutusel protsentides"
+          }
+        }
       },
       "ram_belegt_prozent": {
         "name": "Kasutusel protsentides"
       },
       "ram_verfuegbar": {
-        "name": "Saadaval"
+        "name": "Saadaval",
+        "state_attributes": {
+          "belegt_prozent": {
+            "name": "Kasutusel protsentides"
+          }
+        }
       },
       "ram_verfuegbar_prozent": {
         "name": "Saadaval protsentides"
@@ -405,22 +416,54 @@
         "name": "Praegune"
       },
       "temperatur_max_7_tage": {
-        "name": "Maks 7 päeva"
+        "name": "Maks 7 päeva",
+        "state_attributes": {
+          "zeitpunkt": {
+            "name": "Aeg"
+          },
+          "stunden_mit_daten": {
+            "name": "Andmetega tunnid"
+          },
+          "stunden_gesamt": {
+            "name": "Tunde kokku"
+          }
+        }
       },
       "temperatur_min_7_tage": {
-        "name": "Min 7 päeva"
+        "name": "Min 7 päeva",
+        "state_attributes": {
+          "zeitpunkt": {
+            "name": "Aeg"
+          },
+          "stunden_mit_daten": {
+            "name": "Andmetega tunnid"
+          },
+          "stunden_gesamt": {
+            "name": "Tunde kokku"
+          }
+        }
       },
       "datentraeger_gesamt": {
         "name": "Kokku"
       },
       "datentraeger_belegt": {
-        "name": "Kasutusel"
+        "name": "Kasutusel",
+        "state_attributes": {
+          "belegt_prozent": {
+            "name": "Kasutusel protsentides"
+          }
+        }
       },
       "datentraeger_belegt_prozent": {
         "name": "Kasutusel protsentides"
       },
       "datentraeger_frei": {
-        "name": "Vaba"
+        "name": "Vaba",
+        "state_attributes": {
+          "belegt_prozent": {
+            "name": "Kasutusel protsentides"
+          }
+        }
       },
       "datentraeger_frei_prozent": {
         "name": "Vaba protsentides"

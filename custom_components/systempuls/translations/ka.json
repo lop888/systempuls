@@ -16,6 +16,7 @@
       }
     },
     "error": {
+      "name_fehlt": "სახელი სავალდებულოა.",
       "modul_ohne_werte": "არჩეული მოდულებიდან ერთი მაინც ამჟამად მნიშვნელობებს არ იძლევა. შეამოწმეთ არჩევანი და ხელახლა გაგზავნეთ."
     },
     "abort": {
@@ -351,13 +352,23 @@
         "name": "სულ"
       },
       "ram_belegt": {
-        "name": "დაკავებული"
+        "name": "დაკავებული",
+        "state_attributes": {
+          "belegt_prozent": {
+            "name": "დაკავებული პროცენტებში"
+          }
+        }
       },
       "ram_belegt_prozent": {
         "name": "დაკავებული პროცენტებში"
       },
       "ram_verfuegbar": {
-        "name": "ხელმისაწვდომი"
+        "name": "ხელმისაწვდომი",
+        "state_attributes": {
+          "belegt_prozent": {
+            "name": "დაკავებული პროცენტებში"
+          }
+        }
       },
       "ram_verfuegbar_prozent": {
         "name": "ხელმისაწვდომი პროცენტებში"
@@ -405,22 +416,54 @@
         "name": "მიმდინარე"
       },
       "temperatur_max_7_tage": {
-        "name": "მაქს 7 დღე"
+        "name": "მაქს 7 დღე",
+        "state_attributes": {
+          "zeitpunkt": {
+            "name": "დრო"
+          },
+          "stunden_mit_daten": {
+            "name": "საათები მონაცემებით"
+          },
+          "stunden_gesamt": {
+            "name": "სულ საათები"
+          }
+        }
       },
       "temperatur_min_7_tage": {
-        "name": "მინ 7 დღე"
+        "name": "მინ 7 დღე",
+        "state_attributes": {
+          "zeitpunkt": {
+            "name": "დრო"
+          },
+          "stunden_mit_daten": {
+            "name": "საათები მონაცემებით"
+          },
+          "stunden_gesamt": {
+            "name": "სულ საათები"
+          }
+        }
       },
       "datentraeger_gesamt": {
         "name": "სულ"
       },
       "datentraeger_belegt": {
-        "name": "დაკავებული"
+        "name": "დაკავებული",
+        "state_attributes": {
+          "belegt_prozent": {
+            "name": "დაკავებული პროცენტებში"
+          }
+        }
       },
       "datentraeger_belegt_prozent": {
         "name": "დაკავებული პროცენტებში"
       },
       "datentraeger_frei": {
-        "name": "თავისუფალი"
+        "name": "თავისუფალი",
+        "state_attributes": {
+          "belegt_prozent": {
+            "name": "დაკავებული პროცენტებში"
+          }
+        }
       },
       "datentraeger_frei_prozent": {
         "name": "თავისუფალი პროცენტებში"

@@ -16,6 +16,7 @@
       }
     },
     "error": {
+      "name_fehlt": "Izena derrigorrezkoa da.",
       "modul_ohne_werte": "Hautatutako moduluetako batek gutxienez ez du baliorik ematen une honetan. Egiaztatu hautapena eta bidali berriro."
     },
     "abort": {
@@ -351,13 +352,23 @@
         "name": "Guztira"
       },
       "ram_belegt": {
-        "name": "Erabilita"
+        "name": "Erabilita",
+        "state_attributes": {
+          "belegt_prozent": {
+            "name": "Erabilita ehunekotan"
+          }
+        }
       },
       "ram_belegt_prozent": {
         "name": "Erabilita ehunekotan"
       },
       "ram_verfuegbar": {
-        "name": "Erabilgarri"
+        "name": "Erabilgarri",
+        "state_attributes": {
+          "belegt_prozent": {
+            "name": "Erabilita ehunekotan"
+          }
+        }
       },
       "ram_verfuegbar_prozent": {
         "name": "Erabilgarri ehunekotan"
@@ -405,22 +416,54 @@
         "name": "Unekoa"
       },
       "temperatur_max_7_tage": {
-        "name": "Max 7 egun"
+        "name": "Max 7 egun",
+        "state_attributes": {
+          "zeitpunkt": {
+            "name": "Ordua"
+          },
+          "stunden_mit_daten": {
+            "name": "Datuak dituzten orduak"
+          },
+          "stunden_gesamt": {
+            "name": "Orduak guztira"
+          }
+        }
       },
       "temperatur_min_7_tage": {
-        "name": "Min 7 egun"
+        "name": "Min 7 egun",
+        "state_attributes": {
+          "zeitpunkt": {
+            "name": "Ordua"
+          },
+          "stunden_mit_daten": {
+            "name": "Datuak dituzten orduak"
+          },
+          "stunden_gesamt": {
+            "name": "Orduak guztira"
+          }
+        }
       },
       "datentraeger_gesamt": {
         "name": "Guztira"
       },
       "datentraeger_belegt": {
-        "name": "Erabilita"
+        "name": "Erabilita",
+        "state_attributes": {
+          "belegt_prozent": {
+            "name": "Erabilita ehunekotan"
+          }
+        }
       },
       "datentraeger_belegt_prozent": {
         "name": "Erabilita ehunekotan"
       },
       "datentraeger_frei": {
-        "name": "Libre"
+        "name": "Libre",
+        "state_attributes": {
+          "belegt_prozent": {
+            "name": "Erabilita ehunekotan"
+          }
+        }
       },
       "datentraeger_frei_prozent": {
         "name": "Libre ehunekotan"

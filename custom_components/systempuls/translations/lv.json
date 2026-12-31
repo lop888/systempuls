@@ -16,6 +16,7 @@
       }
     },
     "error": {
+      "name_fehlt": "Nosaukums ir obligāts.",
       "modul_ohne_werte": "Vismaz viens izvēlētais modulis pašlaik nesniedz vērtības. Pārbaudiet izvēli un iesniedziet vēlreiz."
     },
     "abort": {
@@ -351,13 +352,23 @@
         "name": "Kopā"
       },
       "ram_belegt": {
-        "name": "Aizņemts"
+        "name": "Aizņemts",
+        "state_attributes": {
+          "belegt_prozent": {
+            "name": "Aizņemts procentos"
+          }
+        }
       },
       "ram_belegt_prozent": {
         "name": "Aizņemts procentos"
       },
       "ram_verfuegbar": {
-        "name": "Pieejams"
+        "name": "Pieejams",
+        "state_attributes": {
+          "belegt_prozent": {
+            "name": "Aizņemts procentos"
+          }
+        }
       },
       "ram_verfuegbar_prozent": {
         "name": "Pieejams procentos"
@@ -405,22 +416,54 @@
         "name": "Pašreizējā"
       },
       "temperatur_max_7_tage": {
-        "name": "Maks 7 dienas"
+        "name": "Maks 7 dienas",
+        "state_attributes": {
+          "zeitpunkt": {
+            "name": "Laiks"
+          },
+          "stunden_mit_daten": {
+            "name": "Stundas ar datiem"
+          },
+          "stunden_gesamt": {
+            "name": "Stundas kopā"
+          }
+        }
       },
       "temperatur_min_7_tage": {
-        "name": "Min 7 dienas"
+        "name": "Min 7 dienas",
+        "state_attributes": {
+          "zeitpunkt": {
+            "name": "Laiks"
+          },
+          "stunden_mit_daten": {
+            "name": "Stundas ar datiem"
+          },
+          "stunden_gesamt": {
+            "name": "Stundas kopā"
+          }
+        }
       },
       "datentraeger_gesamt": {
         "name": "Kopā"
       },
       "datentraeger_belegt": {
-        "name": "Aizņemts"
+        "name": "Aizņemts",
+        "state_attributes": {
+          "belegt_prozent": {
+            "name": "Aizņemts procentos"
+          }
+        }
       },
       "datentraeger_belegt_prozent": {
         "name": "Aizņemts procentos"
       },
       "datentraeger_frei": {
-        "name": "Brīvs"
+        "name": "Brīvs",
+        "state_attributes": {
+          "belegt_prozent": {
+            "name": "Aizņemts procentos"
+          }
+        }
       },
       "datentraeger_frei_prozent": {
         "name": "Brīvs procentos"

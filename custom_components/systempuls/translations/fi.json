@@ -16,6 +16,7 @@
       }
     },
     "error": {
+      "name_fehlt": "Nimi on pakollinen.",
       "modul_ohne_werte": "Ainakin yksi valittu moduuli ei tarjoa juuri nyt arvoja. Tarkista valinta ja lähetä uudelleen."
     },
     "abort": {
@@ -351,13 +352,23 @@
         "name": "Yhteensä"
       },
       "ram_belegt": {
-        "name": "Käytetty"
+        "name": "Käytetty",
+        "state_attributes": {
+          "belegt_prozent": {
+            "name": "Käytetty prosentteina"
+          }
+        }
       },
       "ram_belegt_prozent": {
         "name": "Käytetty prosentteina"
       },
       "ram_verfuegbar": {
-        "name": "Käytettävissä"
+        "name": "Käytettävissä",
+        "state_attributes": {
+          "belegt_prozent": {
+            "name": "Käytetty prosentteina"
+          }
+        }
       },
       "ram_verfuegbar_prozent": {
         "name": "Käytettävissä prosentteina"
@@ -405,22 +416,54 @@
         "name": "Nykyinen"
       },
       "temperatur_max_7_tage": {
-        "name": "Maks 7 päivää"
+        "name": "Maks 7 päivää",
+        "state_attributes": {
+          "zeitpunkt": {
+            "name": "Ajankohta"
+          },
+          "stunden_mit_daten": {
+            "name": "Tunnit, joista on tietoja"
+          },
+          "stunden_gesamt": {
+            "name": "Tunteja yhteensä"
+          }
+        }
       },
       "temperatur_min_7_tage": {
-        "name": "Min 7 päivää"
+        "name": "Min 7 päivää",
+        "state_attributes": {
+          "zeitpunkt": {
+            "name": "Ajankohta"
+          },
+          "stunden_mit_daten": {
+            "name": "Tunnit, joista on tietoja"
+          },
+          "stunden_gesamt": {
+            "name": "Tunteja yhteensä"
+          }
+        }
       },
       "datentraeger_gesamt": {
         "name": "Yhteensä"
       },
       "datentraeger_belegt": {
-        "name": "Käytetty"
+        "name": "Käytetty",
+        "state_attributes": {
+          "belegt_prozent": {
+            "name": "Käytetty prosentteina"
+          }
+        }
       },
       "datentraeger_belegt_prozent": {
         "name": "Käytetty prosentteina"
       },
       "datentraeger_frei": {
-        "name": "Vapaa"
+        "name": "Vapaa",
+        "state_attributes": {
+          "belegt_prozent": {
+            "name": "Käytetty prosentteina"
+          }
+        }
       },
       "datentraeger_frei_prozent": {
         "name": "Vapaa prosentteina"

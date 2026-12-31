@@ -16,6 +16,7 @@
       }
     },
     "error": {
+      "name_fehlt": "Անունը պարտադիր է։",
       "modul_ohne_werte": "Ընտրված մոդուլներից առնվազն մեկն այս պահին արժեքներ չի տալիս։ Ստուգեք ընտրությունը և նորից ուղարկեք։"
     },
     "abort": {
@@ -351,13 +352,23 @@
         "name": "Ընդհանուր"
       },
       "ram_belegt": {
-        "name": "Զբաղված"
+        "name": "Զբաղված",
+        "state_attributes": {
+          "belegt_prozent": {
+            "name": "Զբաղված տոկոսով"
+          }
+        }
       },
       "ram_belegt_prozent": {
         "name": "Զբաղված տոկոսով"
       },
       "ram_verfuegbar": {
-        "name": "Հասանելի"
+        "name": "Հասանելի",
+        "state_attributes": {
+          "belegt_prozent": {
+            "name": "Զբաղված տոկոսով"
+          }
+        }
       },
       "ram_verfuegbar_prozent": {
         "name": "Հասանելի տոկոսով"
@@ -405,22 +416,54 @@
         "name": "Ընթացիկ"
       },
       "temperatur_max_7_tage": {
-        "name": "Առավելագույնը 7 օր"
+        "name": "Առավելագույնը 7 օր",
+        "state_attributes": {
+          "zeitpunkt": {
+            "name": "Ժամանակ"
+          },
+          "stunden_mit_daten": {
+            "name": "Տվյալներով ժամեր"
+          },
+          "stunden_gesamt": {
+            "name": "Ընդհանուր ժամեր"
+          }
+        }
       },
       "temperatur_min_7_tage": {
-        "name": "Նվազագույնը 7 օր"
+        "name": "Նվազագույնը 7 օր",
+        "state_attributes": {
+          "zeitpunkt": {
+            "name": "Ժամանակ"
+          },
+          "stunden_mit_daten": {
+            "name": "Տվյալներով ժամեր"
+          },
+          "stunden_gesamt": {
+            "name": "Ընդհանուր ժամեր"
+          }
+        }
       },
       "datentraeger_gesamt": {
         "name": "Ընդհանուր"
       },
       "datentraeger_belegt": {
-        "name": "Զբաղված"
+        "name": "Զբաղված",
+        "state_attributes": {
+          "belegt_prozent": {
+            "name": "Զբաղված տոկոսով"
+          }
+        }
       },
       "datentraeger_belegt_prozent": {
         "name": "Զբաղված տոկոսով"
       },
       "datentraeger_frei": {
-        "name": "Ազատ"
+        "name": "Ազատ",
+        "state_attributes": {
+          "belegt_prozent": {
+            "name": "Զբաղված տոկոսով"
+          }
+        }
       },
       "datentraeger_frei_prozent": {
         "name": "Ազատ տոկոսով"

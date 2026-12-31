@@ -16,6 +16,7 @@
       }
     },
     "error": {
+      "name_fehlt": "Ime je obvezno.",
       "modul_ohne_werte": "Vsaj en izbrani modul trenutno ne ponuja vrednosti. Preverite izbiro in pošljite znova."
     },
     "abort": {
@@ -351,13 +352,23 @@
         "name": "Skupaj"
       },
       "ram_belegt": {
-        "name": "Zasedeno"
+        "name": "Zasedeno",
+        "state_attributes": {
+          "belegt_prozent": {
+            "name": "Zasedeno v odstotkih"
+          }
+        }
       },
       "ram_belegt_prozent": {
         "name": "Zasedeno v odstotkih"
       },
       "ram_verfuegbar": {
-        "name": "Na voljo"
+        "name": "Na voljo",
+        "state_attributes": {
+          "belegt_prozent": {
+            "name": "Zasedeno v odstotkih"
+          }
+        }
       },
       "ram_verfuegbar_prozent": {
         "name": "Na voljo v odstotkih"
@@ -405,22 +416,54 @@
         "name": "Trenutno"
       },
       "temperatur_max_7_tage": {
-        "name": "Najv 7 dni"
+        "name": "Najv 7 dni",
+        "state_attributes": {
+          "zeitpunkt": {
+            "name": "Čas"
+          },
+          "stunden_mit_daten": {
+            "name": "Ure s podatki"
+          },
+          "stunden_gesamt": {
+            "name": "Ure skupaj"
+          }
+        }
       },
       "temperatur_min_7_tage": {
-        "name": "Najn 7 dni"
+        "name": "Najn 7 dni",
+        "state_attributes": {
+          "zeitpunkt": {
+            "name": "Čas"
+          },
+          "stunden_mit_daten": {
+            "name": "Ure s podatki"
+          },
+          "stunden_gesamt": {
+            "name": "Ure skupaj"
+          }
+        }
       },
       "datentraeger_gesamt": {
         "name": "Skupaj"
       },
       "datentraeger_belegt": {
-        "name": "Zasedeno"
+        "name": "Zasedeno",
+        "state_attributes": {
+          "belegt_prozent": {
+            "name": "Zasedeno v odstotkih"
+          }
+        }
       },
       "datentraeger_belegt_prozent": {
         "name": "Zasedeno v odstotkih"
       },
       "datentraeger_frei": {
-        "name": "Prosto"
+        "name": "Prosto",
+        "state_attributes": {
+          "belegt_prozent": {
+            "name": "Zasedeno v odstotkih"
+          }
+        }
       },
       "datentraeger_frei_prozent": {
         "name": "Prosto v odstotkih"

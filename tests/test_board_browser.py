@@ -8,6 +8,7 @@ weil deren Umgebung Netzwerk und Ereignisschleife für sich beansprucht:
 
 from __future__ import annotations
 
+import itertools
 import mimetypes
 import random
 import re
@@ -745,7 +746,36 @@ def test_nur_echte_anschluesse_zusammenzaehlen(seite) -> None:
     ("kennung", "titel", "name"),
     [
         ("nvme:Composite@nvme{}", "nvme · Composite (nvme{})", "NVMe nvme{}"),
+        (
+            "nvme:Composite@0000:0{}:00.0",
+            "nvme · Composite (0{}:00.0)",
+            "NVMe 0{}:00.0",
+        ),
+        # Vor 0.3.9 angedockt: Die Kennung ist umgezogen, der Titel ist noch der alte
+        ("nvme:Composite@0000:0{}:00.0", "nvme · Composite (nvme{})", "NVMe nvme{}"),
         ("coretemp:Package id {}", "coretemp · Package id {}", "CPU {}"),
+        # SATA: am selben Controller reicht die Nummer des Anschlusses
+        (
+            "drivetemp:temp1@0000:00:17.0-ata-{}",
+            "drivetemp · temp1 (00:17.0-ata-{})",
+            "SATA {}",
+        ),
+        (
+            "drivetemp:temp1@0000:0{}:00.0-ata-1",
+            "drivetemp · temp1 (0{}:00.0-ata-1)",
+            "SATA 0{}:00.0-1",
+        ),
+        (
+            "drivetemp:temp1@0000:00:17.0-ata-{}",
+            "drivetemp · temp1 ({}:0:0:0)",
+            "SATA {}:0:0:0",
+        ),
+        # Zwei Fühler derselben NVMe, während es noch eine zweite davon gibt
+        (
+            "nvme:Sensor {}@0000:01:00.0",
+            "nvme · Sensor {} (01:00.0)",
+            "NVMe 01:00.0 Sensor {}",
+        ),
     ],
 )
 def test_gleiche_fuehler_unterscheidbar(seite, kennung, titel, name) -> None:
@@ -761,6 +791,45 @@ def test_gleiche_fuehler_unterscheidbar(seite, kennung, titel, name) -> None:
     beide = [f"Temperatur {name.format(nr)}" for nr in (0, 1)]
     assert meldungen(seite, werte, geraete) == [[beide[1], 1]]
     assert set(beide) <= set(zeige(seite, "klar", werte, geraete))
+
+
+@pytest.mark.parametrize("breite", [360, 1100])
+@pytest.mark.parametrize("design", DESIGNS)
+def test_gleiche_platten_in_jedem_design(seite, design, breite) -> None:
+    """Wo wenig Platz ist, darf nicht gerade das wegfallen, was sie unterscheidet."""
+    fuehler = [f"drivetemp:temp1@0000:00:17.0-ata-{nr}" for nr in (1, 2, 3, 4)]
+    fuehler += [f"drivetemp:temp1@0000:05:00.0-ata-{nr}" for nr in (1, 2)]
+    fuehler += [f"nvme:Composite@0000:0{nr}:00.0" for nr in (1, 4)]
+    fuehler += [f"spd5118:temp1@0-005{nr}" for nr in (0, 1)]
+    for auswahl in (
+        fuehler,
+        [*fuehler[:4], *fuehler[6:]],
+    ):  # zwei Controller oder einer
+        geraete, werte = {"haupt": {"name": "NAS"}}, []
+        for nr, kennung in enumerate(auswahl):
+            name, _, geraet = kennung.replace(":", " · ", 1).partition("@")
+            titel = f"Temperatur {name} ({geraet.removeprefix('0000:')})"
+            geraete[f"t{nr}"] = {"model": titel, "hw_version": f"hwmon:{kennung}"}
+            # Alle gleich warm, dann unterscheidet sich eine Zeile nur im Namen
+            for art in ("aktuell", "min_7_tage", "max_7_tage"):
+                werte.append((f"t{nr}", f"temperatur_{art}", 40, "°C"))
+        zeilen = seite.evaluate(
+            """async ([design, geraete, werte, breite]) => {
+              const el = await baue(design, nachbau(geraete, werte));
+              el.style.width = `${breite}px`;
+              await document.fonts.ready;
+              await warte(150);
+              const terminal = el.shadowRoot.querySelector("pre:not(.messen)");
+              return terminal ? terminal.textContent.split("\\n") : texte(el);
+            }""",
+            [design, geraete, werte, breite],
+        )
+        namen = [re.sub(r"^\w: ", "", z).upper() for z in zeilen]  # Blaupause: „A: “
+        namen = [n for n in namen if re.search("SATA|NVME|SPD5", n)]
+        if design == "tafel":
+            namen = [n for n in namen if "MAX" not in n]
+        assert len(namen) == len(auswahl)
+        assert len(set(namen)) == len(auswahl), namen
 
 
 @pytest.mark.parametrize(
@@ -788,6 +857,14 @@ def test_gleiche_fuehler_unterscheidbar(seite, kennung, titel, name) -> None:
             },
             "nct6775 · SYSTIN (platform)",
         ),
+        (  # „soc“ steht hier nur für das Gerät dahinter
+            "warm",
+            {
+                "model": "Temperatur gpu_thermal · temp1 (soc)",
+                "hw_version": "hwmon:gpu_thermal:temp1@soc",
+            },
+            "gpu_thermal · temp1 (soc)",
+        ),
     ],
 )
 def test_kurze_namen(seite, geraet, neu, erwartet) -> None:
@@ -801,6 +878,55 @@ def test_kurze_namen(seite, geraet, neu, erwartet) -> None:
         [geraete, WERTE],
     )
     assert erwartet in namen
+
+
+def cpu_fuehler() -> list[tuple[str, str]]:
+    """Zu jedem Eintrag in quelle.py eine Kennung, wie es sie wirklich gibt, und ihr Name."""
+    quelle = (WWW.parent / "quelle.py").read_text("utf-8")
+    liste = re.search(r"^CPU_FUEHLER = \((.*?)^\)", quelle, re.DOTALL | re.MULTILINE)[1]
+    weiter = {
+        "hwmon:coretemp:Package": [" id 0"],
+        "hwmon:k10temp:": ["temp1"],
+        "hwmon:zenpower:": ["Tdie", "temp1"],
+        "thermal:cpu": ["-thermal", "0-thermal", "-0-0-thermal", "ss-0-thermal"],
+        "thermal:package": ["-thermal"],
+        "hwmon:cpu_thermal": [":temp1"],
+        "thermal:soc": ["-thermal"],
+        "hwmon:coretemp:": ["Core 3"],
+    }
+    anfaenge = re.findall(r'^    "([^"]+)"', liste, re.MULTILINE)
+    assert set(weiter) < set(anfaenge)
+    return [
+        (anfang + ende, "Core 3" if ende == "Core 3" else "CPU")
+        for anfang in anfaenge
+        for ende in weiter.get(anfang, [""])
+    ]
+
+
+@pytest.mark.parametrize(("kennung", "name"), cpu_fuehler())
+def test_jede_cpu_heisst_auch_so(seite, kennung, name) -> None:
+    """Ältere AMD und manche ARM hießen anders und standen hinter der NVMe."""
+    titel = kennung.partition(":")[2].replace(":", " · ")
+    geraete = {
+        **{k: g for k, g in GERAETE.items() if k != "warm"},
+        "a": {"model": "Temperatur acpitz", "hw_version": "thermal:acpitz"},
+        "nvme": {
+            "model": "Temperatur nvme · Composite",
+            "hw_version": "hwmon:nvme:Composite",
+        },
+        "warm": {"model": f"Temperatur {titel}", "hw_version": kennung},
+    }
+    werte = [*WERTE, ("a", "temperatur_aktuell", 28, "°C")]
+    werte += [("nvme", "temperatur_aktuell", 66, "°C")]
+    namen = """async ([geraete, werte]) =>
+      (await baue("klar", nachbau(geraete, werte)))._werte.temperatur.map((f) => f.name)"""
+    erwartet = [name, "Mainboard", "NVMe"]
+    assert seite.evaluate(namen, [geraete, werte]) == erwartet
+    # Das Thermometer im Aquarium zeigt den ersten
+    zeige(seite, "aquarium", werte, geraete)
+    ziel = "systempuls-ansicht .becken [data-id='sensor.{}_temperatur_aktuell']"
+    assert seite.locator(ziel.format("warm")).count() == 1
+    assert seite.locator(ziel.format("nvme")).count() == 0
 
 
 def test_umbenennen_aendert_die_reihenfolge_nicht(seite) -> None:
@@ -855,33 +981,218 @@ def test_ausfall_bleibt_in_der_kurve_sichtbar(seite) -> None:
     assert 7.5 / 60 < len(loch) / len(kurve["nachher"]) < 10 / 60
 
 
-def test_ohne_verbindung_steht_die_kurve(seite) -> None:
-    """Sonst liefe sie mit dem letzten Wert weiter, als wäre gemessen worden."""
-    seite.clock.install()
-    seite.evaluate(
-        """([geraete, werte]) => {
-          window.probe = document.createElement("systempuls-ansicht");
-          document.body.append(probe);
-          probe.design = "terminal";
-          probe.hass = nachbau(geraete, werte, { connected: false });
+@pytest.mark.parametrize("design", ["terminal", "zeitung"])
+def test_zwei_ausfaelle_in_einer_stunde(seite, design) -> None:
+    """Über dem ersten lag eine gerade Linie, als hätte es dort Messwerte gegeben."""
+    kurve = seite.evaluate(
+        """async ([design, geraete, werte]) => {
+          const jetzt = Date.now();
+          const vor = (min) => jetzt - min * 6e4;
+          const iso = (min) => new Date(vor(min)).toISOString();
+          // Minuten vor jetzt. Der letzte ist nur ein schneller Neustart
+          const aus = [[50, 40], [25, 15], [6, 5]];
+          const callWS = async ({ entity_ids: [last, start] }) => {
+            const punkte = [];
+            for (let min = 60; min > 0; min -= 0.5) {
+              if (aus.some(([von, bis]) => min < von && min > bis)) continue;
+              punkte.push({ lu: vor(min) / 1000, s: String(50 + (min % 2)) });
+            }
+            // Zuerst der Stand zu Beginn der Stunde, dann jede Änderung
+            const starts = [300, ...aus.map(([, bis]) => bis + 0.2)];
+            const laeufe = starts.map((min) => ({ lu: vor(Math.min(60, min)) / 1000, s: iso(min) }));
+            return { [last]: punkte, ...(start && { [start]: laeufe }) };
+          };
+          const jetziger = werte.map((w) => (w[1] === "laufzeit_ha_start" ? [w[0], w[1], iso(5.2)] : w));
+          const el = await baue(design, nachbau(geraete, jetziger, { callWS }));
+          await warte(150);
+          if (design === "zeitung") return el.shadowRoot.querySelector(".kurve path:last-child").getAttribute("d");
+          const zeilen = el.shadowRoot.querySelector("pre:not(.messen)").textContent.split("\\n");
+          return zeilen[zeilen.findIndex((z) => z.includes("CPU-LAST")) + 5].slice(6);
         }""",
-        [GERAETE, WERTE],
+        [design, GERAETE, WERTE],
+    )
+    if design == "zeitung":
+        # Jedes „M“ beginnt nach einer Lücke neu, die Punkte stehen je Minute 5 auseinander
+        teile = [re.findall(r"([\d.]+) [\d.]+", teil) for teil in kurve.split("M")[1:]]
+        raender = [(float(teil[0]), float(teil[-1])) for teil in teile]
+        luecken = [b[0] - a[1] for a, b in itertools.pairwise(raender)]
+        assert luecken == pytest.approx([50, 50], abs=6)
+    else:
+        luecken = re.findall(r"(?<=#) +(?=#)", kurve)
+        # Zehn Minuten, der letzte Wert davor gilt noch eine Minute
+        assert [len(x) / len(kurve) for x in luecken] == pytest.approx(
+            [9 / 60, 9 / 60], abs=0.02
+        )
+
+
+@pytest.mark.parametrize("neu_verbunden", [True, False])
+def test_schrift_kommt_nach(seite, neu_verbunden) -> None:
+    """Brach beim Öffnen das Netz weg, blieb die Ersatzschrift bis zum Neuladen."""
+    netz, gefragt = [False], []
+
+    def ausliefern(route) -> None:
+        gefragt.append(route.request.url.rpartition("/")[2].partition("?")[0])
+        if netz[0]:
+            route.fallback()
+        else:
+            route.abort()
+
+    seite.context.route("**/schriften/*", ausliefern)
+    geraete = {
+        **GERAETE,
+        "haupt": {"name": "Mały serwer"},
+    }  # „ł“ steht in der zweiten Datei
+    mit_uhr(seite, "terminal", geraete=geraete)
+    stand = """() => Object.fromEntries([...document.fonts].filter((f) => f.family.includes("VT323"))
+      .map((f) => [f.unicodeRange === "U+0-10FFFF" ? "" : "ext", f.status]))"""
+    beide = {"vt323.woff2", "vt323-ext.woff2"}
+    assert seite.evaluate(stand) == {"": "error", "ext": "error"}
+    assert set(gefragt) == beide
+    netz[0] = True
+    gefragt.clear()
+    if neu_verbunden:
+        verbunden(seite, False)
+        verbunden(seite, True)
+    else:  # nur die Schrift war nicht zu haben
+        seite.clock.run_for(30_000)
+    seite.wait_for_function(f"Object.values(({stand})()).every((x) => x === 'loaded')")
+    assert sorted(gefragt) == sorted(beide)
+    seite.clock.run_for(60_000)
+    assert len(gefragt) == 2  # was da ist, wird nicht noch einmal geholt
+
+
+def mit_uhr(seite, design, werte=WERTE, geraete=GERAETE, **mehr) -> None:
+    """Board als „probe“ auf der Seite. Die Uhr läuft nur, wenn der Test sie weiterstellt."""
+    seite.clock.install(time="2026-01-10T12:00:00Z")
+    seite.evaluate(
+        """([design, geraete, werte, mehr]) => {
+          window.probe = document.createElement("systempuls-ansicht");
+          probe.style.cssText = "display:block;width:1100px";
+          document.body.append(probe);
+          probe.design = design;
+          probe.hass = nachbau(geraete, werte, mehr);
+        }""",
+        [design, geraete, werte, mehr],
     )
     ende = time.time() + 10
     while time.time() < ende and not seite.evaluate("!!probe._gebaut"):
         seite.clock.run_for(20)
+    seite.evaluate("document.fonts.ready.then(() => true)")
+    seite.wait_for_timeout(150)  # das Terminal misst seine Spalten mit der Schrift
+
+
+def verbunden(seite, ja: bool) -> None:
+    seite.evaluate("(ja) => { probe.hass = { ...probe.hass, connected: ja }; }", ja)
+    seite.clock.run_for(100)
+    seite.wait_for_timeout(50)
+
+
+@pytest.mark.parametrize("design", DESIGNS)
+def test_home_assistant_ist_abgestuerzt(seite, design) -> None:
+    """Dort stand weiter „Keine Alarme“, und der Puls schlug mit der letzten Last."""
+
+    def text() -> str:
+        # Ohne die Kurve der letzten Stunde, die wächst auch so weiter
+        teile = seite.evaluate("texte(probe)")
+        kurve = re.compile(r"[_# ]+|Max: .*|\d+ %")
+        return " | ".join(x for x in teile if not kurve.fullmatch(x))
+
+    mit_uhr(seite, design)
+    seite.clock.run_for(1000)
+    vorher = text()
+    assert "47" in vorher and "kein signal" not in vorher.casefold()
+    for _ in range(3):  # kurze Aussetzer zählen nicht zusammen
+        verbunden(seite, False)
+        seite.clock.run_for(3000)
+        assert text() == vorher
+        verbunden(seite, True)
+    verbunden(seite, False)
+    seite.clock.run_for(5000)
+    danach = text()
+    assert "HA-Server: kein Signal" in danach
+    assert not entwarnt(danach)
+    assert "47" not in danach
+    if design == "vital":
+        assert "kein Signal" in seite.evaluate("texte(probe)")  # statt des Pulses
+    verbunden(seite, True)
+    seite.clock.run_for(1000)
+    assert text() == vorher
+
+
+def test_ohne_verbindung_laeuft_die_uhr_weiter(seite) -> None:
+    """Am Tablet an der Wand ging sie so lange nach, wie Home Assistant weg war."""
+    mit_uhr(seite, "vital")
+    uhr = "() => probe.shadowRoot.querySelector('time').textContent"
+    vorher = seite.evaluate(uhr)
+    verbunden(seite, False)
+    seite.clock.run_for(5000)
+    seite.clock.fast_forward(20 * 60_000)
+    minuten = [int(x[-2:]) for x in (vorher, seite.evaluate(uhr))]
+    assert minuten == [0, 20]
+
+
+def test_verstecktes_board_wird_nicht_geleert(seite) -> None:
+    """Im Hintergrund trennt Home Assistant selbst. Beim Zurückkommen soll nichts flackern."""
+    mit_uhr(seite, "klar")
     seite.evaluate(
         """() => {
-          window.anzahl = 0;
-          const neu = probe._neu;
-          probe._neu = (d) => { anzahl++; neu(d); };
+          window.versteckt = (ja) => {
+            Object.defineProperty(document, "hidden", { value: ja, configurable: true });
+            document.dispatchEvent(new Event("visibilitychange"));
+          };
+          versteckt(true);
         }"""
     )
-    seite.clock.run_for(65_000)
-    assert seite.evaluate("anzahl") == 0
-    seite.evaluate("() => { probe._hass = { ...probe._hass, connected: true }; }")
-    seite.clock.run_for(65_000)
-    assert seite.evaluate("anzahl") == 2
+    verbunden(seite, False)
+    seite.clock.run_for(600_000)
+    seite.evaluate("versteckt(false)")
+    seite.clock.run_for(4000)
+    ruhig = "Alles im normalen Bereich."
+    assert seite.evaluate("texte(probe)[1]") == ruhig
+    seite.clock.run_for(2000)
+    assert seite.evaluate("texte(probe)[1]") == "HA-Server: kein Signal"
+    verbunden(seite, True)
+    assert seite.evaluate("texte(probe)[1]") == ruhig
+
+
+KURVE = """() => {
+  const zeilen = probe.shadowRoot.querySelector("pre:not(.messen)").textContent.split("\\n");
+  return zeilen[zeilen.findIndex((z) => z.includes("CPU-LAST")) + 5].slice(6);
+}"""
+
+
+def test_ohne_verbindung_steht_die_kurve(seite) -> None:
+    """Sonst liefe sie mit dem letzten Wert weiter, als wäre gemessen worden."""
+    mit_uhr(seite, "terminal", mit("cpu_auslastung", 90, "%"))
+    seite.clock.run_for(30 * 60_000)
+    halb = seite.evaluate(KURVE)
+    verbunden(seite, False)
+    seite.clock.run_for(10 * 60_000)
+    kurve = seite.evaluate(KURVE)
+    assert len(halb.strip()) == pytest.approx(len(halb) / 2, abs=2)
+    leer = len(kurve) - len(kurve.rstrip())
+    assert leer == pytest.approx(len(kurve) / 6, abs=2)  # 10 von 60 Minuten
+    assert len(kurve.strip()) == pytest.approx(len(halb.strip()), abs=2)
+
+
+@pytest.mark.parametrize("design", ["terminal", "zeitung"])
+@pytest.mark.parametrize(("weg", "abfragen"), [(60, 2), (0.5, 1)])
+def test_kurve_nach_einem_ansichtswechsel(seite, design, weg, abfragen) -> None:
+    """Dasselbe Element kommt wieder. Dazwischen hat es keinen Messwert bekommen."""
+    mit_uhr(seite, design)
+    seite.evaluate(
+        """() => {
+          window.gefragt = 0;
+          probe.hass = { ...probe.hass, callWS: async () => { gefragt++; return {}; } };
+          probe._bauen();
+        }"""
+    )
+    seite.clock.run_for(100)
+    seite.evaluate("probe.remove()")
+    seite.clock.run_for(int(weg * 1000))
+    seite.evaluate("document.body.append(probe)")
+    seite.clock.run_for(100)
+    assert seite.evaluate("gefragt") == abfragen
 
 
 def aufhalten(seite, datei: str) -> list:
@@ -1101,6 +1412,394 @@ def test_gemischte_temperatureinheiten(seite) -> None:
             design,
             text,
         )
+
+
+@pytest.mark.parametrize(
+    ("einheit", "skala"),
+    [
+        ("°C", [0, 25, 50, 75, 100]),
+        ("°F", [32, 77, 122, 167, 212]),
+        ("K", [273, 298, 323, 348, 373]),
+    ],
+)
+def test_skala_in_der_einheit_des_werts(seite, einheit, skala) -> None:
+    """In der Blaupause stand „max 159,8“ neben einer Skala, die bei 100 °C aufhört."""
+    texte = [str(x) for x in skala]
+    warm = [
+        ("temperatur_aktuell", 104, einheit),
+        ("temperatur_max_7_tage", 159.8, einheit),
+    ]
+    warm += [("temperatur_min_7_tage", 86, einheit)]
+    nur_warm = [("warm", *w) for w in warm]
+    plan = zeige(seite, "plan", nur_warm)
+    ab = plan.index(texte[0])
+    assert plan[ab : ab + 6] == [*texte, einheit]
+    assert {"max 159,8", "min 86,0"} <= set(plan)
+    for angehakt in (nur_warm, nur_warm[1:2]):  # auch wenn „Aktuell“ nicht angehakt ist
+        rund = zeige(seite, "armaturen", angehakt)
+        assert rund[:3] == texte[::2]
+
+
+def pfade(*namen) -> tuple[list, dict]:
+    """Je Pfad ein Laufwerk. Ein eigener Titel steht hinter dem „=“."""
+    werte, geraete = [], {"haupt": {"name": "NAS"}}
+    for nr, name in enumerate(namen):
+        pfad, _, eigener = name.partition("=")
+        titel = eigener or f"Datenträger {pfad}"
+        geraete[f"d{nr}"] = {"model": titel, "hw_version": pfad}
+        werte.append((f"d{nr}", "datentraeger_belegt_prozent", 40 + nr, "%"))
+    return werte, geraete
+
+
+def test_gleichnamige_ordner(seite) -> None:
+    """„/media/backup“ und „/share/backup“ hießen im Armaturenbrett beide „backup“."""
+
+    def namen(design, *liste) -> list[str]:
+        text = zeige(seite, design, *pfade(*liste))
+        paare = list(itertools.pairwise(text))
+        if design == "armaturen":
+            return [name for name, danach in paare if danach == "frei"]
+        return [name for davor, name in paare if davor == "HDD"]
+
+    gleich = ("/config", "/backup", "/media/backup", "/share/backup")
+    lang = ("/media/usb-backup", "/share/usb-backup")
+    assert namen("armaturen", *gleich, *lang) == [
+        "config",
+        "/backup",
+        "media/backup",
+        "share/backup",
+        "media/usb-backup",
+        "share/usb-backup",
+    ]
+    assert namen("tafel", *gleich, *lang) == [
+        "/CONFIG",
+        "/BACKUP",
+        "/MEDIA/BACKUP",
+        "/SHARE/BACKUP",
+        "MEDIA/USB-BACKU",
+        "SHARE/USB-BACKU",
+    ]
+    # Gibt es ihn nur einmal, reicht der letzte Ordner. Eigene Namen bleiben ganz
+    einzeln = ("/", "/media/usb-backup", "/extra=Filme/Serien")
+    assert namen("armaturen", *einzeln) == ["/", "usb-backup", "Filme/Serien"]
+    assert namen("tafel", *einzeln) == ["/", "USB-BACKUP", "FILME/SERIEN"]
+
+
+def test_tafel_kuerzt_nur_den_namen(seite) -> None:
+    """USB-Adapter heißen gern nach ihrer MAC. Ohne Pfeil sahen beide Zeilen gleich aus."""
+    geraete = {
+        **GERAETE,
+        "lan": {"model": "Netzwerk enx001122334455", "hw_version": "enx001122334455"},
+        "warm": {**GERAETE["warm"], "model": "Prozessor im Keller"},
+    }
+    text = zeige(seite, "tafel", geraete=geraete)
+    zeilen = [x for x in text if x.startswith(("ENX", "PROZESS"))]
+    assert zeilen == [
+        "PROZESSOR IM KE",
+        "PROZESS MAX 7 T",
+        "ENX0011223344 ↓",
+        "ENX0011223344 ↑",
+    ]
+
+
+def test_gekuerzte_namen_bleiben_verschieden(seite) -> None:
+    """Zwei Adapter desselben Herstellers unterscheiden sich erst in den letzten Ziffern."""
+    adapter = ("enx00e04c680001", "enx00e04c680002")
+    werte, geraete = pfade("/media/usb-backup-platte-1", "/media/usb-backup-platte-2")
+    for nr, name in enumerate(adapter):
+        geraete[f"n{nr}"] = {"model": f"Netzwerk {name}", "hw_version": name}
+        werte.append((f"n{nr}", "netzwerk_empfangen", 3.1, "Mbit/s"))
+    text = zeige(seite, "tafel", werte, geraete)
+    assert [x for x in text if x.startswith(("ENX", "USB"))] == [
+        "USB-…P-PLATTE-1",
+        "USB-…P-PLATTE-2",
+        "ENX0…4C680001 ↓",
+        "ENX0…4C680002 ↓",
+    ]
+    # Im Terminal einer schmalen Karte ist noch weniger Platz
+    zeilen = seite.evaluate(
+        """async ([geraete, werte]) => {
+          const el = await baue("terminal", nachbau(geraete, werte));
+          el.style.width = "233px";
+          await document.fonts.ready;
+          await warte(150);
+          return el.shadowRoot.querySelector("pre:not(.messen)").textContent.split("\\n");
+        }""",
+        [geraete, werte],
+    )
+    (eins, zwei) = (z for z in zeilen if z.startswith("enx"))
+    assert eins != zwei
+
+
+TOKIO = {"time_zone": "server", "number_format": "language"}
+
+
+@pytest.mark.parametrize(
+    ("sprache", "zeitformat", "uhrzeit"),
+    [
+        ("de", "language", "21:05"),
+        ("de", "24", "21:05"),
+        ("de", "12", "9:05 PM"),
+        ("de", "system", "21:05"),  # der Browser steht auf Deutsch
+        ("en", "language", "9:05 PM"),
+        ("en", "24", "21:05"),
+        ("en", "system", "21:05"),
+        ("en-GB", "language", "21:05"),
+    ],
+)
+def test_uhrzeit_wie_im_benutzerprofil(seite, sprache, zeitformat, uhrzeit) -> None:
+    """Das Board zeigte immer 24 Stunden und immer die Zeitzone des Browsers."""
+    seite.clock.set_fixed_time("2026-01-10T12:05:00Z")
+    ansehen = """async ([design, geraete, werte, mehr]) => {
+      const el = await baue(design, nachbau(geraete, werte, mehr));
+      const uhr = el.shadowRoot.querySelector("time, .uhr");
+      return [texte(el).join(" | "), uhr?.querySelectorAll("b").length];
+    }"""
+    locale = {"language": sprache, "time_format": zeitformat, **TOKIO}
+    mehr = {"locale": locale, "config": {"time_zone": "Asia/Tokyo"}}
+
+    def zu_sehen(design) -> tuple[str, int]:
+        return seite.evaluate(ansehen, [design, GERAETE, WERTE, mehr])
+
+    for design in ("vital", "tafel", "terminal"):
+        text, klappen = zu_sehen(design)
+        assert re.search(rf"(?<!\d){uhrzeit}(?! PM)", text), (design, text)
+        if design == "tafel":
+            assert klappen == (5 if len(uhrzeit) == 5 else len("10:05 PM"))
+    # HA gestartet: 03:04 UTC, das ist in Tokio 12:04
+    halb = "PM" in uhrzeit
+    assert ("12:04 PM" in zu_sehen("plan")[0].replace("\u202f", " ")) == halb
+    assert "12:04" in zu_sehen("plan")[0]
+
+
+@pytest.mark.parametrize(
+    ("zone", "nummer", "datum"),
+    [
+        ("Asia/Tokyo", 11, "Sonntag, 11. Januar 2026"),
+        ("America/Los_Angeles", 10, "Samstag, 10. Januar 2026"),
+    ],
+)
+def test_zeitung_kennt_das_datum_der_zeitzone(seite, zone, nummer, datum) -> None:
+    seite.clock.set_fixed_time("2026-01-10T15:30:00Z")
+    mehr = {"locale": {"language": "de", **TOKIO}, "config": {"time_zone": zone}}
+    text = seite.evaluate(
+        """async ([geraete, werte, mehr]) =>
+          texte(await baue("zeitung", nachbau(geraete, werte, mehr)))""",
+        [GERAETE, WERTE, mehr],
+    )
+    assert f"Nr. {nummer}" in text
+    assert datum in text
+
+
+@pytest.mark.parametrize("design", DESIGNS)
+@pytest.mark.parametrize("sprache", ["he", "ja"])
+def test_andere_sprachen_sehen_aus_wie_englisch(seite, design, sprache) -> None:
+    """Auf Hebräisch läuft Home Assistant von rechts nach links: Aus 19:58 wurde 85:91.
+
+    Und wo das Board Englisch schreibt, stand dazwischen „3 日“ statt „3 days“.
+    """
+    seite.clock.set_fixed_time("2026-01-10T12:05:00Z")
+    ansehen = """async ([design, geraete, werte, language]) => {
+      document.documentElement.dir = language === "he" ? "rtl" : "ltr";
+      const locale = { language, number_format: "language", time_format: "24" };
+      const el = await baue(design, nachbau(geraete, werte, { language, locale }));
+      const board = el.shadowRoot.querySelector(".board");
+      const ziffern = [...el.shadowRoot.querySelectorAll(".uhr i, .ziffern i")].slice(0, 5);
+      const links = ziffern.map((x) => x.getBoundingClientRect().left);
+      return {
+        texte: texte(el),
+        richtung: getComputedStyle(board).direction,
+        geordnet: links.every((x, i) => !i || x > links[i - 1]),
+      };
+    }"""
+    fremd = seite.evaluate(ansehen, [design, GERAETE, WERTE, sprache])
+    assert fremd["richtung"] == "ltr"
+    assert fremd["geordnet"]
+    assert fremd == seite.evaluate(ansehen, [design, GERAETE, WERTE, "en"])
+
+
+@pytest.mark.parametrize("design", DESIGNS)
+def test_karte_mit_fester_hoehe(seite, design) -> None:
+    """Im Dashboard lässt sich die Höhe einstellen. Das Board lag dann auf den nächsten Karten."""
+    frei, klein, gross = seite.evaluate(
+        """async ([geraete, werte, design]) => {
+          const fach = document.createElement("div");
+          fach.style.width = "900px";
+          const karte = document.createElement("systempuls-board");
+          karte.setConfig({ design });
+          fach.append(karte);
+          document.body.append(fach);
+          karte.hass = nachbau(geraete, werte);
+          for (let i = 0; i < 300 && !karte._gebaut; i++) await warte(10);
+          const erg = [];
+          for (const hoehe of ["auto", "296px", "2500px"]) {
+            fach.style.height = hoehe;
+            await warte(100);
+            karte.scrollTop = 1e6;
+            erg.push({ karte: karte.offsetHeight, inhalt: karte.scrollHeight, bis: Math.round(karte.scrollTop) + karte.clientHeight,
+              board: karte._el.offsetHeight });
+          }
+          return erg;
+        }""",
+        [GERAETE, WERTE, design],
+    )
+    assert frei["karte"] == frei["inhalt"] == frei["board"] > 296
+    assert klein["karte"] == 296
+    assert klein["inhalt"] > 296
+    assert klein["bis"] == pytest.approx(klein["inhalt"], abs=1)  # bis unten erreichbar
+    assert gross["karte"] == gross["inhalt"] == gross["board"] == 2500
+
+
+@pytest.mark.parametrize("design", DESIGNS)
+def test_karte_ohne_feste_hoehe_scrollt_nicht(seite, design) -> None:
+    """Sie wird so hoch wie ihr Inhalt, da darf nichts Unsichtbares überstehen."""
+    ueber = seite.evaluate(
+        """async ([geraete, werte, design]) => {
+          const el = await baue(design, nachbau(geraete, werte));
+          await document.fonts.ready;
+          const ueber = [];
+          for (const breite of [233, 320, 390, 560, 760, 1100, 1700]) {
+            el.style.width = `${breite}px`;
+            await warte(50);
+            if (el.scrollHeight > el.clientHeight) ueber.push([breite, el.scrollHeight, el.clientHeight]);
+          }
+          return ueber;
+        }""",
+        [GERAETE, WERTE, design],
+    )
+    assert ueber == []
+
+
+SEITE = """async ([geraete, werte, { design = "klar", oben = 0, unten = 0, schmal = false, ...mehr }]) => {
+  // So viel Platz lässt Home Assistant für Kerbe und Leiste eines Handys
+  document.documentElement.style.cssText = `--safe-area-inset-top:${oben}px;--safe-area-inset-bottom:${unten}px`;
+  document.body.style.margin = 0;
+  const rahmen = document.createElement("div");
+  rahmen.style.cssText = "box-sizing:border-box;padding:var(--safe-area-inset-top) 0 var(--safe-area-inset-bottom)";
+  window.probe = document.createElement("systempuls-seite");
+  probe.panel = { config: { design } };
+  probe.narrow = schmal;
+  probe.hass = nachbau(geraete, werte, mehr);
+  rahmen.append(probe);
+  document.body.replaceChildren(rahmen);
+  for (let i = 0; i < 300 && !probe._ansicht._gebaut; i++) await warte(10);
+}"""
+
+
+@pytest.mark.parametrize(
+    ("angaben", "knopf"),
+    [
+        ({"schmal": True}, True),
+        ({"dockedSidebar": "docked"}, False),
+        ({"dockedSidebar": "auto"}, False),
+        ({"dockedSidebar": "always_hidden"}, True),
+        # Hier will jemand keine Seitenleiste, oder die App bringt ihre eigene mit
+        ({"schmal": True, "kioskMode": True}, False),
+        (
+            {"schmal": True, "auth": {"external": {"config": {"hasSidebar": True}}}},
+            False,
+        ),
+    ],
+)
+def test_menueknopf_ohne_seitenleiste(seite, angaben, knopf) -> None:
+    """Dieselben Regeln wie auf den eigenen Seiten von Home Assistant."""
+    seite.evaluate(SEITE, [GERAETE, WERTE, angaben])
+    button = seite.locator("systempuls-seite button")
+    assert button.is_visible() == knopf
+    # Auch wenn man es umstellt, während die Seite offen ist
+    seite.evaluate(
+        """() => { probe.hass = { ...probe._ansicht.hass, kioskMode: false, auth: {}, dockedSidebar: "always_hidden" }; }"""
+    )
+    assert button.is_visible()
+
+
+@pytest.mark.parametrize("oben", [0, 47])
+def test_kopfzeile_bleibt_beim_scrollen(seite, oben) -> None:
+    """Menü und Design-Auswahl verschwanden nach oben, anders als auf jeder anderen Seite."""
+    seite.set_viewport_size({"width": 390, "height": 700})
+    seite.evaluate(SEITE, [GERAETE, WERTE, {"design": "zeitung", "oben": oben}])
+    for stelle in (0, 60, 900, 0):
+        kopf, davor, schatten = seite.evaluate(
+            """async ([stelle, oben]) => {
+              scrollTo(0, stelle);
+              await warte(50);
+              const kopf = probe.shadowRoot.querySelector("header");
+              const da = (y) => probe.shadowRoot.elementFromPoint(300, y)?.closest("header") === kopf;
+              return [
+                [kopf.getBoundingClientRect().top, scrollY],
+                da(oben + 20) && (!oben || da(oben / 2)),
+                getComputedStyle(kopf).boxShadow !== "none",
+              ];
+            }""",
+            [stelle, oben],
+        )
+        assert kopf == [oben, stelle]
+        assert davor  # auch in der Kerbe scheint nichts durch
+        assert schatten == (stelle > 0)  # sonst verschwimmt er mit dem Inhalt
+
+
+@pytest.mark.parametrize("design", DESIGNS)
+def test_seite_fuellt_auch_ein_handy_mit_kerbe(seite, design) -> None:
+    """Sie war um Kerbe und untere Leiste zu hoch und ließ sich deshalb immer scrollen."""
+    seite.set_viewport_size({"width": 1100, "height": 1700})
+    for rand in ({}, {"oben": 47, "unten": 34}):
+        seite.evaluate(SEITE, [GERAETE, WERTE, {"design": design, **rand}])
+        hoehen = "[document.documentElement.scrollHeight, probe.offsetHeight]"
+        assert seite.evaluate(hoehen) == [1700, 1700 - sum(rand.values())]
+
+
+@pytest.mark.parametrize("design", DESIGNS)
+def test_tastatur_bleibt_an_ihrer_stelle(seite, design) -> None:
+    """Mit jedem neuen Wert war die Markierung im Terminal weg."""
+    schritte = [
+        mit("cpu_auslastung", 0, "%"),
+        mit("cpu_auslastung", 99, "%"),
+        [w if w[0] != "zeit" else (*w[:2], "unavailable", w[3]) for w in WERTE],
+        WERTE,
+    ]
+    verloren = seite.evaluate(
+        """async ([design, geraete, werte, schritte]) => {
+          const el = await baue(design, nachbau(geraete, werte));
+          const hier = () => el.shadowRoot.activeElement?.dataset.id;
+          const verloren = [];
+          const ids = new Set([...el.shadowRoot.querySelectorAll("[data-id]")].map((x) => x.dataset.id));
+          for (const id of ids) {
+            el.shadowRoot.querySelector(`[data-id="${id}"]`).focus();
+            for (const [nr, neu] of schritte.entries()) {
+              el.hass = { ...el.hass, states: nachbau(geraete, neu).states };
+              if (hier() !== id) verloren.push([id, nr, hier()]);
+            }
+          }
+          return [ids.size, verloren];
+        }""",
+        [design, GERAETE, WERTE, schritte],
+    )
+    assert verloren[0] > 5
+    assert verloren[1] == []
+
+
+def test_klick_waehrend_ein_wert_kommt(seite) -> None:
+    """Zwischen Drücken und Loslassen neu gezeichnet: Das Terminal öffnete dann nichts."""
+    seite.evaluate(
+        """async ([geraete, werte]) => {
+          window.probe = await baue("terminal", nachbau(geraete, werte));
+          window.offen = [];
+          probe.addEventListener("hass-more-info", (e) => offen.push(e.detail.entityId));
+        }""",
+        [GERAETE, WERTE],
+    )
+    ziel = "sensor.warm_temperatur_aktuell"
+    ort = seite.locator(f"systempuls-ansicht [data-id='{ziel}']").bounding_box()
+    seite.mouse.move(ort["x"] + ort["width"] - 5, ort["y"] + ort["height"] / 2)
+    seite.mouse.down()
+    seite.evaluate(
+        """([geraete, werte]) => {
+          probe.hass = { ...probe.hass, states: nachbau(geraete, werte).states };
+        }""",
+        [GERAETE, mit("temperatur_aktuell", 51, "°C")],
+    )
+    seite.mouse.up()
+    assert seite.evaluate("offen") == [ziel]
 
 
 UNFUG = re.compile(r"\b(undefined|NaN|Infinity|null|unavailable|unknown)\b|\[object")

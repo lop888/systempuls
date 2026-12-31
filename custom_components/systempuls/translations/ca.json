@@ -16,6 +16,7 @@
       }
     },
     "error": {
+      "name_fehlt": "El nom és obligatori.",
       "modul_ohne_werte": "Almenys un dels mòduls seleccionats no ofereix cap valor ara mateix. Revisa la selecció i torna-la a enviar."
     },
     "abort": {
@@ -351,13 +352,23 @@
         "name": "Total"
       },
       "ram_belegt": {
-        "name": "Utilitzat"
+        "name": "Utilitzat",
+        "state_attributes": {
+          "belegt_prozent": {
+            "name": "Utilitzat en percentatge"
+          }
+        }
       },
       "ram_belegt_prozent": {
         "name": "Utilitzat en percentatge"
       },
       "ram_verfuegbar": {
-        "name": "Disponible"
+        "name": "Disponible",
+        "state_attributes": {
+          "belegt_prozent": {
+            "name": "Utilitzat en percentatge"
+          }
+        }
       },
       "ram_verfuegbar_prozent": {
         "name": "Disponible en percentatge"
@@ -405,22 +416,54 @@
         "name": "Actual"
       },
       "temperatur_max_7_tage": {
-        "name": "Màx 7 dies"
+        "name": "Màx 7 dies",
+        "state_attributes": {
+          "zeitpunkt": {
+            "name": "Hora"
+          },
+          "stunden_mit_daten": {
+            "name": "Hores amb dades"
+          },
+          "stunden_gesamt": {
+            "name": "Total d’hores"
+          }
+        }
       },
       "temperatur_min_7_tage": {
-        "name": "Mín 7 dies"
+        "name": "Mín 7 dies",
+        "state_attributes": {
+          "zeitpunkt": {
+            "name": "Hora"
+          },
+          "stunden_mit_daten": {
+            "name": "Hores amb dades"
+          },
+          "stunden_gesamt": {
+            "name": "Total d’hores"
+          }
+        }
       },
       "datentraeger_gesamt": {
         "name": "Total"
       },
       "datentraeger_belegt": {
-        "name": "Utilitzat"
+        "name": "Utilitzat",
+        "state_attributes": {
+          "belegt_prozent": {
+            "name": "Utilitzat en percentatge"
+          }
+        }
       },
       "datentraeger_belegt_prozent": {
         "name": "Utilitzat en percentatge"
       },
       "datentraeger_frei": {
-        "name": "Lliure"
+        "name": "Lliure",
+        "state_attributes": {
+          "belegt_prozent": {
+            "name": "Utilitzat en percentatge"
+          }
+        }
       },
       "datentraeger_frei_prozent": {
         "name": "Lliure en percentatge"

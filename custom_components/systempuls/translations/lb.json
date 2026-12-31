@@ -16,6 +16,7 @@
       }
     },
     "error": {
+      "name_fehlt": "Numm ass obligatoresch.",
       "modul_ohne_werte": "Op d’mannst ee gewielte Modul liwwert grad keng Wäerter. Kuck w.e.g. d’Auswiel no a schéck se nach eng Kéier."
     },
     "abort": {
@@ -351,13 +352,23 @@
         "name": "Total"
       },
       "ram_belegt": {
-        "name": "Benotzt"
+        "name": "Benotzt",
+        "state_attributes": {
+          "belegt_prozent": {
+            "name": "Benotzt Prozent"
+          }
+        }
       },
       "ram_belegt_prozent": {
         "name": "Benotzt Prozent"
       },
       "ram_verfuegbar": {
-        "name": "Disponibel"
+        "name": "Disponibel",
+        "state_attributes": {
+          "belegt_prozent": {
+            "name": "Benotzt Prozent"
+          }
+        }
       },
       "ram_verfuegbar_prozent": {
         "name": "Disponibel Prozent"
@@ -405,22 +416,54 @@
         "name": "Aktuell"
       },
       "temperatur_max_7_tage": {
-        "name": "Max 7 Deeg"
+        "name": "Max 7 Deeg",
+        "state_attributes": {
+          "zeitpunkt": {
+            "name": "Zäitpunkt"
+          },
+          "stunden_mit_daten": {
+            "name": "Stonne mat Daten"
+          },
+          "stunden_gesamt": {
+            "name": "Stonnen total"
+          }
+        }
       },
       "temperatur_min_7_tage": {
-        "name": "Min 7 Deeg"
+        "name": "Min 7 Deeg",
+        "state_attributes": {
+          "zeitpunkt": {
+            "name": "Zäitpunkt"
+          },
+          "stunden_mit_daten": {
+            "name": "Stonne mat Daten"
+          },
+          "stunden_gesamt": {
+            "name": "Stonnen total"
+          }
+        }
       },
       "datentraeger_gesamt": {
         "name": "Total"
       },
       "datentraeger_belegt": {
-        "name": "Benotzt"
+        "name": "Benotzt",
+        "state_attributes": {
+          "belegt_prozent": {
+            "name": "Benotzt Prozent"
+          }
+        }
       },
       "datentraeger_belegt_prozent": {
         "name": "Benotzt Prozent"
       },
       "datentraeger_frei": {
-        "name": "Fräi"
+        "name": "Fräi",
+        "state_attributes": {
+          "belegt_prozent": {
+            "name": "Benotzt Prozent"
+          }
+        }
       },
       "datentraeger_frei_prozent": {
         "name": "Fräi Prozent"

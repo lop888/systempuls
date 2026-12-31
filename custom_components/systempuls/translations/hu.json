@@ -16,6 +16,7 @@
       }
     },
     "error": {
+      "name_fehlt": "A név megadása kötelező.",
       "modul_ohne_werte": "Legalább egy kiválasztott modul jelenleg nem ad értékeket. Ellenőrizd a kiválasztást, és küldd el újra."
     },
     "abort": {
@@ -351,13 +352,23 @@
         "name": "Összesen"
       },
       "ram_belegt": {
-        "name": "Foglalt"
+        "name": "Foglalt",
+        "state_attributes": {
+          "belegt_prozent": {
+            "name": "Foglalt százalékban"
+          }
+        }
       },
       "ram_belegt_prozent": {
         "name": "Foglalt százalékban"
       },
       "ram_verfuegbar": {
-        "name": "Elérhető"
+        "name": "Elérhető",
+        "state_attributes": {
+          "belegt_prozent": {
+            "name": "Foglalt százalékban"
+          }
+        }
       },
       "ram_verfuegbar_prozent": {
         "name": "Elérhető százalékban"
@@ -405,22 +416,54 @@
         "name": "Aktuális"
       },
       "temperatur_max_7_tage": {
-        "name": "Max 7 nap"
+        "name": "Max 7 nap",
+        "state_attributes": {
+          "zeitpunkt": {
+            "name": "Időpont"
+          },
+          "stunden_mit_daten": {
+            "name": "Órák adatokkal"
+          },
+          "stunden_gesamt": {
+            "name": "Összes óra"
+          }
+        }
       },
       "temperatur_min_7_tage": {
-        "name": "Min 7 nap"
+        "name": "Min 7 nap",
+        "state_attributes": {
+          "zeitpunkt": {
+            "name": "Időpont"
+          },
+          "stunden_mit_daten": {
+            "name": "Órák adatokkal"
+          },
+          "stunden_gesamt": {
+            "name": "Összes óra"
+          }
+        }
       },
       "datentraeger_gesamt": {
         "name": "Összesen"
       },
       "datentraeger_belegt": {
-        "name": "Foglalt"
+        "name": "Foglalt",
+        "state_attributes": {
+          "belegt_prozent": {
+            "name": "Foglalt százalékban"
+          }
+        }
       },
       "datentraeger_belegt_prozent": {
         "name": "Foglalt százalékban"
       },
       "datentraeger_frei": {
-        "name": "Szabad"
+        "name": "Szabad",
+        "state_attributes": {
+          "belegt_prozent": {
+            "name": "Foglalt százalékban"
+          }
+        }
       },
       "datentraeger_frei_prozent": {
         "name": "Szabad százalékban"

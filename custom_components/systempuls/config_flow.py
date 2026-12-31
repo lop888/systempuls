@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import re
 from typing import Any
 
 import voluptuous as vol
@@ -15,7 +16,7 @@ from homeassistant.config_entries import (
     OptionsFlow,
     SubentryFlowResult,
 )
-from homeassistant.const import CONF_NAME
+from homeassistant.const import CONF_NAME, UnitOfTemperature
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.selector import (
     NumberSelector,
@@ -28,6 +29,7 @@ from homeassistant.helpers.selector import (
     TextSelector,
 )
 from homeassistant.helpers.translation import async_get_translations
+from homeassistant.util.unit_conversion import TemperatureConverter
 
 from .const import (
     BOARD_AUS,
@@ -44,7 +46,7 @@ from .const import (
     INTERVALL_MIN,
     INTERVALL_STANDARD,
 )
-from .quelle import CPU_FUEHLER, LokaleQuelle
+from .quelle import CPU_FUEHLER, LokaleQuelle, fuehlername
 from .werte import MODULE
 
 INTERVALL_FELD = vol.All(
@@ -88,6 +90,31 @@ def _bester_fuehler(fuehler: dict[str, dict[str, Any]]) -> str | None:
             if kennung.startswith(anfang):
                 return kennung
     return next(iter(einzeln), None)
+
+
+def _beschriftung(hass: HomeAssistant, fuehler: dict[str, Any]) -> str:
+    """Name in der Auswahl, dazu der Messwert in der Einheit der Anlage.
+
+    Ganze Grad reichen, um einen Fühler zu erkennen. Ob Komma oder Punkt, steht im
+    Benutzerprofil, und das kennt der Dialog nicht.
+    """
+    name = " · ".join(filter(None, (fuehler["name"], fuehler["modell"])))
+    if fuehler["wert"] is None:
+        return name
+    einheit = hass.config.units.temperature_unit
+    grad = TemperatureConverter.convert(
+        fuehler["wert"], UnitOfTemperature.CELSIUS, einheit
+    )
+    return f"{name} ({round(grad)} {einheit})"
+
+
+def _selbst_benannt(titel: str, kennung: str) -> bool:
+    """Ein automatischer Titel endet in jeder Sprache mit dem Namen des Fühlers.
+
+    Dahinter steht höchstens noch das Gerät. So unterscheidet das auch das Board.
+    """
+    name = re.escape(fuehlername(kennung.partition("@")[0]))
+    return not re.search(rf" {name}( \(.*\))?$", titel)
 
 
 def _standard(modul: str, kann: set[str]) -> list[str]:
@@ -150,19 +177,23 @@ class SystempulsConfigFlow(ConfigFlow, domain=DOMAIN):
         quelle = LokaleQuelle()
         fehler: dict[str, str] = {}
         if user_input is not None:
+            user_input[CONF_NAME] = user_input[CONF_NAME].strip()
+            if not user_input[CONF_NAME]:  # nur Leerzeichen, die prüft der Dialog nicht
+                fehler[CONF_NAME] = "name_fehlt"
             # Noch einmal nachsehen: Seit dem Öffnen kann etwas ausgefallen sein. Alle
             # zugleich, denn von einer kaputten Platte hängen Fühler und Laufwerk
             unter = await asyncio.gather(
                 *(_untereintrag(self.hass, quelle, m) for m in user_input[CONF_MODULE])
             )
-            if all(unter):
+            if not all(unter):
+                fehler[CONF_MODULE] = "modul_ohne_werte"
+            if not fehler:
                 return self.async_create_entry(
                     title=user_input[CONF_NAME],
                     data={},
                     options={k: user_input[k] for k in (CONF_INTERVALL, CONF_BOARD)},
                     subentries=unter,
                 )
-            fehler[CONF_MODULE] = "modul_ohne_werte"
 
         kann = await self.hass.async_add_executor_job(quelle.kann)
         module = [m for m in MODULE if _standard(m, kann.get(m, set()))]
@@ -272,15 +303,17 @@ class ModulFlow(ConfigSubentryFlow):
         werte = [w.key for w in modul.werte if w.key in kann or w.key in bisher]
 
         fuehler: dict[str, dict[str, Any]] = {}
+        alt = eigener.data.get(CONF_FUEHLER) if eigener else None
         if self.modul == "temperatur":
-            fuehler = {
-                k: v
-                for k, v in alle.items()
-                if not v["doppelt"] and not {k, v["genau"]} & vergeben
-            }
-            if eigener and (alt := eigener.data[CONF_FUEHLER]) not in fuehler:
-                fuehler[alt] = alle.get(alt) or {
-                    "name": alt,
+            for k, v in alle.items():
+                if alt in (k, v["genau"]):  # auch wenn er jetzt keine Adresse braucht
+                    fuehler[alt] = v
+                elif not v["doppelt"] and not {k, v["genau"]} & vergeben:
+                    fuehler[k] = v
+            if alt and alt not in fuehler:  # misst gerade nicht
+                fuehler[alt] = {
+                    "name": fuehlername(*alt.split("@", 1)),
+                    "modell": None,
                     "wert": None,
                     "doppelt": False,
                 }
@@ -302,8 +335,9 @@ class ModulFlow(ConfigSubentryFlow):
                 fehler[CONF_WERTE] = "nichts_gewaehlt"
             if not fehler:
                 if eigener:
-                    if uid == eigener.unique_id:
-                        titel = eigener.title  # eigenen Namen nicht überschreiben
+                    # Eigenen Namen nicht überschreiben
+                    if alt in (None, uid) or _selbst_benannt(eigener.title, alt):
+                        titel = eigener.title
                     return self.async_update_and_abort(
                         entry, eigener, title=titel, unique_id=uid, data=user_input
                     )
@@ -320,12 +354,7 @@ class ModulFlow(ConfigSubentryFlow):
             schema[vol.Required(CONF_FUEHLER, default=gewaehlt)] = SelectSelector(
                 SelectSelectorConfig(
                     options=[
-                        SelectOptionDict(
-                            value=k,
-                            label=v["name"]
-                            if v["wert"] is None
-                            else f"{v['name']} ({v['wert']} °C)",
-                        )
+                        SelectOptionDict(value=k, label=_beschriftung(self.hass, v))
                         for k, v in fuehler.items()
                     ],
                     mode=SelectSelectorMode.DROPDOWN,

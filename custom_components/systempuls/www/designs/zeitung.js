@@ -70,18 +70,12 @@ function zeichnung(s, art) {
     p("M118 238v8h20v-8M194 238v8h20v-8", papier), ...gesicht);
 }
 
-export function bauen(el, d, { t, satz, gross, einheit, h, s, stufe, anteil, lage: satzZurLage, kennt, seit, dauer, datum, verlauf, prozent, sprache }) {
+export function bauen(el, d, { t, satz, gross, einheit, h, s, stufe, anteil, lage: satzZurLage, kennt, seit, dauer, datum, jahrestag, verlauf, prozent, sprache }) {
   el.lang = sprache;
   const absatz = (text, ...pfade) => h("p", {}, ...satz(text, ...pfade));
   const titel = (text) => h("h3", { text });
   const stumm = t("kein Signal", "no signal");
   const unbeantwortet = t("Mehrere Anfragen der Redaktion blieben unbeantwortet. Sobald wieder Zahlen eintreffen, berichten wir.", "Several requests from our newsroom went unanswered. We will report as soon as figures arrive.");
-  /** Der wievielte Tag des Jahres. Gerundet, weil im Sommer eine Stunde fehlt. */
-  const tag = () => {
-    const heute = new Date();
-    return Math.round((new Date(heute.getFullYear(), heute.getMonth(), heute.getDate()) - new Date(heute.getFullYear(), 0, 0)) / 864e5);
-  };
-
   const nummer = h("span");
   const uhrzeit = h("span");
   const aufmacher = h("div", { class: "aufmacher" });
@@ -131,7 +125,7 @@ export function bauen(el, d, { t, satz, gross, einheit, h, s, stufe, anteil, lag
     if (v == null && luecken) return [satzZurLage(x, ""), [""], [unbeantwortet], ...keinBild];
     if (v == null) return [ruhe, [satzZurLage(x, t("Alles im normalen Bereich.", "Everything is within the normal range."))], [
       t("Manchmal ist keine Nachricht die beste Nachricht.", "Sometimes no news is the best news.")], "schlaf", arbeit];
-    if (v < 10) return [tag() % 2 && !luecken ? ruhe : t("Prozessor langweilt sich", "Processor is bored"),
+    if (v < 10) return [jahrestag() % 2 && !luecken ? ruhe : t("Prozessor langweilt sich", "Processor is bored"),
       [t("Bei {0} Auslastung bleibt viel Zeit für ein Nickerchen", "At {0} load there is plenty of time for a nap"), "cpu.auslastung"], [
         t("Es war einer dieser Tage, an denen der Prozessor kaum gebraucht wurde. Aus dem Umfeld der Kerne heißt es, man habe die Zeit genutzt, um Strom zu sparen.", "It was one of those days when the processor was hardly needed. Sources close to the cores say they used the time to save power."),
         t("Wer jetzt etwas Größeres vorhat, etwa eine Sicherung oder ein Update, findet offene Türen. Für die nächsten Stunden rechnen Fachleute mit wenig Änderung.", "Anyone planning something bigger, such as a backup or an update, will find open doors. Experts expect little change over the next few hours.")],
@@ -240,7 +234,7 @@ export function bauen(el, d, { t, satz, gross, einheit, h, s, stufe, anteil, lag
 
   let gemerkt;
   return (x) => {
-    nummer.textContent = t("Nr. {0}", "No. {0}", tag());
+    nummer.textContent = t("Nr. {0}", "No. {0}", jahrestag());
     uhrzeit.textContent = datum(Date.now(), { weekday: "long", day: "numeric", month: "long", year: "numeric" });
     teile.forEach((f) => f(x));
     if (last && x.cpu.auslastung?.text !== gemerkt) last.neu(x.cpu.auslastung);

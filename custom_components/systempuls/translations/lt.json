@@ -16,6 +16,7 @@
       }
     },
     "error": {
+      "name_fehlt": "Pavadinimas yra privalomas.",
       "modul_ohne_werte": "Bent vienas pasirinktas modulis šiuo metu neteikia reikšmių. Patikrinkite pasirinkimą ir pateikite dar kartą."
     },
     "abort": {
@@ -351,13 +352,23 @@
         "name": "Iš viso"
       },
       "ram_belegt": {
-        "name": "Užimta"
+        "name": "Užimta",
+        "state_attributes": {
+          "belegt_prozent": {
+            "name": "Užimta procentais"
+          }
+        }
       },
       "ram_belegt_prozent": {
         "name": "Užimta procentais"
       },
       "ram_verfuegbar": {
-        "name": "Prieinama"
+        "name": "Prieinama",
+        "state_attributes": {
+          "belegt_prozent": {
+            "name": "Užimta procentais"
+          }
+        }
       },
       "ram_verfuegbar_prozent": {
         "name": "Prieinama procentais"
@@ -405,22 +416,54 @@
         "name": "Dabartinė"
       },
       "temperatur_max_7_tage": {
-        "name": "Maks 7 dienos"
+        "name": "Maks 7 dienos",
+        "state_attributes": {
+          "zeitpunkt": {
+            "name": "Laikas"
+          },
+          "stunden_mit_daten": {
+            "name": "Valandos su duomenimis"
+          },
+          "stunden_gesamt": {
+            "name": "Iš viso valandų"
+          }
+        }
       },
       "temperatur_min_7_tage": {
-        "name": "Min 7 dienos"
+        "name": "Min 7 dienos",
+        "state_attributes": {
+          "zeitpunkt": {
+            "name": "Laikas"
+          },
+          "stunden_mit_daten": {
+            "name": "Valandos su duomenimis"
+          },
+          "stunden_gesamt": {
+            "name": "Iš viso valandų"
+          }
+        }
       },
       "datentraeger_gesamt": {
         "name": "Iš viso"
       },
       "datentraeger_belegt": {
-        "name": "Užimta"
+        "name": "Užimta",
+        "state_attributes": {
+          "belegt_prozent": {
+            "name": "Užimta procentais"
+          }
+        }
       },
       "datentraeger_belegt_prozent": {
         "name": "Užimta procentais"
       },
       "datentraeger_frei": {
-        "name": "Laisva"
+        "name": "Laisva",
+        "state_attributes": {
+          "belegt_prozent": {
+            "name": "Užimta procentais"
+          }
+        }
       },
       "datentraeger_frei_prozent": {
         "name": "Laisva procentais"

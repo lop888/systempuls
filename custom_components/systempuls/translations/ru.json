@@ -16,6 +16,7 @@
       }
     },
     "error": {
+      "name_fehlt": "Укажите название.",
       "modul_ohne_werte": "Как минимум один выбранный модуль сейчас не предоставляет значений. Проверьте выбор и отправьте ещё раз."
     },
     "abort": {
@@ -351,13 +352,23 @@
         "name": "Всего"
       },
       "ram_belegt": {
-        "name": "Занято"
+        "name": "Занято",
+        "state_attributes": {
+          "belegt_prozent": {
+            "name": "Занято в процентах"
+          }
+        }
       },
       "ram_belegt_prozent": {
         "name": "Занято в процентах"
       },
       "ram_verfuegbar": {
-        "name": "Доступно"
+        "name": "Доступно",
+        "state_attributes": {
+          "belegt_prozent": {
+            "name": "Занято в процентах"
+          }
+        }
       },
       "ram_verfuegbar_prozent": {
         "name": "Доступно в процентах"
@@ -405,22 +416,54 @@
         "name": "Сейчас"
       },
       "temperatur_max_7_tage": {
-        "name": "Макс 7 дней"
+        "name": "Макс 7 дней",
+        "state_attributes": {
+          "zeitpunkt": {
+            "name": "Время"
+          },
+          "stunden_mit_daten": {
+            "name": "Часы с данными"
+          },
+          "stunden_gesamt": {
+            "name": "Всего часов"
+          }
+        }
       },
       "temperatur_min_7_tage": {
-        "name": "Мин 7 дней"
+        "name": "Мин 7 дней",
+        "state_attributes": {
+          "zeitpunkt": {
+            "name": "Время"
+          },
+          "stunden_mit_daten": {
+            "name": "Часы с данными"
+          },
+          "stunden_gesamt": {
+            "name": "Всего часов"
+          }
+        }
       },
       "datentraeger_gesamt": {
         "name": "Всего"
       },
       "datentraeger_belegt": {
-        "name": "Занято"
+        "name": "Занято",
+        "state_attributes": {
+          "belegt_prozent": {
+            "name": "Занято в процентах"
+          }
+        }
       },
       "datentraeger_belegt_prozent": {
         "name": "Занято в процентах"
       },
       "datentraeger_frei": {
-        "name": "Свободно"
+        "name": "Свободно",
+        "state_attributes": {
+          "belegt_prozent": {
+            "name": "Занято в процентах"
+          }
+        }
       },
       "datentraeger_frei_prozent": {
         "name": "Свободно в процентах"

@@ -16,6 +16,7 @@
       }
     },
     "error": {
+      "name_fehlt": "Please enter a name.",
       "modul_ohne_werte": "At least one selected module is not delivering any values right now. Please check the selection and submit again."
     },
     "abort": {
@@ -351,13 +352,23 @@
         "name": "Total"
       },
       "ram_belegt": {
-        "name": "Used"
+        "name": "Used",
+        "state_attributes": {
+          "belegt_prozent": {
+            "name": "Used percent"
+          }
+        }
       },
       "ram_belegt_prozent": {
         "name": "Used percent"
       },
       "ram_verfuegbar": {
-        "name": "Available"
+        "name": "Available",
+        "state_attributes": {
+          "belegt_prozent": {
+            "name": "Used percent"
+          }
+        }
       },
       "ram_verfuegbar_prozent": {
         "name": "Available percent"
@@ -405,22 +416,54 @@
         "name": "Current"
       },
       "temperatur_max_7_tage": {
-        "name": "Max 7 days"
+        "name": "Max 7 days",
+        "state_attributes": {
+          "zeitpunkt": {
+            "name": "Time"
+          },
+          "stunden_mit_daten": {
+            "name": "Hours with data"
+          },
+          "stunden_gesamt": {
+            "name": "Total hours"
+          }
+        }
       },
       "temperatur_min_7_tage": {
-        "name": "Min 7 days"
+        "name": "Min 7 days",
+        "state_attributes": {
+          "zeitpunkt": {
+            "name": "Time"
+          },
+          "stunden_mit_daten": {
+            "name": "Hours with data"
+          },
+          "stunden_gesamt": {
+            "name": "Total hours"
+          }
+        }
       },
       "datentraeger_gesamt": {
         "name": "Total"
       },
       "datentraeger_belegt": {
-        "name": "Used"
+        "name": "Used",
+        "state_attributes": {
+          "belegt_prozent": {
+            "name": "Used percent"
+          }
+        }
       },
       "datentraeger_belegt_prozent": {
         "name": "Used percent"
       },
       "datentraeger_frei": {
-        "name": "Free"
+        "name": "Free",
+        "state_attributes": {
+          "belegt_prozent": {
+            "name": "Used percent"
+          }
+        }
       },
       "datentraeger_frei_prozent": {
         "name": "Free percent"

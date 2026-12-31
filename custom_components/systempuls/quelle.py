@@ -2,7 +2,7 @@
 
 Nur lesend, ohne Zusatzpakete. Eine spätere Quelle übers Netz (ein zweiter
 Server) muss nur dieselben Methoden anbieten: lesen(), nachmessen(), fuehler(),
-kann(), ziele(), kann_ziele() und kann_ziel().
+feste_kennungen(), kann(), ziele(), kann_ziele() und kann_ziel().
 Alle Methoden blockieren und gehören in einen eigenen Faden.
 """
 
@@ -56,6 +56,10 @@ CPU_FUEHLER = (
     "hwmon:coretemp:",
 )
 
+# Pfade in /sys/devices. Bei NVMe steht der Controller vor "nvme", bei SATA vor "ata"
+NVME = re.compile(r"/([^/]+)/nvme/nvme\d+$")
+SATA = re.compile(r"(.*/([^/]+)/(ata\d+))/host\d+/target[\d:]+/\d+:([\d:]+)$")
+
 # Spalten in /proc/net/route: Anschluss, Ziel, Gateway, Flags, RefCnt, Use, Metrik,
 # Maske. Fehlen hinten welche, gelten diese Werte
 ROUTE = ("", "", "00000000", "0001", "0", "0", "0", "00000000")
@@ -74,8 +78,7 @@ class Fuehler(NamedTuple):
     """Ein Temperaturfühler, noch ohne Messwert."""
 
     kurz: str  # Kennung, solange sie eindeutig ist
-    genau: str  # Kennung mit Gerät, z. B. "...@nvme0"
-    name: str
+    genau: str  # Kennung mit Gerät, z. B. "...@0000:01:00.0"
     geraet: str
     datei: Path
     ausweis: tuple[str, str, str]  # Chip, Gerät, Messkanal: daran erkennt man ihn
@@ -88,6 +91,13 @@ class Messung(NamedTuple):
     stand: tuple[int, ...]
     raten: list[float] | None  # daraus berechnet
     geraet: tuple[str | None, ...]  # nur gegen dasselbe Gerät darf man rechnen
+
+
+def fuehlername(kurz: str, geraet: str = "") -> str:
+    """So heißt ein Fühler in der Oberfläche, etwa "nvme · Composite (01:00.0)"."""
+    name = kurz.partition(":")[2].replace(":", " · ", 1)
+    # Das vordere 0000 steht bei fast jedem PCI-Gerät, auch lspci lässt es weg
+    return f"{name} ({geraet.removeprefix('0000:')})" if geraet else name
 
 
 def _anteil(teil: float, ganzes: float, stellen: int = 1) -> float | None:
@@ -153,6 +163,7 @@ class LokaleQuelle:
         self._zaehler: dict[str, Messung] = {}  # Laufwerk oder Anschluss
         self._start: dict[str, datetime] = {}
         self._gefunden: dict[str, Fuehler] = {}  # zuletzt gelesene Fühler
+        self._warum: dict[Path, str] = {}  # Fühler ohne Messwert: woran es liegt
         self._gemeldet: set[tuple[str, ...]] = set()
 
     # --- öffentliche Schnittstelle -------------------------------------
@@ -249,11 +260,14 @@ class LokaleQuelle:
         package = any(f.kurz.startswith("hwmon:coretemp:Package") for f, _ in roh)
         ergebnis = {}
         for f, grad in roh:
-            kennung, name = f.kurz, f.name
+            kennung, name, modell = f.kurz, fuehlername(f.kurz), None
             if anzahl[f.kurz] > 1 or f.ausweis[0] in stumm:
-                kennung, name = f.genau, f"{f.name} ({f.geraet})"
+                kennung, name = f.genau, fuehlername(f.kurz, f.geraet)
+                # Sagt den meisten mehr als die Adresse
+                modell = self._text(f.datei.parent / "device/model")
             ergebnis[kennung] = {
                 "name": name,
+                "modell": modell,
                 "wert": grad,
                 "genau": f.genau,
                 "doppelt": (f.kurz.startswith("hwmon:") and f.geraet in zonen)
@@ -278,6 +292,35 @@ class LokaleQuelle:
 
         werte = _zugleich(messen, kennungen)
         return {kennung: grad for kennung, grad in werte.items() if grad is not None}
+
+    def kerne(self) -> set[int]:
+        """Nummern aller CPU-Kerne, auch der gerade abgeschalteten.
+
+        Leer, wenn sich das nicht sagen lässt.
+        """
+        ordner = (self._w / "sys/devices/system/cpu").glob("cpu[0-9]*")
+        eingebaut = {o.name for o in ordner}
+        try:
+            laufend = {zeile.partition(" ")[0] for zeile in self._zeilen("proc/stat")}
+        except OSError:
+            return set()
+        namen = eingebaut | laufend if eingebaut else set()
+        return {int(n[3:]) for n in namen if re.fullmatch(r"cpu\d+", n)}
+
+    def feste_kennungen(self, kennungen: set[str]) -> dict[str, str]:
+        """Kennungen von früher -> die von heute, soweit das Gerät da ist.
+
+        Bis 0.3.8 stand dort, wie Linux das Gerät seit dem letzten Start nennt.
+        """
+        neu = {}
+        for chip in self._chips():
+            damals = f"@{os.path.basename(os.path.realpath(chip.ordner / 'device'))}"
+            for kennung in kennungen:
+                if kennung.startswith(chip.kennung) and kennung.endswith(damals):
+                    fest = f"{kennung.removesuffix(damals)}@{chip.geraet}"
+                    if fest != kennung:
+                        neu[kennung] = fest
+        return neu
 
     # --- Module ---------------------------------------------------------
 
@@ -330,7 +373,7 @@ class LokaleQuelle:
             self._cpu_last = {n: last(n) for n in jetzt}
             self._cpu_vorher, self._cpu_zeit = jetzt, zeit
         kerne = {int(n[3:]): self._cpu_last.get(n) for n in jetzt if n != "cpu"}
-        l1, l5, l15 = self._load()
+        l1, l5, l15 = self._einzeln("Load", self._load) or (None, None, None)
         takte = [
             int(text) / 1000
             for datei in (self._w / "sys/devices/system/cpu").glob(
@@ -349,14 +392,9 @@ class LokaleQuelle:
             "takt": round(sum(takte) / len(takte)) if takte else None,
         }
 
-    def _load(self) -> tuple[float | None, ...]:
-        """Load der letzten 1, 5 und 15 Minuten. Fehlt er, fehlt nicht die ganze CPU."""
-        try:
-            l1, l5, l15 = map(float, (self._w / "proc/loadavg").read_text().split()[:3])
-        except (OSError, ValueError) as fehler:
-            self._gestoert("Load", fehler)
-            return None, None, None
-        self._gestoert("Load", None)
+    def _load(self) -> tuple[float, float, float]:
+        """Load der letzten 1, 5 und 15 Minuten."""
+        l1, l5, l15 = map(float, (self._w / "proc/loadavg").read_text().split()[:3])
         return l1, l5, l15
 
     def _chips(self) -> list[Chip]:
@@ -385,7 +423,7 @@ class LokaleQuelle:
         if ordner.name.startswith("thermal_zone"):
             datei = ordner / "temp"
             genau, ausweis = f"{anfang}@{geraet}", (chipname, geraet, datei.name)
-            return [Fuehler(anfang, genau, chipname, geraet, datei, ausweis)]
+            return [Fuehler(anfang, genau, geraet, datei, ausweis)]
         liste = []
         dateien = sorted(ordner.glob("temp*_input"))
         kanaele = [self._kanal(datei) for datei in dateien]
@@ -393,9 +431,8 @@ class LokaleQuelle:
             label = kanal
             if kanaele.count(kanal) > 1:  # manche Chips nennen zwei "Other"
                 label = f"{kanal} {datei.name.removesuffix('_input')}"
-            kurz, name = f"{anfang}{label}", f"{chipname} · {label}"
-            genau, ausweis = f"{kurz}@{geraet}", (chipname, geraet, kanal)
-            liste.append(Fuehler(kurz, genau, name, geraet, datei, ausweis))
+            kurz, ausweis = f"{anfang}{label}", (chipname, geraet, kanal)
+            liste.append(Fuehler(kurz, f"{kurz}@{geraet}", geraet, datei, ausweis))
         return liste
 
     def _durchmessen(
@@ -435,8 +472,24 @@ class LokaleQuelle:
         if ordner.name.startswith("thermal_zone"):
             return self._text(ordner / "type") or ordner.name, ordner.name
         link = ordner / "device"
-        geraet = os.path.basename(os.path.realpath(link)) if link.exists() else ""
+        geraet = self._platz(os.path.realpath(link)) if link.exists() else ""
         return self._text(ordner / "name") or ordner.name, geraet or ordner.name
+
+    def _platz(self, geraet: str) -> str:
+        """Woran ein Gerät steckt, etwa "0000:01:00.0" statt "nvme0".
+
+        Linux nummeriert NVMe bei jedem Start danach, welche zuerst fertig ist, und bei
+        SATA zählt ein USB-Stick mit. Dieselbe Nummer kann also danach eine andere Platte
+        sein. Fest ist die Adresse des Controllers, bei SATA dazu dessen Anschluss.
+        """
+        if nvme := NVME.search(geraet):
+            return nvme[1]
+        if sata := SATA.search(geraet):
+            ordner, controller, ata, lun = sata.groups()
+            if port := self._text(Path(ordner, "ata_port", ata, "port_no")):
+                platz = f"{controller}-ata-{port}"
+                return platz if lun == "0:0:0" else f"{platz}-{lun}"
+        return os.path.basename(geraet)
 
     def _kanal(self, datei: Path) -> str:
         nr = datei.name.removesuffix("_input")
@@ -459,15 +512,22 @@ class LokaleQuelle:
         """
         chips, erg = self._chips(), {}
         for kennung in ziele:
+            gefunden = self._suche(kennung, chips)
             werte = [
-                (f, grad)
-                for f in self._suche(kennung, chips)
-                if (grad := self._ablesen(f)) is not None
+                (f, grad) for f in gefunden if (grad := self._ablesen(f)) is not None
             ]
+            fehler = None
             if len(werte) == 1:
                 self._gefunden[kennung], erg[kennung] = werte[0]
             else:
                 self._gefunden.pop(kennung, None)
+                if werte:
+                    fehler = "davon gibt es jetzt mehrere, bitte im Modul neu auswählen"
+                elif gefunden:
+                    fehler = self._warum.get(gefunden[0].datei, "kein Messwert")
+                else:
+                    fehler = "nicht gefunden"
+            self._gestoert(f"Fühler {fuehlername(*kennung.split('@', 1))}", fehler)
         return erg
 
     def _einhaengepunkte(self) -> dict[str, tuple[str, str]]:
@@ -642,24 +702,34 @@ class LokaleQuelle:
         return erg
 
     def _laufzeit(self) -> dict[str, Any]:
-        rechner = float((self._w / "proc/uptime").read_text().split()[0])
-        # Feld 22 (Startzeit in Ticks seit Boot); der Name in () darf Leerzeichen haben
-        stat = (self._w / "proc/self/stat").read_text().rpartition(")")[2].split()
-        ha_start = int(stat[19]) / os.sysconf("SC_CLK_TCK")
+        rechner = self._einzeln("Laufzeit Rechner", self._uptime)
+        ha_start = self._einzeln("Laufzeit HA", self._prozessstart)
         # Beide Uhren direkt nacheinander ablesen. Schon ein paar Millisekunden
         # Unterschied können die Startzeit beim nächsten Neuladen um 1 s verschieben
         seit_boot = time.clock_gettime(time.CLOCK_BOOTTIME)
         boot = datetime.now(UTC) - timedelta(seconds=seit_boot)
-        if abs(seit_boot - rechner) < 1:
-            rechner = seit_boot  # /proc/uptime rundet auf 10 ms; anders nur in LXC
-        return {
-            "rechner_start": self._startzeit(
-                "rechner", boot + timedelta(seconds=seit_boot - rechner)
-            ),
-            "ha_start": self._startzeit("ha", boot + timedelta(seconds=ha_start)),
-            "rechner_laufzeit": round(rechner / 3600, 1),
-            "ha_laufzeit": round((seit_boot - ha_start) / 3600, 1),
-        }
+        erg: dict[str, Any] = {}
+        if rechner is not None:
+            if abs(seit_boot - rechner) < 1:
+                rechner = seit_boot  # /proc/uptime rundet auf 10 ms; anders nur in LXC
+            start = boot + timedelta(seconds=seit_boot - rechner)
+            erg["rechner_start"] = self._startzeit("rechner", start)
+            erg["rechner_laufzeit"] = round(rechner / 3600, 1)
+        if ha_start is not None:
+            start = boot + timedelta(seconds=ha_start)
+            erg["ha_start"] = self._startzeit("ha", start)
+            erg["ha_laufzeit"] = round((seit_boot - ha_start) / 3600, 1)
+        return erg
+
+    def _uptime(self) -> float:
+        """So viele Sekunden läuft der Rechner."""
+        return float((self._w / "proc/uptime").read_text().split()[0])
+
+    def _prozessstart(self) -> float:
+        """So viele Sekunden nach dem Rechner ist Home Assistant gestartet."""
+        # Feld 22 (Startzeit in Ticks seit Boot); der Name in () darf Leerzeichen haben
+        stat = (self._w / "proc/self/stat").read_text().rpartition(")")[2].split()
+        return int(stat[19]) / os.sysconf("SC_CLK_TCK")
 
     # --- Helfer ---------------------------------------------------------
 
@@ -699,7 +769,17 @@ class LokaleQuelle:
             self._start[name] = neu
         return self._start[name]
 
-    def _gestoert(self, was: str, fehler: Exception | None) -> None:
+    def _einzeln[T](self, was: str, lies: Callable[[], T]) -> T | None:
+        """Ergebnis oder None. So fehlt nur dieser Teil und nicht das ganze Modul."""
+        try:
+            ergebnis = lies()
+        except (OSError, ValueError, LookupError) as fehler:
+            self._gestoert(was, fehler)
+            return None
+        self._gestoert(was, None)
+        return ergebnis
+
+    def _gestoert(self, was: str, fehler: Exception | str | None) -> None:
         """Beginn und Ende eines Lesefehlers je einmal ins Log."""
         teil = ("gestoert", was)
         if fehler and teil not in self._gemeldet:
@@ -725,12 +805,19 @@ class LokaleQuelle:
             return None
 
     def _grad(self, datei: Path) -> float | None:
-        text = self._text(datei)
+        """Messwert in °C. Gibt es keinen, steht in _warum, woran es liegt."""
         try:
-            grad = int(text) / 1000 if text else None
-        except ValueError:
+            text = datei.read_text("utf-8", "replace").strip()
+        except OSError as fehler:
+            self._warum[datei] = fehler.strerror or str(fehler)
             return None
+        try:
+            grad = int(text) / 1000
+        except ValueError:
+            grad = None
         # abgeklemmte Fühler melden gern -273 oder über 200
         if grad is None or not GRAD_MIN < grad < GRAD_MAX:
+            self._warum[datei] = f"kein brauchbarer Messwert, dort steht {text[:20]!r}"
             return None
+        self._warum.pop(datei, None)
         return round(grad, 1)

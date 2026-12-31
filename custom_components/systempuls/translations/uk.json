@@ -16,6 +16,7 @@
       }
     },
     "error": {
+      "name_fehlt": "Назва обов’язкова.",
       "modul_ohne_werte": "Принаймні один вибраний модуль зараз не надає значень. Перевірте вибір і надішліть ще раз."
     },
     "abort": {
@@ -351,13 +352,23 @@
         "name": "Усього"
       },
       "ram_belegt": {
-        "name": "Зайнято"
+        "name": "Зайнято",
+        "state_attributes": {
+          "belegt_prozent": {
+            "name": "Зайнято у відсотках"
+          }
+        }
       },
       "ram_belegt_prozent": {
         "name": "Зайнято у відсотках"
       },
       "ram_verfuegbar": {
-        "name": "Доступно"
+        "name": "Доступно",
+        "state_attributes": {
+          "belegt_prozent": {
+            "name": "Зайнято у відсотках"
+          }
+        }
       },
       "ram_verfuegbar_prozent": {
         "name": "Доступно у відсотках"
@@ -405,22 +416,54 @@
         "name": "Зараз"
       },
       "temperatur_max_7_tage": {
-        "name": "Макс 7 днів"
+        "name": "Макс 7 днів",
+        "state_attributes": {
+          "zeitpunkt": {
+            "name": "Час"
+          },
+          "stunden_mit_daten": {
+            "name": "Години з даними"
+          },
+          "stunden_gesamt": {
+            "name": "Усього годин"
+          }
+        }
       },
       "temperatur_min_7_tage": {
-        "name": "Мін 7 днів"
+        "name": "Мін 7 днів",
+        "state_attributes": {
+          "zeitpunkt": {
+            "name": "Час"
+          },
+          "stunden_mit_daten": {
+            "name": "Години з даними"
+          },
+          "stunden_gesamt": {
+            "name": "Усього годин"
+          }
+        }
       },
       "datentraeger_gesamt": {
         "name": "Усього"
       },
       "datentraeger_belegt": {
-        "name": "Зайнято"
+        "name": "Зайнято",
+        "state_attributes": {
+          "belegt_prozent": {
+            "name": "Зайнято у відсотках"
+          }
+        }
       },
       "datentraeger_belegt_prozent": {
         "name": "Зайнято у відсотках"
       },
       "datentraeger_frei": {
-        "name": "Вільно"
+        "name": "Вільно",
+        "state_attributes": {
+          "belegt_prozent": {
+            "name": "Зайнято у відсотках"
+          }
+        }
       },
       "datentraeger_frei_prozent": {
         "name": "Вільно у відсотках"

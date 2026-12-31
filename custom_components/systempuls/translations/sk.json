@@ -16,6 +16,7 @@
       }
     },
     "error": {
+      "name_fehlt": "Názov je povinný.",
       "modul_ohne_werte": "Najmenej jeden vybraný modul teraz neposkytuje žiadne hodnoty. Skontrolujte prosím výber a odošlite ho znova."
     },
     "abort": {
@@ -351,13 +352,23 @@
         "name": "Celkom"
       },
       "ram_belegt": {
-        "name": "Použité"
+        "name": "Použité",
+        "state_attributes": {
+          "belegt_prozent": {
+            "name": "Použité v percentách"
+          }
+        }
       },
       "ram_belegt_prozent": {
         "name": "Použité v percentách"
       },
       "ram_verfuegbar": {
-        "name": "Dostupné"
+        "name": "Dostupné",
+        "state_attributes": {
+          "belegt_prozent": {
+            "name": "Použité v percentách"
+          }
+        }
       },
       "ram_verfuegbar_prozent": {
         "name": "Dostupné v percentách"
@@ -405,22 +416,54 @@
         "name": "Aktuálna"
       },
       "temperatur_max_7_tage": {
-        "name": "Max 7 dní"
+        "name": "Max 7 dní",
+        "state_attributes": {
+          "zeitpunkt": {
+            "name": "Čas"
+          },
+          "stunden_mit_daten": {
+            "name": "Hodiny s údajmi"
+          },
+          "stunden_gesamt": {
+            "name": "Hodiny celkom"
+          }
+        }
       },
       "temperatur_min_7_tage": {
-        "name": "Min 7 dní"
+        "name": "Min 7 dní",
+        "state_attributes": {
+          "zeitpunkt": {
+            "name": "Čas"
+          },
+          "stunden_mit_daten": {
+            "name": "Hodiny s údajmi"
+          },
+          "stunden_gesamt": {
+            "name": "Hodiny celkom"
+          }
+        }
       },
       "datentraeger_gesamt": {
         "name": "Celkom"
       },
       "datentraeger_belegt": {
-        "name": "Použité"
+        "name": "Použité",
+        "state_attributes": {
+          "belegt_prozent": {
+            "name": "Použité v percentách"
+          }
+        }
       },
       "datentraeger_belegt_prozent": {
         "name": "Použité v percentách"
       },
       "datentraeger_frei": {
-        "name": "Voľné"
+        "name": "Voľné",
+        "state_attributes": {
+          "belegt_prozent": {
+            "name": "Použité v percentách"
+          }
+        }
       },
       "datentraeger_frei_prozent": {
         "name": "Voľné v percentách"

@@ -16,6 +16,7 @@
       }
     },
     "error": {
+      "name_fehlt": "Tá ainm ag teastáil.",
       "modul_ohne_werte": "Níl modúl amháin ar a laghad de na modúil roghnaithe ag tabhairt luachanna faoi láthair. Seiceáil an rogha agus cuir isteach arís í."
     },
     "abort": {
@@ -351,13 +352,23 @@
         "name": "Iomlán"
       },
       "ram_belegt": {
-        "name": "In úsáid"
+        "name": "In úsáid",
+        "state_attributes": {
+          "belegt_prozent": {
+            "name": "In úsáid faoin gcéad"
+          }
+        }
       },
       "ram_belegt_prozent": {
         "name": "In úsáid faoin gcéad"
       },
       "ram_verfuegbar": {
-        "name": "Ar fáil"
+        "name": "Ar fáil",
+        "state_attributes": {
+          "belegt_prozent": {
+            "name": "In úsáid faoin gcéad"
+          }
+        }
       },
       "ram_verfuegbar_prozent": {
         "name": "Ar fáil faoin gcéad"
@@ -405,22 +416,54 @@
         "name": "Reatha"
       },
       "temperatur_max_7_tage": {
-        "name": "Uasmhéid 7 lá"
+        "name": "Uasmhéid 7 lá",
+        "state_attributes": {
+          "zeitpunkt": {
+            "name": "Am"
+          },
+          "stunden_mit_daten": {
+            "name": "Uaireanta le sonraí"
+          },
+          "stunden_gesamt": {
+            "name": "Uaireanta san iomlán"
+          }
+        }
       },
       "temperatur_min_7_tage": {
-        "name": "Íosmhéid 7 lá"
+        "name": "Íosmhéid 7 lá",
+        "state_attributes": {
+          "zeitpunkt": {
+            "name": "Am"
+          },
+          "stunden_mit_daten": {
+            "name": "Uaireanta le sonraí"
+          },
+          "stunden_gesamt": {
+            "name": "Uaireanta san iomlán"
+          }
+        }
       },
       "datentraeger_gesamt": {
         "name": "Iomlán"
       },
       "datentraeger_belegt": {
-        "name": "In úsáid"
+        "name": "In úsáid",
+        "state_attributes": {
+          "belegt_prozent": {
+            "name": "In úsáid faoin gcéad"
+          }
+        }
       },
       "datentraeger_belegt_prozent": {
         "name": "In úsáid faoin gcéad"
       },
       "datentraeger_frei": {
-        "name": "Saor"
+        "name": "Saor",
+        "state_attributes": {
+          "belegt_prozent": {
+            "name": "In úsáid faoin gcéad"
+          }
+        }
       },
       "datentraeger_frei_prozent": {
         "name": "Saor faoin gcéad"

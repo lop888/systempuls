@@ -16,6 +16,7 @@
       }
     },
     "error": {
+      "name_fehlt": "Nazwa jest wymagana.",
       "modul_ohne_werte": "Co najmniej jeden wybrany moduł nie udostępnia teraz żadnych wartości. Sprawdź wybór i wyślij ponownie."
     },
     "abort": {
@@ -351,13 +352,23 @@
         "name": "Łącznie"
       },
       "ram_belegt": {
-        "name": "Zajęte"
+        "name": "Zajęte",
+        "state_attributes": {
+          "belegt_prozent": {
+            "name": "Zajęte procentowo"
+          }
+        }
       },
       "ram_belegt_prozent": {
         "name": "Zajęte procentowo"
       },
       "ram_verfuegbar": {
-        "name": "Dostępne"
+        "name": "Dostępne",
+        "state_attributes": {
+          "belegt_prozent": {
+            "name": "Zajęte procentowo"
+          }
+        }
       },
       "ram_verfuegbar_prozent": {
         "name": "Dostępne procentowo"
@@ -405,22 +416,54 @@
         "name": "Aktualna"
       },
       "temperatur_max_7_tage": {
-        "name": "Maks 7 dni"
+        "name": "Maks 7 dni",
+        "state_attributes": {
+          "zeitpunkt": {
+            "name": "Czas"
+          },
+          "stunden_mit_daten": {
+            "name": "Godziny z danymi"
+          },
+          "stunden_gesamt": {
+            "name": "Łącznie godzin"
+          }
+        }
       },
       "temperatur_min_7_tage": {
-        "name": "Min 7 dni"
+        "name": "Min 7 dni",
+        "state_attributes": {
+          "zeitpunkt": {
+            "name": "Czas"
+          },
+          "stunden_mit_daten": {
+            "name": "Godziny z danymi"
+          },
+          "stunden_gesamt": {
+            "name": "Łącznie godzin"
+          }
+        }
       },
       "datentraeger_gesamt": {
         "name": "Łącznie"
       },
       "datentraeger_belegt": {
-        "name": "Zajęte"
+        "name": "Zajęte",
+        "state_attributes": {
+          "belegt_prozent": {
+            "name": "Zajęte procentowo"
+          }
+        }
       },
       "datentraeger_belegt_prozent": {
         "name": "Zajęte procentowo"
       },
       "datentraeger_frei": {
-        "name": "Wolne"
+        "name": "Wolne",
+        "state_attributes": {
+          "belegt_prozent": {
+            "name": "Zajęte procentowo"
+          }
+        }
       },
       "datentraeger_frei_prozent": {
         "name": "Wolne procentowo"

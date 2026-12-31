@@ -39,7 +39,7 @@ export const stil = `
 const REIHE = " ABCDEFGHIJKLMNOPQRSTUVWXYZÄÖÜ0123456789,.:%°/-";
 const LINIEN = { cpu: ["CPU", "#c4382b"], ram: ["RAM", "#2d6fb7"], temperatur: ["TMP", "#b0610f"], datentraeger: ["HDD", "#6a4fa3"], netzwerk: ["NET", "#23804a"], laufzeit: ["UP", "#5c666b"] };
 
-export function bauen(el, d, { t, versal, einheit, h, knopf, takt, ruhig, stufe, anteil, lage, kennt, seit, dauer, datum }) {
+export function bauen(el, d, { t, versal, einheit, h, knopf, takt, ruhig, stufe, anteil, ordner, kuerzen, lage, kennt, seit, dauer, uhrzeit }) {
   const klappen = new Set(); // Buchstaben, die gerade blättern
   // Breite Zeichen schmaler ziehen, damit sie auf die Klappe passen. Andere Alphabete zeigt eine breitere Systemschrift
   const stift = document.createElement("canvas").getContext("2d");
@@ -71,8 +71,12 @@ export function bauen(el, d, { t, versal, einheit, h, knopf, takt, ruhig, stufe,
   };
   const feld = (n, klasse = "") => h("div", { class: `feld ${klasse}` }, ...Array.from({ length: n }, () => h("i", {}, h("b"))));
 
+  /** Fünfzehn Klappen: Gekürzt wird der Name. Ohne den Pfeil oder "Max" dahinter wären zwei Zeilen gleich. */
+  const passend = (name, alle, ende = "") => kuerzen(versal(name), 15 - versal(ende).length, alle.map(versal)).trimEnd() + ende;
+
   const ort = h("span", { class: "ort" });
-  const uhr = feld(5, "uhr");
+  // "19:58" braucht fünf Klappen, "10:58 PM" acht
+  const uhr = feld(Math.max(...Array.from({ length: 24 }, (_, std) => versal(uhrzeit(std * 36e5)).length)), "uhr");
   const brett = h("div", { class: "brett" }, h("div", { class: "zeile titel" },
     ...t("Linie|Nach|Stand|Hinweis", "Line|To|Value|Remark").split("|").map((text, i) => h("span", { class: i === 3 && "h", style: [null, "--n:15", "--n:11;text-align:right", "--n:12"][i], text }))));
   const band = h("div", { class: "laufband", role: "status" });
@@ -109,18 +113,20 @@ export function bauen(el, d, { t, versal, einheit, h, knopf, takt, ruhig, stufe,
   if (d.cpu.takt) zeile("cpu", t("Takt", "Clock"), d.cpu.takt, w("cpu.takt"));
   if (d.ram.belegt_prozent || d.ram.belegt) zeile("ram", t("Belegt", "Used"), d.ram.belegt_prozent || d.ram.belegt, w(d.ram.belegt_prozent ? "ram.belegt_prozent" : "ram.belegt"), (x) => anteil(x.ram), (x) => unklar(x.ram));
   if (d.ram.verfuegbar || d.ram.verfuegbar_prozent) zeile("ram", t("Verfügbar", "Available"), d.ram.verfuegbar || d.ram.verfuegbar_prozent, w(d.ram.verfuegbar ? "ram.verfuegbar" : "ram.verfuegbar_prozent"), (x) => anteil(x.ram), (x) => unklar(x.ram));
+  const fuehler = d.temperatur.map((f) => f.name);
   d.temperatur.forEach((f, i) => {
-    if (f.aktuell) zeile("temperatur", f.name, f.aktuell, w(`temperatur.${i}.aktuell`), v(`temperatur.${i}.aktuell`));
-    if (f.max_7_tage && i === 0) zeile("temperatur", `${f.name} Max ${einheit(7, "day", "narrow")}`, f.max_7_tage, w(`temperatur.${i}.max_7_tage`), v(`temperatur.${i}.max_7_tage`));
+    if (f.aktuell) zeile("temperatur", passend(f.name, fuehler), f.aktuell, w(`temperatur.${i}.aktuell`), v(`temperatur.${i}.aktuell`));
+    if (f.max_7_tage && i === 0) zeile("temperatur", passend(f.name, [], ` Max ${einheit(7, "day", "narrow")}`), f.max_7_tage, w(`temperatur.${i}.max_7_tage`), v(`temperatur.${i}.max_7_tage`));
   });
+  const platten = d.datentraeger.map((p) => (p.name.length > 15 ? ordner(d, p.name) : p.name));
   d.datentraeger.forEach((p, i) => {
     const art = ["belegt_prozent", "frei_prozent", "belegt", "frei"].find((a) => p[a]);
-    const kurz = p.name.length > 15 ? p.name.split("/").pop() : p.name;
-    if (art) zeile("datentraeger", kurz, p[art], w(`datentraeger.${i}.${art}`), (x) => anteil(x.datentraeger[i]), (x) => unklar(x.datentraeger[i]) ?? (art.startsWith("frei") ? null : x.datentraeger[i].frei && t("Plätze frei", "seats free")));
+    if (art) zeile("datentraeger", passend(platten[i], platten), p[art], w(`datentraeger.${i}.${art}`), (x) => anteil(x.datentraeger[i]), (x) => unklar(x.datentraeger[i]) ?? (art.startsWith("frei") ? null : x.datentraeger[i].frei && t("Plätze frei", "seats free")));
   });
+  const anschluesse = d.netzwerk.map((n) => n.name);
   d.netzwerk.map((n, i) => [n, i]).filter(([n]) => n.rein || n.raus).slice(0, 2).forEach(([n, i]) => {
-    if (n.rein) zeile("netzwerk", `${n.name} ↓`, n.rein, w(`netzwerk.${i}.rein`), v(`netzwerk.${i}.empfangen_prozent`));
-    if (n.raus) zeile("netzwerk", `${n.name} ↑`, n.raus, w(`netzwerk.${i}.raus`), v(`netzwerk.${i}.senden_prozent`));
+    if (n.rein) zeile("netzwerk", passend(n.name, anschluesse, " ↓"), n.rein, w(`netzwerk.${i}.rein`), v(`netzwerk.${i}.empfangen_prozent`));
+    if (n.raus) zeile("netzwerk", passend(n.name, anschluesse, " ↑"), n.raus, w(`netzwerk.${i}.raus`), v(`netzwerk.${i}.senden_prozent`));
   });
   for (const [wer, name] of [["rechner", t("Rechner", "Host")], ["ha", "Home Assistant"]]) {
     if (!kennt(d, wer)) continue;
@@ -147,7 +153,7 @@ export function bauen(el, d, { t, versal, einheit, h, knopf, takt, ruhig, stufe,
 
   return (x) => {
     ort.textContent = t("Bahnhof {0}", "Station {0}", x.name);
-    setze(uhr, datum(Date.now(), { hour: "2-digit", minute: "2-digit" }));
+    setze(uhr, uhrzeit(), true);
     zeilen.forEach((f) => f(x));
     const ms = seit(x, "rechner") ?? seit(x, "ha");
     const stoerung = lage(x, "");

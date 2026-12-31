@@ -16,6 +16,7 @@
       }
     },
     "error": {
+      "name_fehlt": "Mae angen enw.",
       "modul_ohne_werte": "Nid yw o leiaf un modiwl a ddewiswyd yn darparu gwerthoedd ar hyn o bryd. Gwiriwch y dewis a’i gyflwyno eto."
     },
     "abort": {
@@ -351,13 +352,23 @@
         "name": "Cyfanswm"
       },
       "ram_belegt": {
-        "name": "Defnyddiwyd"
+        "name": "Defnyddiwyd",
+        "state_attributes": {
+          "belegt_prozent": {
+            "name": "Defnyddiwyd y cant"
+          }
+        }
       },
       "ram_belegt_prozent": {
         "name": "Defnyddiwyd y cant"
       },
       "ram_verfuegbar": {
-        "name": "Ar gael"
+        "name": "Ar gael",
+        "state_attributes": {
+          "belegt_prozent": {
+            "name": "Defnyddiwyd y cant"
+          }
+        }
       },
       "ram_verfuegbar_prozent": {
         "name": "Ar gael y cant"
@@ -405,22 +416,54 @@
         "name": "Cyfredol"
       },
       "temperatur_max_7_tage": {
-        "name": "Uchafswm 7 diwrnod"
+        "name": "Uchafswm 7 diwrnod",
+        "state_attributes": {
+          "zeitpunkt": {
+            "name": "Amser"
+          },
+          "stunden_mit_daten": {
+            "name": "Oriau â data"
+          },
+          "stunden_gesamt": {
+            "name": "Cyfanswm yr oriau"
+          }
+        }
       },
       "temperatur_min_7_tage": {
-        "name": "Isafswm 7 diwrnod"
+        "name": "Isafswm 7 diwrnod",
+        "state_attributes": {
+          "zeitpunkt": {
+            "name": "Amser"
+          },
+          "stunden_mit_daten": {
+            "name": "Oriau â data"
+          },
+          "stunden_gesamt": {
+            "name": "Cyfanswm yr oriau"
+          }
+        }
       },
       "datentraeger_gesamt": {
         "name": "Cyfanswm"
       },
       "datentraeger_belegt": {
-        "name": "Defnyddiwyd"
+        "name": "Defnyddiwyd",
+        "state_attributes": {
+          "belegt_prozent": {
+            "name": "Defnyddiwyd y cant"
+          }
+        }
       },
       "datentraeger_belegt_prozent": {
         "name": "Defnyddiwyd y cant"
       },
       "datentraeger_frei": {
-        "name": "Rhydd"
+        "name": "Rhydd",
+        "state_attributes": {
+          "belegt_prozent": {
+            "name": "Defnyddiwyd y cant"
+          }
+        }
       },
       "datentraeger_frei_prozent": {
         "name": "Rhydd y cant"

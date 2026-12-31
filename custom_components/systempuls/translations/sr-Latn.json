@@ -16,6 +16,7 @@
       }
     },
     "error": {
+      "name_fehlt": "Naziv je obavezan.",
       "modul_ohne_werte": "Bar jedan izabrani modul trenutno ne pruža vrednosti. Proverite izbor i pošaljite ponovo."
     },
     "abort": {
@@ -351,13 +352,23 @@
         "name": "Ukupno"
       },
       "ram_belegt": {
-        "name": "Zauzeto"
+        "name": "Zauzeto",
+        "state_attributes": {
+          "belegt_prozent": {
+            "name": "Zauzeto u procentima"
+          }
+        }
       },
       "ram_belegt_prozent": {
         "name": "Zauzeto u procentima"
       },
       "ram_verfuegbar": {
-        "name": "Dostupno"
+        "name": "Dostupno",
+        "state_attributes": {
+          "belegt_prozent": {
+            "name": "Zauzeto u procentima"
+          }
+        }
       },
       "ram_verfuegbar_prozent": {
         "name": "Dostupno u procentima"
@@ -405,22 +416,54 @@
         "name": "Trenutno"
       },
       "temperatur_max_7_tage": {
-        "name": "Maks 7 dana"
+        "name": "Maks 7 dana",
+        "state_attributes": {
+          "zeitpunkt": {
+            "name": "Vreme"
+          },
+          "stunden_mit_daten": {
+            "name": "Sati sa podacima"
+          },
+          "stunden_gesamt": {
+            "name": "Ukupno sati"
+          }
+        }
       },
       "temperatur_min_7_tage": {
-        "name": "Min 7 dana"
+        "name": "Min 7 dana",
+        "state_attributes": {
+          "zeitpunkt": {
+            "name": "Vreme"
+          },
+          "stunden_mit_daten": {
+            "name": "Sati sa podacima"
+          },
+          "stunden_gesamt": {
+            "name": "Ukupno sati"
+          }
+        }
       },
       "datentraeger_gesamt": {
         "name": "Ukupno"
       },
       "datentraeger_belegt": {
-        "name": "Zauzeto"
+        "name": "Zauzeto",
+        "state_attributes": {
+          "belegt_prozent": {
+            "name": "Zauzeto u procentima"
+          }
+        }
       },
       "datentraeger_belegt_prozent": {
         "name": "Zauzeto u procentima"
       },
       "datentraeger_frei": {
-        "name": "Slobodno"
+        "name": "Slobodno",
+        "state_attributes": {
+          "belegt_prozent": {
+            "name": "Zauzeto u procentima"
+          }
+        }
       },
       "datentraeger_frei_prozent": {
         "name": "Slobodno u procentima"

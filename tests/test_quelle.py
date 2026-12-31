@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import errno
 import random
 import shutil
 import threading
@@ -128,6 +129,138 @@ def test_gleichnamige_fuehler_bleiben_unterscheidbar(rechner) -> None:
         "hwmon:dell_smm:Other temp3": 44.0,
     }
     assert q.lesen({"temperatur"}, {"temperatur": set(neu)})["temperatur"] == neu
+
+
+PLATTEN = {
+    "hwmon:nvme:Composite@0000:03:00.0": 33,
+    "hwmon:nvme:Composite@0000:04:00.0": 44,
+    "hwmon:drivetemp:temp1@0000:00:17.0-ata-1": 21,
+    "hwmon:drivetemp:temp1@0000:00:17.0-ata-2": 22,
+}
+
+
+def test_gleiche_platten_nach_einem_neustart(rechner) -> None:
+    """Linux nummeriert sie dann neu, und ein Modul zeigte die andere Platte."""
+    rechner.platten()
+    angedockt = {k: v["wert"] for k, v in LokaleQuelle().fuehler().items()}
+    for nvme, vorher in (("43", 0), ("34", 1), ("43", 2)):
+        rechner.platten(nvme, vorher)
+        ziele = {"temperatur": set(angedockt)}
+        assert LokaleQuelle().lesen({"temperatur"}, ziele)["temperatur"] == angedockt
+    assert angedockt == PLATTEN
+
+
+def test_gleiche_platten_sind_erkennbar(rechner) -> None:
+    rechner.platten()
+    alle = LokaleQuelle().fuehler().values()
+    assert [(v["name"], v["modell"]) for v in alle] == [
+        ("nvme · Composite (03:00.0)", "Modell 3"),
+        ("nvme · Composite (04:00.0)", "Modell 4"),
+        ("drivetemp · temp1 (00:17.0-ata-1)", None),
+        ("drivetemp · temp1 (00:17.0-ata-2)", None),
+    ]
+
+
+def test_kennungen_von_frueher(rechner) -> None:
+    """Es zählt, wer jetzt so heißt. Alles andere bleibt, wie es ist."""
+    rechner.platten("43", vorher=1)
+    rechner.fuehler(8, "coretemp", 45000, label="Package id 0")
+    rechner.fuehler(9, "k10temp", 45000, label="Tctl", geraet="18.3")
+    unveraendert = {
+        CPU,
+        "hwmon:nvme:Composite",
+        "hwmon:nvme:Composite@nvme7",
+        "hwmon:nvme:Sensor 1@hwmon0",
+        "hwmon:k10temp:Tctl@18.3",
+        "thermal:acpitz@thermal_zone0",
+        *PLATTEN,
+    }
+    umzug = {
+        "hwmon:nvme:Composite@nvme0": "hwmon:nvme:Composite@0000:04:00.0",
+        "hwmon:nvme:Sensor 1@nvme1": "hwmon:nvme:Sensor 1@0000:03:00.0",
+        "hwmon:drivetemp:temp1@1:0:0:0": "hwmon:drivetemp:temp1@0000:00:17.0-ata-1",
+    }
+    assert LokaleQuelle().feste_kennungen(unveraendert | set(umzug)) == umzug
+
+
+@pytest.mark.parametrize(
+    ("pfad", "geraet"),
+    [
+        ("pci0000:00/0000:00:1d.0/0000:03:00.0/nvme/nvme1", "0000:03:00.0"),
+        ("platform/soc/27bcc0000.nvme/nvme/nvme0", "27bcc0000.nvme"),
+        ("pci0000:00/0000:00:17.0/ata3/host2/target2:0:0/2:0:0:0", None),
+        ("pci0000:00/0000:00:17.0/ata5/host7/target7:0:0/7:0:0:0", "-ata-3"),
+        ("pci0000:00/0000:00:17.0/ata5/host7/target7:0:1/7:0:1:0", "-ata-3-0:1:0"),
+        # Hier ist die Nummer das Einzige, was es gibt, oder sie ist schon fest
+        ("virtual/nvme-fabrics/ctl/nvme0", None),
+        ("pci0000:00/0000:01:00.0/host0/port-0:3/target0:0:3/0:0:3:0", None),
+        ("pci0000:00/0000:00:18.3", None),
+        ("platform/coretemp.0", None),
+        ("virtual/thermal/thermal_zone0", None),
+    ],
+)
+def test_woran_ein_geraet_steckt(rechner, pfad, geraet) -> None:
+    """Pfade von echten Rechnern. None: Es bleibt beim Namen von Linux."""
+    ordner = "sys/devices/pci0000:00/0000:00:17.0/ata5/ata_port/ata5"
+    rechner.datei(f"{ordner}/port_no", "3\n")
+    if geraet is None:
+        geraet = pfad.rpartition("/")[2]
+    elif geraet.startswith("-"):
+        geraet = f"0000:00:17.0{geraet}"
+    rechner.fuehler(2, "chip", 41000, geraet=f"sys/devices/{pfad}")
+    rechner.fuehler(3, "chip", 42000, geraet="anderswo")
+    gleiche = [k for k in LokaleQuelle().fuehler() if "chip" in k]
+    assert gleiche == [f"hwmon:chip:temp1@{geraet}", "hwmon:chip:temp1@anderswo"]
+
+
+def _lesefehler(rechner, monkeypatch) -> None:
+    lesen = quelle.Path.read_text
+
+    def read_text(datei, *args, **kwargs):
+        if str(datei).endswith("hwmon1/temp1_input"):
+            raise OSError(errno.EIO, "Input/output error")
+        return lesen(datei, *args, **kwargs)
+
+    monkeypatch.setattr(quelle.Path, "read_text", read_text)
+
+
+# Womit ein Fühler ausfällt und was dazu im Log steht
+STUMM = {
+    "Lesefehler": (_lesefehler, "Input/output error"),
+    "Text statt Zahl": (lambda r, _: r.fuehler(1, "coretemp", "n/a"), "'n/a'"),
+    "leer": (lambda r, _: r.fuehler(1, "coretemp", ""), "dort steht ''"),
+    "abgeklemmt": (lambda r, _: r.fuehler(1, "coretemp", -273000), "'-273000'"),
+    "verschwunden": (
+        lambda r, _: shutil.rmtree(r.wurzel / "sys/class/hwmon/hwmon1"),
+        "nicht gefunden",
+    ),
+    "zweiter gleicher": (
+        lambda r, _: r.fuehler(2, "coretemp", 50000, label="Package id 0"),
+        "neu auswählen",
+    ),
+}
+
+
+@pytest.mark.parametrize("wie", STUMM)
+def test_fuehler_ohne_messwert_steht_im_log(rechner, monkeypatch, caplog, wie) -> None:
+    """Einmal je Ausfall und mit der Ursache. Bisher fehlte dazu jedes Wort."""
+    caplog.set_level("INFO")
+    q, (ausfall, grund) = LokaleQuelle(), STUMM[wie]
+    for _ in range(2):
+        assert _grade(q) == {CPU: 45}
+        with monkeypatch.context() as m:
+            ausfall(rechner, m)
+            for _ in range(3):
+                assert _grade(q) == {}
+        shutil.rmtree(rechner.wurzel / "sys/class/hwmon/hwmon2", ignore_errors=True)
+        rechner.fuehler(1, "coretemp", 45000, label="Package id 0")
+        for _ in range(3):
+            assert _grade(q) == {CPU: 45}
+        ausgefallen, wieder_da = caplog.records
+        assert (ausgefallen.levelname, wieder_da.levelname) == ("WARNING", "INFO")
+        assert "coretemp · Package id 0" in ausgefallen.getMessage()
+        assert grund in ausgefallen.getMessage()
+        caplog.clear()
 
 
 def test_doppelte_fuehler(rechner) -> None:

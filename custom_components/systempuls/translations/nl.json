@@ -16,6 +16,7 @@
       }
     },
     "error": {
+      "name_fehlt": "Naam is verplicht.",
       "modul_ohne_werte": "Minstens één gekozen module levert op dit moment geen waarden. Controleer de keuze en verzend opnieuw."
     },
     "abort": {
@@ -351,13 +352,23 @@
         "name": "Totaal"
       },
       "ram_belegt": {
-        "name": "Gebruikt"
+        "name": "Gebruikt",
+        "state_attributes": {
+          "belegt_prozent": {
+            "name": "Gebruikt procent"
+          }
+        }
       },
       "ram_belegt_prozent": {
         "name": "Gebruikt procent"
       },
       "ram_verfuegbar": {
-        "name": "Beschikbaar"
+        "name": "Beschikbaar",
+        "state_attributes": {
+          "belegt_prozent": {
+            "name": "Gebruikt procent"
+          }
+        }
       },
       "ram_verfuegbar_prozent": {
         "name": "Beschikbaar procent"
@@ -405,22 +416,54 @@
         "name": "Actueel"
       },
       "temperatur_max_7_tage": {
-        "name": "Max 7 dagen"
+        "name": "Max 7 dagen",
+        "state_attributes": {
+          "zeitpunkt": {
+            "name": "Tijdstip"
+          },
+          "stunden_mit_daten": {
+            "name": "Uren met gegevens"
+          },
+          "stunden_gesamt": {
+            "name": "Totaal aantal uren"
+          }
+        }
       },
       "temperatur_min_7_tage": {
-        "name": "Min 7 dagen"
+        "name": "Min 7 dagen",
+        "state_attributes": {
+          "zeitpunkt": {
+            "name": "Tijdstip"
+          },
+          "stunden_mit_daten": {
+            "name": "Uren met gegevens"
+          },
+          "stunden_gesamt": {
+            "name": "Totaal aantal uren"
+          }
+        }
       },
       "datentraeger_gesamt": {
         "name": "Totaal"
       },
       "datentraeger_belegt": {
-        "name": "Gebruikt"
+        "name": "Gebruikt",
+        "state_attributes": {
+          "belegt_prozent": {
+            "name": "Gebruikt procent"
+          }
+        }
       },
       "datentraeger_belegt_prozent": {
         "name": "Gebruikt procent"
       },
       "datentraeger_frei": {
-        "name": "Vrij"
+        "name": "Vrij",
+        "state_attributes": {
+          "belegt_prozent": {
+            "name": "Gebruikt procent"
+          }
+        }
       },
       "datentraeger_frei_prozent": {
         "name": "Vrij procent"
