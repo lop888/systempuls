@@ -522,5 +522,29 @@
         "name": "Ikkje rett avslutta"
       }
     }
+  },
+  "issues": {
+    "modul_aufgegeben": {
+      "title": "Modulen {modul} køyrer ikkje",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Start modulen {modul} på nytt",
+            "description": "Systempuls har gitt opp denne modulen etter fleire forsøk: {grund}\n\nMed «Send inn» startar han ein gong til. Alle andre modular køyrer vidare uendra."
+          }
+        }
+      }
+    },
+    "modul_freigabe": {
+      "title": "Modulen {modul} ventar på godkjenninga di",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Godkjenn modulen {modul}",
+            "description": "Denne modulen kjem frå utvidinga «{grund}». Filene er nye eller har blitt endra.\n\nProgramkoden køyrer med alle rettane til Home Assistant. Godkjenn han berre dersom du sjølv har installert eller oppdatert utvidinga og stoler på kjelda."
+          }
+        }
+      }
+    }
   }
 }

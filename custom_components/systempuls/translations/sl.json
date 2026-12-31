@@ -522,5 +522,29 @@
         "name": "Nepravilna zaustavitev"
       }
     }
+  },
+  "issues": {
+    "modul_aufgegeben": {
+      "title": "Modul {modul} ne teče",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Ponovno zaženi modul {modul}",
+            "description": "Systempuls je po več poskusih opustil ta modul: {grund}\n\nZ gumbom »Pošlji« se zažene še enkrat. Vsi drugi moduli tečejo naprej nespremenjeno."
+          }
+        }
+      }
+    },
+    "modul_freigabe": {
+      "title": "Modul {modul} čaka na vašo odobritev",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Odobri modul {modul}",
+            "description": "Ta modul prihaja iz razširitve »{grund}«. Njene datoteke so nove ali so se spremenile.\n\nProgramska koda teče z vsemi pravicami Home Assistanta. Odobrite jo samo, če ste razširitev namestili ali posodobili sami in zaupate njenemu viru."
+          }
+        }
+      }
+    }
   }
 }

@@ -1,0 +1,30 @@
+{
+  "id": "netzwerk",
+  "version": "0.4.0",
+  "datum": "2026-12-31",
+  "schnittstelle": "1.0",
+  "reihe": 50,
+  "einbindung": "untereintrag",
+  "mehrfach": true,
+  "ziel": {
+    "feld": "ziel",
+    "eigener_schritt": true,
+    "aenderbar": false,
+    "kennung_ohne_modul": true
+  },
+  "zwei_messungen": true,
+  "ressourcen": [
+    "/proc/net/dev",
+    "/proc/net/route",
+    "/sys/class/net"
+  ],
+  "werte": [
+    {"key": "empfangen", "symbol": "mdi:download-network", "einheit": "Mbit/s", "klasse": "data_rate", "stellen": 2},
+    {"key": "senden", "symbol": "mdi:upload-network", "einheit": "Mbit/s", "klasse": "data_rate", "stellen": 2},
+    {"key": "empfangen_gesamt", "symbol": "mdi:download-network", "einheit": "MiB", "anzeige_einheit": "GiB", "klasse": "data_size", "stellen": 2, "statistik": "zaehler"},
+    {"key": "gesendet_gesamt", "symbol": "mdi:upload-network", "einheit": "MiB", "anzeige_einheit": "GiB", "klasse": "data_size", "stellen": 2, "statistik": "zaehler"},
+    {"key": "link", "standard": false, "symbol": "mdi:ethernet", "einheit": "Mbit/s", "klasse": "data_rate", "stellen": 0, "statistik": "keine"},
+    {"key": "empfangen_prozent", "standard": false, "symbol": "mdi:download-network", "einheit": "%", "stellen": 2},
+    {"key": "senden_prozent", "standard": false, "symbol": "mdi:upload-network", "einheit": "%", "stellen": 2}
+  ]
+}

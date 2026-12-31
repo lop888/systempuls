@@ -1,0 +1,1322 @@
+{
+ "de": {
+  "name": "Temperatur",
+  "modul": "Modul Temperatur",
+  "hinzufuegen": "Modul Temperatur hinzufügen",
+  "ziel": "Fühler",
+  "hinweis": "Bei CPU-Fühlern ist „Aktuell“ der Mittelwert seit der letzten Abfrage.",
+  "fehler": {
+   "fuehler_weg": "Dieser Fühler ist gerade nicht mehr frei. Bitte einen anderen wählen."
+  },
+  "werte": {
+   "aktuell": "Aktuell",
+   "max_7_tage": "Max 7 Tage",
+   "min_7_tage": "Min 7 Tage"
+  },
+  "attribute": {
+   "max_7_tage": {
+    "zeitpunkt": "Zeitpunkt",
+    "stunden_mit_daten": "Stunden mit Daten",
+    "stunden_gesamt": "Stunden gesamt"
+   },
+   "min_7_tage": {
+    "zeitpunkt": "Zeitpunkt",
+    "stunden_mit_daten": "Stunden mit Daten",
+    "stunden_gesamt": "Stunden gesamt"
+   }
+  },
+  "texte": {
+   "verlauf": "Höchster Wert je Stunde"
+  }
+ },
+ "en": {
+  "name": "Temperature",
+  "modul": "Temperature module",
+  "hinzufuegen": "Add Temperature module",
+  "ziel": "Sensor",
+  "hinweis": "For CPU sensors, “Current” is the average since the last update.",
+  "fehler": {
+   "fuehler_weg": "This sensor is no longer available. Please choose another one."
+  },
+  "werte": {
+   "aktuell": "Current",
+   "max_7_tage": "Max 7 days",
+   "min_7_tage": "Min 7 days"
+  },
+  "attribute": {
+   "max_7_tage": {
+    "zeitpunkt": "Time",
+    "stunden_mit_daten": "Hours with data",
+    "stunden_gesamt": "Total hours"
+   },
+   "min_7_tage": {
+    "zeitpunkt": "Time",
+    "stunden_mit_daten": "Hours with data",
+    "stunden_gesamt": "Total hours"
+   }
+  },
+  "texte": {
+   "verlauf": "Highest value per hour"
+  }
+ },
+ "bg": {
+  "name": "Температура",
+  "modul": "Модул Температура",
+  "hinzufuegen": "Добавяне на модул Температура",
+  "ziel": "Сензор",
+  "hinweis": "При сензорите на процесора „Текуща“ е средната стойност от последното обновяване.",
+  "fehler": {
+   "fuehler_weg": "Този сензор вече не е наличен. Изберете друг."
+  },
+  "werte": {
+   "aktuell": "Текуща",
+   "max_7_tage": "Макс 7 дни",
+   "min_7_tage": "Мин 7 дни"
+  },
+  "attribute": {
+   "max_7_tage": {
+    "zeitpunkt": "Време",
+    "stunden_mit_daten": "Часове с данни",
+    "stunden_gesamt": "Общо часове"
+   },
+   "min_7_tage": {
+    "zeitpunkt": "Време",
+    "stunden_mit_daten": "Часове с данни",
+    "stunden_gesamt": "Общо часове"
+   }
+  },
+  "texte": {
+   "verlauf": "Най-висока стойност на час"
+  }
+ },
+ "bs": {
+  "name": "Temperatura",
+  "modul": "Modul Temperatura",
+  "hinzufuegen": "Dodaj modul Temperatura",
+  "ziel": "Senzor",
+  "hinweis": "Kod senzora procesora „Trenutno” je prosjek od zadnjeg ažuriranja.",
+  "fehler": {
+   "fuehler_weg": "Ovaj senzor više nije dostupan. Odaberite drugi."
+  },
+  "werte": {
+   "aktuell": "Trenutno",
+   "max_7_tage": "Maks 7 dana",
+   "min_7_tage": "Min 7 dana"
+  },
+  "attribute": {
+   "max_7_tage": {
+    "zeitpunkt": "Vrijeme",
+    "stunden_mit_daten": "Sati s podacima",
+    "stunden_gesamt": "Ukupno sati"
+   },
+   "min_7_tage": {
+    "zeitpunkt": "Vrijeme",
+    "stunden_mit_daten": "Sati s podacima",
+    "stunden_gesamt": "Ukupno sati"
+   }
+  },
+  "texte": {
+   "verlauf": "Najviša vrijednost po satu"
+  }
+ },
+ "ca": {
+  "name": "Temperatura",
+  "modul": "Mòdul Temperatura",
+  "hinzufuegen": "Afegeix el mòdul Temperatura",
+  "ziel": "Sensor",
+  "hinweis": "En els sensors de la CPU, «Actual» és la mitjana des de l’última actualització.",
+  "fehler": {
+   "fuehler_weg": "Aquest sensor ja no està disponible. Tria’n un altre."
+  },
+  "werte": {
+   "aktuell": "Actual",
+   "max_7_tage": "Màx 7 dies",
+   "min_7_tage": "Mín 7 dies"
+  },
+  "attribute": {
+   "max_7_tage": {
+    "zeitpunkt": "Hora",
+    "stunden_mit_daten": "Hores amb dades",
+    "stunden_gesamt": "Total d’hores"
+   },
+   "min_7_tage": {
+    "zeitpunkt": "Hora",
+    "stunden_mit_daten": "Hores amb dades",
+    "stunden_gesamt": "Total d’hores"
+   }
+  },
+  "texte": {
+   "verlauf": "Valor més alt per hora"
+  }
+ },
+ "cs": {
+  "name": "Teplota",
+  "modul": "Modul Teplota",
+  "hinzufuegen": "Přidat modul Teplota",
+  "ziel": "Senzor",
+  "hinweis": "U senzorů procesoru je „Aktuální“ průměr od poslední aktualizace.",
+  "fehler": {
+   "fuehler_weg": "Tento senzor již není dostupný. Vyberte prosím jiný."
+  },
+  "werte": {
+   "aktuell": "Aktuální",
+   "max_7_tage": "Max 7 dní",
+   "min_7_tage": "Min 7 dní"
+  },
+  "attribute": {
+   "max_7_tage": {
+    "zeitpunkt": "Čas",
+    "stunden_mit_daten": "Hodiny s daty",
+    "stunden_gesamt": "Hodiny celkem"
+   },
+   "min_7_tage": {
+    "zeitpunkt": "Čas",
+    "stunden_mit_daten": "Hodiny s daty",
+    "stunden_gesamt": "Hodiny celkem"
+   }
+  },
+  "texte": {
+   "verlauf": "Nejvyšší hodnota za hodinu"
+  }
+ },
+ "cy": {
+  "name": "Tymheredd",
+  "modul": "Modiwl Tymheredd",
+  "hinzufuegen": "Ychwanegu modiwl Tymheredd",
+  "ziel": "Synhwyrydd",
+  "hinweis": "Ar gyfer synwyryddion y prosesydd, “Cyfredol” yw’r cyfartaledd ers y diweddariad diwethaf.",
+  "fehler": {
+   "fuehler_weg": "Nid yw’r synhwyrydd hwn ar gael bellach. Dewiswch un arall."
+  },
+  "werte": {
+   "aktuell": "Cyfredol",
+   "max_7_tage": "Uchafswm 7 diwrnod",
+   "min_7_tage": "Isafswm 7 diwrnod"
+  },
+  "attribute": {
+   "max_7_tage": {
+    "zeitpunkt": "Amser",
+    "stunden_mit_daten": "Oriau â data",
+    "stunden_gesamt": "Cyfanswm yr oriau"
+   },
+   "min_7_tage": {
+    "zeitpunkt": "Amser",
+    "stunden_mit_daten": "Oriau â data",
+    "stunden_gesamt": "Cyfanswm yr oriau"
+   }
+  },
+  "texte": {
+   "verlauf": "Gwerth uchaf fesul awr"
+  }
+ },
+ "da": {
+  "name": "Temperatur",
+  "modul": "Modul Temperatur",
+  "hinzufuegen": "Tilføj modulet Temperatur",
+  "ziel": "Sensor",
+  "hinweis": "For CPU-sensorer er “Aktuel” gennemsnittet siden sidste opdatering.",
+  "fehler": {
+   "fuehler_weg": "Denne sensor er ikke længere tilgængelig. Vælg en anden."
+  },
+  "werte": {
+   "aktuell": "Aktuel",
+   "max_7_tage": "Maks 7 dage",
+   "min_7_tage": "Min 7 dage"
+  },
+  "attribute": {
+   "max_7_tage": {
+    "zeitpunkt": "Tidspunkt",
+    "stunden_mit_daten": "Timer med data",
+    "stunden_gesamt": "Timer i alt"
+   },
+   "min_7_tage": {
+    "zeitpunkt": "Tidspunkt",
+    "stunden_mit_daten": "Timer med data",
+    "stunden_gesamt": "Timer i alt"
+   }
+  },
+  "texte": {
+   "verlauf": "Højeste værdi pr. time"
+  }
+ },
+ "el": {
+  "name": "Θερμοκρασία",
+  "modul": "Ενότητα Θερμοκρασία",
+  "hinzufuegen": "Προσθήκη ενότητας Θερμοκρασία",
+  "ziel": "Αισθητήρας",
+  "hinweis": "Στους αισθητήρες του επεξεργαστή, «Τρέχουσα» είναι ο μέσος όρος από την τελευταία ενημέρωση.",
+  "fehler": {
+   "fuehler_weg": "Αυτός ο αισθητήρας δεν είναι πλέον διαθέσιμος. Επιλέξτε άλλον."
+  },
+  "werte": {
+   "aktuell": "Τρέχουσα",
+   "max_7_tage": "Μέγ 7 ημέρες",
+   "min_7_tage": "Ελάχ 7 ημέρες"
+  },
+  "attribute": {
+   "max_7_tage": {
+    "zeitpunkt": "Ώρα",
+    "stunden_mit_daten": "Ώρες με δεδομένα",
+    "stunden_gesamt": "Σύνολο ωρών"
+   },
+   "min_7_tage": {
+    "zeitpunkt": "Ώρα",
+    "stunden_mit_daten": "Ώρες με δεδομένα",
+    "stunden_gesamt": "Σύνολο ωρών"
+   }
+  },
+  "texte": {
+   "verlauf": "Υψηλότερη τιμή ανά ώρα"
+  }
+ },
+ "es": {
+  "name": "Temperatura",
+  "modul": "Módulo Temperatura",
+  "hinzufuegen": "Añadir módulo Temperatura",
+  "ziel": "Sensor",
+  "hinweis": "En los sensores de la CPU, «Actual» es el promedio desde la última actualización.",
+  "fehler": {
+   "fuehler_weg": "Este sensor ya no está disponible. Elige otro."
+  },
+  "werte": {
+   "aktuell": "Actual",
+   "max_7_tage": "Máx 7 días",
+   "min_7_tage": "Mín 7 días"
+  },
+  "attribute": {
+   "max_7_tage": {
+    "zeitpunkt": "Hora",
+    "stunden_mit_daten": "Horas con datos",
+    "stunden_gesamt": "Total de horas"
+   },
+   "min_7_tage": {
+    "zeitpunkt": "Hora",
+    "stunden_mit_daten": "Horas con datos",
+    "stunden_gesamt": "Total de horas"
+   }
+  },
+  "texte": {
+   "verlauf": "Valor más alto por hora"
+  }
+ },
+ "es-419": {
+  "name": "Temperatura",
+  "modul": "Módulo Temperatura",
+  "hinzufuegen": "Agregar módulo Temperatura",
+  "ziel": "Sensor",
+  "hinweis": "En los sensores de la CPU, «Actual» es el promedio desde la última actualización.",
+  "fehler": {
+   "fuehler_weg": "Este sensor ya no está disponible. Elige otro."
+  },
+  "werte": {
+   "aktuell": "Actual",
+   "max_7_tage": "Máx 7 días",
+   "min_7_tage": "Mín 7 días"
+  },
+  "attribute": {
+   "max_7_tage": {
+    "zeitpunkt": "Hora",
+    "stunden_mit_daten": "Horas con datos",
+    "stunden_gesamt": "Total de horas"
+   },
+   "min_7_tage": {
+    "zeitpunkt": "Hora",
+    "stunden_mit_daten": "Horas con datos",
+    "stunden_gesamt": "Total de horas"
+   }
+  },
+  "texte": {
+   "verlauf": "Valor más alto por hora"
+  }
+ },
+ "et": {
+  "name": "Temperatuur",
+  "modul": "Moodul Temperatuur",
+  "hinzufuegen": "Lisa moodul Temperatuur",
+  "ziel": "Andur",
+  "hinweis": "Protsessori andurite puhul on „Praegune“ keskmine alates viimasest uuendusest.",
+  "fehler": {
+   "fuehler_weg": "See andur pole enam saadaval. Vali mõni teine."
+  },
+  "werte": {
+   "aktuell": "Praegune",
+   "max_7_tage": "Maks 7 päeva",
+   "min_7_tage": "Min 7 päeva"
+  },
+  "attribute": {
+   "max_7_tage": {
+    "zeitpunkt": "Aeg",
+    "stunden_mit_daten": "Andmetega tunnid",
+    "stunden_gesamt": "Tunde kokku"
+   },
+   "min_7_tage": {
+    "zeitpunkt": "Aeg",
+    "stunden_mit_daten": "Andmetega tunnid",
+    "stunden_gesamt": "Tunde kokku"
+   }
+  },
+  "texte": {
+   "verlauf": "Kõrgeim väärtus tunnis"
+  }
+ },
+ "eu": {
+  "name": "Tenperatura",
+  "modul": "Tenperatura modulua",
+  "hinzufuegen": "Gehitu Tenperatura modulua",
+  "ziel": "Sentsorea",
+  "hinweis": "Prozesadorearen sentsoreetan, «Unekoa» azken eguneratzetik izandako batezbestekoa da.",
+  "fehler": {
+   "fuehler_weg": "Sentsore hau ez dago erabilgarri jada. Aukeratu beste bat."
+  },
+  "werte": {
+   "aktuell": "Unekoa",
+   "max_7_tage": "Max 7 egun",
+   "min_7_tage": "Min 7 egun"
+  },
+  "attribute": {
+   "max_7_tage": {
+    "zeitpunkt": "Ordua",
+    "stunden_mit_daten": "Datuak dituzten orduak",
+    "stunden_gesamt": "Orduak guztira"
+   },
+   "min_7_tage": {
+    "zeitpunkt": "Ordua",
+    "stunden_mit_daten": "Datuak dituzten orduak",
+    "stunden_gesamt": "Orduak guztira"
+   }
+  },
+  "texte": {
+   "verlauf": "Orduko balio altuena"
+  }
+ },
+ "fi": {
+  "name": "Lämpötila",
+  "modul": "Moduuli Lämpötila",
+  "hinzufuegen": "Lisää moduuli Lämpötila",
+  "ziel": "Anturi",
+  "hinweis": "Prosessorin antureilla ”Nykyinen” on keskiarvo edellisestä päivityksestä lähtien.",
+  "fehler": {
+   "fuehler_weg": "Tämä anturi ei ole enää käytettävissä. Valitse toinen."
+  },
+  "werte": {
+   "aktuell": "Nykyinen",
+   "max_7_tage": "Maks 7 päivää",
+   "min_7_tage": "Min 7 päivää"
+  },
+  "attribute": {
+   "max_7_tage": {
+    "zeitpunkt": "Ajankohta",
+    "stunden_mit_daten": "Tunnit, joista on tietoja",
+    "stunden_gesamt": "Tunteja yhteensä"
+   },
+   "min_7_tage": {
+    "zeitpunkt": "Ajankohta",
+    "stunden_mit_daten": "Tunnit, joista on tietoja",
+    "stunden_gesamt": "Tunteja yhteensä"
+   }
+  },
+  "texte": {
+   "verlauf": "Korkein arvo tunnissa"
+  }
+ },
+ "fr": {
+  "name": "Température",
+  "modul": "Module Température",
+  "hinzufuegen": "Ajouter le module Température",
+  "ziel": "Capteur",
+  "hinweis": "Pour les capteurs du processeur, « Actuelle » est la moyenne depuis la dernière mise à jour.",
+  "fehler": {
+   "fuehler_weg": "Ce capteur n’est plus disponible. Veuillez en choisir un autre."
+  },
+  "werte": {
+   "aktuell": "Actuelle",
+   "max_7_tage": "Max 7 jours",
+   "min_7_tage": "Min 7 jours"
+  },
+  "attribute": {
+   "max_7_tage": {
+    "zeitpunkt": "Heure",
+    "stunden_mit_daten": "Heures avec données",
+    "stunden_gesamt": "Total d’heures"
+   },
+   "min_7_tage": {
+    "zeitpunkt": "Heure",
+    "stunden_mit_daten": "Heures avec données",
+    "stunden_gesamt": "Total d’heures"
+   }
+  },
+  "texte": {
+   "verlauf": "Valeur la plus haute par heure"
+  }
+ },
+ "fy": {
+  "name": "Temperatuer",
+  "modul": "Module Temperatuer",
+  "hinzufuegen": "Module Temperatuer tafoegje",
+  "ziel": "Sensor",
+  "hinweis": "By CPU-sensoren is ‘Aktueel’ it gemiddelde sûnt de foarige fernijing.",
+  "fehler": {
+   "fuehler_weg": "Dizze sensor is net mear beskikber. Kies in oaren."
+  },
+  "werte": {
+   "aktuell": "Aktueel",
+   "max_7_tage": "Max 7 dagen",
+   "min_7_tage": "Min 7 dagen"
+  },
+  "attribute": {
+   "max_7_tage": {
+    "zeitpunkt": "Tiid",
+    "stunden_mit_daten": "Oeren mei gegevens",
+    "stunden_gesamt": "Oeren yn totaal"
+   },
+   "min_7_tage": {
+    "zeitpunkt": "Tiid",
+    "stunden_mit_daten": "Oeren mei gegevens",
+    "stunden_gesamt": "Oeren yn totaal"
+   }
+  },
+  "texte": {
+   "verlauf": "Heechste wearde per oere"
+  }
+ },
+ "ga": {
+  "name": "Teocht",
+  "modul": "Modúl Teocht",
+  "hinzufuegen": "Cuir modúl Teocht leis",
+  "ziel": "Braiteoir",
+  "hinweis": "I gcás bhraiteoirí an phróiseálaí, is é “Reatha” an meán ón nuashonrú deireanach.",
+  "fehler": {
+   "fuehler_weg": "Níl an braiteoir seo ar fáil a thuilleadh. Roghnaigh ceann eile."
+  },
+  "werte": {
+   "aktuell": "Reatha",
+   "max_7_tage": "Uasmhéid 7 lá",
+   "min_7_tage": "Íosmhéid 7 lá"
+  },
+  "attribute": {
+   "max_7_tage": {
+    "zeitpunkt": "Am",
+    "stunden_mit_daten": "Uaireanta le sonraí",
+    "stunden_gesamt": "Uaireanta san iomlán"
+   },
+   "min_7_tage": {
+    "zeitpunkt": "Am",
+    "stunden_mit_daten": "Uaireanta le sonraí",
+    "stunden_gesamt": "Uaireanta san iomlán"
+   }
+  },
+  "texte": {
+   "verlauf": "An luach is airde in aghaidh na huaire"
+  }
+ },
+ "gl": {
+  "name": "Temperatura",
+  "modul": "Módulo Temperatura",
+  "hinzufuegen": "Engadir módulo Temperatura",
+  "ziel": "Sensor",
+  "hinweis": "Nos sensores da CPU, «Actual» é a media desde a última actualización.",
+  "fehler": {
+   "fuehler_weg": "Este sensor xa non está dispoñible. Escolle outro."
+  },
+  "werte": {
+   "aktuell": "Actual",
+   "max_7_tage": "Máx 7 días",
+   "min_7_tage": "Mín 7 días"
+  },
+  "attribute": {
+   "max_7_tage": {
+    "zeitpunkt": "Hora",
+    "stunden_mit_daten": "Horas con datos",
+    "stunden_gesamt": "Total de horas"
+   },
+   "min_7_tage": {
+    "zeitpunkt": "Hora",
+    "stunden_mit_daten": "Horas con datos",
+    "stunden_gesamt": "Total de horas"
+   }
+  },
+  "texte": {
+   "verlauf": "Valor máis alto por hora"
+  }
+ },
+ "gsw": {
+  "name": "Temperatur",
+  "modul": "Modul Temperatur",
+  "hinzufuegen": "Modul Temperatur zuefüege",
+  "ziel": "Sensor",
+  "hinweis": "Bi CPU-Sensore isch «Aktuell» s Mittel sit de letschte Aktualisierig.",
+  "fehler": {
+   "fuehler_weg": "Dä Sensor isch nümme verfüegbar. Bitte wähl en andere."
+  },
+  "werte": {
+   "aktuell": "Aktuell",
+   "max_7_tage": "Max 7 Täg",
+   "min_7_tage": "Min 7 Täg"
+  },
+  "attribute": {
+   "max_7_tage": {
+    "zeitpunkt": "Ziitpunkt",
+    "stunden_mit_daten": "Stunde mit Date",
+    "stunden_gesamt": "Stunde total"
+   },
+   "min_7_tage": {
+    "zeitpunkt": "Ziitpunkt",
+    "stunden_mit_daten": "Stunde mit Date",
+    "stunden_gesamt": "Stunde total"
+   }
+  },
+  "texte": {
+   "verlauf": "Höchschte Wärt pro Stund"
+  }
+ },
+ "hr": {
+  "name": "Temperatura",
+  "modul": "Modul Temperatura",
+  "hinzufuegen": "Dodaj modul Temperatura",
+  "ziel": "Senzor",
+  "hinweis": "Kod senzora procesora „Trenutno” je prosjek od zadnjeg ažuriranja.",
+  "fehler": {
+   "fuehler_weg": "Ovaj senzor više nije dostupan. Odaberite drugi."
+  },
+  "werte": {
+   "aktuell": "Trenutno",
+   "max_7_tage": "Maks 7 dana",
+   "min_7_tage": "Min 7 dana"
+  },
+  "attribute": {
+   "max_7_tage": {
+    "zeitpunkt": "Vrijeme",
+    "stunden_mit_daten": "Sati s podacima",
+    "stunden_gesamt": "Ukupno sati"
+   },
+   "min_7_tage": {
+    "zeitpunkt": "Vrijeme",
+    "stunden_mit_daten": "Sati s podacima",
+    "stunden_gesamt": "Ukupno sati"
+   }
+  },
+  "texte": {
+   "verlauf": "Najviša vrijednost po satu"
+  }
+ },
+ "hu": {
+  "name": "Hőmérséklet",
+  "modul": "Hőmérséklet modul",
+  "hinzufuegen": "Hőmérséklet modul hozzáadása",
+  "ziel": "Érzékelő",
+  "hinweis": "A processzor érzékelőinél az „Aktuális” a legutóbbi frissítés óta mért átlag.",
+  "fehler": {
+   "fuehler_weg": "Ez az érzékelő már nem elérhető. Válassz másikat."
+  },
+  "werte": {
+   "aktuell": "Aktuális",
+   "max_7_tage": "Max 7 nap",
+   "min_7_tage": "Min 7 nap"
+  },
+  "attribute": {
+   "max_7_tage": {
+    "zeitpunkt": "Időpont",
+    "stunden_mit_daten": "Órák adatokkal",
+    "stunden_gesamt": "Összes óra"
+   },
+   "min_7_tage": {
+    "zeitpunkt": "Időpont",
+    "stunden_mit_daten": "Órák adatokkal",
+    "stunden_gesamt": "Összes óra"
+   }
+  },
+  "texte": {
+   "verlauf": "Legmagasabb érték óránként"
+  }
+ },
+ "hy": {
+  "name": "Ջերմաստիճան",
+  "modul": "Մոդուլ Ջերմաստիճան",
+  "hinzufuegen": "Ավելացնել մոդուլ Ջերմաստիճան",
+  "ziel": "Սենսոր",
+  "hinweis": "Պրոցեսորի սենսորների դեպքում «Ընթացիկ» նշանակում է միջինը վերջին թարմացումից ի վեր։",
+  "fehler": {
+   "fuehler_weg": "Այս սենսորն այլևս հասանելի չէ։ Ընտրեք ուրիշը։"
+  },
+  "werte": {
+   "aktuell": "Ընթացիկ",
+   "max_7_tage": "Առավելագույնը 7 օր",
+   "min_7_tage": "Նվազագույնը 7 օր"
+  },
+  "attribute": {
+   "max_7_tage": {
+    "zeitpunkt": "Ժամանակ",
+    "stunden_mit_daten": "Տվյալներով ժամեր",
+    "stunden_gesamt": "Ընդհանուր ժամեր"
+   },
+   "min_7_tage": {
+    "zeitpunkt": "Ժամանակ",
+    "stunden_mit_daten": "Տվյալներով ժամեր",
+    "stunden_gesamt": "Ընդհանուր ժամեր"
+   }
+  },
+  "texte": {
+   "verlauf": "Ամենաբարձր արժեքը ժամում"
+  }
+ },
+ "is": {
+  "name": "Hitastig",
+  "modul": "Módúll Hitastig",
+  "hinzufuegen": "Bæta við módúl: Hitastig",
+  "ziel": "Skynjari",
+  "hinweis": "Fyrir skynjara örgjörvans er „Núverandi“ meðaltalið frá síðustu uppfærslu.",
+  "fehler": {
+   "fuehler_weg": "Þessi skynjari er ekki lengur tiltækur. Veldu annan."
+  },
+  "werte": {
+   "aktuell": "Núverandi",
+   "max_7_tage": "Hámark 7 dagar",
+   "min_7_tage": "Lágmark 7 dagar"
+  },
+  "attribute": {
+   "max_7_tage": {
+    "zeitpunkt": "Tími",
+    "stunden_mit_daten": "Klukkustundir með gögnum",
+    "stunden_gesamt": "Klukkustundir samtals"
+   },
+   "min_7_tage": {
+    "zeitpunkt": "Tími",
+    "stunden_mit_daten": "Klukkustundir með gögnum",
+    "stunden_gesamt": "Klukkustundir samtals"
+   }
+  },
+  "texte": {
+   "verlauf": "Hæsta gildi á klukkustund"
+  }
+ },
+ "it": {
+  "name": "Temperatura",
+  "modul": "Modulo Temperatura",
+  "hinzufuegen": "Aggiungi modulo Temperatura",
+  "ziel": "Sensore",
+  "hinweis": "Per i sensori della CPU, «Attuale» è la media dall’ultimo aggiornamento.",
+  "fehler": {
+   "fuehler_weg": "Questo sensore non è più disponibile. Scegline un altro."
+  },
+  "werte": {
+   "aktuell": "Attuale",
+   "max_7_tage": "Max 7 giorni",
+   "min_7_tage": "Min 7 giorni"
+  },
+  "attribute": {
+   "max_7_tage": {
+    "zeitpunkt": "Ora",
+    "stunden_mit_daten": "Ore con dati",
+    "stunden_gesamt": "Ore totali"
+   },
+   "min_7_tage": {
+    "zeitpunkt": "Ora",
+    "stunden_mit_daten": "Ore con dati",
+    "stunden_gesamt": "Ore totali"
+   }
+  },
+  "texte": {
+   "verlauf": "Valore più alto per ora"
+  }
+ },
+ "ka": {
+  "name": "ტემპერატურა",
+  "modul": "მოდული ტემპერატურა",
+  "hinzufuegen": "მოდულის დამატება: ტემპერატურა",
+  "ziel": "სენსორი",
+  "hinweis": "პროცესორის სენსორებისთვის „მიმდინარე“ საშუალოა ბოლო განახლების შემდეგ.",
+  "fehler": {
+   "fuehler_weg": "ეს სენსორი აღარ არის ხელმისაწვდომი. აირჩიეთ სხვა."
+  },
+  "werte": {
+   "aktuell": "მიმდინარე",
+   "max_7_tage": "მაქს 7 დღე",
+   "min_7_tage": "მინ 7 დღე"
+  },
+  "attribute": {
+   "max_7_tage": {
+    "zeitpunkt": "დრო",
+    "stunden_mit_daten": "საათები მონაცემებით",
+    "stunden_gesamt": "სულ საათები"
+   },
+   "min_7_tage": {
+    "zeitpunkt": "დრო",
+    "stunden_mit_daten": "საათები მონაცემებით",
+    "stunden_gesamt": "სულ საათები"
+   }
+  },
+  "texte": {
+   "verlauf": "უმაღლესი მნიშვნელობა საათში"
+  }
+ },
+ "lb": {
+  "name": "Temperatur",
+  "modul": "Modul Temperatur",
+  "hinzufuegen": "Modul Temperatur dobäisetzen",
+  "ziel": "Sensor",
+  "hinweis": "Bei CPU-Sensoren ass „Aktuell“ den Duerchschnëtt zënter der leschter Aktualiséierung.",
+  "fehler": {
+   "fuehler_weg": "Dëse Sensor ass net méi disponibel. Wiel w.e.g. en aneren."
+  },
+  "werte": {
+   "aktuell": "Aktuell",
+   "max_7_tage": "Max 7 Deeg",
+   "min_7_tage": "Min 7 Deeg"
+  },
+  "attribute": {
+   "max_7_tage": {
+    "zeitpunkt": "Zäitpunkt",
+    "stunden_mit_daten": "Stonne mat Daten",
+    "stunden_gesamt": "Stonnen total"
+   },
+   "min_7_tage": {
+    "zeitpunkt": "Zäitpunkt",
+    "stunden_mit_daten": "Stonne mat Daten",
+    "stunden_gesamt": "Stonnen total"
+   }
+  },
+  "texte": {
+   "verlauf": "Héchste Wäert pro Stonn"
+  }
+ },
+ "lt": {
+  "name": "Temperatūra",
+  "modul": "Modulis Temperatūra",
+  "hinzufuegen": "Pridėti modulį Temperatūra",
+  "ziel": "Jutiklis",
+  "hinweis": "Procesoriaus jutikliams „Dabartinė“ yra vidurkis nuo paskutinio atnaujinimo.",
+  "fehler": {
+   "fuehler_weg": "Šis jutiklis nebepasiekiamas. Pasirinkite kitą."
+  },
+  "werte": {
+   "aktuell": "Dabartinė",
+   "max_7_tage": "Maks 7 dienos",
+   "min_7_tage": "Min 7 dienos"
+  },
+  "attribute": {
+   "max_7_tage": {
+    "zeitpunkt": "Laikas",
+    "stunden_mit_daten": "Valandos su duomenimis",
+    "stunden_gesamt": "Iš viso valandų"
+   },
+   "min_7_tage": {
+    "zeitpunkt": "Laikas",
+    "stunden_mit_daten": "Valandos su duomenimis",
+    "stunden_gesamt": "Iš viso valandų"
+   }
+  },
+  "texte": {
+   "verlauf": "Didžiausia vertė per valandą"
+  }
+ },
+ "lv": {
+  "name": "Temperatūra",
+  "modul": "Modulis Temperatūra",
+  "hinzufuegen": "Pievienot moduli Temperatūra",
+  "ziel": "Sensors",
+  "hinweis": "Procesora sensoriem „Pašreizējā” ir vidējā vērtība kopš pēdējās atjaunināšanas.",
+  "fehler": {
+   "fuehler_weg": "Šis sensors vairs nav pieejams. Izvēlieties citu."
+  },
+  "werte": {
+   "aktuell": "Pašreizējā",
+   "max_7_tage": "Maks 7 dienas",
+   "min_7_tage": "Min 7 dienas"
+  },
+  "attribute": {
+   "max_7_tage": {
+    "zeitpunkt": "Laiks",
+    "stunden_mit_daten": "Stundas ar datiem",
+    "stunden_gesamt": "Stundas kopā"
+   },
+   "min_7_tage": {
+    "zeitpunkt": "Laiks",
+    "stunden_mit_daten": "Stundas ar datiem",
+    "stunden_gesamt": "Stundas kopā"
+   }
+  },
+  "texte": {
+   "verlauf": "Augstākā vērtība stundā"
+  }
+ },
+ "mk": {
+  "name": "Температура",
+  "modul": "Модул Температура",
+  "hinzufuegen": "Додај модул Температура",
+  "ziel": "Сензор",
+  "hinweis": "Кај сензорите на процесорот „Моментална“ е просекот од последното ажурирање.",
+  "fehler": {
+   "fuehler_weg": "Овој сензор повеќе не е достапен. Изберете друг."
+  },
+  "werte": {
+   "aktuell": "Моментална",
+   "max_7_tage": "Макс 7 дена",
+   "min_7_tage": "Мин 7 дена"
+  },
+  "attribute": {
+   "max_7_tage": {
+    "zeitpunkt": "Време",
+    "stunden_mit_daten": "Часови со податоци",
+    "stunden_gesamt": "Вкупно часови"
+   },
+   "min_7_tage": {
+    "zeitpunkt": "Време",
+    "stunden_mit_daten": "Часови со податоци",
+    "stunden_gesamt": "Вкупно часови"
+   }
+  },
+  "texte": {
+   "verlauf": "Највисока вредност по час"
+  }
+ },
+ "nb": {
+  "name": "Temperatur",
+  "modul": "Modul Temperatur",
+  "hinzufuegen": "Legg til modulen Temperatur",
+  "ziel": "Sensor",
+  "hinweis": "For CPU-sensorer er «Nåværende» gjennomsnittet siden forrige oppdatering.",
+  "fehler": {
+   "fuehler_weg": "Denne sensoren er ikke lenger tilgjengelig. Velg en annen."
+  },
+  "werte": {
+   "aktuell": "Nåværende",
+   "max_7_tage": "Maks 7 dager",
+   "min_7_tage": "Min 7 dager"
+  },
+  "attribute": {
+   "max_7_tage": {
+    "zeitpunkt": "Tidspunkt",
+    "stunden_mit_daten": "Timer med data",
+    "stunden_gesamt": "Timer totalt"
+   },
+   "min_7_tage": {
+    "zeitpunkt": "Tidspunkt",
+    "stunden_mit_daten": "Timer med data",
+    "stunden_gesamt": "Timer totalt"
+   }
+  },
+  "texte": {
+   "verlauf": "Høyeste verdi per time"
+  }
+ },
+ "nl": {
+  "name": "Temperatuur",
+  "modul": "Module Temperatuur",
+  "hinzufuegen": "Module Temperatuur toevoegen",
+  "ziel": "Sensor",
+  "hinweis": "Bij CPU-sensoren is ‘Actueel’ het gemiddelde sinds de vorige update.",
+  "fehler": {
+   "fuehler_weg": "Deze sensor is niet meer beschikbaar. Kies een andere."
+  },
+  "werte": {
+   "aktuell": "Actueel",
+   "max_7_tage": "Max 7 dagen",
+   "min_7_tage": "Min 7 dagen"
+  },
+  "attribute": {
+   "max_7_tage": {
+    "zeitpunkt": "Tijdstip",
+    "stunden_mit_daten": "Uren met gegevens",
+    "stunden_gesamt": "Totaal aantal uren"
+   },
+   "min_7_tage": {
+    "zeitpunkt": "Tijdstip",
+    "stunden_mit_daten": "Uren met gegevens",
+    "stunden_gesamt": "Totaal aantal uren"
+   }
+  },
+  "texte": {
+   "verlauf": "Hoogste waarde per uur"
+  }
+ },
+ "nn": {
+  "name": "Temperatur",
+  "modul": "Modul Temperatur",
+  "hinzufuegen": "Legg til modulen Temperatur",
+  "ziel": "Sensor",
+  "hinweis": "For CPU-sensorar er «Noverande» gjennomsnittet sidan førre oppdatering.",
+  "fehler": {
+   "fuehler_weg": "Denne sensoren er ikkje lenger tilgjengeleg. Vel ein annan."
+  },
+  "werte": {
+   "aktuell": "Noverande",
+   "max_7_tage": "Maks 7 dagar",
+   "min_7_tage": "Min 7 dagar"
+  },
+  "attribute": {
+   "max_7_tage": {
+    "zeitpunkt": "Tidspunkt",
+    "stunden_mit_daten": "Timar med data",
+    "stunden_gesamt": "Timar totalt"
+   },
+   "min_7_tage": {
+    "zeitpunkt": "Tidspunkt",
+    "stunden_mit_daten": "Timar med data",
+    "stunden_gesamt": "Timar totalt"
+   }
+  },
+  "texte": {
+   "verlauf": "Høgaste verdi per time"
+  }
+ },
+ "pl": {
+  "name": "Temperatura",
+  "modul": "Moduł Temperatura",
+  "hinzufuegen": "Dodaj moduł Temperatura",
+  "ziel": "Czujnik",
+  "hinweis": "W przypadku czujników procesora „Aktualna” to średnia od ostatniej aktualizacji.",
+  "fehler": {
+   "fuehler_weg": "Ten czujnik nie jest już dostępny. Wybierz inny."
+  },
+  "werte": {
+   "aktuell": "Aktualna",
+   "max_7_tage": "Maks 7 dni",
+   "min_7_tage": "Min 7 dni"
+  },
+  "attribute": {
+   "max_7_tage": {
+    "zeitpunkt": "Czas",
+    "stunden_mit_daten": "Godziny z danymi",
+    "stunden_gesamt": "Łącznie godzin"
+   },
+   "min_7_tage": {
+    "zeitpunkt": "Czas",
+    "stunden_mit_daten": "Godziny z danymi",
+    "stunden_gesamt": "Łącznie godzin"
+   }
+  },
+  "texte": {
+   "verlauf": "Najwyższa wartość na godzinę"
+  }
+ },
+ "pt": {
+  "name": "Temperatura",
+  "modul": "Módulo Temperatura",
+  "hinzufuegen": "Adicionar módulo Temperatura",
+  "ziel": "Sensor",
+  "hinweis": "Nos sensores da CPU, «Atual» é a média desde a última atualização.",
+  "fehler": {
+   "fuehler_weg": "Este sensor já não está disponível. Escolha outro."
+  },
+  "werte": {
+   "aktuell": "Atual",
+   "max_7_tage": "Máx 7 dias",
+   "min_7_tage": "Mín 7 dias"
+  },
+  "attribute": {
+   "max_7_tage": {
+    "zeitpunkt": "Hora",
+    "stunden_mit_daten": "Horas com dados",
+    "stunden_gesamt": "Total de horas"
+   },
+   "min_7_tage": {
+    "zeitpunkt": "Hora",
+    "stunden_mit_daten": "Horas com dados",
+    "stunden_gesamt": "Total de horas"
+   }
+  },
+  "texte": {
+   "verlauf": "Valor mais alto por hora"
+  }
+ },
+ "ro": {
+  "name": "Temperatură",
+  "modul": "Modul Temperatură",
+  "hinzufuegen": "Adaugă modulul Temperatură",
+  "ziel": "Senzor",
+  "hinweis": "La senzorii procesorului, „Actuală” este media de la ultima actualizare.",
+  "fehler": {
+   "fuehler_weg": "Acest senzor nu mai este disponibil. Alege altul."
+  },
+  "werte": {
+   "aktuell": "Actuală",
+   "max_7_tage": "Max 7 zile",
+   "min_7_tage": "Min 7 zile"
+  },
+  "attribute": {
+   "max_7_tage": {
+    "zeitpunkt": "Ora",
+    "stunden_mit_daten": "Ore cu date",
+    "stunden_gesamt": "Total ore"
+   },
+   "min_7_tage": {
+    "zeitpunkt": "Ora",
+    "stunden_mit_daten": "Ore cu date",
+    "stunden_gesamt": "Total ore"
+   }
+  },
+  "texte": {
+   "verlauf": "Cea mai mare valoare pe oră"
+  }
+ },
+ "ru": {
+  "name": "Температура",
+  "modul": "Модуль Температура",
+  "hinzufuegen": "Добавить модуль Температура",
+  "ziel": "Датчик",
+  "hinweis": "Для датчиков процессора «Сейчас» означает среднее с последнего обновления.",
+  "fehler": {
+   "fuehler_weg": "Этот датчик больше недоступен. Выберите другой."
+  },
+  "werte": {
+   "aktuell": "Сейчас",
+   "max_7_tage": "Макс 7 дней",
+   "min_7_tage": "Мин 7 дней"
+  },
+  "attribute": {
+   "max_7_tage": {
+    "zeitpunkt": "Время",
+    "stunden_mit_daten": "Часы с данными",
+    "stunden_gesamt": "Всего часов"
+   },
+   "min_7_tage": {
+    "zeitpunkt": "Время",
+    "stunden_mit_daten": "Часы с данными",
+    "stunden_gesamt": "Всего часов"
+   }
+  },
+  "texte": {
+   "verlauf": "Наибольшее значение за час"
+  }
+ },
+ "sk": {
+  "name": "Teplota",
+  "modul": "Modul Teplota",
+  "hinzufuegen": "Pridať modul Teplota",
+  "ziel": "Senzor",
+  "hinweis": "Pri senzoroch procesora je „Aktuálna“ priemer od poslednej aktualizácie.",
+  "fehler": {
+   "fuehler_weg": "Tento senzor už nie je dostupný. Vyberte prosím iný."
+  },
+  "werte": {
+   "aktuell": "Aktuálna",
+   "max_7_tage": "Max 7 dní",
+   "min_7_tage": "Min 7 dní"
+  },
+  "attribute": {
+   "max_7_tage": {
+    "zeitpunkt": "Čas",
+    "stunden_mit_daten": "Hodiny s údajmi",
+    "stunden_gesamt": "Hodiny celkom"
+   },
+   "min_7_tage": {
+    "zeitpunkt": "Čas",
+    "stunden_mit_daten": "Hodiny s údajmi",
+    "stunden_gesamt": "Hodiny celkom"
+   }
+  },
+  "texte": {
+   "verlauf": "Najvyššia hodnota za hodinu"
+  }
+ },
+ "sl": {
+  "name": "Temperatura",
+  "modul": "Modul Temperatura",
+  "hinzufuegen": "Dodaj modul Temperatura",
+  "ziel": "Senzor",
+  "hinweis": "Pri senzorjih procesorja je »Trenutno« povprečje od zadnje posodobitve.",
+  "fehler": {
+   "fuehler_weg": "Ta senzor ni več na voljo. Izberite drugega."
+  },
+  "werte": {
+   "aktuell": "Trenutno",
+   "max_7_tage": "Najv 7 dni",
+   "min_7_tage": "Najn 7 dni"
+  },
+  "attribute": {
+   "max_7_tage": {
+    "zeitpunkt": "Čas",
+    "stunden_mit_daten": "Ure s podatki",
+    "stunden_gesamt": "Ure skupaj"
+   },
+   "min_7_tage": {
+    "zeitpunkt": "Čas",
+    "stunden_mit_daten": "Ure s podatki",
+    "stunden_gesamt": "Ure skupaj"
+   }
+  },
+  "texte": {
+   "verlauf": "Najvišja vrednost na uro"
+  }
+ },
+ "sq": {
+  "name": "Temperatura",
+  "modul": "Moduli Temperatura",
+  "hinzufuegen": "Shto modulin Temperatura",
+  "ziel": "Sensori",
+  "hinweis": "Te sensorët e procesorit, „Aktuale“ është mesatarja që nga përditësimi i fundit.",
+  "fehler": {
+   "fuehler_weg": "Ky sensor nuk është më në dispozicion. Zgjidh një tjetër."
+  },
+  "werte": {
+   "aktuell": "Aktuale",
+   "max_7_tage": "Maks 7 ditë",
+   "min_7_tage": "Min 7 ditë"
+  },
+  "attribute": {
+   "max_7_tage": {
+    "zeitpunkt": "Koha",
+    "stunden_mit_daten": "Orë me të dhëna",
+    "stunden_gesamt": "Orë gjithsej"
+   },
+   "min_7_tage": {
+    "zeitpunkt": "Koha",
+    "stunden_mit_daten": "Orë me të dhëna",
+    "stunden_gesamt": "Orë gjithsej"
+   }
+  },
+  "texte": {
+   "verlauf": "Vlera më e lartë për orë"
+  }
+ },
+ "sr": {
+  "name": "Температура",
+  "modul": "Модул Температура",
+  "hinzufuegen": "Додај модул Температура",
+  "ziel": "Сензор",
+  "hinweis": "Код сензора процесора „Тренутно” је просек од последњег ажурирања.",
+  "fehler": {
+   "fuehler_weg": "Овај сензор више није доступан. Изаберите други."
+  },
+  "werte": {
+   "aktuell": "Тренутно",
+   "max_7_tage": "Макс 7 дана",
+   "min_7_tage": "Мин 7 дана"
+  },
+  "attribute": {
+   "max_7_tage": {
+    "zeitpunkt": "Време",
+    "stunden_mit_daten": "Сати са подацима",
+    "stunden_gesamt": "Укупно сати"
+   },
+   "min_7_tage": {
+    "zeitpunkt": "Време",
+    "stunden_mit_daten": "Сати са подацима",
+    "stunden_gesamt": "Укупно сати"
+   }
+  },
+  "texte": {
+   "verlauf": "Највиша вредност по сату"
+  }
+ },
+ "sr-Latn": {
+  "name": "Temperatura",
+  "modul": "Modul Temperatura",
+  "hinzufuegen": "Dodaj modul Temperatura",
+  "ziel": "Senzor",
+  "hinweis": "Kod senzora procesora „Trenutno” je prosek od poslednjeg ažuriranja.",
+  "fehler": {
+   "fuehler_weg": "Ovaj senzor više nije dostupan. Izaberite drugi."
+  },
+  "werte": {
+   "aktuell": "Trenutno",
+   "max_7_tage": "Maks 7 dana",
+   "min_7_tage": "Min 7 dana"
+  },
+  "attribute": {
+   "max_7_tage": {
+    "zeitpunkt": "Vreme",
+    "stunden_mit_daten": "Sati sa podacima",
+    "stunden_gesamt": "Ukupno sati"
+   },
+   "min_7_tage": {
+    "zeitpunkt": "Vreme",
+    "stunden_mit_daten": "Sati sa podacima",
+    "stunden_gesamt": "Ukupno sati"
+   }
+  },
+  "texte": {
+   "verlauf": "Najviša vrednost po satu"
+  }
+ },
+ "sv": {
+  "name": "Temperatur",
+  "modul": "Modul Temperatur",
+  "hinzufuegen": "Lägg till modulen Temperatur",
+  "ziel": "Sensor",
+  "hinweis": "För CPU-sensorer är ”Aktuell” medelvärdet sedan förra uppdateringen.",
+  "fehler": {
+   "fuehler_weg": "Den här sensorn är inte längre tillgänglig. Välj en annan."
+  },
+  "werte": {
+   "aktuell": "Aktuell",
+   "max_7_tage": "Max 7 dagar",
+   "min_7_tage": "Min 7 dagar"
+  },
+  "attribute": {
+   "max_7_tage": {
+    "zeitpunkt": "Tidpunkt",
+    "stunden_mit_daten": "Timmar med data",
+    "stunden_gesamt": "Timmar totalt"
+   },
+   "min_7_tage": {
+    "zeitpunkt": "Tidpunkt",
+    "stunden_mit_daten": "Timmar med data",
+    "stunden_gesamt": "Timmar totalt"
+   }
+  },
+  "texte": {
+   "verlauf": "Högsta värde per timme"
+  }
+ },
+ "tr": {
+  "name": "Sıcaklık",
+  "modul": "Sıcaklık modülü",
+  "hinzufuegen": "Sıcaklık modülü ekle",
+  "ziel": "Sensör",
+  "hinweis": "İşlemci sensörlerinde “Güncel”, son güncellemeden bu yana ortalamadır.",
+  "fehler": {
+   "fuehler_weg": "Bu sensör artık kullanılamıyor. Lütfen başka bir tane seçin."
+  },
+  "werte": {
+   "aktuell": "Güncel",
+   "max_7_tage": "Maks 7 gün",
+   "min_7_tage": "Min 7 gün"
+  },
+  "attribute": {
+   "max_7_tage": {
+    "zeitpunkt": "Zaman",
+    "stunden_mit_daten": "Veri olan saatler",
+    "stunden_gesamt": "Toplam saat"
+   },
+   "min_7_tage": {
+    "zeitpunkt": "Zaman",
+    "stunden_mit_daten": "Veri olan saatler",
+    "stunden_gesamt": "Toplam saat"
+   }
+  },
+  "texte": {
+   "verlauf": "Saatlik en yüksek değer"
+  }
+ },
+ "uk": {
+  "name": "Температура",
+  "modul": "Модуль Температура",
+  "hinzufuegen": "Додати модуль Температура",
+  "ziel": "Датчик",
+  "hinweis": "Для датчиків процесора «Зараз» означає середнє з останнього оновлення.",
+  "fehler": {
+   "fuehler_weg": "Цей датчик більше недоступний. Виберіть інший."
+  },
+  "werte": {
+   "aktuell": "Зараз",
+   "max_7_tage": "Макс 7 днів",
+   "min_7_tage": "Мін 7 днів"
+  },
+  "attribute": {
+   "max_7_tage": {
+    "zeitpunkt": "Час",
+    "stunden_mit_daten": "Години з даними",
+    "stunden_gesamt": "Усього годин"
+   },
+   "min_7_tage": {
+    "zeitpunkt": "Час",
+    "stunden_mit_daten": "Години з даними",
+    "stunden_gesamt": "Усього годин"
+   }
+  },
+  "texte": {
+   "verlauf": "Найвище значення за годину"
+  }
+ }
+}

@@ -522,5 +522,29 @@
         "name": "Düzgün kapatılmadı"
       }
     }
+  },
+  "issues": {
+    "modul_aufgegeben": {
+      "title": "{modul} modülü çalışmıyor",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "{modul} modülünü yeniden başlat",
+            "description": "Systempuls birkaç denemeden sonra bu modülden vazgeçti: {grund}\n\n“Gönder” ile modül bir kez daha başlatılır. Diğer tüm modüller değişmeden çalışmaya devam eder."
+          }
+        }
+      }
+    },
+    "modul_freigabe": {
+      "title": "{modul} modülü onayınızı bekliyor",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "{modul} modülünü onayla",
+            "description": "Bu modül “{grund}” uzantısından geliyor. Uzantının dosyaları yeni veya değişmiş.\n\nProgram kodu Home Assistant’ın tüm yetkileriyle çalışır. Yalnızca uzantıyı kendiniz kurduysanız veya güncellediyseniz ve kaynağına güveniyorsanız onaylayın."
+          }
+        }
+      }
+    }
   }
 }

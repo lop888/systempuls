@@ -522,5 +522,29 @@
         "name": "Arrêt brutal"
       }
     }
+  },
+  "issues": {
+    "modul_aufgegeben": {
+      "title": "Le module {modul} ne fonctionne pas",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Redémarrer le module {modul}",
+            "description": "Systempuls a abandonné ce module après plusieurs tentatives : {grund}\n\nAvec « Valider », il démarre encore une fois. Tous les autres modules continuent de fonctionner sans changement."
+          }
+        }
+      }
+    },
+    "modul_freigabe": {
+      "title": "Le module {modul} attend votre approbation",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Approuver le module {modul}",
+            "description": "Ce module provient de l’extension « {grund} ». Ses fichiers sont nouveaux ou ont changé.\n\nLe code s’exécute avec tous les droits de Home Assistant. Ne l’approuvez que si vous avez vous-même installé ou mis à jour l’extension et que vous faites confiance à sa source."
+          }
+        }
+      }
+    }
   }
 }

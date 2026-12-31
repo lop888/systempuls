@@ -522,5 +522,29 @@
         "name": "Unclean shutdown"
       }
     }
+  },
+  "issues": {
+    "modul_aufgegeben": {
+      "title": "Module {modul} is not running",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Restart module {modul}",
+            "description": "Systempuls gave up on this module after several attempts: {grund}\n\n“Submit” starts it once more. All other modules keep running unchanged."
+          }
+        }
+      }
+    },
+    "modul_freigabe": {
+      "title": "Module {modul} is waiting for your approval",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Approve module {modul}",
+            "description": "This module comes from the extension “{grund}”. Its files are new or have changed.\n\nThe program code runs with all rights of Home Assistant. Only approve it if you installed or updated the extension yourself and trust its source."
+          }
+        }
+      }
+    }
   }
 }

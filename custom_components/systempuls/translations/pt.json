@@ -522,5 +522,29 @@
         "name": "Encerramento incorreto"
       }
     }
+  },
+  "issues": {
+    "modul_aufgegeben": {
+      "title": "O módulo {modul} não está em execução",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Reiniciar o módulo {modul}",
+            "description": "O Systempuls desistiu deste módulo após várias tentativas: {grund}\n\nCom «Enviar», é iniciado mais uma vez. Todos os outros módulos continuam a funcionar sem alterações."
+          }
+        }
+      }
+    },
+    "modul_freigabe": {
+      "title": "O módulo {modul} aguarda a sua aprovação",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Aprovar o módulo {modul}",
+            "description": "Este módulo provém da extensão «{grund}». Os ficheiros dela são novos ou mudaram.\n\nO código do programa é executado com todas as permissões do Home Assistant. Aprove-o apenas se instalou ou atualizou a extensão pessoalmente e confia na fonte dela."
+          }
+        }
+      }
+    }
   }
 }

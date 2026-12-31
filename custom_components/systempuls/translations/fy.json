@@ -522,5 +522,29 @@
         "name": "Net goed ôfsluten"
       }
     }
+  },
+  "issues": {
+    "modul_aufgegeben": {
+      "title": "Module {modul} draait net",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Module {modul} opnij starte",
+            "description": "Systempuls hat dizze module nei ferskate pogingen opjûn: {grund}\n\nMei ‘Yntsjinje’ start er noch ien kear. Alle oare modules draaie sûnder feroaring troch."
+          }
+        }
+      }
+    },
+    "modul_freigabe": {
+      "title": "Module {modul} wachtet op jo goedkarring",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Module {modul} goedkarre",
+            "description": "Dizze module komt út de útwreiding ‘{grund}’. De bestannen binne nij of binne feroare.\n\nDe programmakoade draait mei alle rjochten fan Home Assistant. Kar it allinnich goed as jo de útwreiding sels ynstallearre of bywurke hawwe en de boarne dêrfan fertrouwe."
+          }
+        }
+      }
+    }
   }
 }

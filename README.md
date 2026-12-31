@@ -5,7 +5,7 @@ Home-Assistant-Integration für die Lebenszeichen des Rechners, auf dem Home Ass
 Prozent. Jeder Bereich ist ein Modul zum Andocken. In jedem Modul legt man per Haken fest, welche
 Werte es überhaupt als Entität gibt.
 
-> **Status: frühe Version (0.3.x).** Die Messung ist auf einem Intel-Rechner mit Home Assistant OS und
+> **Status: frühe Version (0.4.x).** Die Messung ist auf einem Intel-Rechner mit Home Assistant OS und
 > in einer virtuellen Maschine erprobt. Anderes, zum Beispiel AMD oder Raspberry Pi, ist bisher nur
 > mit nachgestellter Hardware getestet. Das Board ist neu. Rückmeldungen gern als
 > [Issue](https://github.com/lop888/systempuls/issues).
@@ -16,8 +16,11 @@ Werte es überhaupt als Entität gibt.
 
 ## Was es kann
 
-- **Module wie Geräte:** einzeln hinzufügen und wieder entfernen. Temperatur, Datenträger und
-  Netzwerk gehen auch mehrfach, zum Beispiel für CPU und NVMe.
+- **Module wie Geräte:** einzeln hinzufügen, abschalten, neu starten, prüfen und entfernen, ohne dass
+  die anderen etwas davon merken. Temperatur, Datenträger und Netzwerk gehen auch mehrfach, zum
+  Beispiel für CPU und NVMe.
+- **Erweiterbar:** weitere Module gibt es als [Erweiterung](#erweiterungen), eigene lassen sich
+  [selbst entwickeln](docs/MODUL_ENTWICKELN.md).
 - **Jeder Wert einzeln wählbar:** Haken setzen legt die Entität an, Haken entfernen löscht sie.
 - **Nichts nachrechnen:** Mengen in GiB und in Prozent, Netzwerk in Mbit/s, als Gesamtzähler und in
   Prozent der Linkgeschwindigkeit.
@@ -105,9 +108,34 @@ nächste, das funktioniert. Alles Weitere geht jederzeit auf der Seite der Integ
 | Modul, Laufwerk, Fühler oder Anschluss ergänzen | „Modul … hinzufügen“ |
 | Werte an- und abwählen | Zahnrad am Modul |
 | Modul entfernen | ⋮ am Modul → Löschen |
-| Abfrageintervall ändern, Board wählen | Zahnrad am Haupteintrag |
+| Alles davon, dazu abschalten, neu starten und prüfen | Zahnrad am Haupteintrag öffnet die Modulverwaltung |
+| Abfrageintervall ändern, Board wählen | ebenfalls dort |
 
 <img src="images/auswahl.png" width="420" alt="Werte im Modul CPU auswählen">
+
+## Modulverwaltung
+
+Das Zahnrad am Haupteintrag zeigt alle Module mit Version, Datum, Zustand und Kompatibilität. Ein Klick
+auf den Namen öffnet Messwerte, Protokoll und Diagnose.
+
+<img src="images/verwaltung.png" width="620" alt="Modulverwaltung mit geöffnetem Modul CPU">
+
+- **Deaktivieren** hält ein Modul an. Es misst nicht mehr, seine Entitäten und Daten bleiben. Es kommt
+  auch nach einem Neustart nicht von selbst zurück.
+- **Eingeschränkt** heißt: Es läuft, aber einzelne Werte fehlen. **Gestört** heißt: Es kommt gerade
+  nichts. Der Grund steht daneben, und Systempuls versucht es von allein weiter. Gibt es ein Modul nach
+  mehreren Programmfehlern auf, steht das unter „Reparaturen“.
+- **Prüfen** startet den Selbsttest des Moduls. Er ändert nichts.
+
+### Erweiterungen
+
+Weitere Module kommen als eigene kleine Integration über den Marketplace oder HACS und überstehen so
+jedes Update von Systempuls. Nach dem Installieren in der Modulverwaltung auf **Nachsehen** drücken,
+dann **Freigeben** und **Hinzufügen**. Einrichten muss man die Integration selbst nicht.
+
+Eine Erweiterung ist fremder Programmcode mit allen Rechten von Home Assistant. Deshalb läuft sie erst
+nach der Freigabe, und ändern sich ihre Dateien, fragt Systempuls wieder. Nur freigeben, wenn man der
+Quelle vertraut.
 
 ## Board
 
@@ -120,8 +148,8 @@ Systempuls kann seine Werte auf einer eigenen Seite zeigen. Zur Wahl stehen acht
 | ![Blaupause](images/board-plan.webp)<br>**Blaupause:** schraffiert ist, was belegt ist | ![Zeitung](images/board-zeitung.webp)<br>**Zeitung:** Schlagzeile und Bild richten sich nach den Werten |
 | ![Terminal](images/board-terminal.webp)<br>**Terminal:** unten die CPU-Last der letzten Stunde | ![Aquarium](images/board-aquarium.webp)<br>**Aquarium:** je Kern ein Fisch, der Wasserstand ist der verfügbare RAM |
 
-**Einschalten:** Einstellungen → Geräte & Dienste → Systempuls → Zahnrad am Haupteintrag → bei
-„Board“ ein Design wählen. Danach steht „Systempuls“ in der Seitenleiste. Voreingestellt ist „Kein
+**Einschalten:** Einstellungen → Geräte & Dienste → Systempuls → Zahnrad am Haupteintrag →
+„Board“ → Einrichten und ein Design wählen. Danach steht „Systempuls“ in der Seitenleiste. Voreingestellt ist „Kein
 Board“, dann lädt der Browser nichts davon.
 
 - **Design wechseln:** oben rechts auf der Seite. Das gilt nur für diesen Browser, die Vorgabe für
@@ -230,8 +258,8 @@ Die Bilder zeigen Beispielwerte.
 
 **Messung**
 
-- CPU-Auslastung und alle Werte „pro Sekunde“ brauchen zwei Messungen. Nach einem Start und nach
-  jeder Änderung an einem Modul sind sie deshalb etwa 5 Sekunden lang „nicht verfügbar“. War ein
+- CPU-Auslastung und alle Werte „pro Sekunde“ brauchen zwei Messungen. Startet das Modul, sind sie
+  deshalb etwa 5 Sekunden lang „nicht verfügbar“. War ein
   Laufwerk oder Anschluss kurz weg, steckt am selben Platz jetzt ein anderer oder beginnt sein Zähler
   von vorn, fehlen dessen Werte „pro Sekunde“ einmal ein Intervall lang.
 - Antwortet ein Laufwerk oder Fühler nicht mehr, sind nach 5 Sekunden nur dessen Werte „nicht
@@ -293,20 +321,19 @@ Installationsart (OS, Docker, virtuelle Maschine), Hardware und den Log-Zeilen, 
 
 ## Entwicklung und Tests
 
-| Datei | Aufgabe |
-|---|---|
-| `werte.py` | Katalog: welche Module es gibt und welche Werte sie können |
-| `quelle.py` | liest `/proc` und `/sys` und rechnet |
-| `coordinator.py` | eine Abfrage je Intervall für alle Module |
-| `speicher.py` | 7-Tage-Verlauf aus Stundenwerten, sortiert beim Laden Unbrauchbares aus |
-| `config_flow.py` | Einrichtung und Module |
-| `board.py` | meldet die Seite und die Karte bei Home Assistant an |
-| `translations/` | Einstellungen und Namen der Entitäten, je Sprache eine Datei |
-| `www/` | das Board: `systempuls-board.js`, je Design eine Datei in `designs/`, je Sprache eine in `sprachen/` |
+Ein Main verwaltet, die Module messen. Jedes Modul liegt mit Steckbrief, Texten und Tests in seinem
+eigenen Ordner, und der Main kennt keins davon beim Namen.
 
-Ein neuer Wert braucht einen Eintrag in `werte.py`, die Berechnung in `quelle.py` und die Namen in
-`translations/`. Wie ein eigenes Design und seine Texte aussehen, steht am Anfang von
-`systempuls-board.js`. Fehlt irgendwo eine Übersetzung, melden das die Tests.
+| | |
+|---|---|
+| [Aufbau](docs/AUFBAU.md) | wie alles zusammenhängt, vorher und nachher |
+| [Modul entwickeln](docs/MODUL_ENTWICKELN.md) | Anleitung, dazu die Vorlage in `beispiel/` |
+| [Update und Rückweg](docs/MIGRATION.md) | von 0.3.9 auf 0.4.0 und zurück |
+| `custom_components/systempuls/module/*/STECKBRIEF.md` | jedes Modul im Einzelnen |
+
+Wie ein eigenes Design fürs Board aussieht, steht am Anfang von
+`module/board/www/systempuls-board.js`. Texte stehen in den `texte.json`, `translations/` erzeugt
+`tools/texte.py` daraus. Fehlt irgendwo eine Übersetzung, melden das die Tests.
 
 Die Tests laufen gegen ein echtes Home Assistant mit nachgestellter Hardware (Linux, Python 3.14):
 
@@ -323,10 +350,13 @@ Assistant:
 python3 -m venv .venv-board
 .venv-board/bin/pip install pytest playwright
 .venv-board/bin/playwright install chromium
-.venv-board/bin/python -m pytest --noconftest tests/test_board_browser.py
+.venv-board/bin/python -m pytest --noconftest tests/module/board/test_board_browser.py
 ```
 
-Version 0.3.9 ist mit Home Assistant 2026.8.0, 2026.10.4, 2026.12.3 und 2026.12.4 geprüft. Änderungen
+Welche Tests nach einer Änderung nötig sind, sagt
+`git diff --name-only | python3 -I tools/module.py --tests`.
+
+Version 0.4.0 ist mit Home Assistant 2026.8.0, 2026.10.4, 2026.12.3 und 2026.12.4 geprüft. Änderungen
 je Version stehen im [Changelog](CHANGELOG.md), was für die aktuelle Version geprüft wurde, im
 [Testbericht](TESTBERICHT.md).
 
@@ -354,6 +384,9 @@ machine Home Assistant runs on.
   designs: plain, vital signs, car dials, departure board, blueprint, newspaper, terminal and
   aquarium. Turn it on with the gear icon of the integration. It runs in the browser and loads
   nothing from the internet.
+- Each module can be disabled, restarted and tested on its own. A faulty module no longer affects the
+  others. More modules can be installed as [extensions](#erweiterungen); you can also
+  [write your own](docs/MODUL_ENTWICKELN.md) (German).
 - Only offers what the hardware delivers. A missing value becomes unavailable, nothing is estimated.
 - Reads `/proc` and `/sys` only: no extra packages, no connections to the outside.
 
@@ -363,7 +396,7 @@ add the integration *Systempuls*.
 
 Settings, entities and board come in 44 languages: every language of Europe and the USA that Home
 Assistant offers. Apart from German they were translated by Claude and have not been checked by native
-speakers yet. Corrections are welcome in `translations/` and `www/sprachen/`.
+speakers yet. Corrections are welcome in the `texte.json` files and `module/board/www/sprachen/`.
 
 Early version: tried on an Intel machine with Home Assistant OS and in a virtual machine; everything
 else (AMD, Raspberry Pi) has only been tested with simulated hardware. Written together with Claude
@@ -372,4 +405,4 @@ else (AMD, Raspberry Pi) has only been tested with simulated hardware. Written t
 ## Lizenz
 
 [MIT](LICENSE). Die Schriften im Board stehen unter der
-[SIL Open Font License](custom_components/systempuls/www/schriften/LIZENZ.txt).
+[SIL Open Font License](custom_components/systempuls/module/board/www/schriften/LIZENZ.txt).

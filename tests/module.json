@@ -1,0 +1,38 @@
+{
+ "main": {
+  "version": "0.4.0 vom 2026-12-31",
+  "inhalt": "aa2b9794e92d7849"
+ },
+ "gemeinsam": {
+  "version": "0.4.0 vom 2026-12-31",
+  "inhalt": "3f4bd89564623bad"
+ },
+ "board": {
+  "version": "0.4.0 vom 2026-12-31",
+  "inhalt": "bff27f93209e42a8"
+ },
+ "cpu": {
+  "version": "0.4.0 vom 2026-12-31",
+  "inhalt": "0f8e245f9b0c7f3e"
+ },
+ "datentraeger": {
+  "version": "0.4.0 vom 2026-12-31",
+  "inhalt": "2b336fb8e0a6f5ca"
+ },
+ "laufzeit": {
+  "version": "0.4.0 vom 2026-12-31",
+  "inhalt": "c31868a4d76dd6c8"
+ },
+ "netzwerk": {
+  "version": "0.4.0 vom 2026-12-31",
+  "inhalt": "93262c6dd5cff2ec"
+ },
+ "ram": {
+  "version": "0.4.0 vom 2026-12-31",
+  "inhalt": "06d70fb72b31b7bd"
+ },
+ "temperatur": {
+  "version": "0.4.0 vom 2026-12-31",
+  "inhalt": "d950cf8b2e223c9b"
+ }
+}

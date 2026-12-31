@@ -522,5 +522,29 @@
         "name": "Cau anghywir"
       }
     }
+  },
+  "issues": {
+    "modul_aufgegeben": {
+      "title": "Nid yw’r modiwl {modul} yn rhedeg",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Ailgychwyn y modiwl {modul}",
+            "description": "Rhoddodd Systempuls y gorau i’r modiwl hwn ar ôl sawl cynnig: {grund}\n\nMae “Cyflwyno” yn ei gychwyn unwaith eto. Mae pob modiwl arall yn dal i redeg heb newid."
+          }
+        }
+      }
+    },
+    "modul_freigabe": {
+      "title": "Mae’r modiwl {modul} yn aros am eich cymeradwyaeth",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Cymeradwyo’r modiwl {modul}",
+            "description": "Daw’r modiwl hwn o’r estyniad “{grund}”. Mae ei ffeiliau’n newydd neu wedi newid.\n\nMae’r cod rhaglen yn rhedeg gyda holl hawliau Home Assistant. Cymeradwywch ef dim ond os mai chi eich hun a osododd neu a ddiweddarodd yr estyniad a’ch bod yn ymddiried yn ei ffynhonnell."
+          }
+        }
+      }
+    }
   }
 }

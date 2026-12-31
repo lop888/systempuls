@@ -1,9 +1,8 @@
-"""Board: Anmeldung bei Home Assistant und die mitgelieferten Dateien."""
+"""Board: Anmeldung bei Home Assistant. Seine Dateien prüft tests/module/board."""
 
 from __future__ import annotations
 
 import re
-from pathlib import Path
 
 import pytest
 from homeassistant.components import frontend
@@ -11,10 +10,6 @@ from homeassistant.config_entries import ConfigEntryDisabler, ConfigEntryState
 from homeassistant.setup import async_setup_component
 from test_integration import auswaehlen, einrichten
 
-import custom_components.systempuls as integration
-from custom_components.systempuls.const import BOARD_DESIGNS
-
-WWW = Path(integration.__file__).parent / "www"
 DATEI = "/systempuls_static/systempuls-board.js"
 
 
@@ -140,35 +135,3 @@ async def test_alter_eintrag_ohne_board(hass, rechner, oberflaeche) -> None:
     assert seite(hass) is None
     f = await hass.config_entries.options.async_init(entry.entry_id)
     assert f["data_schema"]({}) == {"intervall": 45, "board": "aus"}
-
-
-def test_dateien_vollstaendig() -> None:
-    kern = (WWW / "systempuls-board.js").read_text("utf-8")
-    liste = re.search(r"const DESIGNS = \{(.*?)\n\};", kern, re.DOTALL)
-    assert re.findall(r"^  (\w+):", liste[1], re.MULTILINE) == BOARD_DESIGNS
-    assert {p.stem for p in (WWW / "designs").iterdir()} == set(BOARD_DESIGNS)
-
-    gebraucht = set()
-    for name in BOARD_DESIGNS:
-        text = (WWW / "designs" / f"{name}.js").read_text("utf-8")
-        assert "export const stil" in text
-        assert "export function bauen" in text
-        for datei, rest in re.findall(r'"([\w-]+)\.woff2"(.*)', text):
-            gebraucht.add(f"{datei}.woff2")
-            if mehr := re.search(r'\}, "([a-z ]+)"\]', rest):
-                gebraucht |= {f"{datei}-{teil}.woff2" for teil in mehr[1].split()}
-    vorhanden = {p.name for p in (WWW / "schriften").glob("*.woff2")}
-    assert gebraucht == vorhanden
-    assert (WWW / "schriften" / "LIZENZ.txt").is_file()
-
-
-def test_nichts_von_aussen() -> None:
-    """Das Board lädt nichts aus dem Internet."""
-    erlaubt = {
-        "http://www.w3.org/2000/svg",  # Namensraum, wird nicht abgerufen
-        "https://github.com/lop888/systempuls#board",  # Link im Karteneditor
-    }
-    for datei in WWW.rglob("*.js"):
-        text = datei.read_text("utf-8")
-        assert set(re.findall(r"https?://[^\s\"'`)]+", text)) <= erlaubt, datei.name
-        assert "innerHTML" not in text or datei.name == "systempuls-board.js"

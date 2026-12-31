@@ -10,13 +10,13 @@ from pathlib import Path
 import freezegun.api
 import pytest
 
-from custom_components.systempuls import quelle
+from custom_components.systempuls.gemeinsam import frist, linux
 
 GIB = 1024 * 1024  # in KiB, wie /proc/meminfo
 
 # Die gestellte Uhr soll auch in den Fäden gelten, in denen Systempuls liest. Mit den
 # voreingestellten 5 Ebenen sieht freezegun dort „threading“ und nimmt die echte
-freezegun.api.call_stack_inspection_limit = 3
+freezegun.api.call_stack_inspection_limit = 2
 
 
 class Rechner:
@@ -163,14 +163,9 @@ class Rechner:
 
 @pytest.fixture
 def rechner(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Rechner:
-    """Der nachgestellte Rechner; LokaleQuelle() liest dann automatisch ihn."""
+    """Der nachgestellte Rechner; alle Module lesen dann automatisch ihn."""
     r = Rechner(tmp_path / "rechner")
-    echt = quelle.LokaleQuelle.__init__
-    monkeypatch.setattr(
-        quelle.LokaleQuelle,
-        "__init__",
-        lambda self, wurzel=str(r.wurzel): echt(self, wurzel),
-    )
+    monkeypatch.setattr(linux, "WURZEL", r.wurzel)
     return r
 
 
@@ -180,7 +175,7 @@ def haengt(monkeypatch: pytest.MonkeyPatch):
 
     haengt.loesen() beendet die Störung schon vorher.
     """
-    monkeypatch.setattr(quelle, "FRIST", 0.25)
+    monkeypatch.setattr(frist, "FRIST", 0.25)
     weiter_gehts, vorher = threading.Event(), set(threading.enumerate())
 
     def einrichten(objekt, name: str, ziel: str) -> None:
@@ -202,6 +197,24 @@ def haengt(monkeypatch: pytest.MonkeyPatch):
     einrichten.loesen = loesen
     yield einrichten
     loesen()
+
+
+@pytest.fixture
+def werkbank(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+    """Baut Testmodule als Dateien, siehe werkbank.py."""
+    from werkbank import Werkbank  # erst hier, damit Modultests ohne den Main laufen
+
+    bank = Werkbank(tmp_path / "werkbank", monkeypatch)
+    yield bank
+    bank.aufraeumen()
+
+
+@pytest.fixture(autouse=True)
+def _main_ohne_fehler(caplog: pytest.LogCaptureFixture):
+    """Zwei Meldungen des Main dürfen nie vorkommen, egal was ein Modul anstellt."""
+    yield
+    for satz in ("Fehler im Main von Systempuls", "darf es nicht gehen"):
+        assert satz not in caplog.text
 
 
 @pytest.fixture(autouse=True)

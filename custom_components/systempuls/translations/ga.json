@@ -522,5 +522,29 @@
         "name": "Múchadh míchuí"
       }
     }
+  },
+  "issues": {
+    "modul_aufgegeben": {
+      "title": "Níl an modúl {modul} ag rith",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Atosaigh an modúl {modul}",
+            "description": "D’éirigh Systempuls as an modúl seo tar éis roinnt iarrachtaí: {grund}\n\nLe “Cuir isteach” tosaítear uair amháin eile é. Leanann gach modúl eile ag rith gan athrú."
+          }
+        }
+      }
+    },
+    "modul_freigabe": {
+      "title": "Tá an modúl {modul} ag fanacht le do cheadú",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Ceadaigh an modúl {modul}",
+            "description": "Tagann an modúl seo ón eisínteacht “{grund}”. Tá a comhaid nua nó tá siad athraithe.\n\nRitheann an cód ríomhchláir le cearta uile Home Assistant. Ná ceadaigh é ach amháin má shuiteáil nó má nuashonraigh tú féin an eisínteacht agus má tá muinín agat as a foinse."
+          }
+        }
+      }
+    }
   }
 }

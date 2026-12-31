@@ -522,5 +522,29 @@
         "name": "Ikke lukket korrekt"
       }
     }
+  },
+  "issues": {
+    "modul_aufgegeben": {
+      "title": "Modulet {modul} kører ikke",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Genstart modulet {modul}",
+            "description": "Systempuls har opgivet modulet efter flere forsøg: {grund}\n\nMed “Indsend” startes det en gang til. Alle andre moduler kører uændret videre."
+          }
+        }
+      }
+    },
+    "modul_freigabe": {
+      "title": "Modulet {modul} venter på din godkendelse",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Godkend modulet {modul}",
+            "description": "Dette modul kommer fra udvidelsen “{grund}”. Dens filer er nye eller er blevet ændret.\n\nProgramkoden kører med alle Home Assistants rettigheder. Godkend den kun, hvis du selv har installeret eller opdateret udvidelsen og har tillid til dens kilde."
+          }
+        }
+      }
+    }
   }
 }

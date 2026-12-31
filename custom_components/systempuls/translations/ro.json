@@ -522,5 +522,29 @@
         "name": "Oprire necorespunzătoare"
       }
     }
+  },
+  "issues": {
+    "modul_aufgegeben": {
+      "title": "Modulul {modul} nu rulează",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Repornește modulul {modul}",
+            "description": "Systempuls a renunțat la acest modul după mai multe încercări: {grund}\n\nCu „Trimite” pornește încă o dată. Toate celelalte module rulează în continuare neschimbate."
+          }
+        }
+      }
+    },
+    "modul_freigabe": {
+      "title": "Modulul {modul} așteaptă aprobarea ta",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Aprobă modulul {modul}",
+            "description": "Acest modul provine din extensia „{grund}”. Fișierele ei sunt noi sau s-au schimbat.\n\nCodul programului rulează cu toate drepturile Home Assistant. Aprobă-l numai dacă ai instalat sau ai actualizat chiar tu extensia și ai încredere în sursa ei."
+          }
+        }
+      }
+    }
   }
 }

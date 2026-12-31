@@ -522,5 +522,29 @@
         "name": "Itzaltze okerra"
       }
     }
+  },
+  "issues": {
+    "modul_aufgegeben": {
+      "title": "{modul} modulua ez dabil",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Berrabiarazi {modul} modulua",
+            "description": "Systempulsek modulu hau utzi du hainbat saiakeraren ondoren: {grund}\n\n«Bidali» sakatuta beste behin abiaraziko da. Beste modulu guztiek aldaketarik gabe jarraitzen dute martxan."
+          }
+        }
+      }
+    },
+    "modul_freigabe": {
+      "title": "{modul} modulua zure onarpenaren zain dago",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Onartu {modul} modulua",
+            "description": "Modulu hau «{grund}» hedapenetik dator. Haren fitxategiak berriak dira edo aldatu egin dira.\n\nPrograma-kodea Home Assistanten baimen guztiekin exekutatzen da. Onartu hedapena zuk zeuk instalatu edo eguneratu baduzu eta haren iturriaz fidatzen bazara bakarrik."
+          }
+        }
+      }
+    }
   }
 }

@@ -522,5 +522,29 @@
         "name": "Arresto anomalo"
       }
     }
+  },
+  "issues": {
+    "modul_aufgegeben": {
+      "title": "Il modulo {modul} non è in funzione",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Riavvia il modulo {modul}",
+            "description": "Systempuls ha abbandonato questo modulo dopo vari tentativi: {grund}\n\nCon «Invia» si avvia ancora una volta. Tutti gli altri moduli continuano a funzionare senza modifiche."
+          }
+        }
+      }
+    },
+    "modul_freigabe": {
+      "title": "Il modulo {modul} attende la tua approvazione",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Approva il modulo {modul}",
+            "description": "Questo modulo proviene dall’estensione «{grund}». I suoi file sono nuovi o sono cambiati.\n\nIl codice del programma viene eseguito con tutti i permessi di Home Assistant. Approvalo solo se hai installato o aggiornato tu l’estensione e ti fidi della sua fonte."
+          }
+        }
+      }
+    }
   }
 }

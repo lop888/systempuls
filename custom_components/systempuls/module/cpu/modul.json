@@ -1,0 +1,24 @@
+{
+  "id": "cpu",
+  "version": "0.4.0",
+  "datum": "2026-12-31",
+  "schnittstelle": "1.0",
+  "reihe": 20,
+  "einbindung": "untereintrag",
+  "zwei_messungen": true,
+  "ressourcen": [
+    "/proc/stat",
+    "/proc/loadavg",
+    "/sys/devices/system/cpu"
+  ],
+  "werte": [
+    {"key": "auslastung", "symbol": "mdi:cpu-64-bit", "einheit": "%", "stellen": 1},
+    {"key": "auslastung_kern", "standard": false, "symbol": "mdi:cpu-64-bit", "einheit": "%", "stellen": 1, "je": "kern"},
+    {"key": "load_1", "symbol": "mdi:gauge", "stellen": 2},
+    {"key": "load_5", "standard": false, "symbol": "mdi:gauge", "stellen": 2},
+    {"key": "load_15", "standard": false, "symbol": "mdi:gauge", "stellen": 2},
+    {"key": "load_prozent", "standard": false, "symbol": "mdi:gauge", "einheit": "%", "stellen": 1},
+    {"key": "kerne", "symbol": "mdi:chip", "statistik": "keine"},
+    {"key": "takt", "standard": false, "symbol": "mdi:sine-wave", "einheit": "MHz", "klasse": "frequency", "stellen": 0}
+  ]
+}

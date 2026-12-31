@@ -522,5 +522,29 @@
         "name": "Unsauber beendet"
       }
     }
+  },
+  "issues": {
+    "modul_aufgegeben": {
+      "title": "Modul {modul} läuft nicht",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Modul {modul} neu starten",
+            "description": "Systempuls hat das Modul nach mehreren Versuchen aufgegeben: {grund}\n\nMit „OK“ startet es noch einmal. Alle anderen Module laufen unverändert weiter."
+          }
+        }
+      }
+    },
+    "modul_freigabe": {
+      "title": "Modul {modul} wartet auf deine Freigabe",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Modul {modul} freigeben",
+            "description": "Dieses Modul kommt aus der Erweiterung „{grund}“. Ihre Dateien sind neu oder haben sich geändert.\n\nDer Programmcode läuft mit allen Rechten von Home Assistant. Gib ihn nur frei, wenn du die Erweiterung selbst installiert oder aktualisiert hast und ihrer Quelle vertraust."
+          }
+        }
+      }
+    }
   }
 }

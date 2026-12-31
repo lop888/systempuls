@@ -1,0 +1,36 @@
+{
+  "id": "datentraeger",
+  "version": "0.4.0",
+  "datum": "2026-12-31",
+  "schnittstelle": "1.0",
+  "reihe": 40,
+  "einbindung": "untereintrag",
+  "mehrfach": true,
+  "ziel": {
+    "feld": "ziel",
+    "eigener_schritt": true,
+    "aenderbar": false,
+    "kennung_ohne_modul": true
+  },
+  "zwei_messungen": true,
+  "ressourcen": [
+    "/proc/self/mounts",
+    "/proc/diskstats",
+    "/sys/class/block"
+  ],
+  "werte": [
+    {"key": "gesamt", "symbol": "mdi:harddisk", "einheit": "MiB", "anzeige_einheit": "GiB", "klasse": "data_size", "stellen": 2, "statistik": "keine"},
+    {"key": "belegt", "symbol": "mdi:harddisk", "einheit": "MiB", "anzeige_einheit": "GiB", "klasse": "data_size", "stellen": 2, "attribute": ["belegt_prozent"]},
+    {"key": "belegt_prozent", "symbol": "mdi:harddisk", "einheit": "%", "stellen": 1},
+    {"key": "frei", "symbol": "mdi:harddisk", "einheit": "MiB", "anzeige_einheit": "GiB", "klasse": "data_size", "stellen": 2, "attribute": ["belegt_prozent"]},
+    {"key": "frei_prozent", "symbol": "mdi:harddisk", "einheit": "%", "stellen": 1},
+    {"key": "lesen", "standard": false, "symbol": "mdi:tray-arrow-up", "einheit": "MiB/s", "klasse": "data_rate", "stellen": 2},
+    {"key": "schreiben", "standard": false, "symbol": "mdi:tray-arrow-down", "einheit": "MiB/s", "klasse": "data_rate", "stellen": 2},
+    {"key": "gelesen_gesamt", "standard": false, "symbol": "mdi:tray-arrow-up", "einheit": "MiB", "anzeige_einheit": "GiB", "klasse": "data_size", "stellen": 2, "statistik": "zaehler"},
+    {"key": "geschrieben_gesamt", "standard": false, "symbol": "mdi:tray-arrow-down", "einheit": "MiB", "anzeige_einheit": "GiB", "klasse": "data_size", "stellen": 2, "statistik": "zaehler"},
+    {"key": "auslastung", "standard": false, "symbol": "mdi:gauge", "einheit": "%", "stellen": 1}
+  ],
+  "nicht_aufzeichnen": [
+    "belegt_prozent"
+  ]
+}

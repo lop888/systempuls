@@ -2,6 +2,33 @@
 
 Neueste Version oben.
 
+## 0.4.0 – 2026-12-31
+
+Systempuls besteht jetzt aus einem Main und eigenständigen Modulen. Module, Entitäten, eigene Namen,
+Automationen, Dashboards und 7-Tage-Werte bleiben erhalten, umstellen muss man nichts. Der Weg zurück
+steht in [Update und Rückweg](docs/MIGRATION.md).
+
+**Neu: Modulverwaltung**
+
+- Das Zahnrad bei Systempuls öffnet eine Übersicht aller Module mit Version, Datum, Zustand und
+  Kompatibilität. Dort lassen sie sich hinzufügen, einrichten, deaktivieren, neu starten, prüfen und
+  entfernen. Abfrageintervall und Board stehen ebenfalls dort.
+- Ein deaktiviertes Modul misst nicht mehr, behält aber Entitäten und Daten.
+
+**Neu: Erweiterungen**
+
+- Weitere Module lassen sich über den Marketplace oder HACS installieren und überstehen Updates von
+  Systempuls. Vor dem ersten Start und nach jeder Änderung ihrer Dateien fragt Systempuls um Erlaubnis.
+- [Anleitung](docs/MODUL_ENTWICKELN.md) und Vorlage für eigene Module.
+
+**Besser: Störungen bleiben unter sich**
+
+- Ein Programmfehler in einem Modul nahm bisher alle Werte mit. Jetzt fällt nur dieses Modul aus,
+  startet von allein neu und wird nach mehreren Versuchen unter „Reparaturen“ gemeldet.
+- Wer einen Haken ändert oder ein Modul hinzufügt, startet nur noch dieses neu. Die Werte „pro
+  Sekunde“ der anderen setzen dabei nicht mehr aus.
+- Die Diagnose lässt sich jetzt herunterladen.
+
 ## 0.3.9 – 2026-12-30
 
 Module, Entitäten und 7-Tage-Werte bleiben erhalten. Seiten mit dem Board, die beim Update offen

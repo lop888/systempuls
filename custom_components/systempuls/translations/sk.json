@@ -522,5 +522,29 @@
         "name": "Nekorektné ukončenie"
       }
     }
+  },
+  "issues": {
+    "modul_aufgegeben": {
+      "title": "Modul {modul} nebeží",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Reštartovať modul {modul}",
+            "description": "Systempuls to s týmto modulom po viacerých pokusoch vzdal: {grund}\n\nPomocou „Odoslať“ sa spustí ešte raz. Všetky ostatné moduly bežia bez zmeny ďalej."
+          }
+        }
+      }
+    },
+    "modul_freigabe": {
+      "title": "Modul {modul} čaká na vaše schválenie",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Schváliť modul {modul}",
+            "description": "Tento modul pochádza z rozšírenia „{grund}“. Jeho súbory sú nové alebo sa zmenili.\n\nProgramový kód beží so všetkými právami Home Assistanta. Schváľte ho, iba ak ste rozšírenie sami nainštalovali alebo aktualizovali a jeho zdroju dôverujete."
+          }
+        }
+      }
+    }
   }
 }

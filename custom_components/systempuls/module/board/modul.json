@@ -1,0 +1,49 @@
+{
+  "id": "board",
+  "version": "0.4.0",
+  "datum": "2026-12-31",
+  "schnittstelle": "1.0",
+  "reihe": 90,
+  "einbindung": "einstellung",
+  "adresse": "/systempuls_static",
+  "einstellungen": [
+    {
+      "key": "board",
+      "art": "auswahl",
+      "vorgabe": "aus",
+      "aus": "aus",
+      "optionen": [
+        "aus",
+        "klar",
+        "vital",
+        "armaturen",
+        "tafel",
+        "plan",
+        "zeitung",
+        "terminal",
+        "aquarium",
+        "karte"
+      ]
+    }
+  ],
+  "abhaengigkeiten": {
+    "ram": {
+      "pflicht": false
+    },
+    "cpu": {
+      "pflicht": false
+    },
+    "temperatur": {
+      "pflicht": false
+    },
+    "datentraeger": {
+      "pflicht": false
+    },
+    "netzwerk": {
+      "pflicht": false
+    },
+    "laufzeit": {
+      "pflicht": false
+    }
+  }
+}

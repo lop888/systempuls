@@ -1,0 +1,926 @@
+{
+ "de": {
+  "name": "Board",
+  "einstellungen": {
+   "board": {
+    "name": "Board",
+    "hilfe": "Zeigt die angedockten Werte auf einer Seite in der Seitenleiste. Das Design lässt sich dort jederzeit wechseln.",
+    "optionen": {
+     "aus": "Kein Board",
+     "klar": "Klar",
+     "vital": "Vitalmonitor",
+     "armaturen": "Armaturenbrett",
+     "tafel": "Abfahrtstafel",
+     "plan": "Blaupause",
+     "zeitung": "Zeitung",
+     "terminal": "Terminal",
+     "aquarium": "Aquarium",
+     "karte": "Nur als Karte für eigene Dashboards"
+    }
+   }
+  }
+ },
+ "en": {
+  "name": "Board",
+  "einstellungen": {
+   "board": {
+    "name": "Board",
+    "hilfe": "Shows your docked values on a page in the sidebar. You can switch the design there at any time.",
+    "optionen": {
+     "aus": "No board",
+     "klar": "Plain",
+     "vital": "Vital signs",
+     "armaturen": "Car dials",
+     "tafel": "Departure board",
+     "plan": "Blueprint",
+     "zeitung": "Newspaper",
+     "terminal": "Terminal",
+     "aquarium": "Aquarium",
+     "karte": "Only as a card for your own dashboards"
+    }
+   }
+  }
+ },
+ "bg": {
+  "name": "Табло",
+  "einstellungen": {
+   "board": {
+    "name": "Табло",
+    "hilfe": "Показва избраните стойности на страница в страничната лента. Там можете да сменяте дизайна по всяко време.",
+    "optionen": {
+     "aus": "Без табло",
+     "klar": "Изчистено",
+     "vital": "Пациентски монитор",
+     "armaturen": "Арматурно табло",
+     "tafel": "Табло за заминаване",
+     "plan": "Технически чертеж",
+     "zeitung": "Вестник",
+     "terminal": "Терминал",
+     "aquarium": "Аквариум",
+     "karte": "Само като карта за собствени табла"
+    }
+   }
+  }
+ },
+ "bs": {
+  "name": "Tabla",
+  "einstellungen": {
+   "board": {
+    "name": "Tabla",
+    "hilfe": "Prikazuje odabrane vrijednosti na stranici u bočnoj traci. Tamo u svakom trenutku možete promijeniti izgled.",
+    "optionen": {
+     "aus": "Bez table",
+     "klar": "Jednostavno",
+     "vital": "Monitor pacijenta",
+     "armaturen": "Instrument-tabla",
+     "tafel": "Tabla polazaka",
+     "plan": "Tehnički nacrt",
+     "zeitung": "Novine",
+     "terminal": "Terminal",
+     "aquarium": "Akvarij",
+     "karte": "Samo kao kartica za vlastite kontrolne ploče"
+    }
+   }
+  }
+ },
+ "ca": {
+  "name": "Tauler",
+  "einstellungen": {
+   "board": {
+    "name": "Tauler",
+    "hilfe": "Mostra els valors triats en una pàgina de la barra lateral. Allà pots canviar el disseny quan vulguis.",
+    "optionen": {
+     "aus": "Sense tauler",
+     "klar": "Senzill",
+     "vital": "Monitor de pacient",
+     "armaturen": "Quadre de cotxe",
+     "tafel": "Panell de sortides",
+     "plan": "Plànol tècnic",
+     "zeitung": "Diari",
+     "terminal": "Terminal",
+     "aquarium": "Aquari",
+     "karte": "Només com a targeta per als teus panells"
+    }
+   }
+  }
+ },
+ "cs": {
+  "name": "Tabule",
+  "einstellungen": {
+   "board": {
+    "name": "Tabule",
+    "hilfe": "Zobrazí vybrané hodnoty na stránce v postranním panelu. Vzhled tam lze kdykoli změnit.",
+    "optionen": {
+     "aus": "Bez tabule",
+     "klar": "Jednoduchý",
+     "vital": "Monitor pacienta",
+     "armaturen": "Palubní deska",
+     "tafel": "Tabule odjezdů",
+     "plan": "Technický výkres",
+     "zeitung": "Noviny",
+     "terminal": "Terminál",
+     "aquarium": "Akvárium",
+     "karte": "Pouze jako karta pro vlastní ovládací panely"
+    }
+   }
+  }
+ },
+ "cy": {
+  "name": "Bwrdd",
+  "einstellungen": {
+   "board": {
+    "name": "Bwrdd",
+    "hilfe": "Yn dangos y gwerthoedd a ddewiswyd ar dudalen yn y bar ochr. Gallwch newid y dyluniad yno ar unrhyw adeg.",
+    "optionen": {
+     "aus": "Dim bwrdd",
+     "klar": "Syml",
+     "vital": "Monitor claf",
+     "armaturen": "Dangosfwrdd car",
+     "tafel": "Bwrdd ymadawiadau",
+     "plan": "Glasbrint",
+     "zeitung": "Papur newydd",
+     "terminal": "Terfynell",
+     "aquarium": "Acwariwm",
+     "karte": "Fel cerdyn yn unig ar gyfer eich byrddau dangos eich hun"
+    }
+   }
+  }
+ },
+ "da": {
+  "name": "Tavle",
+  "einstellungen": {
+   "board": {
+    "name": "Tavle",
+    "hilfe": "Viser dine valgte værdier på en side i sidepanelet. Du kan altid skifte design der.",
+    "optionen": {
+     "aus": "Ingen tavle",
+     "klar": "Enkel",
+     "vital": "Patientmonitor",
+     "armaturen": "Instrumentbræt",
+     "tafel": "Afgangstavle",
+     "plan": "Blåtryk",
+     "zeitung": "Avis",
+     "terminal": "Terminal",
+     "aquarium": "Akvarium",
+     "karte": "Kun som kort til dine egne betjeningspaneler"
+    }
+   }
+  }
+ },
+ "el": {
+  "name": "Πίνακας",
+  "einstellungen": {
+   "board": {
+    "name": "Πίνακας",
+    "hilfe": "Εμφανίζει τις επιλεγμένες τιμές σε μια σελίδα στην πλαϊνή μπάρα. Εκεί μπορείτε να αλλάξετε τη σχεδίαση οποτεδήποτε.",
+    "optionen": {
+     "aus": "Χωρίς πίνακα",
+     "klar": "Απλό",
+     "vital": "Μόνιτορ ασθενούς",
+     "armaturen": "Ταμπλό αυτοκινήτου",
+     "tafel": "Πίνακας αναχωρήσεων",
+     "plan": "Τεχνικό σχέδιο",
+     "zeitung": "Εφημερίδα",
+     "terminal": "Τερματικό",
+     "aquarium": "Ενυδρείο",
+     "karte": "Μόνο ως κάρτα για τα δικά σας ταμπλό"
+    }
+   }
+  }
+ },
+ "es": {
+  "name": "Tablero",
+  "einstellungen": {
+   "board": {
+    "name": "Tablero",
+    "hilfe": "Muestra los valores elegidos en una página de la barra lateral. Allí puedes cambiar el diseño cuando quieras.",
+    "optionen": {
+     "aus": "Sin tablero",
+     "klar": "Sencillo",
+     "vital": "Monitor de paciente",
+     "armaturen": "Tablero de automóvil",
+     "tafel": "Panel de salidas",
+     "plan": "Plano técnico",
+     "zeitung": "Periódico",
+     "terminal": "Terminal",
+     "aquarium": "Acuario",
+     "karte": "Solo como tarjeta para tus propios paneles de control"
+    }
+   }
+  }
+ },
+ "es-419": {
+  "name": "Tablero",
+  "einstellungen": {
+   "board": {
+    "name": "Tablero",
+    "hilfe": "Muestra los valores elegidos en una página de la barra lateral. Allí puedes cambiar el diseño cuando quieras.",
+    "optionen": {
+     "aus": "Sin tablero",
+     "klar": "Sencillo",
+     "vital": "Monitor de paciente",
+     "armaturen": "Tablero de automóvil",
+     "tafel": "Panel de salidas",
+     "plan": "Plano técnico",
+     "zeitung": "Periódico",
+     "terminal": "Terminal",
+     "aquarium": "Acuario",
+     "karte": "Solo como tarjeta para tus propios paneles de control"
+    }
+   }
+  }
+ },
+ "et": {
+  "name": "Tabloo",
+  "einstellungen": {
+   "board": {
+    "name": "Tabloo",
+    "hilfe": "Näitab valitud väärtusi külgriba lehel. Kujundust saab seal igal ajal vahetada.",
+    "optionen": {
+     "aus": "Tablood pole",
+     "klar": "Lihtne",
+     "vital": "Patsiendimonitor",
+     "armaturen": "Armatuurlaud",
+     "tafel": "Väljumiste tabloo",
+     "plan": "Tehniline joonis",
+     "zeitung": "Ajaleht",
+     "terminal": "Terminal",
+     "aquarium": "Akvaarium",
+     "karte": "Ainult kaardina sinu enda vaadete jaoks"
+    }
+   }
+  }
+ },
+ "eu": {
+  "name": "Panela",
+  "einstellungen": {
+   "board": {
+    "name": "Panela",
+    "hilfe": "Hautatutako balioak alboko barrako orri batean erakusten ditu. Diseinua bertan alda dezakezu edonoiz.",
+    "optionen": {
+     "aus": "Panelik ez",
+     "klar": "Soila",
+     "vital": "Pazientearen monitorea",
+     "armaturen": "Autoko panela",
+     "tafel": "Irteeren panela",
+     "plan": "Marrazki teknikoa",
+     "zeitung": "Egunkaria",
+     "terminal": "Terminala",
+     "aquarium": "Akuarioa",
+     "karte": "Zure aginte-paneletarako txartel gisa bakarrik"
+    }
+   }
+  }
+ },
+ "fi": {
+  "name": "Taulu",
+  "einstellungen": {
+   "board": {
+    "name": "Taulu",
+    "hilfe": "Näyttää valitut arvot sivupalkin sivulla. Ulkoasun voi vaihtaa siellä milloin tahansa.",
+    "optionen": {
+     "aus": "Ei taulua",
+     "klar": "Selkeä",
+     "vital": "Potilasmonitori",
+     "armaturen": "Auton mittaristo",
+     "tafel": "Lähtötaulu",
+     "plan": "Rakennepiirustus",
+     "zeitung": "Sanomalehti",
+     "terminal": "Pääte",
+     "aquarium": "Akvaario",
+     "karte": "Vain korttina omille kojelaudoille"
+    }
+   }
+  }
+ },
+ "fr": {
+  "name": "Tableau",
+  "einstellungen": {
+   "board": {
+    "name": "Tableau",
+    "hilfe": "Affiche les valeurs choisies sur une page de la barre latérale. Vous pouvez y changer de style à tout moment.",
+    "optionen": {
+     "aus": "Aucun tableau",
+     "klar": "Sobre",
+     "vital": "Moniteur médical",
+     "armaturen": "Compteurs auto",
+     "tafel": "Panneau des départs",
+     "plan": "Plan technique",
+     "zeitung": "Journal",
+     "terminal": "Terminal",
+     "aquarium": "Aquarium",
+     "karte": "Uniquement comme carte pour vos propres tableaux de bord"
+    }
+   }
+  }
+ },
+ "fy": {
+  "name": "Boerd",
+  "einstellungen": {
+   "board": {
+    "name": "Boerd",
+    "hilfe": "Lit jo keazen wearden sjen op in side yn de sydbalke. It ûntwerp kinne jo dêr altyd wikselje.",
+    "optionen": {
+     "aus": "Gjin boerd",
+     "klar": "Ienfâldich",
+     "vital": "Pasjintemonitor",
+     "armaturen": "Ynstruminteboerd",
+     "tafel": "Fertrekboerd",
+     "plan": "Boutekening",
+     "zeitung": "Krante",
+     "terminal": "Terminal",
+     "aquarium": "Akwarium",
+     "karte": "Allinnich as kaart foar jo eigen dashboerden"
+    }
+   }
+  }
+ },
+ "ga": {
+  "name": "Clár",
+  "einstellungen": {
+   "board": {
+    "name": "Clár",
+    "hilfe": "Taispeánann sé na luachanna roghnaithe ar leathanach sa bharra taoibh. Is féidir an dearadh a athrú ansin am ar bith.",
+    "optionen": {
+     "aus": "Gan chlár",
+     "klar": "Simplí",
+     "vital": "Monatóir othair",
+     "armaturen": "Painéal cairr",
+     "tafel": "Clár imeachtaí",
+     "plan": "Gormchló",
+     "zeitung": "Nuachtán",
+     "terminal": "Teirminéal",
+     "aquarium": "Uisceadán",
+     "karte": "Mar chárta amháin do do dheaiseanna féin"
+    }
+   }
+  }
+ },
+ "gl": {
+  "name": "Taboleiro",
+  "einstellungen": {
+   "board": {
+    "name": "Taboleiro",
+    "hilfe": "Mostra os valores escollidos nunha páxina da barra lateral. Alí podes cambiar o deseño cando queiras.",
+    "optionen": {
+     "aus": "Sen taboleiro",
+     "klar": "Sinxelo",
+     "vital": "Monitor de paciente",
+     "armaturen": "Cadro de coche",
+     "tafel": "Panel de saídas",
+     "plan": "Plano técnico",
+     "zeitung": "Xornal",
+     "terminal": "Terminal",
+     "aquarium": "Acuario",
+     "karte": "Só como tarxeta para os teus propios paneis"
+    }
+   }
+  }
+ },
+ "gsw": {
+  "name": "Board",
+  "einstellungen": {
+   "board": {
+    "name": "Board",
+    "hilfe": "Zeigt dyni usgwählte Wärt uf ere Syte i de Sytelyschte. S Design chasch det jederzyt wächsle.",
+    "optionen": {
+     "aus": "Keis Board",
+     "klar": "Eifach",
+     "vital": "Vitalmonitor",
+     "armaturen": "Armaturebrätt",
+     "tafel": "Abfahrtstafele",
+     "plan": "Blaupause",
+     "zeitung": "Zytig",
+     "terminal": "Terminal",
+     "aquarium": "Aquarium",
+     "karte": "Nume als Charte für dyni eigete Dashboards"
+    }
+   }
+  }
+ },
+ "hr": {
+  "name": "Ploča",
+  "einstellungen": {
+   "board": {
+    "name": "Ploča",
+    "hilfe": "Prikazuje odabrane vrijednosti na stranici u bočnoj traci. Ondje u svakom trenutku možete promijeniti izgled.",
+    "optionen": {
+     "aus": "Bez ploče",
+     "klar": "Jednostavno",
+     "vital": "Monitor pacijenta",
+     "armaturen": "Instrument-ploča",
+     "tafel": "Ploča polazaka",
+     "plan": "Tehnički nacrt",
+     "zeitung": "Novine",
+     "terminal": "Terminal",
+     "aquarium": "Akvarij",
+     "karte": "Samo kao kartica za vlastite nadzorne ploče"
+    }
+   }
+  }
+ },
+ "hu": {
+  "name": "Tábla",
+  "einstellungen": {
+   "board": {
+    "name": "Tábla",
+    "hilfe": "A kiválasztott értékeket mutatja az oldalsáv egyik oldalán. A megjelenés ott bármikor átváltható.",
+    "optionen": {
+     "aus": "Nincs tábla",
+     "klar": "Egyszerű",
+     "vital": "Betegmonitor",
+     "armaturen": "Műszerfal",
+     "tafel": "Indulási tábla",
+     "plan": "Műszaki rajz",
+     "zeitung": "Újság",
+     "terminal": "Terminál",
+     "aquarium": "Akvárium",
+     "karte": "Csak kártyaként a saját irányítópultokhoz"
+    }
+   }
+  }
+ },
+ "hy": {
+  "name": "Տախտակ",
+  "einstellungen": {
+   "board": {
+    "name": "Տախտակ",
+    "hilfe": "Ցույց է տալիս ընտրված արժեքները կողագոտու էջում։ Այնտեղ ձևավորումը կարելի է փոխել ցանկացած պահի։",
+    "optionen": {
+     "aus": "Առանց տախտակի",
+     "klar": "Պարզ",
+     "vital": "Հիվանդի մոնիտոր",
+     "armaturen": "Մեքենայի վահանակ",
+     "tafel": "Մեկնումների տախտակ",
+     "plan": "Տեխնիկական գծագիր",
+     "zeitung": "Թերթ",
+     "terminal": "Տերմինալ",
+     "aquarium": "Ակվարիում",
+     "karte": "Միայն որպես քարտ սեփական վահանակների համար"
+    }
+   }
+  }
+ },
+ "is": {
+  "name": "Tafla",
+  "einstellungen": {
+   "board": {
+    "name": "Tafla",
+    "hilfe": "Sýnir valin gildi á síðu í hliðarstikunni. Þar má skipta um útlit hvenær sem er.",
+    "optionen": {
+     "aus": "Engin tafla",
+     "klar": "Einfalt",
+     "vital": "Lífsmarkamælir",
+     "armaturen": "Mælaborð",
+     "tafel": "Brottfarartafla",
+     "plan": "Teikning",
+     "zeitung": "Dagblað",
+     "terminal": "Útstöð",
+     "aquarium": "Fiskabúr",
+     "karte": "Aðeins sem spjald fyrir þín eigin skjáborð"
+    }
+   }
+  }
+ },
+ "it": {
+  "name": "Pannello",
+  "einstellungen": {
+   "board": {
+    "name": "Pannello",
+    "hilfe": "Mostra i valori scelti su una pagina nella barra laterale. Lì puoi cambiare stile in qualsiasi momento.",
+    "optionen": {
+     "aus": "Nessun pannello",
+     "klar": "Semplice",
+     "vital": "Monitor paziente",
+     "armaturen": "Cruscotto",
+     "tafel": "Tabellone partenze",
+     "plan": "Disegno tecnico",
+     "zeitung": "Giornale",
+     "terminal": "Terminale",
+     "aquarium": "Acquario",
+     "karte": "Solo come scheda per le tue plance"
+    }
+   }
+  }
+ },
+ "ka": {
+  "name": "ტაბლო",
+  "einstellungen": {
+   "board": {
+    "name": "ტაბლო",
+    "hilfe": "აჩვენებს არჩეულ მნიშვნელობებს გვერდითი ზოლის გვერდზე. დიზაინის შეცვლა იქ ნებისმიერ დროს შეიძლება.",
+    "optionen": {
+     "aus": "ტაბლოს გარეშე",
+     "klar": "მარტივი",
+     "vital": "პაციენტის მონიტორი",
+     "armaturen": "მანქანის პანელი",
+     "tafel": "გამგზავრების ტაბლო",
+     "plan": "ტექნიკური ნახაზი",
+     "zeitung": "გაზეთი",
+     "terminal": "ტერმინალი",
+     "aquarium": "აკვარიუმი",
+     "karte": "მხოლოდ ბარათად საკუთარი პანელებისთვის"
+    }
+   }
+  }
+ },
+ "lb": {
+  "name": "Tableau",
+  "einstellungen": {
+   "board": {
+    "name": "Tableau",
+    "hilfe": "Weist deng ausgewielte Wäerter op enger Säit an der Säiteleescht. Den Design kanns du do zu all Moment wiesselen.",
+    "optionen": {
+     "aus": "Keen Tableau",
+     "klar": "Einfach",
+     "vital": "Patientemonitor",
+     "armaturen": "Armaturebriet",
+     "tafel": "Ofaartstafel",
+     "plan": "Blopaus",
+     "zeitung": "Zeitung",
+     "terminal": "Terminal",
+     "aquarium": "Aquarium",
+     "karte": "Nëmmen als Kaart fir deng eegen Tableauen"
+    }
+   }
+  }
+ },
+ "lt": {
+  "name": "Švieslentė",
+  "einstellungen": {
+   "board": {
+    "name": "Švieslentė",
+    "hilfe": "Rodo pasirinktas reikšmes puslapyje šoninėje juostoje. Dizainą ten galima bet kada pakeisti.",
+    "optionen": {
+     "aus": "Be švieslentės",
+     "klar": "Paprastas",
+     "vital": "Paciento monitorius",
+     "armaturen": "Automobilio skydelis",
+     "tafel": "Išvykimų švieslentė",
+     "plan": "Techninis brėžinys",
+     "zeitung": "Laikraštis",
+     "terminal": "Terminalas",
+     "aquarium": "Akvariumas",
+     "karte": "Tik kaip kortelė jūsų prietaisų skydeliams"
+    }
+   }
+  }
+ },
+ "lv": {
+  "name": "Tablo",
+  "einstellungen": {
+   "board": {
+    "name": "Tablo",
+    "hilfe": "Rāda izvēlētās vērtības lapā sānjoslā. Dizainu tur var mainīt jebkurā laikā.",
+    "optionen": {
+     "aus": "Bez tablo",
+     "klar": "Vienkāršs",
+     "vital": "Pacienta monitors",
+     "armaturen": "Auto panelis",
+     "tafel": "Atiešanas tablo",
+     "plan": "Tehniskais rasējums",
+     "zeitung": "Avīze",
+     "terminal": "Terminālis",
+     "aquarium": "Akvārijs",
+     "karte": "Tikai kā kartīte saviem infopaneļiem"
+    }
+   }
+  }
+ },
+ "mk": {
+  "name": "Табла",
+  "einstellungen": {
+   "board": {
+    "name": "Табла",
+    "hilfe": "Ги прикажува избраните вредности на страница во страничната лента. Таму може во секое време да го смените изгледот.",
+    "optionen": {
+     "aus": "Без табла",
+     "klar": "Едноставно",
+     "vital": "Монитор за пациент",
+     "armaturen": "Инструмент-табла",
+     "tafel": "Табла за поаѓање",
+     "plan": "Технички цртеж",
+     "zeitung": "Весник",
+     "terminal": "Терминал",
+     "aquarium": "Аквариум",
+     "karte": "Само како картичка за сопствени контролни табли"
+    }
+   }
+  }
+ },
+ "nb": {
+  "name": "Tavle",
+  "einstellungen": {
+   "board": {
+    "name": "Tavle",
+    "hilfe": "Viser de valgte verdiene dine på en side i sidefeltet. Du kan når som helst bytte design der.",
+    "optionen": {
+     "aus": "Ingen tavle",
+     "klar": "Enkel",
+     "vital": "Pasientmonitor",
+     "armaturen": "Instrumentpanel",
+     "tafel": "Avgangstavle",
+     "plan": "Blåkopi",
+     "zeitung": "Avis",
+     "terminal": "Terminal",
+     "aquarium": "Akvarium",
+     "karte": "Kun som kort til dine egne dashbord"
+    }
+   }
+  }
+ },
+ "nl": {
+  "name": "Bord",
+  "einstellungen": {
+   "board": {
+    "name": "Bord",
+    "hilfe": "Toont je gekozen waarden op een pagina in de zijbalk. Het ontwerp kun je daar altijd wisselen.",
+    "optionen": {
+     "aus": "Geen bord",
+     "klar": "Eenvoudig",
+     "vital": "Patiëntmonitor",
+     "armaturen": "Instrumentenpaneel",
+     "tafel": "Vertrekbord",
+     "plan": "Blauwdruk",
+     "zeitung": "Krant",
+     "terminal": "Terminal",
+     "aquarium": "Aquarium",
+     "karte": "Alleen als kaart voor je eigen dashboards"
+    }
+   }
+  }
+ },
+ "nn": {
+  "name": "Tavle",
+  "einstellungen": {
+   "board": {
+    "name": "Tavle",
+    "hilfe": "Viser dei valde verdiane dine på ei side i sidefeltet. Du kan når som helst byte design der.",
+    "optionen": {
+     "aus": "Inga tavle",
+     "klar": "Enkel",
+     "vital": "Pasientmonitor",
+     "armaturen": "Instrumentpanel",
+     "tafel": "Avgangstavle",
+     "plan": "Blåkopi",
+     "zeitung": "Avis",
+     "terminal": "Terminal",
+     "aquarium": "Akvarium",
+     "karte": "Berre som kort til dine eigne oversikter"
+    }
+   }
+  }
+ },
+ "pl": {
+  "name": "Tablica",
+  "einstellungen": {
+   "board": {
+    "name": "Tablica",
+    "hilfe": "Pokazuje wybrane wartości na stronie w pasku bocznym. Wygląd można tam w każdej chwili zmienić.",
+    "optionen": {
+     "aus": "Bez tablicy",
+     "klar": "Prosty",
+     "vital": "Kardiomonitor",
+     "armaturen": "Deska rozdzielcza",
+     "tafel": "Tablica odjazdów",
+     "plan": "Rysunek techniczny",
+     "zeitung": "Gazeta",
+     "terminal": "Terminal",
+     "aquarium": "Akwarium",
+     "karte": "Tylko jako karta na własnych panelach"
+    }
+   }
+  }
+ },
+ "pt": {
+  "name": "Quadro",
+  "einstellungen": {
+   "board": {
+    "name": "Quadro",
+    "hilfe": "Mostra os valores escolhidos numa página da barra lateral. Pode mudar aí o design a qualquer momento.",
+    "optionen": {
+     "aus": "Sem quadro",
+     "klar": "Simples",
+     "vital": "Monitor de paciente",
+     "armaturen": "Painel de automóvel",
+     "tafel": "Painel de partidas",
+     "plan": "Desenho técnico",
+     "zeitung": "Jornal",
+     "terminal": "Terminal",
+     "aquarium": "Aquário",
+     "karte": "Apenas como cartão para os seus próprios painéis"
+    }
+   }
+  }
+ },
+ "ro": {
+  "name": "Panou",
+  "einstellungen": {
+   "board": {
+    "name": "Panou",
+    "hilfe": "Afișează valorile alese pe o pagină din bara laterală. Acolo poți schimba oricând aspectul.",
+    "optionen": {
+     "aus": "Fără panou",
+     "klar": "Simplu",
+     "vital": "Monitor de pacient",
+     "armaturen": "Bord de mașină",
+     "tafel": "Tabela plecărilor",
+     "plan": "Schiță tehnică",
+     "zeitung": "Ziar",
+     "terminal": "Terminal",
+     "aquarium": "Acvariu",
+     "karte": "Doar ca un card pentru propriile tablouri de bord"
+    }
+   }
+  }
+ },
+ "ru": {
+  "name": "Табло",
+  "einstellungen": {
+   "board": {
+    "name": "Табло",
+    "hilfe": "Показывает выбранные значения на странице в боковой панели. Там же можно в любой момент сменить оформление.",
+    "optionen": {
+     "aus": "Без табло",
+     "klar": "Простой",
+     "vital": "Кардиомонитор",
+     "armaturen": "Приборная панель",
+     "tafel": "Табло отправления",
+     "plan": "Чертёж",
+     "zeitung": "Газета",
+     "terminal": "Терминал",
+     "aquarium": "Аквариум",
+     "karte": "Только как карточка для собственных панелей"
+    }
+   }
+  }
+ },
+ "sk": {
+  "name": "Tabuľa",
+  "einstellungen": {
+   "board": {
+    "name": "Tabuľa",
+    "hilfe": "Zobrazí vybrané hodnoty na stránke v bočnom paneli. Vzhľad sa tam dá kedykoľvek zmeniť.",
+    "optionen": {
+     "aus": "Bez tabule",
+     "klar": "Jednoduchý",
+     "vital": "Monitor pacienta",
+     "armaturen": "Palubná doska",
+     "tafel": "Tabuľa odchodov",
+     "plan": "Technický výkres",
+     "zeitung": "Noviny",
+     "terminal": "Terminál",
+     "aquarium": "Akvárium",
+     "karte": "Iba ako karta pre vlastné panely"
+    }
+   }
+  }
+ },
+ "sl": {
+  "name": "Tabla",
+  "einstellungen": {
+   "board": {
+    "name": "Tabla",
+    "hilfe": "Prikaže izbrane vrednosti na strani v stranski vrstici. Videz lahko tam kadar koli zamenjate.",
+    "optionen": {
+     "aus": "Brez table",
+     "klar": "Preprosto",
+     "vital": "Monitor bolnika",
+     "armaturen": "Armaturna plošča",
+     "tafel": "Tabla odhodov",
+     "plan": "Tehnični načrt",
+     "zeitung": "Časopis",
+     "terminal": "Terminal",
+     "aquarium": "Akvarij",
+     "karte": "Samo kot kartica za lastne nadzorne plošče"
+    }
+   }
+  }
+ },
+ "sq": {
+  "name": "Tabela",
+  "einstellungen": {
+   "board": {
+    "name": "Tabela",
+    "hilfe": "Tregon vlerat e zgjedhura në një faqe në shiritin anësor. Atje mund ta ndryshosh pamjen në çdo kohë.",
+    "optionen": {
+     "aus": "Pa tabelë",
+     "klar": "E thjeshtë",
+     "vital": "Monitor pacienti",
+     "armaturen": "Kruskoti",
+     "tafel": "Tabela e nisjeve",
+     "plan": "Vizatim teknik",
+     "zeitung": "Gazeta",
+     "terminal": "Terminali",
+     "aquarium": "Akuariumi",
+     "karte": "Vetëm si kartë për panelet e tua të kontrollit"
+    }
+   }
+  }
+ },
+ "sr": {
+  "name": "Табла",
+  "einstellungen": {
+   "board": {
+    "name": "Табла",
+    "hilfe": "Приказује изабране вредности на страници у бочној траци. Тамо у сваком тренутку можете променити изглед.",
+    "optionen": {
+     "aus": "Без табле",
+     "klar": "Једноставно",
+     "vital": "Монитор пацијента",
+     "armaturen": "Инструмент-табла",
+     "tafel": "Табла полазака",
+     "plan": "Технички нацрт",
+     "zeitung": "Новине",
+     "terminal": "Терминал",
+     "aquarium": "Акваријум",
+     "karte": "Само као картица за сопствене контролне табле"
+    }
+   }
+  }
+ },
+ "sr-Latn": {
+  "name": "Tabla",
+  "einstellungen": {
+   "board": {
+    "name": "Tabla",
+    "hilfe": "Prikazuje izabrane vrednosti na stranici u bočnoj traci. Tamo u svakom trenutku možete promeniti izgled.",
+    "optionen": {
+     "aus": "Bez table",
+     "klar": "Jednostavno",
+     "vital": "Monitor pacijenta",
+     "armaturen": "Instrument-tabla",
+     "tafel": "Tabla polazaka",
+     "plan": "Tehnički nacrt",
+     "zeitung": "Novine",
+     "terminal": "Terminal",
+     "aquarium": "Akvarijum",
+     "karte": "Samo kao kartica za sopstvene kontrolne table"
+    }
+   }
+  }
+ },
+ "sv": {
+  "name": "Tavla",
+  "einstellungen": {
+   "board": {
+    "name": "Tavla",
+    "hilfe": "Visar dina valda värden på en sida i sidofältet. Du kan när som helst byta design där.",
+    "optionen": {
+     "aus": "Ingen tavla",
+     "klar": "Enkel",
+     "vital": "Patientmonitor",
+     "armaturen": "Instrumentpanel",
+     "tafel": "Avgångstavla",
+     "plan": "Ritning",
+     "zeitung": "Tidning",
+     "terminal": "Terminal",
+     "aquarium": "Akvarium",
+     "karte": "Endast som kort för dina egna kontrollpaneler"
+    }
+   }
+  }
+ },
+ "tr": {
+  "name": "Pano",
+  "einstellungen": {
+   "board": {
+    "name": "Pano",
+    "hilfe": "Seçtiğiniz değerleri kenar çubuğundaki bir sayfada gösterir. Tasarımı orada istediğiniz zaman değiştirebilirsiniz.",
+    "optionen": {
+     "aus": "Pano yok",
+     "klar": "Sade",
+     "vital": "Hasta monitörü",
+     "armaturen": "Araba göstergeleri",
+     "tafel": "Kalkış panosu",
+     "plan": "Teknik çizim",
+     "zeitung": "Gazete",
+     "terminal": "Terminal",
+     "aquarium": "Akvaryum",
+     "karte": "Yalnızca kendi gösterge panelleriniz için kart olarak"
+    }
+   }
+  }
+ },
+ "uk": {
+  "name": "Табло",
+  "einstellungen": {
+   "board": {
+    "name": "Табло",
+    "hilfe": "Показує вибрані значення на сторінці в бічній панелі. Там само можна будь-коли змінити оформлення.",
+    "optionen": {
+     "aus": "Без табло",
+     "klar": "Простий",
+     "vital": "Кардіомонітор",
+     "armaturen": "Панель приладів",
+     "tafel": "Табло відправлень",
+     "plan": "Креслення",
+     "zeitung": "Газета",
+     "terminal": "Термінал",
+     "aquarium": "Акваріум",
+     "karte": "Лише як картка для власних панелей"
+    }
+   }
+  }
+ }
+}

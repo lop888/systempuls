@@ -1,0 +1,25 @@
+{
+  "id": "ampel",
+  "version": "1.0.0",
+  "datum": "2026-12-31",
+  "schnittstelle": "1.0",
+  "werte": [
+    {"key": "belastung", "symbol": "mdi:gauge", "einheit": "%", "stellen": 1},
+    {"key": "stufe", "symbol": "mdi:traffic-light", "statistik": "keine"},
+    {"key": "rot", "symbol": "mdi:alert-octagon", "binaer": true},
+    {"key": "rot_heute", "symbol": "mdi:counter", "statistik": "zaehler"}
+  ],
+  "einstellungen": [
+    {"key": "schwelle_gelb", "art": "zahl", "vorgabe": 70, "min": 1, "max": 100, "schritt": 1, "einheit": "%"},
+    {"key": "schwelle_rot", "art": "zahl", "vorgabe": 90, "min": 1, "max": 100, "schritt": 1, "einheit": "%"},
+    {"key": "ruhe", "art": "zahl", "vorgabe": 300, "min": 0, "max": 3600, "schritt": 10, "einheit": "s"},
+    {"key": "bewertung", "art": "auswahl", "vorgabe": "normal", "optionen": ["normal", "streng"]},
+    {"key": "melden", "art": "schalter", "vorgabe": true}
+  ],
+  "aktionen": ["zuruecksetzen"],
+  "speicher": ["ampel"],
+  "abhaengigkeiten": {
+    "ram": {"pflicht": false, "ab": "0.4", "werte": ["belegt_prozent"]},
+    "cpu": {"pflicht": false, "ab": "0.4", "werte": ["auslastung"]}
+  }
+}

@@ -522,5 +522,29 @@
         "name": "Nekorekta izslēgšana"
       }
     }
+  },
+  "issues": {
+    "modul_aufgegeben": {
+      "title": "Modulis {modul} nedarbojas",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Restartēt moduli {modul}",
+            "description": "Systempuls pēc vairākiem mēģinājumiem atteicās no šī moduļa: {grund}\n\nAr „Iesniegt” tas tiks palaists vēl vienu reizi. Visi pārējie moduļi turpina darboties bez izmaiņām."
+          }
+        }
+      }
+    },
+    "modul_freigabe": {
+      "title": "Modulis {modul} gaida jūsu apstiprinājumu",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Apstiprināt moduli {modul}",
+            "description": "Šis modulis nāk no paplašinājuma „{grund}”. Tā faili ir jauni vai ir mainījušies.\n\nProgrammas kods darbojas ar visām Home Assistant tiesībām. Apstipriniet to tikai tad, ja paši esat instalējuši vai atjauninājuši paplašinājumu un uzticaties tā avotam."
+          }
+        }
+      }
+    }
   }
 }

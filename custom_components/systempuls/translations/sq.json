@@ -522,5 +522,29 @@
         "name": "Mbyllje e parregullt"
       }
     }
+  },
+  "issues": {
+    "modul_aufgegeben": {
+      "title": "Moduli {modul} nuk punon",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Rinis modulin {modul}",
+            "description": "Systempuls hoqi dorë nga ky modul pas disa përpjekjeve: {grund}\n\nMe „Dërgo“ ai niset edhe një herë. Të gjitha modulet e tjera vazhdojnë të punojnë pa ndryshim."
+          }
+        }
+      }
+    },
+    "modul_freigabe": {
+      "title": "Moduli {modul} pret miratimin tënd",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Mirato modulin {modul}",
+            "description": "Ky modul vjen nga zgjerimi „{grund}“. Skedarët e tij janë të rinj ose kanë ndryshuar.\n\nKodi i programit punon me të gjitha të drejtat e Home Assistant. Miratoje vetëm nëse e ke instaluar ose përditësuar vetë zgjerimin dhe i beson burimit të tij."
+          }
+        }
+      }
+    }
   }
 }

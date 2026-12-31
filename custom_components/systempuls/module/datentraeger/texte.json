@@ -1,0 +1,1146 @@
+{
+ "de": {
+  "name": "Datenträger",
+  "modul": "Modul Datenträger",
+  "hinzufuegen": "Modul Datenträger hinzufügen",
+  "ziel": "Laufwerk",
+  "werte": {
+   "gesamt": "Gesamt",
+   "belegt": "Belegt",
+   "belegt_prozent": "Belegt Prozent",
+   "frei": "Frei",
+   "frei_prozent": "Frei Prozent",
+   "lesen": "Lesen",
+   "schreiben": "Schreiben",
+   "gelesen_gesamt": "Gelesen gesamt",
+   "geschrieben_gesamt": "Geschrieben gesamt",
+   "auslastung": "Auslastung"
+  },
+  "attribute": {
+   "belegt": {
+    "belegt_prozent": "Belegt Prozent"
+   },
+   "frei": {
+    "belegt_prozent": "Belegt Prozent"
+   }
+  }
+ },
+ "en": {
+  "name": "Disk",
+  "modul": "Disk module",
+  "hinzufuegen": "Add Disk module",
+  "ziel": "Drive",
+  "werte": {
+   "gesamt": "Total",
+   "belegt": "Used",
+   "belegt_prozent": "Used percent",
+   "frei": "Free",
+   "frei_prozent": "Free percent",
+   "lesen": "Read rate",
+   "schreiben": "Write rate",
+   "gelesen_gesamt": "Total read",
+   "geschrieben_gesamt": "Total written",
+   "auslastung": "Utilization"
+  },
+  "attribute": {
+   "belegt": {
+    "belegt_prozent": "Used percent"
+   },
+   "frei": {
+    "belegt_prozent": "Used percent"
+   }
+  }
+ },
+ "bg": {
+  "name": "Диск",
+  "modul": "Модул Диск",
+  "hinzufuegen": "Добавяне на модул Диск",
+  "ziel": "Дисково устройство",
+  "werte": {
+   "gesamt": "Общо",
+   "belegt": "Заето",
+   "belegt_prozent": "Заето в проценти",
+   "frei": "Свободно",
+   "frei_prozent": "Свободно в проценти",
+   "lesen": "Скорост на четене",
+   "schreiben": "Скорост на запис",
+   "gelesen_gesamt": "Прочетено общо",
+   "geschrieben_gesamt": "Записано общо",
+   "auslastung": "Натоварване"
+  },
+  "attribute": {
+   "belegt": {
+    "belegt_prozent": "Заето в проценти"
+   },
+   "frei": {
+    "belegt_prozent": "Заето в проценти"
+   }
+  }
+ },
+ "bs": {
+  "name": "Disk",
+  "modul": "Modul Disk",
+  "hinzufuegen": "Dodaj modul Disk",
+  "ziel": "Disk jedinica",
+  "werte": {
+   "gesamt": "Ukupno",
+   "belegt": "Zauzeto",
+   "belegt_prozent": "Zauzeto u procentima",
+   "frei": "Slobodno",
+   "frei_prozent": "Slobodno u procentima",
+   "lesen": "Brzina čitanja",
+   "schreiben": "Brzina pisanja",
+   "gelesen_gesamt": "Pročitano ukupno",
+   "geschrieben_gesamt": "Zapisano ukupno",
+   "auslastung": "Opterećenje"
+  },
+  "attribute": {
+   "belegt": {
+    "belegt_prozent": "Zauzeto u procentima"
+   },
+   "frei": {
+    "belegt_prozent": "Zauzeto u procentima"
+   }
+  }
+ },
+ "ca": {
+  "name": "Disc",
+  "modul": "Mòdul Disc",
+  "hinzufuegen": "Afegeix el mòdul Disc",
+  "ziel": "Unitat",
+  "werte": {
+   "gesamt": "Total",
+   "belegt": "Utilitzat",
+   "belegt_prozent": "Utilitzat en percentatge",
+   "frei": "Lliure",
+   "frei_prozent": "Lliure en percentatge",
+   "lesen": "Velocitat de lectura",
+   "schreiben": "Velocitat d’escriptura",
+   "gelesen_gesamt": "Total llegit",
+   "geschrieben_gesamt": "Total escrit",
+   "auslastung": "Ús"
+  },
+  "attribute": {
+   "belegt": {
+    "belegt_prozent": "Utilitzat en percentatge"
+   },
+   "frei": {
+    "belegt_prozent": "Utilitzat en percentatge"
+   }
+  }
+ },
+ "cs": {
+  "name": "Disk",
+  "modul": "Modul Disk",
+  "hinzufuegen": "Přidat modul Disk",
+  "ziel": "Jednotka",
+  "werte": {
+   "gesamt": "Celkem",
+   "belegt": "Použito",
+   "belegt_prozent": "Použito v procentech",
+   "frei": "Volné",
+   "frei_prozent": "Volné v procentech",
+   "lesen": "Rychlost čtení",
+   "schreiben": "Rychlost zápisu",
+   "gelesen_gesamt": "Přečteno celkem",
+   "geschrieben_gesamt": "Zapsáno celkem",
+   "auslastung": "Využití"
+  },
+  "attribute": {
+   "belegt": {
+    "belegt_prozent": "Použito v procentech"
+   },
+   "frei": {
+    "belegt_prozent": "Použito v procentech"
+   }
+  }
+ },
+ "cy": {
+  "name": "Disg",
+  "modul": "Modiwl Disg",
+  "hinzufuegen": "Ychwanegu modiwl Disg",
+  "ziel": "Gyriant",
+  "werte": {
+   "gesamt": "Cyfanswm",
+   "belegt": "Defnyddiwyd",
+   "belegt_prozent": "Defnyddiwyd y cant",
+   "frei": "Rhydd",
+   "frei_prozent": "Rhydd y cant",
+   "lesen": "Cyflymder darllen",
+   "schreiben": "Cyflymder ysgrifennu",
+   "gelesen_gesamt": "Cyfanswm a ddarllenwyd",
+   "geschrieben_gesamt": "Cyfanswm a ysgrifennwyd",
+   "auslastung": "Defnydd"
+  },
+  "attribute": {
+   "belegt": {
+    "belegt_prozent": "Defnyddiwyd y cant"
+   },
+   "frei": {
+    "belegt_prozent": "Defnyddiwyd y cant"
+   }
+  }
+ },
+ "da": {
+  "name": "Disk",
+  "modul": "Modul Disk",
+  "hinzufuegen": "Tilføj modulet Disk",
+  "ziel": "Drev",
+  "werte": {
+   "gesamt": "Samlet",
+   "belegt": "Brugt",
+   "belegt_prozent": "Brugt procent",
+   "frei": "Ledig",
+   "frei_prozent": "Ledig procent",
+   "lesen": "Læsehastighed",
+   "schreiben": "Skrivehastighed",
+   "gelesen_gesamt": "Læst i alt",
+   "geschrieben_gesamt": "Skrevet i alt",
+   "auslastung": "Belastning"
+  },
+  "attribute": {
+   "belegt": {
+    "belegt_prozent": "Brugt procent"
+   },
+   "frei": {
+    "belegt_prozent": "Brugt procent"
+   }
+  }
+ },
+ "el": {
+  "name": "Δίσκος",
+  "modul": "Ενότητα Δίσκος",
+  "hinzufuegen": "Προσθήκη ενότητας Δίσκος",
+  "ziel": "Μονάδα δίσκου",
+  "werte": {
+   "gesamt": "Σύνολο",
+   "belegt": "Κατειλημμένο",
+   "belegt_prozent": "Κατειλημμένο σε ποσοστό",
+   "frei": "Ελεύθερο",
+   "frei_prozent": "Ελεύθερο σε ποσοστό",
+   "lesen": "Ταχύτητα ανάγνωσης",
+   "schreiben": "Ταχύτητα εγγραφής",
+   "gelesen_gesamt": "Σύνολο ανάγνωσης",
+   "geschrieben_gesamt": "Σύνολο εγγραφής",
+   "auslastung": "Χρήση"
+  },
+  "attribute": {
+   "belegt": {
+    "belegt_prozent": "Κατειλημμένο σε ποσοστό"
+   },
+   "frei": {
+    "belegt_prozent": "Κατειλημμένο σε ποσοστό"
+   }
+  }
+ },
+ "es": {
+  "name": "Disco",
+  "modul": "Módulo Disco",
+  "hinzufuegen": "Añadir módulo Disco",
+  "ziel": "Unidad",
+  "werte": {
+   "gesamt": "Total",
+   "belegt": "Usado",
+   "belegt_prozent": "Usado en porcentaje",
+   "frei": "Libre",
+   "frei_prozent": "Libre en porcentaje",
+   "lesen": "Velocidad de lectura",
+   "schreiben": "Velocidad de escritura",
+   "gelesen_gesamt": "Total leído",
+   "geschrieben_gesamt": "Total escrito",
+   "auslastung": "Uso"
+  },
+  "attribute": {
+   "belegt": {
+    "belegt_prozent": "Usado en porcentaje"
+   },
+   "frei": {
+    "belegt_prozent": "Usado en porcentaje"
+   }
+  }
+ },
+ "es-419": {
+  "name": "Disco",
+  "modul": "Módulo Disco",
+  "hinzufuegen": "Agregar módulo Disco",
+  "ziel": "Unidad",
+  "werte": {
+   "gesamt": "Total",
+   "belegt": "Usado",
+   "belegt_prozent": "Usado en porcentaje",
+   "frei": "Libre",
+   "frei_prozent": "Libre en porcentaje",
+   "lesen": "Velocidad de lectura",
+   "schreiben": "Velocidad de escritura",
+   "gelesen_gesamt": "Total leído",
+   "geschrieben_gesamt": "Total escrito",
+   "auslastung": "Uso"
+  },
+  "attribute": {
+   "belegt": {
+    "belegt_prozent": "Usado en porcentaje"
+   },
+   "frei": {
+    "belegt_prozent": "Usado en porcentaje"
+   }
+  }
+ },
+ "et": {
+  "name": "Ketas",
+  "modul": "Moodul Ketas",
+  "hinzufuegen": "Lisa moodul Ketas",
+  "ziel": "Kettaseade",
+  "werte": {
+   "gesamt": "Kokku",
+   "belegt": "Kasutusel",
+   "belegt_prozent": "Kasutusel protsentides",
+   "frei": "Vaba",
+   "frei_prozent": "Vaba protsentides",
+   "lesen": "Lugemiskiirus",
+   "schreiben": "Kirjutamiskiirus",
+   "gelesen_gesamt": "Loetud kokku",
+   "geschrieben_gesamt": "Kirjutatud kokku",
+   "auslastung": "Hõivatus"
+  },
+  "attribute": {
+   "belegt": {
+    "belegt_prozent": "Kasutusel protsentides"
+   },
+   "frei": {
+    "belegt_prozent": "Kasutusel protsentides"
+   }
+  }
+ },
+ "eu": {
+  "name": "Diskoa",
+  "modul": "Diskoa modulua",
+  "hinzufuegen": "Gehitu Diskoa modulua",
+  "ziel": "Disko-unitatea",
+  "werte": {
+   "gesamt": "Guztira",
+   "belegt": "Erabilita",
+   "belegt_prozent": "Erabilita ehunekotan",
+   "frei": "Libre",
+   "frei_prozent": "Libre ehunekotan",
+   "lesen": "Irakurtze-abiadura",
+   "schreiben": "Idazte-abiadura",
+   "gelesen_gesamt": "Irakurrita guztira",
+   "geschrieben_gesamt": "Idatzita guztira",
+   "auslastung": "Erabilera"
+  },
+  "attribute": {
+   "belegt": {
+    "belegt_prozent": "Erabilita ehunekotan"
+   },
+   "frei": {
+    "belegt_prozent": "Erabilita ehunekotan"
+   }
+  }
+ },
+ "fi": {
+  "name": "Levy",
+  "modul": "Moduuli Levy",
+  "hinzufuegen": "Lisää moduuli Levy",
+  "ziel": "Asema",
+  "werte": {
+   "gesamt": "Yhteensä",
+   "belegt": "Käytetty",
+   "belegt_prozent": "Käytetty prosentteina",
+   "frei": "Vapaa",
+   "frei_prozent": "Vapaa prosentteina",
+   "lesen": "Lukunopeus",
+   "schreiben": "Kirjoitusnopeus",
+   "gelesen_gesamt": "Luettu yhteensä",
+   "geschrieben_gesamt": "Kirjoitettu yhteensä",
+   "auslastung": "Kuormitus"
+  },
+  "attribute": {
+   "belegt": {
+    "belegt_prozent": "Käytetty prosentteina"
+   },
+   "frei": {
+    "belegt_prozent": "Käytetty prosentteina"
+   }
+  }
+ },
+ "fr": {
+  "name": "Disque",
+  "modul": "Module Disque",
+  "hinzufuegen": "Ajouter le module Disque",
+  "ziel": "Lecteur",
+  "werte": {
+   "gesamt": "Total",
+   "belegt": "Utilisé",
+   "belegt_prozent": "Utilisé en pourcentage",
+   "frei": "Libre",
+   "frei_prozent": "Libre en pourcentage",
+   "lesen": "Vitesse de lecture",
+   "schreiben": "Vitesse d’écriture",
+   "gelesen_gesamt": "Total lu",
+   "geschrieben_gesamt": "Total écrit",
+   "auslastung": "Utilisation"
+  },
+  "attribute": {
+   "belegt": {
+    "belegt_prozent": "Utilisé en pourcentage"
+   },
+   "frei": {
+    "belegt_prozent": "Utilisé en pourcentage"
+   }
+  }
+ },
+ "fy": {
+  "name": "Skiif",
+  "modul": "Module Skiif",
+  "hinzufuegen": "Module Skiif tafoegje",
+  "ziel": "Skiifstasjon",
+  "werte": {
+   "gesamt": "Totaal",
+   "belegt": "Brûkt",
+   "belegt_prozent": "Brûkt persint",
+   "frei": "Frij",
+   "frei_prozent": "Frij persint",
+   "lesen": "Lêssnelheid",
+   "schreiben": "Skriuwsnelheid",
+   "gelesen_gesamt": "Totaal lêzen",
+   "geschrieben_gesamt": "Totaal skreaun",
+   "auslastung": "Belêsting"
+  },
+  "attribute": {
+   "belegt": {
+    "belegt_prozent": "Brûkt persint"
+   },
+   "frei": {
+    "belegt_prozent": "Brûkt persint"
+   }
+  }
+ },
+ "ga": {
+  "name": "Diosca",
+  "modul": "Modúl Diosca",
+  "hinzufuegen": "Cuir modúl Diosca leis",
+  "ziel": "Tiomántán",
+  "werte": {
+   "gesamt": "Iomlán",
+   "belegt": "In úsáid",
+   "belegt_prozent": "In úsáid faoin gcéad",
+   "frei": "Saor",
+   "frei_prozent": "Saor faoin gcéad",
+   "lesen": "Luas léite",
+   "schreiben": "Luas scríofa",
+   "gelesen_gesamt": "Iomlán léite",
+   "geschrieben_gesamt": "Iomlán scríofa",
+   "auslastung": "Úsáid"
+  },
+  "attribute": {
+   "belegt": {
+    "belegt_prozent": "In úsáid faoin gcéad"
+   },
+   "frei": {
+    "belegt_prozent": "In úsáid faoin gcéad"
+   }
+  }
+ },
+ "gl": {
+  "name": "Disco",
+  "modul": "Módulo Disco",
+  "hinzufuegen": "Engadir módulo Disco",
+  "ziel": "Unidade",
+  "werte": {
+   "gesamt": "Total",
+   "belegt": "Usado",
+   "belegt_prozent": "Usado en porcentaxe",
+   "frei": "Libre",
+   "frei_prozent": "Libre en porcentaxe",
+   "lesen": "Velocidade de lectura",
+   "schreiben": "Velocidade de escritura",
+   "gelesen_gesamt": "Total lido",
+   "geschrieben_gesamt": "Total escrito",
+   "auslastung": "Uso"
+  },
+  "attribute": {
+   "belegt": {
+    "belegt_prozent": "Usado en porcentaxe"
+   },
+   "frei": {
+    "belegt_prozent": "Usado en porcentaxe"
+   }
+  }
+ },
+ "gsw": {
+  "name": "Disk",
+  "modul": "Modul Disk",
+  "hinzufuegen": "Modul Disk zuefüege",
+  "ziel": "Laufwärch",
+  "werte": {
+   "gesamt": "Total",
+   "belegt": "Bruucht",
+   "belegt_prozent": "Bruucht Prozänt",
+   "frei": "Frei",
+   "frei_prozent": "Frei Prozänt",
+   "lesen": "Läsgschwindigkeit",
+   "schreiben": "Schrybgschwindigkeit",
+   "gelesen_gesamt": "Gläse total",
+   "geschrieben_gesamt": "Gschribe total",
+   "auslastung": "Uslaschtig"
+  },
+  "attribute": {
+   "belegt": {
+    "belegt_prozent": "Bruucht Prozänt"
+   },
+   "frei": {
+    "belegt_prozent": "Bruucht Prozänt"
+   }
+  }
+ },
+ "hr": {
+  "name": "Disk",
+  "modul": "Modul Disk",
+  "hinzufuegen": "Dodaj modul Disk",
+  "ziel": "Pogon",
+  "werte": {
+   "gesamt": "Ukupno",
+   "belegt": "Zauzeto",
+   "belegt_prozent": "Zauzeto u postocima",
+   "frei": "Slobodno",
+   "frei_prozent": "Slobodno u postocima",
+   "lesen": "Brzina čitanja",
+   "schreiben": "Brzina pisanja",
+   "gelesen_gesamt": "Pročitano ukupno",
+   "geschrieben_gesamt": "Zapisano ukupno",
+   "auslastung": "Opterećenje"
+  },
+  "attribute": {
+   "belegt": {
+    "belegt_prozent": "Zauzeto u postocima"
+   },
+   "frei": {
+    "belegt_prozent": "Zauzeto u postocima"
+   }
+  }
+ },
+ "hu": {
+  "name": "Lemez",
+  "modul": "Lemez modul",
+  "hinzufuegen": "Lemez modul hozzáadása",
+  "ziel": "Meghajtó",
+  "werte": {
+   "gesamt": "Összesen",
+   "belegt": "Foglalt",
+   "belegt_prozent": "Foglalt százalékban",
+   "frei": "Szabad",
+   "frei_prozent": "Szabad százalékban",
+   "lesen": "Olvasási sebesség",
+   "schreiben": "Írási sebesség",
+   "gelesen_gesamt": "Összes olvasott",
+   "geschrieben_gesamt": "Összes írt",
+   "auslastung": "Kihasználtság"
+  },
+  "attribute": {
+   "belegt": {
+    "belegt_prozent": "Foglalt százalékban"
+   },
+   "frei": {
+    "belegt_prozent": "Foglalt százalékban"
+   }
+  }
+ },
+ "hy": {
+  "name": "Սկավառակ",
+  "modul": "Մոդուլ Սկավառակ",
+  "hinzufuegen": "Ավելացնել մոդուլ Սկավառակ",
+  "ziel": "Կրիչ",
+  "werte": {
+   "gesamt": "Ընդհանուր",
+   "belegt": "Զբաղված",
+   "belegt_prozent": "Զբաղված տոկոսով",
+   "frei": "Ազատ",
+   "frei_prozent": "Ազատ տոկոսով",
+   "lesen": "Ընթերցման արագություն",
+   "schreiben": "Գրման արագություն",
+   "gelesen_gesamt": "Ընդհանուր ընթերցված",
+   "geschrieben_gesamt": "Ընդհանուր գրված",
+   "auslastung": "Բեռնվածություն"
+  },
+  "attribute": {
+   "belegt": {
+    "belegt_prozent": "Զբաղված տոկոսով"
+   },
+   "frei": {
+    "belegt_prozent": "Զբաղված տոկոսով"
+   }
+  }
+ },
+ "is": {
+  "name": "Diskur",
+  "modul": "Módúll Diskur",
+  "hinzufuegen": "Bæta við módúl: Diskur",
+  "ziel": "Drif",
+  "werte": {
+   "gesamt": "Samtals",
+   "belegt": "Notað",
+   "belegt_prozent": "Notað í prósentum",
+   "frei": "Laust",
+   "frei_prozent": "Laust í prósentum",
+   "lesen": "Leshraði",
+   "schreiben": "Skrifhraði",
+   "gelesen_gesamt": "Lesið samtals",
+   "geschrieben_gesamt": "Skrifað samtals",
+   "auslastung": "Álag"
+  },
+  "attribute": {
+   "belegt": {
+    "belegt_prozent": "Notað í prósentum"
+   },
+   "frei": {
+    "belegt_prozent": "Notað í prósentum"
+   }
+  }
+ },
+ "it": {
+  "name": "Disco",
+  "modul": "Modulo Disco",
+  "hinzufuegen": "Aggiungi modulo Disco",
+  "ziel": "Unità",
+  "werte": {
+   "gesamt": "Totale",
+   "belegt": "Usato",
+   "belegt_prozent": "Usato in percentuale",
+   "frei": "Libero",
+   "frei_prozent": "Libero in percentuale",
+   "lesen": "Velocità di lettura",
+   "schreiben": "Velocità di scrittura",
+   "gelesen_gesamt": "Totale letto",
+   "geschrieben_gesamt": "Totale scritto",
+   "auslastung": "Utilizzo"
+  },
+  "attribute": {
+   "belegt": {
+    "belegt_prozent": "Usato in percentuale"
+   },
+   "frei": {
+    "belegt_prozent": "Usato in percentuale"
+   }
+  }
+ },
+ "ka": {
+  "name": "დისკი",
+  "modul": "მოდული დისკი",
+  "hinzufuegen": "მოდულის დამატება: დისკი",
+  "ziel": "დისკური მოწყობილობა",
+  "werte": {
+   "gesamt": "სულ",
+   "belegt": "დაკავებული",
+   "belegt_prozent": "დაკავებული პროცენტებში",
+   "frei": "თავისუფალი",
+   "frei_prozent": "თავისუფალი პროცენტებში",
+   "lesen": "წაკითხვის სიჩქარე",
+   "schreiben": "ჩაწერის სიჩქარე",
+   "gelesen_gesamt": "სულ წაკითხული",
+   "geschrieben_gesamt": "სულ ჩაწერილი",
+   "auslastung": "დატვირთვა"
+  },
+  "attribute": {
+   "belegt": {
+    "belegt_prozent": "დაკავებული პროცენტებში"
+   },
+   "frei": {
+    "belegt_prozent": "დაკავებული პროცენტებში"
+   }
+  }
+ },
+ "lb": {
+  "name": "Disk",
+  "modul": "Modul Disk",
+  "hinzufuegen": "Modul Disk dobäisetzen",
+  "ziel": "Lafwierk",
+  "werte": {
+   "gesamt": "Total",
+   "belegt": "Benotzt",
+   "belegt_prozent": "Benotzt Prozent",
+   "frei": "Fräi",
+   "frei_prozent": "Fräi Prozent",
+   "lesen": "Liesgeschwindegkeet",
+   "schreiben": "Schreifgeschwindegkeet",
+   "gelesen_gesamt": "Gelies total",
+   "geschrieben_gesamt": "Geschriwwen total",
+   "auslastung": "Auslaaschtung"
+  },
+  "attribute": {
+   "belegt": {
+    "belegt_prozent": "Benotzt Prozent"
+   },
+   "frei": {
+    "belegt_prozent": "Benotzt Prozent"
+   }
+  }
+ },
+ "lt": {
+  "name": "Diskas",
+  "modul": "Modulis Diskas",
+  "hinzufuegen": "Pridėti modulį Diskas",
+  "ziel": "Disko įrenginys",
+  "werte": {
+   "gesamt": "Iš viso",
+   "belegt": "Užimta",
+   "belegt_prozent": "Užimta procentais",
+   "frei": "Laisva",
+   "frei_prozent": "Laisva procentais",
+   "lesen": "Skaitymo greitis",
+   "schreiben": "Rašymo greitis",
+   "gelesen_gesamt": "Iš viso perskaityta",
+   "geschrieben_gesamt": "Iš viso įrašyta",
+   "auslastung": "Apkrova"
+  },
+  "attribute": {
+   "belegt": {
+    "belegt_prozent": "Užimta procentais"
+   },
+   "frei": {
+    "belegt_prozent": "Užimta procentais"
+   }
+  }
+ },
+ "lv": {
+  "name": "Disks",
+  "modul": "Modulis Disks",
+  "hinzufuegen": "Pievienot moduli Disks",
+  "ziel": "Diska iekārta",
+  "werte": {
+   "gesamt": "Kopā",
+   "belegt": "Aizņemts",
+   "belegt_prozent": "Aizņemts procentos",
+   "frei": "Brīvs",
+   "frei_prozent": "Brīvs procentos",
+   "lesen": "Lasīšanas ātrums",
+   "schreiben": "Rakstīšanas ātrums",
+   "gelesen_gesamt": "Nolasīts kopā",
+   "geschrieben_gesamt": "Ierakstīts kopā",
+   "auslastung": "Noslodze"
+  },
+  "attribute": {
+   "belegt": {
+    "belegt_prozent": "Aizņemts procentos"
+   },
+   "frei": {
+    "belegt_prozent": "Aizņemts procentos"
+   }
+  }
+ },
+ "mk": {
+  "name": "Диск",
+  "modul": "Модул Диск",
+  "hinzufuegen": "Додај модул Диск",
+  "ziel": "Диск-уред",
+  "werte": {
+   "gesamt": "Вкупно",
+   "belegt": "Зафатено",
+   "belegt_prozent": "Зафатено во проценти",
+   "frei": "Слободно",
+   "frei_prozent": "Слободно во проценти",
+   "lesen": "Брзина на читање",
+   "schreiben": "Брзина на запишување",
+   "gelesen_gesamt": "Прочитано вкупно",
+   "geschrieben_gesamt": "Запишано вкупно",
+   "auslastung": "Оптоварување"
+  },
+  "attribute": {
+   "belegt": {
+    "belegt_prozent": "Зафатено во проценти"
+   },
+   "frei": {
+    "belegt_prozent": "Зафатено во проценти"
+   }
+  }
+ },
+ "nb": {
+  "name": "Disk",
+  "modul": "Modul Disk",
+  "hinzufuegen": "Legg til modulen Disk",
+  "ziel": "Stasjon",
+  "werte": {
+   "gesamt": "Totalt",
+   "belegt": "Brukt",
+   "belegt_prozent": "Brukt prosent",
+   "frei": "Ledig",
+   "frei_prozent": "Ledig prosent",
+   "lesen": "Lesehastighet",
+   "schreiben": "Skrivehastighet",
+   "gelesen_gesamt": "Lest totalt",
+   "geschrieben_gesamt": "Skrevet totalt",
+   "auslastung": "Belastning"
+  },
+  "attribute": {
+   "belegt": {
+    "belegt_prozent": "Brukt prosent"
+   },
+   "frei": {
+    "belegt_prozent": "Brukt prosent"
+   }
+  }
+ },
+ "nl": {
+  "name": "Schijf",
+  "modul": "Module Schijf",
+  "hinzufuegen": "Module Schijf toevoegen",
+  "ziel": "Schijfstation",
+  "werte": {
+   "gesamt": "Totaal",
+   "belegt": "Gebruikt",
+   "belegt_prozent": "Gebruikt procent",
+   "frei": "Vrij",
+   "frei_prozent": "Vrij procent",
+   "lesen": "Leessnelheid",
+   "schreiben": "Schrijfsnelheid",
+   "gelesen_gesamt": "Totaal gelezen",
+   "geschrieben_gesamt": "Totaal geschreven",
+   "auslastung": "Belasting"
+  },
+  "attribute": {
+   "belegt": {
+    "belegt_prozent": "Gebruikt procent"
+   },
+   "frei": {
+    "belegt_prozent": "Gebruikt procent"
+   }
+  }
+ },
+ "nn": {
+  "name": "Disk",
+  "modul": "Modul Disk",
+  "hinzufuegen": "Legg til modulen Disk",
+  "ziel": "Stasjon",
+  "werte": {
+   "gesamt": "Totalt",
+   "belegt": "Brukt",
+   "belegt_prozent": "Brukt prosent",
+   "frei": "Ledig",
+   "frei_prozent": "Ledig prosent",
+   "lesen": "Lesefart",
+   "schreiben": "Skrivefart",
+   "gelesen_gesamt": "Lest totalt",
+   "geschrieben_gesamt": "Skrive totalt",
+   "auslastung": "Belastning"
+  },
+  "attribute": {
+   "belegt": {
+    "belegt_prozent": "Brukt prosent"
+   },
+   "frei": {
+    "belegt_prozent": "Brukt prosent"
+   }
+  }
+ },
+ "pl": {
+  "name": "Dysk",
+  "modul": "Moduł Dysk",
+  "hinzufuegen": "Dodaj moduł Dysk",
+  "ziel": "Napęd",
+  "werte": {
+   "gesamt": "Łącznie",
+   "belegt": "Zajęte",
+   "belegt_prozent": "Zajęte procentowo",
+   "frei": "Wolne",
+   "frei_prozent": "Wolne procentowo",
+   "lesen": "Szybkość odczytu",
+   "schreiben": "Szybkość zapisu",
+   "gelesen_gesamt": "Odczytano łącznie",
+   "geschrieben_gesamt": "Zapisano łącznie",
+   "auslastung": "Obciążenie"
+  },
+  "attribute": {
+   "belegt": {
+    "belegt_prozent": "Zajęte procentowo"
+   },
+   "frei": {
+    "belegt_prozent": "Zajęte procentowo"
+   }
+  }
+ },
+ "pt": {
+  "name": "Disco",
+  "modul": "Módulo Disco",
+  "hinzufuegen": "Adicionar módulo Disco",
+  "ziel": "Unidade",
+  "werte": {
+   "gesamt": "Total",
+   "belegt": "Usado",
+   "belegt_prozent": "Usado em percentagem",
+   "frei": "Livre",
+   "frei_prozent": "Livre em percentagem",
+   "lesen": "Velocidade de leitura",
+   "schreiben": "Velocidade de escrita",
+   "gelesen_gesamt": "Total lido",
+   "geschrieben_gesamt": "Total escrito",
+   "auslastung": "Utilização"
+  },
+  "attribute": {
+   "belegt": {
+    "belegt_prozent": "Usado em percentagem"
+   },
+   "frei": {
+    "belegt_prozent": "Usado em percentagem"
+   }
+  }
+ },
+ "ro": {
+  "name": "Disc",
+  "modul": "Modul Disc",
+  "hinzufuegen": "Adaugă modulul Disc",
+  "ziel": "Unitate",
+  "werte": {
+   "gesamt": "Total",
+   "belegt": "Folosit",
+   "belegt_prozent": "Folosit în procente",
+   "frei": "Liber",
+   "frei_prozent": "Liber în procente",
+   "lesen": "Viteză de citire",
+   "schreiben": "Viteză de scriere",
+   "gelesen_gesamt": "Total citit",
+   "geschrieben_gesamt": "Total scris",
+   "auslastung": "Utilizare"
+  },
+  "attribute": {
+   "belegt": {
+    "belegt_prozent": "Folosit în procente"
+   },
+   "frei": {
+    "belegt_prozent": "Folosit în procente"
+   }
+  }
+ },
+ "ru": {
+  "name": "Диск",
+  "modul": "Модуль Диск",
+  "hinzufuegen": "Добавить модуль Диск",
+  "ziel": "Накопитель",
+  "werte": {
+   "gesamt": "Всего",
+   "belegt": "Занято",
+   "belegt_prozent": "Занято в процентах",
+   "frei": "Свободно",
+   "frei_prozent": "Свободно в процентах",
+   "lesen": "Скорость чтения",
+   "schreiben": "Скорость записи",
+   "gelesen_gesamt": "Прочитано всего",
+   "geschrieben_gesamt": "Записано всего",
+   "auslastung": "Загрузка"
+  },
+  "attribute": {
+   "belegt": {
+    "belegt_prozent": "Занято в процентах"
+   },
+   "frei": {
+    "belegt_prozent": "Занято в процентах"
+   }
+  }
+ },
+ "sk": {
+  "name": "Disk",
+  "modul": "Modul Disk",
+  "hinzufuegen": "Pridať modul Disk",
+  "ziel": "Jednotka",
+  "werte": {
+   "gesamt": "Celkom",
+   "belegt": "Použité",
+   "belegt_prozent": "Použité v percentách",
+   "frei": "Voľné",
+   "frei_prozent": "Voľné v percentách",
+   "lesen": "Rýchlosť čítania",
+   "schreiben": "Rýchlosť zápisu",
+   "gelesen_gesamt": "Prečítané celkom",
+   "geschrieben_gesamt": "Zapísané celkom",
+   "auslastung": "Využitie"
+  },
+  "attribute": {
+   "belegt": {
+    "belegt_prozent": "Použité v percentách"
+   },
+   "frei": {
+    "belegt_prozent": "Použité v percentách"
+   }
+  }
+ },
+ "sl": {
+  "name": "Disk",
+  "modul": "Modul Disk",
+  "hinzufuegen": "Dodaj modul Disk",
+  "ziel": "Pogon",
+  "werte": {
+   "gesamt": "Skupaj",
+   "belegt": "Zasedeno",
+   "belegt_prozent": "Zasedeno v odstotkih",
+   "frei": "Prosto",
+   "frei_prozent": "Prosto v odstotkih",
+   "lesen": "Hitrost branja",
+   "schreiben": "Hitrost pisanja",
+   "gelesen_gesamt": "Prebrano skupaj",
+   "geschrieben_gesamt": "Zapisano skupaj",
+   "auslastung": "Obremenitev"
+  },
+  "attribute": {
+   "belegt": {
+    "belegt_prozent": "Zasedeno v odstotkih"
+   },
+   "frei": {
+    "belegt_prozent": "Zasedeno v odstotkih"
+   }
+  }
+ },
+ "sq": {
+  "name": "Disku",
+  "modul": "Moduli Disku",
+  "hinzufuegen": "Shto modulin Disku",
+  "ziel": "Njësia e diskut",
+  "werte": {
+   "gesamt": "Gjithsej",
+   "belegt": "Zënë",
+   "belegt_prozent": "Zënë në përqindje",
+   "frei": "Lirë",
+   "frei_prozent": "Lirë në përqindje",
+   "lesen": "Shpejtësia e leximit",
+   "schreiben": "Shpejtësia e shkrimit",
+   "gelesen_gesamt": "Lexuar gjithsej",
+   "geschrieben_gesamt": "Shkruar gjithsej",
+   "auslastung": "Përdorimi"
+  },
+  "attribute": {
+   "belegt": {
+    "belegt_prozent": "Zënë në përqindje"
+   },
+   "frei": {
+    "belegt_prozent": "Zënë në përqindje"
+   }
+  }
+ },
+ "sr": {
+  "name": "Диск",
+  "modul": "Модул Диск",
+  "hinzufuegen": "Додај модул Диск",
+  "ziel": "Диск јединица",
+  "werte": {
+   "gesamt": "Укупно",
+   "belegt": "Заузето",
+   "belegt_prozent": "Заузето у процентима",
+   "frei": "Слободно",
+   "frei_prozent": "Слободно у процентима",
+   "lesen": "Брзина читања",
+   "schreiben": "Брзина писања",
+   "gelesen_gesamt": "Прочитано укупно",
+   "geschrieben_gesamt": "Записано укупно",
+   "auslastung": "Оптерећење"
+  },
+  "attribute": {
+   "belegt": {
+    "belegt_prozent": "Заузето у процентима"
+   },
+   "frei": {
+    "belegt_prozent": "Заузето у процентима"
+   }
+  }
+ },
+ "sr-Latn": {
+  "name": "Disk",
+  "modul": "Modul Disk",
+  "hinzufuegen": "Dodaj modul Disk",
+  "ziel": "Disk jedinica",
+  "werte": {
+   "gesamt": "Ukupno",
+   "belegt": "Zauzeto",
+   "belegt_prozent": "Zauzeto u procentima",
+   "frei": "Slobodno",
+   "frei_prozent": "Slobodno u procentima",
+   "lesen": "Brzina čitanja",
+   "schreiben": "Brzina pisanja",
+   "gelesen_gesamt": "Pročitano ukupno",
+   "geschrieben_gesamt": "Zapisano ukupno",
+   "auslastung": "Opterećenje"
+  },
+  "attribute": {
+   "belegt": {
+    "belegt_prozent": "Zauzeto u procentima"
+   },
+   "frei": {
+    "belegt_prozent": "Zauzeto u procentima"
+   }
+  }
+ },
+ "sv": {
+  "name": "Disk",
+  "modul": "Modul Disk",
+  "hinzufuegen": "Lägg till modulen Disk",
+  "ziel": "Lagringsenhet",
+  "werte": {
+   "gesamt": "Totalt",
+   "belegt": "Använt",
+   "belegt_prozent": "Använt procent",
+   "frei": "Ledigt",
+   "frei_prozent": "Ledigt procent",
+   "lesen": "Läshastighet",
+   "schreiben": "Skrivhastighet",
+   "gelesen_gesamt": "Läst totalt",
+   "geschrieben_gesamt": "Skrivet totalt",
+   "auslastung": "Belastning"
+  },
+  "attribute": {
+   "belegt": {
+    "belegt_prozent": "Använt procent"
+   },
+   "frei": {
+    "belegt_prozent": "Använt procent"
+   }
+  }
+ },
+ "tr": {
+  "name": "Disk",
+  "modul": "Disk modülü",
+  "hinzufuegen": "Disk modülü ekle",
+  "ziel": "Sürücü",
+  "werte": {
+   "gesamt": "Toplam",
+   "belegt": "Kullanılan",
+   "belegt_prozent": "Kullanılan (yüzde)",
+   "frei": "Boş",
+   "frei_prozent": "Boş (yüzde)",
+   "lesen": "Okuma hızı",
+   "schreiben": "Yazma hızı",
+   "gelesen_gesamt": "Toplam okunan",
+   "geschrieben_gesamt": "Toplam yazılan",
+   "auslastung": "Kullanım"
+  },
+  "attribute": {
+   "belegt": {
+    "belegt_prozent": "Kullanılan (yüzde)"
+   },
+   "frei": {
+    "belegt_prozent": "Kullanılan (yüzde)"
+   }
+  }
+ },
+ "uk": {
+  "name": "Диск",
+  "modul": "Модуль Диск",
+  "hinzufuegen": "Додати модуль Диск",
+  "ziel": "Накопичувач",
+  "werte": {
+   "gesamt": "Усього",
+   "belegt": "Зайнято",
+   "belegt_prozent": "Зайнято у відсотках",
+   "frei": "Вільно",
+   "frei_prozent": "Вільно у відсотках",
+   "lesen": "Швидкість читання",
+   "schreiben": "Швидкість запису",
+   "gelesen_gesamt": "Прочитано всього",
+   "geschrieben_gesamt": "Записано всього",
+   "auslastung": "Завантаження"
+  },
+  "attribute": {
+   "belegt": {
+    "belegt_prozent": "Зайнято у відсотках"
+   },
+   "frei": {
+    "belegt_prozent": "Зайнято у відсотках"
+   }
+  }
+ }
+}

@@ -522,5 +522,29 @@
         "name": "Nieprawidłowe zamknięcie"
       }
     }
+  },
+  "issues": {
+    "modul_aufgegeben": {
+      "title": "Moduł {modul} nie działa",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Uruchom ponownie moduł {modul}",
+            "description": "Systempuls po kilku próbach zrezygnował z tego modułu: {grund}\n\nPrzycisk „Zatwierdź” uruchomi go jeszcze raz. Wszystkie inne moduły działają dalej bez zmian."
+          }
+        }
+      }
+    },
+    "modul_freigabe": {
+      "title": "Moduł {modul} czeka na twoje zatwierdzenie",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Zatwierdź moduł {modul}",
+            "description": "Ten moduł pochodzi z rozszerzenia „{grund}”. Jego pliki są nowe lub się zmieniły.\n\nKod programu działa ze wszystkimi uprawnieniami Home Assistanta. Zatwierdź go tylko wtedy, gdy rozszerzenie zostało zainstalowane lub zaktualizowane przez ciebie i ufasz jego źródłu."
+          }
+        }
+      }
+    }
   }
 }

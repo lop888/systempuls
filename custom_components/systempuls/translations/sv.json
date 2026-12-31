@@ -522,5 +522,29 @@
         "name": "Inte korrekt avslutat"
       }
     }
+  },
+  "issues": {
+    "modul_aufgegeben": {
+      "title": "Modulen {modul} körs inte",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Starta om modulen {modul}",
+            "description": "Systempuls har gett upp den här modulen efter flera försök: {grund}\n\nMed ”Bekräfta” startar den en gång till. Alla andra moduler fortsätter att köras oförändrat."
+          }
+        }
+      }
+    },
+    "modul_freigabe": {
+      "title": "Modulen {modul} väntar på ditt godkännande",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Godkänn modulen {modul}",
+            "description": "Den här modulen kommer från tillägget ”{grund}”. Dess filer är nya eller har ändrats.\n\nProgramkoden körs med alla Home Assistants rättigheter. Godkänn den bara om du själv har installerat eller uppdaterat tillägget och litar på dess källa."
+          }
+        }
+      }
+    }
   }
 }

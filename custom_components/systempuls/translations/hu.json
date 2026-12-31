@@ -522,5 +522,29 @@
         "name": "Szabálytalan leállás"
       }
     }
+  },
+  "issues": {
+    "modul_aufgegeben": {
+      "title": "Nem fut a modul: {modul}",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Modul újraindítása: {modul}",
+            "description": "A Systempuls több próbálkozás után feladta ezt a modult: {grund}\n\nA „Mehet” gombbal még egyszer elindul. Az összes többi modul változatlanul fut tovább."
+          }
+        }
+      }
+    },
+    "modul_freigabe": {
+      "title": "Jóváhagyásodra vár a modul: {modul}",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Modul jóváhagyása: {modul}",
+            "description": "Ez a modul a következő bővítményből származik: „{grund}”. A fájljai újak vagy megváltoztak.\n\nA programkód a Home Assistant összes jogosultságával fut. Csak akkor hagyd jóvá, ha te magad telepítetted vagy frissítetted a bővítményt, és megbízol a forrásában."
+          }
+        }
+      }
+    }
   }
 }

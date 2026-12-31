@@ -522,5 +522,29 @@
         "name": "Ebakorrektne sulgemine"
       }
     }
+  },
+  "issues": {
+    "modul_aufgegeben": {
+      "title": "Moodul {modul} ei tööta",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Taaskäivita moodul {modul}",
+            "description": "Systempuls loobus sellest moodulist pärast mitut katset: {grund}\n\nNupuga „Esita“ käivitub see veel kord. Kõik teised moodulid töötavad muutumatult edasi."
+          }
+        }
+      }
+    },
+    "modul_freigabe": {
+      "title": "Moodul {modul} ootab sinu kinnitust",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Kinnita moodul {modul}",
+            "description": "See moodul pärineb laiendusest „{grund}“. Selle failid on uued või on muutunud.\n\nProgrammikood töötab kõigi Home Assistanti õigustega. Kinnita see ainult siis, kui oled laienduse ise paigaldanud või uuendanud ja usaldad selle allikat."
+          }
+        }
+      }
+    }
   }
 }

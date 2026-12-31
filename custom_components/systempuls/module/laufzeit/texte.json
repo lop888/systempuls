@@ -1,0 +1,530 @@
+{
+ "de": {
+  "name": "Laufzeit",
+  "modul": "Modul Laufzeit",
+  "hinzufuegen": "Modul Laufzeit hinzufügen",
+  "werte": {
+   "rechner_start": "Rechner gestartet",
+   "ha_start": "HA gestartet",
+   "rechner_laufzeit": "Laufzeit Rechner",
+   "ha_laufzeit": "Laufzeit HA",
+   "unsauber_beendet": "Unsauber beendet"
+  }
+ },
+ "en": {
+  "name": "Uptime",
+  "modul": "Uptime module",
+  "hinzufuegen": "Add Uptime module",
+  "werte": {
+   "rechner_start": "Host started",
+   "ha_start": "HA started",
+   "rechner_laufzeit": "Host uptime",
+   "ha_laufzeit": "HA uptime",
+   "unsauber_beendet": "Unclean shutdown"
+  }
+ },
+ "bg": {
+  "name": "Време на работа",
+  "modul": "Модул Време на работа",
+  "hinzufuegen": "Добавяне на модул Време на работа",
+  "werte": {
+   "rechner_start": "Старт на компютъра",
+   "ha_start": "Старт на HA",
+   "rechner_laufzeit": "Време на работа на компютъра",
+   "ha_laufzeit": "Време на работа на HA",
+   "unsauber_beendet": "Неправилно спиране"
+  }
+ },
+ "bs": {
+  "name": "Vrijeme rada",
+  "modul": "Modul Vrijeme rada",
+  "hinzufuegen": "Dodaj modul Vrijeme rada",
+  "werte": {
+   "rechner_start": "Pokretanje računara",
+   "ha_start": "Pokretanje HA",
+   "rechner_laufzeit": "Vrijeme rada računara",
+   "ha_laufzeit": "Vrijeme rada HA",
+   "unsauber_beendet": "Nepravilno gašenje"
+  }
+ },
+ "ca": {
+  "name": "Temps de funcionament",
+  "modul": "Mòdul Temps de funcionament",
+  "hinzufuegen": "Afegeix el mòdul Temps de funcionament",
+  "werte": {
+   "rechner_start": "Inici de l’ordinador",
+   "ha_start": "Inici de HA",
+   "rechner_laufzeit": "Temps de funcionament de l’ordinador",
+   "ha_laufzeit": "Temps de funcionament de HA",
+   "unsauber_beendet": "Aturada incorrecta"
+  }
+ },
+ "cs": {
+  "name": "Doba běhu",
+  "modul": "Modul Doba běhu",
+  "hinzufuegen": "Přidat modul Doba běhu",
+  "werte": {
+   "rechner_start": "Spuštění počítače",
+   "ha_start": "Spuštění HA",
+   "rechner_laufzeit": "Doba běhu počítače",
+   "ha_laufzeit": "Doba běhu HA",
+   "unsauber_beendet": "Nekorektní ukončení"
+  }
+ },
+ "cy": {
+  "name": "Amser rhedeg",
+  "modul": "Modiwl Amser rhedeg",
+  "hinzufuegen": "Ychwanegu modiwl Amser rhedeg",
+  "werte": {
+   "rechner_start": "Cyfrifiadur wedi cychwyn",
+   "ha_start": "HA wedi cychwyn",
+   "rechner_laufzeit": "Amser rhedeg y cyfrifiadur",
+   "ha_laufzeit": "Amser rhedeg HA",
+   "unsauber_beendet": "Cau anghywir"
+  }
+ },
+ "da": {
+  "name": "Oppetid",
+  "modul": "Modul Oppetid",
+  "hinzufuegen": "Tilføj modulet Oppetid",
+  "werte": {
+   "rechner_start": "Computer startet",
+   "ha_start": "HA startet",
+   "rechner_laufzeit": "Oppetid computer",
+   "ha_laufzeit": "Oppetid HA",
+   "unsauber_beendet": "Ikke lukket korrekt"
+  }
+ },
+ "el": {
+  "name": "Χρόνος λειτουργίας",
+  "modul": "Ενότητα Χρόνος λειτουργίας",
+  "hinzufuegen": "Προσθήκη ενότητας Χρόνος λειτουργίας",
+  "werte": {
+   "rechner_start": "Εκκίνηση υπολογιστή",
+   "ha_start": "Εκκίνηση HA",
+   "rechner_laufzeit": "Χρόνος λειτουργίας υπολογιστή",
+   "ha_laufzeit": "Χρόνος λειτουργίας HA",
+   "unsauber_beendet": "Μη ομαλός τερματισμός"
+  }
+ },
+ "es": {
+  "name": "Tiempo de funcionamiento",
+  "modul": "Módulo Tiempo de funcionamiento",
+  "hinzufuegen": "Añadir módulo Tiempo de funcionamiento",
+  "werte": {
+   "rechner_start": "Inicio del equipo",
+   "ha_start": "Inicio de HA",
+   "rechner_laufzeit": "Tiempo de funcionamiento del equipo",
+   "ha_laufzeit": "Tiempo de funcionamiento de HA",
+   "unsauber_beendet": "Apagado incorrecto"
+  }
+ },
+ "es-419": {
+  "name": "Tiempo de funcionamiento",
+  "modul": "Módulo Tiempo de funcionamiento",
+  "hinzufuegen": "Agregar módulo Tiempo de funcionamiento",
+  "werte": {
+   "rechner_start": "Inicio del equipo",
+   "ha_start": "Inicio de HA",
+   "rechner_laufzeit": "Tiempo de funcionamiento del equipo",
+   "ha_laufzeit": "Tiempo de funcionamiento de HA",
+   "unsauber_beendet": "Apagado incorrecto"
+  }
+ },
+ "et": {
+  "name": "Tööaeg",
+  "modul": "Moodul Tööaeg",
+  "hinzufuegen": "Lisa moodul Tööaeg",
+  "werte": {
+   "rechner_start": "Arvuti käivitatud",
+   "ha_start": "HA käivitatud",
+   "rechner_laufzeit": "Arvuti tööaeg",
+   "ha_laufzeit": "HA tööaeg",
+   "unsauber_beendet": "Ebakorrektne sulgemine"
+  }
+ },
+ "eu": {
+  "name": "Funtzionamendu-denbora",
+  "modul": "Funtzionamendu-denbora modulua",
+  "hinzufuegen": "Gehitu Funtzionamendu-denbora modulua",
+  "werte": {
+   "rechner_start": "Ordenagailua abiarazita",
+   "ha_start": "HA abiarazita",
+   "rechner_laufzeit": "Ordenagailuaren funtzionamendu-denbora",
+   "ha_laufzeit": "HAren funtzionamendu-denbora",
+   "unsauber_beendet": "Itzaltze okerra"
+  }
+ },
+ "fi": {
+  "name": "Käyntiaika",
+  "modul": "Moduuli Käyntiaika",
+  "hinzufuegen": "Lisää moduuli Käyntiaika",
+  "werte": {
+   "rechner_start": "Tietokone käynnistetty",
+   "ha_start": "HA käynnistetty",
+   "rechner_laufzeit": "Tietokoneen käyntiaika",
+   "ha_laufzeit": "HA:n käyntiaika",
+   "unsauber_beendet": "Virheellinen sammutus"
+  }
+ },
+ "fr": {
+  "name": "Temps de fonctionnement",
+  "modul": "Module Temps de fonctionnement",
+  "hinzufuegen": "Ajouter le module Temps de fonctionnement",
+  "werte": {
+   "rechner_start": "Démarrage machine",
+   "ha_start": "Démarrage HA",
+   "rechner_laufzeit": "Temps de fonctionnement machine",
+   "ha_laufzeit": "Temps de fonctionnement HA",
+   "unsauber_beendet": "Arrêt brutal"
+  }
+ },
+ "fy": {
+  "name": "Bedriuwstiid",
+  "modul": "Module Bedriuwstiid",
+  "hinzufuegen": "Module Bedriuwstiid tafoegje",
+  "werte": {
+   "rechner_start": "Kompjûter start",
+   "ha_start": "HA start",
+   "rechner_laufzeit": "Bedriuwstiid kompjûter",
+   "ha_laufzeit": "Bedriuwstiid HA",
+   "unsauber_beendet": "Net goed ôfsluten"
+  }
+ },
+ "ga": {
+  "name": "Am reatha",
+  "modul": "Modúl Am reatha",
+  "hinzufuegen": "Cuir modúl Am reatha leis",
+  "werte": {
+   "rechner_start": "Ríomhaire tosaithe",
+   "ha_start": "HA tosaithe",
+   "rechner_laufzeit": "Am reatha an ríomhaire",
+   "ha_laufzeit": "Am reatha HA",
+   "unsauber_beendet": "Múchadh míchuí"
+  }
+ },
+ "gl": {
+  "name": "Tempo de funcionamento",
+  "modul": "Módulo Tempo de funcionamento",
+  "hinzufuegen": "Engadir módulo Tempo de funcionamento",
+  "werte": {
+   "rechner_start": "Inicio do equipo",
+   "ha_start": "Inicio de HA",
+   "rechner_laufzeit": "Tempo de funcionamento do equipo",
+   "ha_laufzeit": "Tempo de funcionamento de HA",
+   "unsauber_beendet": "Apagado incorrecto"
+  }
+ },
+ "gsw": {
+  "name": "Laufzyt",
+  "modul": "Modul Laufzyt",
+  "hinzufuegen": "Modul Laufzyt zuefüege",
+  "werte": {
+   "rechner_start": "Rächner gstartet",
+   "ha_start": "HA gstartet",
+   "rechner_laufzeit": "Laufzyt Rächner",
+   "ha_laufzeit": "Laufzyt HA",
+   "unsauber_beendet": "Nid suuber beändet"
+  }
+ },
+ "hr": {
+  "name": "Vrijeme rada",
+  "modul": "Modul Vrijeme rada",
+  "hinzufuegen": "Dodaj modul Vrijeme rada",
+  "werte": {
+   "rechner_start": "Pokretanje računala",
+   "ha_start": "Pokretanje HA",
+   "rechner_laufzeit": "Vrijeme rada računala",
+   "ha_laufzeit": "Vrijeme rada HA",
+   "unsauber_beendet": "Nepravilno gašenje"
+  }
+ },
+ "hu": {
+  "name": "Üzemidő",
+  "modul": "Üzemidő modul",
+  "hinzufuegen": "Üzemidő modul hozzáadása",
+  "werte": {
+   "rechner_start": "Számítógép indítva",
+   "ha_start": "HA indítva",
+   "rechner_laufzeit": "Számítógép üzemideje",
+   "ha_laufzeit": "HA üzemideje",
+   "unsauber_beendet": "Szabálytalan leállás"
+  }
+ },
+ "hy": {
+  "name": "Աշխատանքի ժամանակ",
+  "modul": "Մոդուլ Աշխատանքի ժամանակ",
+  "hinzufuegen": "Ավելացնել մոդուլ Աշխատանքի ժամանակ",
+  "werte": {
+   "rechner_start": "Համակարգչի մեկնարկ",
+   "ha_start": "HA-ի մեկնարկ",
+   "rechner_laufzeit": "Համակարգչի աշխատանքի ժամանակ",
+   "ha_laufzeit": "HA-ի աշխատանքի ժամանակ",
+   "unsauber_beendet": "Սխալ անջատում"
+  }
+ },
+ "is": {
+  "name": "Gangtími",
+  "modul": "Módúll Gangtími",
+  "hinzufuegen": "Bæta við módúl: Gangtími",
+  "werte": {
+   "rechner_start": "Tölva ræst",
+   "ha_start": "HA ræst",
+   "rechner_laufzeit": "Gangtími tölvu",
+   "ha_laufzeit": "Gangtími HA",
+   "unsauber_beendet": "Ekki rétt lokað"
+  }
+ },
+ "it": {
+  "name": "Tempo di attività",
+  "modul": "Modulo Tempo di attività",
+  "hinzufuegen": "Aggiungi modulo Tempo di attività",
+  "werte": {
+   "rechner_start": "Avvio del computer",
+   "ha_start": "Avvio di HA",
+   "rechner_laufzeit": "Tempo di attività del computer",
+   "ha_laufzeit": "Tempo di attività di HA",
+   "unsauber_beendet": "Arresto anomalo"
+  }
+ },
+ "ka": {
+  "name": "მუშაობის დრო",
+  "modul": "მოდული მუშაობის დრო",
+  "hinzufuegen": "მოდულის დამატება: მუშაობის დრო",
+  "werte": {
+   "rechner_start": "კომპიუტერის გაშვება",
+   "ha_start": "HA-ს გაშვება",
+   "rechner_laufzeit": "კომპიუტერის მუშაობის დრო",
+   "ha_laufzeit": "HA-ს მუშაობის დრო",
+   "unsauber_beendet": "არასწორი გამორთვა"
+  }
+ },
+ "lb": {
+  "name": "Lafzäit",
+  "modul": "Modul Lafzäit",
+  "hinzufuegen": "Modul Lafzäit dobäisetzen",
+  "werte": {
+   "rechner_start": "Rechner gestart",
+   "ha_start": "HA gestart",
+   "rechner_laufzeit": "Lafzäit Rechner",
+   "ha_laufzeit": "Lafzäit HA",
+   "unsauber_beendet": "Onpropper ausgemaach"
+  }
+ },
+ "lt": {
+  "name": "Veiklos laikas",
+  "modul": "Modulis Veiklos laikas",
+  "hinzufuegen": "Pridėti modulį Veiklos laikas",
+  "werte": {
+   "rechner_start": "Kompiuteris paleistas",
+   "ha_start": "HA paleistas",
+   "rechner_laufzeit": "Kompiuterio veiklos laikas",
+   "ha_laufzeit": "HA veiklos laikas",
+   "unsauber_beendet": "Netvarkingas išjungimas"
+  }
+ },
+ "lv": {
+  "name": "Darbības laiks",
+  "modul": "Modulis Darbības laiks",
+  "hinzufuegen": "Pievienot moduli Darbības laiks",
+  "werte": {
+   "rechner_start": "Dators palaists",
+   "ha_start": "HA palaists",
+   "rechner_laufzeit": "Datora darbības laiks",
+   "ha_laufzeit": "HA darbības laiks",
+   "unsauber_beendet": "Nekorekta izslēgšana"
+  }
+ },
+ "mk": {
+  "name": "Време на работа",
+  "modul": "Модул Време на работа",
+  "hinzufuegen": "Додај модул Време на работа",
+  "werte": {
+   "rechner_start": "Старт на компјутерот",
+   "ha_start": "Старт на HA",
+   "rechner_laufzeit": "Време на работа на компјутерот",
+   "ha_laufzeit": "Време на работа на HA",
+   "unsauber_beendet": "Неправилно гасење"
+  }
+ },
+ "nb": {
+  "name": "Oppetid",
+  "modul": "Modul Oppetid",
+  "hinzufuegen": "Legg til modulen Oppetid",
+  "werte": {
+   "rechner_start": "Datamaskin startet",
+   "ha_start": "HA startet",
+   "rechner_laufzeit": "Oppetid datamaskin",
+   "ha_laufzeit": "Oppetid HA",
+   "unsauber_beendet": "Ikke riktig avsluttet"
+  }
+ },
+ "nl": {
+  "name": "Bedrijfstijd",
+  "modul": "Module Bedrijfstijd",
+  "hinzufuegen": "Module Bedrijfstijd toevoegen",
+  "werte": {
+   "rechner_start": "Computer gestart",
+   "ha_start": "HA gestart",
+   "rechner_laufzeit": "Bedrijfstijd computer",
+   "ha_laufzeit": "Bedrijfstijd HA",
+   "unsauber_beendet": "Niet netjes afgesloten"
+  }
+ },
+ "nn": {
+  "name": "Oppetid",
+  "modul": "Modul Oppetid",
+  "hinzufuegen": "Legg til modulen Oppetid",
+  "werte": {
+   "rechner_start": "Datamaskin starta",
+   "ha_start": "HA starta",
+   "rechner_laufzeit": "Oppetid datamaskin",
+   "ha_laufzeit": "Oppetid HA",
+   "unsauber_beendet": "Ikkje rett avslutta"
+  }
+ },
+ "pl": {
+  "name": "Czas pracy",
+  "modul": "Moduł Czas pracy",
+  "hinzufuegen": "Dodaj moduł Czas pracy",
+  "werte": {
+   "rechner_start": "Start komputera",
+   "ha_start": "Start HA",
+   "rechner_laufzeit": "Czas pracy komputera",
+   "ha_laufzeit": "Czas pracy HA",
+   "unsauber_beendet": "Nieprawidłowe zamknięcie"
+  }
+ },
+ "pt": {
+  "name": "Tempo de atividade",
+  "modul": "Módulo Tempo de atividade",
+  "hinzufuegen": "Adicionar módulo Tempo de atividade",
+  "werte": {
+   "rechner_start": "Arranque do computador",
+   "ha_start": "Arranque do HA",
+   "rechner_laufzeit": "Tempo de atividade do computador",
+   "ha_laufzeit": "Tempo de atividade do HA",
+   "unsauber_beendet": "Encerramento incorreto"
+  }
+ },
+ "ro": {
+  "name": "Timp de funcționare",
+  "modul": "Modul Timp de funcționare",
+  "hinzufuegen": "Adaugă modulul Timp de funcționare",
+  "werte": {
+   "rechner_start": "Pornire computer",
+   "ha_start": "Pornire HA",
+   "rechner_laufzeit": "Timp de funcționare computer",
+   "ha_laufzeit": "Timp de funcționare HA",
+   "unsauber_beendet": "Oprire necorespunzătoare"
+  }
+ },
+ "ru": {
+  "name": "Время работы",
+  "modul": "Модуль Время работы",
+  "hinzufuegen": "Добавить модуль Время работы",
+  "werte": {
+   "rechner_start": "Запуск компьютера",
+   "ha_start": "Запуск HA",
+   "rechner_laufzeit": "Время работы компьютера",
+   "ha_laufzeit": "Время работы HA",
+   "unsauber_beendet": "Некорректное завершение"
+  }
+ },
+ "sk": {
+  "name": "Čas prevádzky",
+  "modul": "Modul Čas prevádzky",
+  "hinzufuegen": "Pridať modul Čas prevádzky",
+  "werte": {
+   "rechner_start": "Spustenie počítača",
+   "ha_start": "Spustenie HA",
+   "rechner_laufzeit": "Čas prevádzky počítača",
+   "ha_laufzeit": "Čas prevádzky HA",
+   "unsauber_beendet": "Nekorektné ukončenie"
+  }
+ },
+ "sl": {
+  "name": "Čas delovanja",
+  "modul": "Modul Čas delovanja",
+  "hinzufuegen": "Dodaj modul Čas delovanja",
+  "werte": {
+   "rechner_start": "Zagon računalnika",
+   "ha_start": "Zagon HA",
+   "rechner_laufzeit": "Čas delovanja računalnika",
+   "ha_laufzeit": "Čas delovanja HA",
+   "unsauber_beendet": "Nepravilna zaustavitev"
+  }
+ },
+ "sq": {
+  "name": "Koha e punës",
+  "modul": "Moduli Koha e punës",
+  "hinzufuegen": "Shto modulin Koha e punës",
+  "werte": {
+   "rechner_start": "Nisja e kompjuterit",
+   "ha_start": "Nisja e HA",
+   "rechner_laufzeit": "Koha e punës e kompjuterit",
+   "ha_laufzeit": "Koha e punës e HA",
+   "unsauber_beendet": "Mbyllje e parregullt"
+  }
+ },
+ "sr": {
+  "name": "Време рада",
+  "modul": "Модул Време рада",
+  "hinzufuegen": "Додај модул Време рада",
+  "werte": {
+   "rechner_start": "Покретање рачунара",
+   "ha_start": "Покретање HA",
+   "rechner_laufzeit": "Време рада рачунара",
+   "ha_laufzeit": "Време рада HA",
+   "unsauber_beendet": "Неправилно гашење"
+  }
+ },
+ "sr-Latn": {
+  "name": "Vreme rada",
+  "modul": "Modul Vreme rada",
+  "hinzufuegen": "Dodaj modul Vreme rada",
+  "werte": {
+   "rechner_start": "Pokretanje računara",
+   "ha_start": "Pokretanje HA",
+   "rechner_laufzeit": "Vreme rada računara",
+   "ha_laufzeit": "Vreme rada HA",
+   "unsauber_beendet": "Nepravilno gašenje"
+  }
+ },
+ "sv": {
+  "name": "Drifttid",
+  "modul": "Modul Drifttid",
+  "hinzufuegen": "Lägg till modulen Drifttid",
+  "werte": {
+   "rechner_start": "Dator startad",
+   "ha_start": "HA startad",
+   "rechner_laufzeit": "Drifttid dator",
+   "ha_laufzeit": "Drifttid HA",
+   "unsauber_beendet": "Inte korrekt avslutat"
+  }
+ },
+ "tr": {
+  "name": "Çalışma süresi",
+  "modul": "Çalışma süresi modülü",
+  "hinzufuegen": "Çalışma süresi modülü ekle",
+  "werte": {
+   "rechner_start": "Bilgisayar başlatıldı",
+   "ha_start": "HA başlatıldı",
+   "rechner_laufzeit": "Bilgisayar çalışma süresi",
+   "ha_laufzeit": "HA çalışma süresi",
+   "unsauber_beendet": "Düzgün kapatılmadı"
+  }
+ },
+ "uk": {
+  "name": "Час роботи",
+  "modul": "Модуль Час роботи",
+  "hinzufuegen": "Додати модуль Час роботи",
+  "werte": {
+   "rechner_start": "Запуск комп’ютера",
+   "ha_start": "Запуск HA",
+   "rechner_laufzeit": "Час роботи комп’ютера",
+   "ha_laufzeit": "Час роботи HA",
+   "unsauber_beendet": "Некоректне завершення"
+  }
+ }
+}

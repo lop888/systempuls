@@ -1,248 +1,147 @@
-# Testbericht 0.3.9
+# Testbericht 0.4.0
 
-Stand 30.12.2026. Anlass war eine erneute Durchsicht von 0.3.8, diesmal vor allem des Boards in der echten Oberfläche von Home Assistant.
-Dabei kamen 16 Fehler und sieben Kleinigkeiten (17 bis 23) zusammen, die in den Runden davor übersehen wurden. **Alle 23 sind an 0.3.8 nachgestellt
-und in 0.3.9 behoben.** Die Befunde der Runden davor bleiben behoben, dazu gibt es den
-[Testbericht zu 0.3.8](https://github.com/lop888/systempuls/blob/v0.3.8/TESTBERICHT.md).
-
-## Stand je Fehler
-
-| | Was war | Ursache | Behebung |
-|---|---|---|---|
-| **1** | Home Assistant ist abgestürzt, das Board zeigt weiter Puls und „Keine Alarme“ | Das Board fragte nie, ob die Verbindung noch steht | Nach 5 Sekunden ohne Verbindung gilt kein Wert mehr: „HA-Server: kein Signal“. Die Uhr läuft weiter. Kommt Home Assistant wieder, baut sich das Board neu auf |
-| **2** | Zwei gleiche NVMe sind nach einem Neustart des Rechners vertauscht | Die Kennung enthielt „nvme0“, und das vergibt Linux bei jedem Start danach, welche zuerst fertig ist. SATA-Adressen verschieben sich mit einem USB-Stick | In der Kennung steht die PCI-Adresse, bei SATA dazu der Anschluss. Alte Kennungen und ihr 7-Tage-Verlauf ziehen beim ersten Start um |
-| **3** | Kein Menüknopf, wenn die Seitenleiste immer ausgeblendet ist | Geprüft wurde nur, ob das Fenster schmal ist | Dieselben Regeln wie auf den Seiten von Home Assistant, auch für den Kioskmodus |
-| **4** | Die Kopfzeile verschwindet beim Scrollen | Sie klebte an einem Element, das gar nicht scrollt | Sie klebt am Fenster, mit Schatten wie bei Home Assistant |
-| **5** | Karte mit fester Höhe liegt auf den nächsten | Das Board kannte nur seine eigene Höhe | Es hält sich an die vorgegebene und lässt sich darin scrollen |
-| **6** | Erfundene gerade Linie in der CPU-Kurve | Beim Wechsel der Ansicht bleibt es dasselbe Element, es bekommt nur so lange keine Werte | War es länger als 10 Sekunden weg, holt es die Aufzeichnung neu |
-| **7** | Fühler ohne Messwert steht nicht im Log | Jeder Fehler beim Lesen wurde verschluckt | Beginn und Ende je einmal, mit Ursache: Lesefehler, unbrauchbarer Wert, nicht gefunden oder mehrere gleiche |
-| **8** | Zahlen stehen auf Hebräisch rückwärts | Das Board erbte die Laufrichtung von Home Assistant | Es läuft immer von links nach rechts, wie alle seine Sprachen. Wörter wie „3 days“ passen zum Text daneben |
-| **9** | Abfahrtstafel: Pfeil fehlt bei langen Namen | 15 Klappen, abgeschnitten wurde hinten | Gekürzt wird der Name, Pfeil und „Max 7 T“ bleiben |
-| **10** | 12-Stunden-Anzeige und Zeitzone ignoriert | Beides war fest eingestellt | Beides kommt aus dem Benutzerprofil, auch das Datum der Zeitung |
-| **11** | Seite auf Handys mit Kerbe zu hoch | Der Rand oben und unten zählte doppelt | Er wird abgezogen |
-| **12** | Ältere AMD und manche ARM heißen nicht „CPU“ | Das Board hatte eine eigene, kürzere Liste als die Messung | Beide stimmen überein, ein Test hält das fest |
-| **13** | Eigener Modulname ist nach einem Fühlerwechsel weg | Der Titel wurde immer neu gesetzt | Nur noch, wenn er der automatische war |
-| **14** | „38.9 °C“ und technische Kennungen in der Auswahl | Der Dialog kennt das Zahlenformat nicht, und derselbe Fühler heißt mal mit und mal ohne Gerät | Ganze Grad in der Einheit der Anlage. Der angedockte Fühler wird wiedererkannt und hat immer einen Namen |
-| **15** | „Zeitpunkt“ und „Stunden mit Daten“ in jeder Sprache deutsch | Die Übersetzung fehlte | In allen 44 Sprachen ergänzt. Die Schlüssel der Attribute bleiben gleich |
-| **16** | Terminal verliert die Stelle der Tastatur | Jeder Messwert ersetzte alle Zeilen | Vorhandene Zeilen bekommen nur neuen Text |
-| **17** | Home Assistant war zweimal in einer Stunde aus, die CPU-Kurve zeigt nur die letzte Lücke | Das Board kannte nur den letzten Start | Es liest auch die früheren Starts aus der Aufzeichnung |
-| **18** | Ein Prozessorkern, den es nicht mehr gibt, bleibt als „nicht verfügbar“ stehen | Gelöscht wurde nur, was abgewählt ist | Beim Start fällt auch weg, was im Rechner nicht mehr steckt. Abgeschaltete Kerne bleiben |
-| **19** | Die Einrichtung nimmt Leerzeichen als Namen | Home Assistant fängt nur ein ganz leeres Feld ab, Systempuls prüfte nichts | Leerzeichen am Rand fallen weg. Bleibt nichts übrig, steht am Feld „Bitte einen Namen eingeben.“ |
-| **20** | Ohne `/proc/uptime` fehlt auch „HA gestartet“ | Beides wurde in einem Zug gelesen | Jede Hälfte für sich, mit eigener Meldung im Log |
-| **21** | Gleichnamige Ordner heißen im Armaturenbrett gleich, längere auch auf der Abfahrtstafel | Dort stand nur der letzte Ordner | So viel vom Pfad, wie es zum Unterscheiden braucht: „media/backup“. Reicht der Platz nicht, fehlt die Mitte statt des Endes |
-| **22** | Nach einem Netzabbruch fehlt einem Design die Schrift bis zum Neuladen | Auch ein gescheiterter Abruf galt als erledigt | Er wird wiederholt, beim Neuverbinden oder nach 30 Sekunden |
-| **23** | In °F steht in der Blaupause „max 159,8“ neben einer Skala bis 100, im Armaturenbrett passt die Skala auch nicht | Die Skalen waren fest in °C beschriftet | Sie tragen die Einheit des Werts daneben |
-
-Geändert sind `quelle.py` (2, 7, 18, 20), `__init__.py` (2, 18), `coordinator.py` (2), `config_flow.py` (13, 14, 19), `translations/` (15, 19) und das
-Board in `www/` (1 bis 6, 8 bis 12, 16, 17, 21 bis 23).
-
-| | Tests dazu |
-|---|---|
-| **1** | `test_home_assistant_ist_abgestuerzt` in allen Designs, `test_ohne_verbindung_laeuft_die_uhr_weiter`, `test_verstecktes_board_wird_nicht_geleert`, `test_ohne_verbindung_steht_die_kurve` |
-| **2** | `test_gleiche_platten_nach_einem_neustart`, `test_gleiche_platten_sind_erkennbar`, `test_kennungen_von_frueher`, `test_woran_ein_geraet_steckt`, `test_zwei_nvme_nach_dem_update`, `test_umzug_trifft_auf_ein_neues_modul`, `test_gleiche_fuehler_unterscheidbar`, `test_gleiche_platten_in_jedem_design` |
-| **3** | `test_menueknopf_ohne_seitenleiste` |
-| **4, 11** | `test_kopfzeile_bleibt_beim_scrollen`, `test_seite_fuellt_auch_ein_handy_mit_kerbe` |
-| **5** | `test_karte_mit_fester_hoehe`, `test_karte_ohne_feste_hoehe_scrollt_nicht` |
-| **6** | `test_kurve_nach_einem_ansichtswechsel` |
-| **7** | `test_fuehler_ohne_messwert_steht_im_log` mit sechs Ausfällen |
-| **8** | `test_andere_sprachen_sehen_aus_wie_englisch` auf Hebräisch und Japanisch |
-| **9** | `test_tafel_kuerzt_nur_den_namen` |
-| **10** | `test_uhrzeit_wie_im_benutzerprofil`, `test_zeitung_kennt_das_datum_der_zeitzone` |
-| **12** | `test_jede_cpu_heisst_auch_so`, zu jedem Eintrag aus `quelle.py` mindestens eine echte Kennung |
-| **13** | `test_eigener_name_bleibt_bei_anderem_fuehler` |
-| **14** | `test_auswahl_in_fahrenheit`, `test_auswahl_nennt_keine_kennung`, `test_doppelter_fuehler_bleibt_aenderbar` |
-| **15** | `test_zusatzangaben_haben_einen_namen`, `test_alle_werte_haben_namen` |
-| **16** | `test_tastatur_bleibt_an_ihrer_stelle` in allen Designs, `test_klick_waehrend_ein_wert_kommt` |
-| **17** | `test_zwei_ausfaelle_in_einer_stunde` |
-| **18** | `test_kern_gibt_es_nicht_mehr` |
-| **19** | `test_einrichtung_ohne_namen` |
-| **20** | `test_laufzeit_halb_lesbar` |
-| **21** | `test_gleichnamige_ordner`, `test_gekuerzte_namen_bleiben_verschieden` |
-| **22** | `test_schrift_kommt_nach` |
-| **23** | `test_skala_in_der_einheit_des_werts` in °C, °F und K |
+Stand 31.12.2026. Anlass ist der Umbau von einem Block auf einen Main mit eigenständigen Modulen. Dieser Bericht sagt, was geprüft wurde, was dabei gefunden wurde und was **nicht** geprüft ist. Den Bericht zur Version davor gibt es [hier](https://github.com/lop888/systempuls/blob/v0.3.9/TESTBERICHT.md).
 
 ## Ergebnis je Testlauf
 
-Ausgangsstand war Version 0.3.8, wie sie auf GitHub liegt.
+| Testlauf | Ergebnis |
+|---|---|
+| Alle Tests mit Home Assistant 2026.12.4 | **1089 von 1089** |
+| Alle Tests mit Home Assistant 2026.12.3 | **1089 von 1089** |
+| Alle Tests mit Home Assistant 2026.10.4 | **1089 von 1089** |
+| Alle Tests mit Home Assistant 2026.8.0 | **1089 von 1089** |
+| Board im echten Browser, alle Designs | **423 von 423** |
+| Verwaltungsseite im echten Browser | **4 von 4** |
+| Umstieg 0.3.9 → 0.4.0 → 0.3.9 in einem echten Home Assistant | **21 von 21** |
+| Bestand gegen 0.3.9: 56 Entitäten, Dialoge, Zustände, Speicher, Board, Texte | **8 von 8 gleich** |
+| Vergleichslauf alt gegen neu, je 3.000 zufällige Schritte für alle sechs Messmodule | **0 Abweichungen** |
+| hassfest, die Prüfung von Home Assistant selbst | **keine Beanstandung** |
 
-| Testlauf | 0.3.8 | 0.3.9 |
-|---|---|---|
-| Neue Tests in dieser Version | 51 von 162 (1) | **162 von 162** |
-| Python-Suite 0.3.9, Home Assistant 2026.12.4 | | **482 von 482** |
-| Python-Suite 0.3.9, Home Assistant 2026.12.3 | | **482 von 482** |
-| Python-Suite 0.3.9, Home Assistant 2026.10.4 | | **482 von 482** |
-| Python-Suite 0.3.9, Home Assistant 2026.8.0 | | **482 von 482** |
-| Browser-Suite 0.3.9, alle acht Designs | | **423 von 423** |
-| Mitgelieferte Suiten von 0.3.8, unverändert | 743 von 743 | **694 von 743** (2) |
-| `Zusatztests.py` aus dem Prüfbericht zu 0.3.7 | 8 von 8 | **8 von 8** |
-| 1.400 zufällige Rechner: Auswahl, Module und 29.000 Abfragen mit 0.3.8 verglichen | | **kein Unterschied** |
-| 60.000 Messungen im Verlauf mit 0.3.8 verglichen, auch die Speicherdatei | | **kein Unterschied** |
-| Board mit 0.3.8 verglichen, 24-Stunden-Anzeige: 44 Sprachen in 8 Designs und 240 Mal Zufallswerte | | **derselbe Text** |
-| Board mit 0.3.8 verglichen: 8 Designs in 3 Breiten als Bild | | **Punkt für Punkt gleich** |
-| 1.216 Mal Design, Breite und Sprache ohne feste Höhe: Steht etwas über? | | **nein** |
-| `ruff` 0.17.8 | keine Hinweise | **keine Hinweise** |
-| `hassfest` 2026.12.4 | keine Hinweise | **keine Hinweise** |
+## Die 20 Pflichtprüfungen
 
-(1) Die 51 halten fest, was sich nicht ändern sollte.
+Jeder Test trägt die Nummer der Pflichtprüfung, zu der er gehört (`@pytest.mark.pflicht`).
 
-(2) Die 49 anderen erwarten, was sich absichtlich geändert hat: einer die Schreibweise „38.9 °C“, einer eine Uhr, die ohne Verbindung stehen bleibt,
-drei, dass ohne `/proc/uptime` auch „HA gestartet“ fehlt, und 44, je Sprache einer, halten die neuen Attributnamen für doppelte Namen von Entitäten.
-
-Die Python-Suite meldet „1 skipped“: Das ist die Browser-Suite, sie läuft getrennt.
-
-## Umgebungen
-
-**Echter Kernel.** Eine virtuelle Maschine mit zwei NVMe, zwei SATA-Platten und einem USB-Stick, je Kernel zehnmal gestartet. In jedem Start wurden beide
-Versionen gefragt, welche Platte hinter welcher Kennung steckt:
-
-| | NVMe mit 0.3.8 | SATA mit 0.3.8 | beide mit 0.3.9 |
+| Nr | Prüfung | Tests | Wo |
 |---|---|---|---|
-| Linux 6.18.58, das Original aus Home Assistant OS 18.4 | immer gleich (3) | immer gleich | **immer gleich** |
-| Linux 7.0, Ubuntu | 3 von 10 vertauscht | 3 von 10 verschoben | **immer gleich** |
-| Linux 6.8, Ubuntu | 3 von 10 vertauscht | immer gleich | **immer gleich** |
+| 1 | Einzelne Module | 7 | `test_einzeln.py`: jedes Modul allein, ohne die anderen. Dazu die Tests in `tests/module/<id>/` |
+| 2 | Main ohne Module | 2 | `test_ohne_module`, `test_mit_modulen_aber_keins_angedockt` |
+| 3 | Registrierung | 36 | `test_verzeichnis.py`, darunter 30 Arten unbrauchbarer Module |
+| 4 | Aktivieren und Deaktivieren | 3 | `test_deaktiviert_bleibt_deaktiviert` auch nach Neustart |
+| 5 | Entfernen im Betrieb | 2 | auch mitten in einer Messung |
+| 6 | Fehlerhafte Konfiguration | 24 | `test_eingaben.py`, `test_fenster.py` |
+| 7 | Fehlende Abhängigkeiten | 3 | auch Abhängigkeiten im Kreis |
+| 8 | Inkompatible Versionen | 6 | Schnittstelle und Modulversion |
+| 9 | Doppelte IDs | 2 | Module und Speicherschlüssel |
+| 10 | Ausfall eines Moduls | 13 | in jedem Messmodul ein Programmfehler, die anderen laufen weiter |
+| 11 | Blockierte Module | 2 | auch wenn sich der Zugriff nicht abbrechen lässt |
+| 12 | Zeitüberschreitungen | 5 | Start, Stopp, Abfrage, Dienst |
+| 13 | Neustart bei laufenden Aufgaben | 2 | |
+| 14 | Wartende Aufgaben bei Ausfall eines Empfängers | 6 | |
+| 15 | Ungültige Rückmeldungen | 25 | `test_eingaben.py` |
+| 16 | Mehrfaches Starten und Beenden | 2 | dazu 18 Zufallsläufe in `test_gp2.py` |
+| 17 | Ressourcenfreigabe | 9 | Fäden, Aufgaben, Taktgeber, Seiten, Objekte |
+| 18 | Migration | 3 | dazu `tests_extern/umstieg.py` |
+| 19 | Rückkehr zur alten Version | – | `tests_extern/umstieg.py` in einem echten Home Assistant, auch nach Stromausfall und mit noch angedockter Erweiterung |
+| 20 | Zusammenspiel | 3 | alle Module zusammen, Werte noch in derselben Runde beim Empfänger |
 
-(3) In einer Runde davor war es auch mit diesem Kernel 1 von 10. Der Treiber sucht in allen drei absichtlich gleichzeitig. Die Fühler der SATA-Platten
-gibt es in der virtuellen Maschine nicht, verglichen ist dort die Adresse.
+**Architektur:** `tests/test_aufbau.py` prüft bei jedem Lauf, dass der Main kein Modul beim Namen nennt, Module nichts voneinander und nichts aus dem Main importieren und jedes seine Texte, Tests und seinen Steckbrief hat.
 
-Dieselben drei Kernel mit vier und mit zwei Prozessorkernen: Für einen weggenommenen Kern gibt es keinen Ordner unter `/sys/devices/system/cpu` mehr, für
-einen nur abgeschalteten schon. Daran unterscheidet Systempuls die beiden.
+**Zuordnung:** `tools/module.py --tests` sagt nach einer Änderung, welche Tests nötig sind, und `--erlaubt`, ob eine Änderung nur ihr eigenes Modul berührt.
 
-**Echte Oberfläche** von Home Assistant 2026.12.3 und 2026.8.0, der ältesten unterstützten Version, mit einem nachgebauten Rechner:
+## Erweiterbarkeitstest
 
-| | 0.3.8 | 0.3.9 |
+Main und Module wurden eingefroren und per Prüfsumme gesichert. Dann bauten nacheinander zwei Entwickler (KI-Agenten) je ein neues Modul. Sie hatten nur die Anleitung und durften den Main und die anderen Module nicht lesen.
+
+| | Durchgang 1 | Durchgang 2 |
 |---|---|---|
-| Home Assistant abgeschossen, Board offen | nach 2 Minuten „Keine Alarme“, Puls 59, Uhr steht | nach 6 Sekunden **„HA-Server: kein Signal“**, Uhr läuft. Nach dem Neustart kommen die Werte von selbst |
-| Kopfzeile nach dem Scrollen | weg | **bleibt**, auf dem Handy auch mit Kerbe |
-| Seite auf einem Handy mit Kerbe | 81 Pixel zu hoch | **genau so hoch wie der Bildschirm** |
-| Seitenleiste immer ausgeblendet | kein Menüknopf | **Menüknopf da** |
-| Karte mit fester Höhe | liegt auf der nächsten | **bleibt in ihrem Feld**, auch im Karteneditor |
-| CPU 3 Minuten auf 90 %, während eine andere Ansicht offen ist | gerade Linie | **Berg in der Kurve** |
-| Hebräisch | „85:91“ | **richtig herum** |
-| Englisch mit 12 Stunden und der Zeitzone von Home Assistant (Berlin), Browser in New York | um 19:17 Uhr „13:17“ | um 21:12 Uhr **„9:12 PM“** |
-| Home Assistant zweimal für 3 Minuten abgeschossen, dieselbe Aufzeichnung mit beiden Boards | nur die zweite Lücke | **beide Lücken** |
-| Vier Kerne, danach zwei, danach wieder vier | zwei Entitäten bleiben „nicht verfügbar“ | **weg und wieder da**, auch mit eigenem Namen und eigener Entitäts-ID |
-| `/proc/uptime` im Betrieb weg | die ganze Laufzeit fehlt | **nur „Rechner gestartet“ fehlt**, im Log steht es einmal |
-| Anlage bei offenem Board auf °F umgestellt | Skala bis 100 neben „121,3 °F“ | **32 bis 212** |
-| Vier SATA-Platten, zwei NVMe, zwei Ordner „backup“, PC und Handy | zweimal „backup“ | **jeder Name nur einmal**, in allen Designs |
-| Schrift beim Öffnen gesperrt, danach wieder erreichbar | fehlt bis zum Neuladen | **nach 30 Sekunden da**, nach einem Verbindungsabbruch sofort |
-| Drei Leerzeichen als Name (2026.8.0, Deutsch und Französisch) | wird angenommen, die Entitäten heißen dann nur `sensor.cpu_auslastung` | **Hinweis am Feld** |
+| Modul | Belastungsampel, rechnet mit Werten von RAM und CPU | Ordnergröße, misst selbst, mehrfach andockbar, bekommt Werte vom Datenträger |
+| Bis es im Main lief | gut 4 Minuten | rund 2 Minuten, beim ersten Versuch |
+| Fremde Dateien geändert | keine | keine, Prüfsumme vorher und nachher gleich |
+| Eigene Prüfungen | 38 bestanden | 36 bestanden |
+| Ergebnis | **nicht bestanden** | **bestanden** |
 
-**Umstieg** in einem laufenden Home Assistant mit zwei NVMe: Mit 0.3.8 zeigte das Modul „nvme0“ nach vertauschten Nummern 44 statt 33 °C. Nach dem
-Update blieben Module, Titel, Entitäts-IDs und Verlauf gleich, und beim nächsten Tausch der Nummern änderte sich nichts mehr. Zurück auf 0.3.8 fehlt bei
-gleichen Platten „Aktuell“, bis man sie im Modul neu auswählt, alles andere läuft. Wieder auf 0.3.9 ist auch das zurück.
+**Warum der erste Durchgang nicht zählt:** Der Entwickler musste im Main nachlesen. Wird ein Modul deaktiviert, erfuhren seine Abnehmer nichts davon und rechneten mit dem letzten Wert weiter. Ein Modul, das nur rechnet, bekam außerdem keinen Takt. Beides war ein Mangel des Main, kein Sonderfall der Ampel. Behoben wurde die Ursache, danach begann der Test mit einem anderen Entwickler und einem anderen Modul von vorn.
 
-## Aufwand
+Nach Durchgang 2 wurden die Benachrichtigung zwischen Modulen und die Anleitung noch einmal verbessert. Die Ordnergröße läuft damit weiter, 35 ihrer 36 Prüfungen bestehen unverändert. Die eine erwartet, dass ein Wert sofort verschwindet, jetzt geschieht das mit der nächsten Abfrage.
 
-| | Dateizugriffe je Abfrage | Rechenzeit je Abfrage | Anteil an einem Kern bei 30 s |
-|---|---|---|---|
-| 12 SATA-Platten angedockt | 228 → **384** | 8,8 → **11,2 ms** | 0,029 → **0,037 %** |
-| 2 NVMe und CPU angedockt, ohne SATA | 21 → **21** | 0,65 → **0,69 ms** | 0,002 → **0,002 %** |
+Die Ampel liegt als Vorlage in `beispiel/`. Sie wurde zusätzlich im echten Home Assistant im Browser bedient: freigeben, hinzufügen, einrichten, prüfen, Zähler zurücksetzen, deaktivieren, aktivieren, entfernen. Danach war nichts mehr von ihr da.
 
-Mehr braucht nur die Adresse der SATA-Platten, denn der Anschluss steht in einer eigenen Datei. Sie liegt im Kernel, die Platte wird dafür nicht geweckt.
+## Gefundene und behobene Fehler
 
-## Was gleich geblieben ist
+Wer etwas geschrieben hat, hat es nicht selbst abgenommen. Jeder Befund wurde zuerst mit einem Test nachgestellt.
 
-Speicherformat, Einstellungen, Entitäten, Schlüssel der Attribute und die Kennungen aller Fühler außer denen gleicher NVMe und SATA-Platten.
+### Erste Gegenprüfung des Main: 32 Befunde (16 hoch, 10 mittel, 6 niedrig)
 
-## Bewusst so
+Die wichtigsten, jeweils mit Tests in `tests/gegenpruefung/`:
 
-Entscheidungen und Grenzen, die beim Prüfen wie Fehler aussehen können. Neu in dieser Version:
+| Was war | Jetzt |
+|---|---|
+| Ein entferntes Modul lief im Hintergrund weiter | Es wird zuerst ganz beendet |
+| Ein Modul, das von einem anderen abhängt, blieb für immer auf „Wartet“ | Es zieht nach, sobald das andere läuft |
+| Der gespeicherte Verlauf eines Geräts landete nach einem Wechsel beim neuen | Jedes Ziel hat sein eigenes Fach |
+| Ein einzelnes Modul konnte Speichern, Laden, Entitäten oder die Abfrage aller anhalten | Jeder Aufruf hat ein Zeitlimit und trifft nur sein Modul |
+| Auf drei Wegen lief Programmcode einer Erweiterung schon vor der Freigabe | Geladen wird nur, was in der Prüfsumme steckt, und erst danach |
+| `sys.exit()` in einem Modul beendete Home Assistant | Es gilt als Programmfehler dieses Moduls |
+| Die Verwaltungsseite verlor beim Aktualisieren angefangene Eingaben | Eingaben bleiben stehen |
 
-- **Die Adresse gehört zum Steckplatz, nicht zur Platte.** Wer eine Platte umsteckt oder austauscht, misst mit demselben Modul weiter an der
-  alten Stelle. So war es auch bisher. Die Seriennummer stünde sonst in Home Assistant und auf jedem Bildschirmfoto.
-- **Umzug der alten Kennungen:** Es gilt, welche Platte beim ersten Start mit 0.3.9 gerade „nvme0“ heißt. Home Assistant startet beim Update neu,
-  der Rechner nicht, es ist also die, die das Modul kurz davor gezeigt hat. Der Titel des Moduls bleibt, auch wenn darin „(nvme0)“ steht. Er
-  ist jetzt ein Name wie jeder andere.
-- **Andere Nummern von Linux bleiben, wie sie sind:** SATA-Platten an einem SAS-Controller und Fühler auf RAM-Riegeln, auch hier nur bei
-  mehreren gleichen. Vergibt Linux dort nach einem Start des Rechners andere, fehlt der Wert meist, und im Log steht „nicht gefunden“. Bei zwei
-  SAS-Controllern kann er auch von einer anderen Platte stammen.
-- **Ohne Verbindung stehen die letzten Werte noch 5 Sekunden da.** Sonst flackerte das Board bei jedem kurzen Aussetzer im WLAN. Solange die
-  Seite im Hintergrund liegt, läuft die Frist nicht, denn dort trennt Home Assistant nach 5 Minuten selbst. Fällt der ganze Rechner aus,
-  merkt das der Browser erst mit der nächsten Prüfung von Home Assistant, nach höchstens 45 Sekunden.
-- **War die Karte weniger als 10 Sekunden weg**, holt sie ihre Kurve nicht neu. Mehr als ein Messwert kann dann nicht fehlen.
-- **Ganze Grad in der Fühlerauswahl:** Ob Komma oder Punkt, steht im Benutzerprofil, und das kennt der Dialog nicht.
-- **Abgeschaltete Prozessorkerne** behalten ihre Entität als „nicht verfügbar“, denn die Lücke soll man sehen. Ob es einen Kern noch gibt, prüft
-  Systempuls beim Start und beim Neuladen, nicht im laufenden Betrieb.
-- **Lücken in der CPU-Kurve** erkennt das Board an „HA gestartet“. Ist der Wert nicht angehakt, zieht es den letzten Messwert durch. Voreingestellt
-  ist er.
+### Umzug der alten Tests: 4 Befunde
 
-Schon länger so:
+| Was war | Jetzt |
+|---|---|
+| Beim Neuladen sprang eine offene Board-Seite weg | Sie bleibt stehen, unverändertes wird nicht neu angemeldet |
+| Beim Umzug alter Fühlerkennungen stand der Verlauf bis zu 5 Minuten nur im Arbeitsspeicher. Nach einem Absturz konnten zwei Platten vertauscht sein | Gespeichert wird sofort |
+| Ein hängender CPU-Fühler hielt das Neuladen 5 Sekunden auf | höchstens eine halbe |
+| Ein leerer Eintrag im Verlauf wurde stillschweigend übergangen | Er wird gemeldet und aufgehoben |
 
-- **Reihenfolge beim belegten Anteil:** „Belegt Prozent“, dann 100 minus „Frei Prozent“ (beim RAM
-  „Verfügbar Prozent“), dann das Attribut `belegt_prozent`, dann die Rechnung aus belegt und frei, beim
-  RAM auch mit „gesamt“. Es gilt der erste, der gerade einen Messwert hat. Ein eigener Prozentwert geht
-  dem Attribut also immer vor, denn das könnte älter sein. Das Attribut zählt nur, solange die Menge, an
-  der es hängt, selbst einen Messwert hat.
-- **Laufwerke ohne bekannten Anteil:** Dort steht weiter „/config: – %“. Mit „gesamt“ wird nicht
-  gerechnet, weil manche Dateisysteme einen Teil zurückhalten.
-- **Durchschnitt der Kerne:** Ausgeblendete Kerne zählen mit, auch bei der Frage, ob die CPU noch
-  antwortet. In Home Assistant deaktivierte kann das Board nicht sehen. Eine Kurve der letzten Stunde
-  gibt es dafür nicht. Das Terminal zeigt nur die sichtbaren Kerne selbst.
-- **Ausgeblendete „Auslastung“:** Sie bleibt auch auf dem Board weg, und die Kerne ersetzen sie nicht.
-  Misst dann von den sichtbaren CPU-Werten keiner mehr, heißt es „CPU: kein Signal“.
-- **CPU-Auslastung und Zählerreset:** M01 betrifft nur Netzwerk und Datenträger. Die Zähler der CPU
-  beginnen erst mit einem Neustart des Rechners von vorn, und dann startet auch Home Assistant neu.
-- **Mehrere Änderungen während des Neuladens:** Jede löst danach ein eigenes Neuladen aus. Eine einzelne
-  Änderung im normalen Betrieb lädt wie bisher genau einmal neu.
-- **Netzwerk warnt nur mit „Empfangen Prozent“ oder „Senden Prozent“.** Beide sind nicht voreingestellt.
-  So steht es in der README.
-- **Nach einer Lücke fehlen die Werte „pro Sekunde“ einmal ein Intervall lang**, auch wenn dasselbe
-  Laufwerk zurückkommt. Die zweite Messung nach 5 Sekunden gibt es nur nach einem Start und nach einer
-  Änderung am Modul.
-- **„Gelesen gesamt“ springt**, wenn am selben Pfad ein anderes Laufwerk mit höherem Zählerstand steckt.
-  Die Langzeitstatistik zählt den Unterschied dann mit.
-- **Gleichnamige Laufwerke** erkennt die Integration an einer Nummer, die Linux ab 5.15 vergibt. Auf
-  älteren Kerneln fällt ein Tausch zwischen zwei Abfragen nicht auf.
-- **Uhr zurückgestellt:** Wie Min und Max zustande kamen, weiß Systempuls nur für die laufende und die vorige Stunde, und nur bis zum nächsten
-  Neustart. Springt die Uhr weiter zurück, kann bis zu eine Stunde lang ein Extremwert fehlen. Bei einem Sprung in eine frühere Stunde fehlt
-  außerdem die älteste der 168, denn die ist dann schon gelöscht. Bis zu 168 Stunden aus der Zukunft bleiben zusätzlich gespeichert.
-- **Nicht jeder angehakte Wert kommt aufs Board.** Von einem Laufwerk mit nur „Gesamt“ oder „Lesen“ und
-  vom RAM mit nur „Gesamt“ oder „Frei“ meldet es nur den Ausfall. Der Vitalmonitor hat Platz für einen
-  Netzwerkanschluss, die Abfahrtstafel für zwei, die Zeitung für drei. Gewarnt wird für alle.
-- **Armaturenbrett und Aquarium** zeigen Warnungen als Lampe oder Farbe, nicht als Text. Text gibt es
-  dort nur, wenn etwas nicht antwortet.
-- **Übereinander eingehängte Laufwerke:** Was obenauf liegt, folgt aus der Reihenfolge in `/proc/self/mounts`. Falsch ist die nur,
-  wenn jemand ein älteres Laufwerk mit `mount --move` über ein neueres schiebt oder mit `mount --beneath` eins darunter. Unter
-  systemd lehnte der Kernel das Verschieben ab. Wo es geht, hängen die Dialoge trotzdem nicht mehr.
-- **Laufwerk oder Fühler, der nicht antwortet:** Die Dialoge warten bis zu 10 Sekunden, denn eine schlafende Platte braucht manchmal so lange.
-  Alle werden zugleich gefragt, höchstens 16. Ist dieselbe Platte mehrfach eingehängt, geht es bei ihr der Reihe nach bis zum ersten Ort, der
-  antwortet. So bleibt ein Ort in einem toten Netzlaufwerk unberührt, wenn sie woanders zu sehen ist. Hängt ein Laufwerk schon beim Suchen
-  und ein anderes erst beim Lesen, sind es zweimal 10 Sekunden. Für die laufende Abfrage gilt wie bisher die Grenze von 5 Sekunden.
-- **Abbrechen lässt sich ein hängender Zugriff nicht.** Von den Dialogen bleibt je Laufwerk und Fühler höchstens einer übrig, bis die Störung
-  endet. Hängt er länger als 5 Minuten, darf der nächste Dialog einen neuen versuchen. Von der laufenden Abfrage bleibt einer übrig, bei
-  CPU-Fühlern zwei, und jedes Neuladen versucht es einmal neu. Sie laufen in eigenen Fäden und halten nichts anderes auf.
-- **Hängt einer von zwei gleichen Fühlern**, zeigt die Auswahl den anderen gleich mit Gerät, zum Beispiel „nvme · Composite (01:00.0)“. Ohne das
-  Gerät wäre seine Kennung nicht mehr eindeutig, sobald der erste wieder misst.
-- **„Internet“ steht nicht am VPN**, wenn es nur 0.0.0.0/1 und 128.0.0.0/1 über die Standardroute legt, obwohl der Verkehr dann hindurchgeht.
-  Er läuft außerdem über den Anschluss dahinter, und der ist auch ohne VPN da. Setzt ein VPN selbst die bevorzugte Standardroute, steht es
-  am VPN. Ohne IPv4 steht es nirgends.
-- **Load:** Die drei Werte und „Load Prozent“ fehlen zusammen, auch wenn nur einer davon nicht zu lesen ist.
-- **Verdecktes Laufwerk:** Es gilt wie ein ausgehängtes. Seine Werte fehlen, im Log steht dazu nichts.
-- **Jedes Laufwerk, jeder Anschluss und jeder Fühler liest für sich**, und doppelte Namen zählt `count()`. Warum, steht in den
-  Testberichten zu 0.3.6 bis 0.3.8.
-- **CPU-Fühler nach einem Treiberwechsel:** Hat er danach eine andere Nummer, findet ihn erst die nächste Abfrage. So lange fehlen die
-  Messungen dazwischen. Kommt er unter derselben Nummer wieder, geht es sofort weiter. Unbemerkt bliebe nur ein Wechsel hin und zurück
-  innerhalb einer einzigen Messung, also in weniger als einer Millisekunde.
-- **Gleiche Fühler ohne Gerät dahinter**, etwa zwei Thermalzonen derselben Art, unterscheidet nur ihre Nummer. Tauschen sie die, fällt
-  es nicht auf. Das gilt für die Abfrage und die Messungen dazwischen gleich.
-- **„Modul hinzufügen“ zeigt auch Laufwerke, die da sind, aber gerade keine Werte liefern.** Wer so eines wählt, erfährt es im nächsten
-  Schritt. Nur bei der ersten Einrichtung sucht Systempuls selbst aus.
-- **Defekte Zeile bei CPU und RAM:** Trifft sie einen Wert, der gebraucht wird, fehlt das Modul für diese Abfrage ganz. Sonst
-  stünde dort etwas Falsches, etwa ein Kern zu wenig oder ein voller Swap.
+### Zweite Gegenprüfung: 11 Befunde (5 mittel, 6 niedrig)
 
-## Nicht geprüft
+Sie galt den Behebungen selbst. Fünf betrafen Module, die Werte anderer brauchen: In vier Abläufen erfuhren sie nichts vom Ende des anderen, eine Zusatzabfrage zählte eine Messung doppelt, und beim Wechsel des Ziels konnte ein alter Wert unter neuem Namen stehen. Statt einzelner Flicken gibt es dafür jetzt eine einzige Stelle: Wo sich der Zustand eines Moduls ändert, wird auch gemeldet, dass nichts mehr kommt. Die übrigen sechs betrafen Seiten von Modulen beim Neustart, einen Neustart während einer langsamen Messung und das Speichern bei einem Abbruch.
 
-- Ein echter Rechner mit zwei NVMe oder mehreren SATA-Platten. Die Kernel sind echt, die Platten nachgebaut.
-- Ein echtes Handy mit Kerbe und die App von Home Assistant. Kerbe und untere Leiste sind im Browser nachgestellt.
-- Eine echte virtuelle Maschine mit Home Assistant, der Kerne weggenommen werden. Der Kernel ist echt, Home Assistant bekam die Kerne nachgestellt.
-- Safari und Firefox. Alle Bilder und Messungen stammen aus Chromium.
-- Das Board in Home Assistant 2026.10.4 in der echten Oberfläche. Der Aufbau der Seite ist dort derselbe wie in den beiden geprüften Versionen.
-- Echte Geräte mit Raspberry Pi oder AMD und ein echtes NAS.
-- NFS, SMB und eine sterbende NVMe in virtuellen Maschinen. Das lief zuletzt mit 0.3.6 und 0.3.8, der Code dafür ist unverändert.
-- Windows, denn dort läuft Systempuls nicht.
-- Die Texte in den 43 Sprachen außer Deutsch durch Muttersprachler. Neu dazugekommen sind vier je Sprache: die Namen der Attribute und der Hinweis auf
-  den fehlenden Namen. Dessen Wortlaut folgt der Oberfläche von Home Assistant, wo es ihn dort schon gibt.
+### Aus 0.3.9 mitgebracht
 
-## Selbst nachprüfen
+Behoben: Eine Fühlerdatei mit mehr als 310 Ziffern brachte die Messung zum Absturz (nachgestellt, in der Praxis unwahrscheinlich).
 
-Die Befehle stehen in der [README](README.md#entwicklung-und-tests).
+### Fehler, die absichtlich eingebaut wurden
+
+Zur Probe, ob die Tests überhaupt etwas merken, wurden in Kopien Fehler eingebaut:
+
+| Bereich | eingebaut | gefunden |
+|---|---|---|
+| RAM, CPU, Laufzeit, Board | 55 | 55 |
+| Datenträger, Netzwerk | 45 | 45, drei davon erst mit zusätzlichen Tests |
+| Temperatur | 54 | 53, der letzte hat keine Wirkung |
+| Belastungsampel | 16 | 16 |
+| Umgezogene Tests | 24 | 23, den letzten findet `test_bestand.py` |
+
+## Aufwand im Vergleich
+
+Gemessen auf demselben nachgestellten Rechner mit sechs Modulen, Median aus fünf Läufen. Angegeben ist Rechenzeit.
+
+| | 0.3.9 | 0.4.0 |
+|---|---|---|
+| Einrichten | 55 ms | 81 ms |
+| Neu laden | 20 ms | 41 ms |
+| Eine Abfrage aller Module | 5,8 ms | 11,1 ms |
+| Einen Haken ändern | 19 ms | 2,9 ms |
+| Fäden je Abfrage | 6 | 6 |
+| Zusätzlicher Arbeitsspeicher nach 1.200 Abfragen | 0,3 bis 0,5 MB | 0,4 bis 0,5 MB, wächst nicht weiter |
+| Python-Dateien, Zeilen | 11, rund 2.400 | 46, rund 6.800 |
+| Größe des Ordners | 1,7 MB | 2,4 MB |
+
+Eine Abfrage kostet also doppelt so viel, bei 30 Sekunden Abstand rund 0,04 % eines Kerns. Dafür wird jede Antwort geprüft und jedes Modul einzeln überwacht. Der Code ist fast dreimal so lang. Der Zuwachs steckt im Main, die Module selbst sind kurz.
+
+## Was anders ist als in 0.3.9
+
+- „Unsauber beendet“ steht auf „aus“, wenn „Laufzeit“ erst nach einem Absturz angedockt wird.
+- Scheitert die erste Abfrage, gilt Systempuls trotzdem als geladen. Das Modul steht auf „Gestört“ und versucht es weiter.
+- Lesefehler im Einrichtungsdialog stehen nicht mehr im Log.
+
+## Nicht geprüft und bekannte Grenzen
+
+- **Echte Hardware:** Alle Läufe fanden auf nachgestellter Hardware oder in einer virtuellen Maschine statt. In der Installation des Autors lief 0.4.0 noch nicht.
+- **Dauerbetrieb** über Tage.
+- **HACS und Marketplace:** Installation und Update einer Erweiterung auf diesem Weg.
+- **Übersetzungen:** Die neuen Texte sind maschinell übersetzt und von keinem Muttersprachler gelesen. Am unsichersten sind Armenisch, Georgisch, Friesisch, Irisch, Walisisch, Baskisch, Luxemburgisch und Schweizerdeutsch.
+- **Erweiterungen sind nicht abgeschottet.** Freigegebener Code hat alle Rechte von Home Assistant.
+- Hängt ein Modul, warten die anderen in dieser einen Abfrage bis zu 5 Sekunden mit, bei Modulen mit eigener Frist bis zu 15.
+- Wird ein Backup eingespielt, meldet „Unsauber beendet“ fälschlich einen Absturz. Das war schon in 0.3.9 so.

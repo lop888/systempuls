@@ -1,0 +1,24 @@
+{
+  "id": "laufzeit",
+  "version": "0.4.0",
+  "datum": "2026-12-31",
+  "schnittstelle": "1.0",
+  "reihe": 60,
+  "einbindung": "untereintrag",
+  "ressourcen": [
+    "/proc/uptime",
+    "/proc/self/stat"
+  ],
+  "speicher": [
+    "prozess",
+    "sauber",
+    "unsauber"
+  ],
+  "werte": [
+    {"key": "rechner_start", "symbol": "mdi:power", "klasse": "timestamp", "statistik": "keine"},
+    {"key": "ha_start", "symbol": "mdi:home-assistant", "klasse": "timestamp", "statistik": "keine"},
+    {"key": "rechner_laufzeit", "standard": false, "symbol": "mdi:timer-outline", "einheit": "h", "anzeige_einheit": "d", "klasse": "duration", "stellen": 2},
+    {"key": "ha_laufzeit", "standard": false, "symbol": "mdi:timer-outline", "einheit": "h", "anzeige_einheit": "d", "klasse": "duration", "stellen": 2},
+    {"key": "unsauber_beendet", "binaer": true, "klasse": "problem"}
+  ]
+}

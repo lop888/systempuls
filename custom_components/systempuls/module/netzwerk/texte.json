@@ -1,0 +1,662 @@
+{
+ "de": {
+  "name": "Netzwerk",
+  "modul": "Modul Netzwerk",
+  "hinzufuegen": "Modul Netzwerk hinzufügen",
+  "ziel": "Anschluss",
+  "werte": {
+   "empfangen": "Empfangen",
+   "senden": "Senden",
+   "empfangen_gesamt": "Empfangen gesamt",
+   "gesendet_gesamt": "Gesendet gesamt",
+   "link": "Linkgeschwindigkeit",
+   "empfangen_prozent": "Empfangen Prozent",
+   "senden_prozent": "Senden Prozent"
+  }
+ },
+ "en": {
+  "name": "Network",
+  "modul": "Network module",
+  "hinzufuegen": "Add Network module",
+  "ziel": "Interface",
+  "werte": {
+   "empfangen": "Receiving",
+   "senden": "Sending",
+   "empfangen_gesamt": "Total received",
+   "gesendet_gesamt": "Total sent",
+   "link": "Link speed",
+   "empfangen_prozent": "Receiving percent",
+   "senden_prozent": "Sending percent"
+  }
+ },
+ "bg": {
+  "name": "Мрежа",
+  "modul": "Модул Мрежа",
+  "hinzufuegen": "Добавяне на модул Мрежа",
+  "ziel": "Интерфейс",
+  "werte": {
+   "empfangen": "Приемане",
+   "senden": "Изпращане",
+   "empfangen_gesamt": "Получено общо",
+   "gesendet_gesamt": "Изпратено общо",
+   "link": "Скорост на връзката",
+   "empfangen_prozent": "Приемане в проценти",
+   "senden_prozent": "Изпращане в проценти"
+  }
+ },
+ "bs": {
+  "name": "Mreža",
+  "modul": "Modul Mreža",
+  "hinzufuegen": "Dodaj modul Mreža",
+  "ziel": "Interfejs",
+  "werte": {
+   "empfangen": "Primanje",
+   "senden": "Slanje",
+   "empfangen_gesamt": "Primljeno ukupno",
+   "gesendet_gesamt": "Poslano ukupno",
+   "link": "Brzina veze",
+   "empfangen_prozent": "Primanje u procentima",
+   "senden_prozent": "Slanje u procentima"
+  }
+ },
+ "ca": {
+  "name": "Xarxa",
+  "modul": "Mòdul Xarxa",
+  "hinzufuegen": "Afegeix el mòdul Xarxa",
+  "ziel": "Interfície",
+  "werte": {
+   "empfangen": "Recepció",
+   "senden": "Enviament",
+   "empfangen_gesamt": "Total rebut",
+   "gesendet_gesamt": "Total enviat",
+   "link": "Velocitat d’enllaç",
+   "empfangen_prozent": "Recepció en percentatge",
+   "senden_prozent": "Enviament en percentatge"
+  }
+ },
+ "cs": {
+  "name": "Síť",
+  "modul": "Modul Síť",
+  "hinzufuegen": "Přidat modul Síť",
+  "ziel": "Rozhraní",
+  "werte": {
+   "empfangen": "Příjem",
+   "senden": "Odesílání",
+   "empfangen_gesamt": "Přijato celkem",
+   "gesendet_gesamt": "Odesláno celkem",
+   "link": "Rychlost linky",
+   "empfangen_prozent": "Příjem v procentech",
+   "senden_prozent": "Odesílání v procentech"
+  }
+ },
+ "cy": {
+  "name": "Rhwydwaith",
+  "modul": "Modiwl Rhwydwaith",
+  "hinzufuegen": "Ychwanegu modiwl Rhwydwaith",
+  "ziel": "Rhyngwyneb",
+  "werte": {
+   "empfangen": "Derbyn",
+   "senden": "Anfon",
+   "empfangen_gesamt": "Cyfanswm a dderbyniwyd",
+   "gesendet_gesamt": "Cyfanswm a anfonwyd",
+   "link": "Cyflymder cyswllt",
+   "empfangen_prozent": "Derbyn y cant",
+   "senden_prozent": "Anfon y cant"
+  }
+ },
+ "da": {
+  "name": "Netværk",
+  "modul": "Modul Netværk",
+  "hinzufuegen": "Tilføj modulet Netværk",
+  "ziel": "Netkort",
+  "werte": {
+   "empfangen": "Modtager",
+   "senden": "Sender",
+   "empfangen_gesamt": "Modtaget i alt",
+   "gesendet_gesamt": "Sendt i alt",
+   "link": "Linkhastighed",
+   "empfangen_prozent": "Modtager procent",
+   "senden_prozent": "Sender procent"
+  }
+ },
+ "el": {
+  "name": "Δίκτυο",
+  "modul": "Ενότητα Δίκτυο",
+  "hinzufuegen": "Προσθήκη ενότητας Δίκτυο",
+  "ziel": "Διεπαφή",
+  "werte": {
+   "empfangen": "Λήψη",
+   "senden": "Αποστολή",
+   "empfangen_gesamt": "Σύνολο λήψης",
+   "gesendet_gesamt": "Σύνολο αποστολής",
+   "link": "Ταχύτητα σύνδεσης",
+   "empfangen_prozent": "Λήψη σε ποσοστό",
+   "senden_prozent": "Αποστολή σε ποσοστό"
+  }
+ },
+ "es": {
+  "name": "Red",
+  "modul": "Módulo Red",
+  "hinzufuegen": "Añadir módulo Red",
+  "ziel": "Interfaz",
+  "werte": {
+   "empfangen": "Recepción",
+   "senden": "Envío",
+   "empfangen_gesamt": "Total recibido",
+   "gesendet_gesamt": "Total enviado",
+   "link": "Velocidad de enlace",
+   "empfangen_prozent": "Recepción en porcentaje",
+   "senden_prozent": "Envío en porcentaje"
+  }
+ },
+ "es-419": {
+  "name": "Red",
+  "modul": "Módulo Red",
+  "hinzufuegen": "Agregar módulo Red",
+  "ziel": "Interfaz",
+  "werte": {
+   "empfangen": "Recepción",
+   "senden": "Envío",
+   "empfangen_gesamt": "Total recibido",
+   "gesendet_gesamt": "Total enviado",
+   "link": "Velocidad de enlace",
+   "empfangen_prozent": "Recepción en porcentaje",
+   "senden_prozent": "Envío en porcentaje"
+  }
+ },
+ "et": {
+  "name": "Võrk",
+  "modul": "Moodul Võrk",
+  "hinzufuegen": "Lisa moodul Võrk",
+  "ziel": "Võrguliides",
+  "werte": {
+   "empfangen": "Vastuvõtt",
+   "senden": "Saatmine",
+   "empfangen_gesamt": "Vastu võetud kokku",
+   "gesendet_gesamt": "Saadetud kokku",
+   "link": "Ühenduse kiirus",
+   "empfangen_prozent": "Vastuvõtt protsentides",
+   "senden_prozent": "Saatmine protsentides"
+  }
+ },
+ "eu": {
+  "name": "Sarea",
+  "modul": "Sarea modulua",
+  "hinzufuegen": "Gehitu Sarea modulua",
+  "ziel": "Interfazea",
+  "werte": {
+   "empfangen": "Jasotzen",
+   "senden": "Bidaltzen",
+   "empfangen_gesamt": "Jasota guztira",
+   "gesendet_gesamt": "Bidalita guztira",
+   "link": "Estekaren abiadura",
+   "empfangen_prozent": "Jasotzen ehunekotan",
+   "senden_prozent": "Bidaltzen ehunekotan"
+  }
+ },
+ "fi": {
+  "name": "Verkko",
+  "modul": "Moduuli Verkko",
+  "hinzufuegen": "Lisää moduuli Verkko",
+  "ziel": "Verkkoliitäntä",
+  "werte": {
+   "empfangen": "Vastaanotto",
+   "senden": "Lähetys",
+   "empfangen_gesamt": "Vastaanotettu yhteensä",
+   "gesendet_gesamt": "Lähetetty yhteensä",
+   "link": "Yhteysnopeus",
+   "empfangen_prozent": "Vastaanotto prosentteina",
+   "senden_prozent": "Lähetys prosentteina"
+  }
+ },
+ "fr": {
+  "name": "Réseau",
+  "modul": "Module Réseau",
+  "hinzufuegen": "Ajouter le module Réseau",
+  "ziel": "Interface",
+  "werte": {
+   "empfangen": "Réception",
+   "senden": "Envoi",
+   "empfangen_gesamt": "Total reçu",
+   "gesendet_gesamt": "Total envoyé",
+   "link": "Vitesse de liaison",
+   "empfangen_prozent": "Réception en pourcentage",
+   "senden_prozent": "Envoi en pourcentage"
+  }
+ },
+ "fy": {
+  "name": "Netwurk",
+  "modul": "Module Netwurk",
+  "hinzufuegen": "Module Netwurk tafoegje",
+  "ziel": "Ynterface",
+  "werte": {
+   "empfangen": "Ûntfange",
+   "senden": "Ferstjoere",
+   "empfangen_gesamt": "Totaal ûntfongen",
+   "gesendet_gesamt": "Totaal ferstjoerd",
+   "link": "Linksnelheid",
+   "empfangen_prozent": "Ûntfange persint",
+   "senden_prozent": "Ferstjoere persint"
+  }
+ },
+ "ga": {
+  "name": "Líonra",
+  "modul": "Modúl Líonra",
+  "hinzufuegen": "Cuir modúl Líonra leis",
+  "ziel": "Comhéadan",
+  "werte": {
+   "empfangen": "Ag fáil",
+   "senden": "Ag seoladh",
+   "empfangen_gesamt": "Iomlán faighte",
+   "gesendet_gesamt": "Iomlán seolta",
+   "link": "Luas naisc",
+   "empfangen_prozent": "Ag fáil faoin gcéad",
+   "senden_prozent": "Ag seoladh faoin gcéad"
+  }
+ },
+ "gl": {
+  "name": "Rede",
+  "modul": "Módulo Rede",
+  "hinzufuegen": "Engadir módulo Rede",
+  "ziel": "Interface",
+  "werte": {
+   "empfangen": "Recepción",
+   "senden": "Envío",
+   "empfangen_gesamt": "Total recibido",
+   "gesendet_gesamt": "Total enviado",
+   "link": "Velocidade da ligazón",
+   "empfangen_prozent": "Recepción en porcentaxe",
+   "senden_prozent": "Envío en porcentaxe"
+  }
+ },
+ "gsw": {
+  "name": "Netzwärch",
+  "modul": "Modul Netzwärch",
+  "hinzufuegen": "Modul Netzwärch zuefüege",
+  "ziel": "Aaschluss",
+  "werte": {
+   "empfangen": "Empfange",
+   "senden": "Sände",
+   "empfangen_gesamt": "Empfange total",
+   "gesendet_gesamt": "Gsändet total",
+   "link": "Linkgschwindigkeit",
+   "empfangen_prozent": "Empfange Prozänt",
+   "senden_prozent": "Sände Prozänt"
+  }
+ },
+ "hr": {
+  "name": "Mreža",
+  "modul": "Modul Mreža",
+  "hinzufuegen": "Dodaj modul Mreža",
+  "ziel": "Sučelje",
+  "werte": {
+   "empfangen": "Primanje",
+   "senden": "Slanje",
+   "empfangen_gesamt": "Primljeno ukupno",
+   "gesendet_gesamt": "Poslano ukupno",
+   "link": "Brzina veze",
+   "empfangen_prozent": "Primanje u postocima",
+   "senden_prozent": "Slanje u postocima"
+  }
+ },
+ "hu": {
+  "name": "Hálózat",
+  "modul": "Hálózat modul",
+  "hinzufuegen": "Hálózat modul hozzáadása",
+  "ziel": "Hálózati csatoló",
+  "werte": {
+   "empfangen": "Fogadás",
+   "senden": "Küldés",
+   "empfangen_gesamt": "Összes fogadott",
+   "gesendet_gesamt": "Összes küldött",
+   "link": "Kapcsolat sebessége",
+   "empfangen_prozent": "Fogadás százalékban",
+   "senden_prozent": "Küldés százalékban"
+  }
+ },
+ "hy": {
+  "name": "Ցանց",
+  "modul": "Մոդուլ Ցանց",
+  "hinzufuegen": "Ավելացնել մոդուլ Ցանց",
+  "ziel": "Ինտերֆեյս",
+  "werte": {
+   "empfangen": "Ստացում",
+   "senden": "Ուղարկում",
+   "empfangen_gesamt": "Ընդհանուր ստացված",
+   "gesendet_gesamt": "Ընդհանուր ուղարկված",
+   "link": "Կապի արագություն",
+   "empfangen_prozent": "Ստացում տոկոսով",
+   "senden_prozent": "Ուղարկում տոկոսով"
+  }
+ },
+ "is": {
+  "name": "Net",
+  "modul": "Módúll Net",
+  "hinzufuegen": "Bæta við módúl: Net",
+  "ziel": "Netkort",
+  "werte": {
+   "empfangen": "Móttaka",
+   "senden": "Sending",
+   "empfangen_gesamt": "Móttekið samtals",
+   "gesendet_gesamt": "Sent samtals",
+   "link": "Tengihraði",
+   "empfangen_prozent": "Móttaka í prósentum",
+   "senden_prozent": "Sending í prósentum"
+  }
+ },
+ "it": {
+  "name": "Rete",
+  "modul": "Modulo Rete",
+  "hinzufuegen": "Aggiungi modulo Rete",
+  "ziel": "Interfaccia",
+  "werte": {
+   "empfangen": "Ricezione",
+   "senden": "Invio",
+   "empfangen_gesamt": "Totale ricevuto",
+   "gesendet_gesamt": "Totale inviato",
+   "link": "Velocità di collegamento",
+   "empfangen_prozent": "Ricezione in percentuale",
+   "senden_prozent": "Invio in percentuale"
+  }
+ },
+ "ka": {
+  "name": "ქსელი",
+  "modul": "მოდული ქსელი",
+  "hinzufuegen": "მოდულის დამატება: ქსელი",
+  "ziel": "ინტერფეისი",
+  "werte": {
+   "empfangen": "მიღება",
+   "senden": "გაგზავნა",
+   "empfangen_gesamt": "სულ მიღებული",
+   "gesendet_gesamt": "სულ გაგზავნილი",
+   "link": "კავშირის სიჩქარე",
+   "empfangen_prozent": "მიღება პროცენტებში",
+   "senden_prozent": "გაგზავნა პროცენტებში"
+  }
+ },
+ "lb": {
+  "name": "Netzwierk",
+  "modul": "Modul Netzwierk",
+  "hinzufuegen": "Modul Netzwierk dobäisetzen",
+  "ziel": "Uschloss",
+  "werte": {
+   "empfangen": "Empfänken",
+   "senden": "Schécken",
+   "empfangen_gesamt": "Empfaange total",
+   "gesendet_gesamt": "Geschéckt total",
+   "link": "Linkgeschwindegkeet",
+   "empfangen_prozent": "Empfänken Prozent",
+   "senden_prozent": "Schécken Prozent"
+  }
+ },
+ "lt": {
+  "name": "Tinklas",
+  "modul": "Modulis Tinklas",
+  "hinzufuegen": "Pridėti modulį Tinklas",
+  "ziel": "Sąsaja",
+  "werte": {
+   "empfangen": "Gaunama",
+   "senden": "Siunčiama",
+   "empfangen_gesamt": "Iš viso gauta",
+   "gesendet_gesamt": "Iš viso išsiųsta",
+   "link": "Ryšio greitis",
+   "empfangen_prozent": "Gaunama procentais",
+   "senden_prozent": "Siunčiama procentais"
+  }
+ },
+ "lv": {
+  "name": "Tīkls",
+  "modul": "Modulis Tīkls",
+  "hinzufuegen": "Pievienot moduli Tīkls",
+  "ziel": "Saskarne",
+  "werte": {
+   "empfangen": "Saņemšana",
+   "senden": "Sūtīšana",
+   "empfangen_gesamt": "Saņemts kopā",
+   "gesendet_gesamt": "Nosūtīts kopā",
+   "link": "Savienojuma ātrums",
+   "empfangen_prozent": "Saņemšana procentos",
+   "senden_prozent": "Sūtīšana procentos"
+  }
+ },
+ "mk": {
+  "name": "Мрежа",
+  "modul": "Модул Мрежа",
+  "hinzufuegen": "Додај модул Мрежа",
+  "ziel": "Интерфејс",
+  "werte": {
+   "empfangen": "Примање",
+   "senden": "Испраќање",
+   "empfangen_gesamt": "Примено вкупно",
+   "gesendet_gesamt": "Испратено вкупно",
+   "link": "Брзина на врската",
+   "empfangen_prozent": "Примање во проценти",
+   "senden_prozent": "Испраќање во проценти"
+  }
+ },
+ "nb": {
+  "name": "Nettverk",
+  "modul": "Modul Nettverk",
+  "hinzufuegen": "Legg til modulen Nettverk",
+  "ziel": "Nettverkskort",
+  "werte": {
+   "empfangen": "Mottar",
+   "senden": "Sender",
+   "empfangen_gesamt": "Mottatt totalt",
+   "gesendet_gesamt": "Sendt totalt",
+   "link": "Linkhastighet",
+   "empfangen_prozent": "Mottar prosent",
+   "senden_prozent": "Sender prosent"
+  }
+ },
+ "nl": {
+  "name": "Netwerk",
+  "modul": "Module Netwerk",
+  "hinzufuegen": "Module Netwerk toevoegen",
+  "ziel": "Interface",
+  "werte": {
+   "empfangen": "Ontvangen",
+   "senden": "Verzenden",
+   "empfangen_gesamt": "Totaal ontvangen",
+   "gesendet_gesamt": "Totaal verzonden",
+   "link": "Linksnelheid",
+   "empfangen_prozent": "Ontvangen procent",
+   "senden_prozent": "Verzenden procent"
+  }
+ },
+ "nn": {
+  "name": "Nettverk",
+  "modul": "Modul Nettverk",
+  "hinzufuegen": "Legg til modulen Nettverk",
+  "ziel": "Nettverkskort",
+  "werte": {
+   "empfangen": "Mottek",
+   "senden": "Sender",
+   "empfangen_gesamt": "Motteke totalt",
+   "gesendet_gesamt": "Sendt totalt",
+   "link": "Linkfart",
+   "empfangen_prozent": "Mottek prosent",
+   "senden_prozent": "Sender prosent"
+  }
+ },
+ "pl": {
+  "name": "Sieć",
+  "modul": "Moduł Sieć",
+  "hinzufuegen": "Dodaj moduł Sieć",
+  "ziel": "Interfejs",
+  "werte": {
+   "empfangen": "Odbieranie",
+   "senden": "Wysyłanie",
+   "empfangen_gesamt": "Odebrano łącznie",
+   "gesendet_gesamt": "Wysłano łącznie",
+   "link": "Prędkość łącza",
+   "empfangen_prozent": "Odbieranie procentowo",
+   "senden_prozent": "Wysyłanie procentowo"
+  }
+ },
+ "pt": {
+  "name": "Rede",
+  "modul": "Módulo Rede",
+  "hinzufuegen": "Adicionar módulo Rede",
+  "ziel": "Interface",
+  "werte": {
+   "empfangen": "Receção",
+   "senden": "Envio",
+   "empfangen_gesamt": "Total recebido",
+   "gesendet_gesamt": "Total enviado",
+   "link": "Velocidade da ligação",
+   "empfangen_prozent": "Receção em percentagem",
+   "senden_prozent": "Envio em percentagem"
+  }
+ },
+ "ro": {
+  "name": "Rețea",
+  "modul": "Modul Rețea",
+  "hinzufuegen": "Adaugă modulul Rețea",
+  "ziel": "Interfață",
+  "werte": {
+   "empfangen": "Primire",
+   "senden": "Trimitere",
+   "empfangen_gesamt": "Total primit",
+   "gesendet_gesamt": "Total trimis",
+   "link": "Viteza legăturii",
+   "empfangen_prozent": "Primire în procente",
+   "senden_prozent": "Trimitere în procente"
+  }
+ },
+ "ru": {
+  "name": "Сеть",
+  "modul": "Модуль Сеть",
+  "hinzufuegen": "Добавить модуль Сеть",
+  "ziel": "Интерфейс",
+  "werte": {
+   "empfangen": "Приём",
+   "senden": "Отправка",
+   "empfangen_gesamt": "Принято всего",
+   "gesendet_gesamt": "Отправлено всего",
+   "link": "Скорость соединения",
+   "empfangen_prozent": "Приём в процентах",
+   "senden_prozent": "Отправка в процентах"
+  }
+ },
+ "sk": {
+  "name": "Sieť",
+  "modul": "Modul Sieť",
+  "hinzufuegen": "Pridať modul Sieť",
+  "ziel": "Rozhranie",
+  "werte": {
+   "empfangen": "Príjem",
+   "senden": "Odosielanie",
+   "empfangen_gesamt": "Prijaté celkom",
+   "gesendet_gesamt": "Odoslané celkom",
+   "link": "Rýchlosť linky",
+   "empfangen_prozent": "Príjem v percentách",
+   "senden_prozent": "Odosielanie v percentách"
+  }
+ },
+ "sl": {
+  "name": "Omrežje",
+  "modul": "Modul Omrežje",
+  "hinzufuegen": "Dodaj modul Omrežje",
+  "ziel": "Vmesnik",
+  "werte": {
+   "empfangen": "Prejemanje",
+   "senden": "Pošiljanje",
+   "empfangen_gesamt": "Prejeto skupaj",
+   "gesendet_gesamt": "Poslano skupaj",
+   "link": "Hitrost povezave",
+   "empfangen_prozent": "Prejemanje v odstotkih",
+   "senden_prozent": "Pošiljanje v odstotkih"
+  }
+ },
+ "sq": {
+  "name": "Rrjeti",
+  "modul": "Moduli Rrjeti",
+  "hinzufuegen": "Shto modulin Rrjeti",
+  "ziel": "Ndërfaqja",
+  "werte": {
+   "empfangen": "Marrja",
+   "senden": "Dërgimi",
+   "empfangen_gesamt": "Marrë gjithsej",
+   "gesendet_gesamt": "Dërguar gjithsej",
+   "link": "Shpejtësia e lidhjes",
+   "empfangen_prozent": "Marrja në përqindje",
+   "senden_prozent": "Dërgimi në përqindje"
+  }
+ },
+ "sr": {
+  "name": "Мрежа",
+  "modul": "Модул Мрежа",
+  "hinzufuegen": "Додај модул Мрежа",
+  "ziel": "Интерфејс",
+  "werte": {
+   "empfangen": "Примање",
+   "senden": "Слање",
+   "empfangen_gesamt": "Примљено укупно",
+   "gesendet_gesamt": "Послато укупно",
+   "link": "Брзина везе",
+   "empfangen_prozent": "Примање у процентима",
+   "senden_prozent": "Слање у процентима"
+  }
+ },
+ "sr-Latn": {
+  "name": "Mreža",
+  "modul": "Modul Mreža",
+  "hinzufuegen": "Dodaj modul Mreža",
+  "ziel": "Interfejs",
+  "werte": {
+   "empfangen": "Primanje",
+   "senden": "Slanje",
+   "empfangen_gesamt": "Primljeno ukupno",
+   "gesendet_gesamt": "Poslato ukupno",
+   "link": "Brzina veze",
+   "empfangen_prozent": "Primanje u procentima",
+   "senden_prozent": "Slanje u procentima"
+  }
+ },
+ "sv": {
+  "name": "Nätverk",
+  "modul": "Modul Nätverk",
+  "hinzufuegen": "Lägg till modulen Nätverk",
+  "ziel": "Nätverkskort",
+  "werte": {
+   "empfangen": "Tar emot",
+   "senden": "Skickar",
+   "empfangen_gesamt": "Mottaget totalt",
+   "gesendet_gesamt": "Skickat totalt",
+   "link": "Länkhastighet",
+   "empfangen_prozent": "Tar emot procent",
+   "senden_prozent": "Skickar procent"
+  }
+ },
+ "tr": {
+  "name": "Ağ",
+  "modul": "Ağ modülü",
+  "hinzufuegen": "Ağ modülü ekle",
+  "ziel": "Ağ arabirimi",
+  "werte": {
+   "empfangen": "Alma",
+   "senden": "Gönderme",
+   "empfangen_gesamt": "Toplam alınan",
+   "gesendet_gesamt": "Toplam gönderilen",
+   "link": "Bağlantı hızı",
+   "empfangen_prozent": "Alma (yüzde)",
+   "senden_prozent": "Gönderme (yüzde)"
+  }
+ },
+ "uk": {
+  "name": "Мережа",
+  "modul": "Модуль Мережа",
+  "hinzufuegen": "Додати модуль Мережа",
+  "ziel": "Інтерфейс",
+  "werte": {
+   "empfangen": "Приймання",
+   "senden": "Надсилання",
+   "empfangen_gesamt": "Прийнято всього",
+   "gesendet_gesamt": "Надіслано всього",
+   "link": "Швидкість з’єднання",
+   "empfangen_prozent": "Приймання у відсотках",
+   "senden_prozent": "Надсилання у відсотках"
+  }
+ }
+}

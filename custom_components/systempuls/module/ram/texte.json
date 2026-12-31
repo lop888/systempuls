@@ -1,0 +1,1102 @@
+{
+ "de": {
+  "name": "RAM",
+  "modul": "Modul RAM",
+  "hinzufuegen": "Modul RAM hinzufügen",
+  "werte": {
+   "gesamt": "Gesamt",
+   "belegt": "Belegt",
+   "belegt_prozent": "Belegt Prozent",
+   "verfuegbar": "Verfügbar",
+   "verfuegbar_prozent": "Verfügbar Prozent",
+   "frei": "Frei",
+   "frei_prozent": "Frei Prozent",
+   "swap_gesamt": "Swap gesamt",
+   "swap_belegt": "Swap belegt",
+   "swap_belegt_prozent": "Swap belegt Prozent"
+  },
+  "attribute": {
+   "belegt": {
+    "belegt_prozent": "Belegt Prozent"
+   },
+   "verfuegbar": {
+    "belegt_prozent": "Belegt Prozent"
+   }
+  }
+ },
+ "en": {
+  "name": "RAM",
+  "modul": "RAM module",
+  "hinzufuegen": "Add RAM module",
+  "werte": {
+   "gesamt": "Total",
+   "belegt": "Used",
+   "belegt_prozent": "Used percent",
+   "verfuegbar": "Available",
+   "verfuegbar_prozent": "Available percent",
+   "frei": "Free",
+   "frei_prozent": "Free percent",
+   "swap_gesamt": "Swap total",
+   "swap_belegt": "Swap used",
+   "swap_belegt_prozent": "Swap used percent"
+  },
+  "attribute": {
+   "belegt": {
+    "belegt_prozent": "Used percent"
+   },
+   "verfuegbar": {
+    "belegt_prozent": "Used percent"
+   }
+  }
+ },
+ "bg": {
+  "name": "RAM",
+  "modul": "Модул RAM",
+  "hinzufuegen": "Добавяне на модул RAM",
+  "werte": {
+   "gesamt": "Общо",
+   "belegt": "Заето",
+   "belegt_prozent": "Заето в проценти",
+   "verfuegbar": "Налично",
+   "verfuegbar_prozent": "Налично в проценти",
+   "frei": "Свободно",
+   "frei_prozent": "Свободно в проценти",
+   "swap_gesamt": "Swap общо",
+   "swap_belegt": "Swap заето",
+   "swap_belegt_prozent": "Swap заето в проценти"
+  },
+  "attribute": {
+   "belegt": {
+    "belegt_prozent": "Заето в проценти"
+   },
+   "verfuegbar": {
+    "belegt_prozent": "Заето в проценти"
+   }
+  }
+ },
+ "bs": {
+  "name": "RAM",
+  "modul": "Modul RAM",
+  "hinzufuegen": "Dodaj modul RAM",
+  "werte": {
+   "gesamt": "Ukupno",
+   "belegt": "Zauzeto",
+   "belegt_prozent": "Zauzeto u procentima",
+   "verfuegbar": "Dostupno",
+   "verfuegbar_prozent": "Dostupno u procentima",
+   "frei": "Slobodno",
+   "frei_prozent": "Slobodno u procentima",
+   "swap_gesamt": "Swap ukupno",
+   "swap_belegt": "Swap zauzeto",
+   "swap_belegt_prozent": "Swap zauzeto u procentima"
+  },
+  "attribute": {
+   "belegt": {
+    "belegt_prozent": "Zauzeto u procentima"
+   },
+   "verfuegbar": {
+    "belegt_prozent": "Zauzeto u procentima"
+   }
+  }
+ },
+ "ca": {
+  "name": "RAM",
+  "modul": "Mòdul RAM",
+  "hinzufuegen": "Afegeix el mòdul RAM",
+  "werte": {
+   "gesamt": "Total",
+   "belegt": "Utilitzat",
+   "belegt_prozent": "Utilitzat en percentatge",
+   "verfuegbar": "Disponible",
+   "verfuegbar_prozent": "Disponible en percentatge",
+   "frei": "Lliure",
+   "frei_prozent": "Lliure en percentatge",
+   "swap_gesamt": "Swap total",
+   "swap_belegt": "Swap utilitzat",
+   "swap_belegt_prozent": "Swap utilitzat en percentatge"
+  },
+  "attribute": {
+   "belegt": {
+    "belegt_prozent": "Utilitzat en percentatge"
+   },
+   "verfuegbar": {
+    "belegt_prozent": "Utilitzat en percentatge"
+   }
+  }
+ },
+ "cs": {
+  "name": "RAM",
+  "modul": "Modul RAM",
+  "hinzufuegen": "Přidat modul RAM",
+  "werte": {
+   "gesamt": "Celkem",
+   "belegt": "Použito",
+   "belegt_prozent": "Použito v procentech",
+   "verfuegbar": "Dostupné",
+   "verfuegbar_prozent": "Dostupné v procentech",
+   "frei": "Volné",
+   "frei_prozent": "Volné v procentech",
+   "swap_gesamt": "Swap celkem",
+   "swap_belegt": "Swap použito",
+   "swap_belegt_prozent": "Swap použito v procentech"
+  },
+  "attribute": {
+   "belegt": {
+    "belegt_prozent": "Použito v procentech"
+   },
+   "verfuegbar": {
+    "belegt_prozent": "Použito v procentech"
+   }
+  }
+ },
+ "cy": {
+  "name": "RAM",
+  "modul": "Modiwl RAM",
+  "hinzufuegen": "Ychwanegu modiwl RAM",
+  "werte": {
+   "gesamt": "Cyfanswm",
+   "belegt": "Defnyddiwyd",
+   "belegt_prozent": "Defnyddiwyd y cant",
+   "verfuegbar": "Ar gael",
+   "verfuegbar_prozent": "Ar gael y cant",
+   "frei": "Rhydd",
+   "frei_prozent": "Rhydd y cant",
+   "swap_gesamt": "Swap cyfanswm",
+   "swap_belegt": "Swap defnyddiwyd",
+   "swap_belegt_prozent": "Swap defnyddiwyd y cant"
+  },
+  "attribute": {
+   "belegt": {
+    "belegt_prozent": "Defnyddiwyd y cant"
+   },
+   "verfuegbar": {
+    "belegt_prozent": "Defnyddiwyd y cant"
+   }
+  }
+ },
+ "da": {
+  "name": "RAM",
+  "modul": "Modul RAM",
+  "hinzufuegen": "Tilføj modulet RAM",
+  "werte": {
+   "gesamt": "Samlet",
+   "belegt": "Brugt",
+   "belegt_prozent": "Brugt procent",
+   "verfuegbar": "Tilgængelig",
+   "verfuegbar_prozent": "Tilgængelig procent",
+   "frei": "Ledig",
+   "frei_prozent": "Ledig procent",
+   "swap_gesamt": "Swap samlet",
+   "swap_belegt": "Swap brugt",
+   "swap_belegt_prozent": "Swap brugt procent"
+  },
+  "attribute": {
+   "belegt": {
+    "belegt_prozent": "Brugt procent"
+   },
+   "verfuegbar": {
+    "belegt_prozent": "Brugt procent"
+   }
+  }
+ },
+ "el": {
+  "name": "RAM",
+  "modul": "Ενότητα RAM",
+  "hinzufuegen": "Προσθήκη ενότητας RAM",
+  "werte": {
+   "gesamt": "Σύνολο",
+   "belegt": "Κατειλημμένο",
+   "belegt_prozent": "Κατειλημμένο σε ποσοστό",
+   "verfuegbar": "Διαθέσιμο",
+   "verfuegbar_prozent": "Διαθέσιμο σε ποσοστό",
+   "frei": "Ελεύθερο",
+   "frei_prozent": "Ελεύθερο σε ποσοστό",
+   "swap_gesamt": "Swap σύνολο",
+   "swap_belegt": "Swap κατειλημμένο",
+   "swap_belegt_prozent": "Swap κατειλημμένο σε ποσοστό"
+  },
+  "attribute": {
+   "belegt": {
+    "belegt_prozent": "Κατειλημμένο σε ποσοστό"
+   },
+   "verfuegbar": {
+    "belegt_prozent": "Κατειλημμένο σε ποσοστό"
+   }
+  }
+ },
+ "es": {
+  "name": "RAM",
+  "modul": "Módulo RAM",
+  "hinzufuegen": "Añadir módulo RAM",
+  "werte": {
+   "gesamt": "Total",
+   "belegt": "Usado",
+   "belegt_prozent": "Usado en porcentaje",
+   "verfuegbar": "Disponible",
+   "verfuegbar_prozent": "Disponible en porcentaje",
+   "frei": "Libre",
+   "frei_prozent": "Libre en porcentaje",
+   "swap_gesamt": "Swap total",
+   "swap_belegt": "Swap usado",
+   "swap_belegt_prozent": "Swap usado en porcentaje"
+  },
+  "attribute": {
+   "belegt": {
+    "belegt_prozent": "Usado en porcentaje"
+   },
+   "verfuegbar": {
+    "belegt_prozent": "Usado en porcentaje"
+   }
+  }
+ },
+ "es-419": {
+  "name": "RAM",
+  "modul": "Módulo RAM",
+  "hinzufuegen": "Agregar módulo RAM",
+  "werte": {
+   "gesamt": "Total",
+   "belegt": "Usado",
+   "belegt_prozent": "Usado en porcentaje",
+   "verfuegbar": "Disponible",
+   "verfuegbar_prozent": "Disponible en porcentaje",
+   "frei": "Libre",
+   "frei_prozent": "Libre en porcentaje",
+   "swap_gesamt": "Swap total",
+   "swap_belegt": "Swap usado",
+   "swap_belegt_prozent": "Swap usado en porcentaje"
+  },
+  "attribute": {
+   "belegt": {
+    "belegt_prozent": "Usado en porcentaje"
+   },
+   "verfuegbar": {
+    "belegt_prozent": "Usado en porcentaje"
+   }
+  }
+ },
+ "et": {
+  "name": "RAM",
+  "modul": "Moodul RAM",
+  "hinzufuegen": "Lisa moodul RAM",
+  "werte": {
+   "gesamt": "Kokku",
+   "belegt": "Kasutusel",
+   "belegt_prozent": "Kasutusel protsentides",
+   "verfuegbar": "Saadaval",
+   "verfuegbar_prozent": "Saadaval protsentides",
+   "frei": "Vaba",
+   "frei_prozent": "Vaba protsentides",
+   "swap_gesamt": "Swap kokku",
+   "swap_belegt": "Swap kasutusel",
+   "swap_belegt_prozent": "Swap kasutusel protsentides"
+  },
+  "attribute": {
+   "belegt": {
+    "belegt_prozent": "Kasutusel protsentides"
+   },
+   "verfuegbar": {
+    "belegt_prozent": "Kasutusel protsentides"
+   }
+  }
+ },
+ "eu": {
+  "name": "RAM",
+  "modul": "RAM modulua",
+  "hinzufuegen": "Gehitu RAM modulua",
+  "werte": {
+   "gesamt": "Guztira",
+   "belegt": "Erabilita",
+   "belegt_prozent": "Erabilita ehunekotan",
+   "verfuegbar": "Erabilgarri",
+   "verfuegbar_prozent": "Erabilgarri ehunekotan",
+   "frei": "Libre",
+   "frei_prozent": "Libre ehunekotan",
+   "swap_gesamt": "Swap guztira",
+   "swap_belegt": "Swap erabilita",
+   "swap_belegt_prozent": "Swap erabilita ehunekotan"
+  },
+  "attribute": {
+   "belegt": {
+    "belegt_prozent": "Erabilita ehunekotan"
+   },
+   "verfuegbar": {
+    "belegt_prozent": "Erabilita ehunekotan"
+   }
+  }
+ },
+ "fi": {
+  "name": "RAM",
+  "modul": "Moduuli RAM",
+  "hinzufuegen": "Lisää moduuli RAM",
+  "werte": {
+   "gesamt": "Yhteensä",
+   "belegt": "Käytetty",
+   "belegt_prozent": "Käytetty prosentteina",
+   "verfuegbar": "Käytettävissä",
+   "verfuegbar_prozent": "Käytettävissä prosentteina",
+   "frei": "Vapaa",
+   "frei_prozent": "Vapaa prosentteina",
+   "swap_gesamt": "Swap yhteensä",
+   "swap_belegt": "Swap käytetty",
+   "swap_belegt_prozent": "Swap käytetty prosentteina"
+  },
+  "attribute": {
+   "belegt": {
+    "belegt_prozent": "Käytetty prosentteina"
+   },
+   "verfuegbar": {
+    "belegt_prozent": "Käytetty prosentteina"
+   }
+  }
+ },
+ "fr": {
+  "name": "RAM",
+  "modul": "Module RAM",
+  "hinzufuegen": "Ajouter le module RAM",
+  "werte": {
+   "gesamt": "Total",
+   "belegt": "Utilisé",
+   "belegt_prozent": "Utilisé en pourcentage",
+   "verfuegbar": "Disponible",
+   "verfuegbar_prozent": "Disponible en pourcentage",
+   "frei": "Libre",
+   "frei_prozent": "Libre en pourcentage",
+   "swap_gesamt": "Swap total",
+   "swap_belegt": "Swap utilisé",
+   "swap_belegt_prozent": "Swap utilisé en pourcentage"
+  },
+  "attribute": {
+   "belegt": {
+    "belegt_prozent": "Utilisé en pourcentage"
+   },
+   "verfuegbar": {
+    "belegt_prozent": "Utilisé en pourcentage"
+   }
+  }
+ },
+ "fy": {
+  "name": "RAM",
+  "modul": "Module RAM",
+  "hinzufuegen": "Module RAM tafoegje",
+  "werte": {
+   "gesamt": "Totaal",
+   "belegt": "Brûkt",
+   "belegt_prozent": "Brûkt persint",
+   "verfuegbar": "Beskikber",
+   "verfuegbar_prozent": "Beskikber persint",
+   "frei": "Frij",
+   "frei_prozent": "Frij persint",
+   "swap_gesamt": "Swap totaal",
+   "swap_belegt": "Swap brûkt",
+   "swap_belegt_prozent": "Swap brûkt persint"
+  },
+  "attribute": {
+   "belegt": {
+    "belegt_prozent": "Brûkt persint"
+   },
+   "verfuegbar": {
+    "belegt_prozent": "Brûkt persint"
+   }
+  }
+ },
+ "ga": {
+  "name": "RAM",
+  "modul": "Modúl RAM",
+  "hinzufuegen": "Cuir modúl RAM leis",
+  "werte": {
+   "gesamt": "Iomlán",
+   "belegt": "In úsáid",
+   "belegt_prozent": "In úsáid faoin gcéad",
+   "verfuegbar": "Ar fáil",
+   "verfuegbar_prozent": "Ar fáil faoin gcéad",
+   "frei": "Saor",
+   "frei_prozent": "Saor faoin gcéad",
+   "swap_gesamt": "Swap iomlán",
+   "swap_belegt": "Swap in úsáid",
+   "swap_belegt_prozent": "Swap in úsáid faoin gcéad"
+  },
+  "attribute": {
+   "belegt": {
+    "belegt_prozent": "In úsáid faoin gcéad"
+   },
+   "verfuegbar": {
+    "belegt_prozent": "In úsáid faoin gcéad"
+   }
+  }
+ },
+ "gl": {
+  "name": "RAM",
+  "modul": "Módulo RAM",
+  "hinzufuegen": "Engadir módulo RAM",
+  "werte": {
+   "gesamt": "Total",
+   "belegt": "Usado",
+   "belegt_prozent": "Usado en porcentaxe",
+   "verfuegbar": "Dispoñible",
+   "verfuegbar_prozent": "Dispoñible en porcentaxe",
+   "frei": "Libre",
+   "frei_prozent": "Libre en porcentaxe",
+   "swap_gesamt": "Swap total",
+   "swap_belegt": "Swap usado",
+   "swap_belegt_prozent": "Swap usado en porcentaxe"
+  },
+  "attribute": {
+   "belegt": {
+    "belegt_prozent": "Usado en porcentaxe"
+   },
+   "verfuegbar": {
+    "belegt_prozent": "Usado en porcentaxe"
+   }
+  }
+ },
+ "gsw": {
+  "name": "RAM",
+  "modul": "Modul RAM",
+  "hinzufuegen": "Modul RAM zuefüege",
+  "werte": {
+   "gesamt": "Total",
+   "belegt": "Bruucht",
+   "belegt_prozent": "Bruucht Prozänt",
+   "verfuegbar": "Verfüegbar",
+   "verfuegbar_prozent": "Verfüegbar Prozänt",
+   "frei": "Frei",
+   "frei_prozent": "Frei Prozänt",
+   "swap_gesamt": "Swap total",
+   "swap_belegt": "Swap bruucht",
+   "swap_belegt_prozent": "Swap bruucht Prozänt"
+  },
+  "attribute": {
+   "belegt": {
+    "belegt_prozent": "Bruucht Prozänt"
+   },
+   "verfuegbar": {
+    "belegt_prozent": "Bruucht Prozänt"
+   }
+  }
+ },
+ "hr": {
+  "name": "RAM",
+  "modul": "Modul RAM",
+  "hinzufuegen": "Dodaj modul RAM",
+  "werte": {
+   "gesamt": "Ukupno",
+   "belegt": "Zauzeto",
+   "belegt_prozent": "Zauzeto u postocima",
+   "verfuegbar": "Dostupno",
+   "verfuegbar_prozent": "Dostupno u postocima",
+   "frei": "Slobodno",
+   "frei_prozent": "Slobodno u postocima",
+   "swap_gesamt": "Swap ukupno",
+   "swap_belegt": "Swap zauzeto",
+   "swap_belegt_prozent": "Swap zauzeto u postocima"
+  },
+  "attribute": {
+   "belegt": {
+    "belegt_prozent": "Zauzeto u postocima"
+   },
+   "verfuegbar": {
+    "belegt_prozent": "Zauzeto u postocima"
+   }
+  }
+ },
+ "hu": {
+  "name": "RAM",
+  "modul": "RAM modul",
+  "hinzufuegen": "RAM modul hozzáadása",
+  "werte": {
+   "gesamt": "Összesen",
+   "belegt": "Foglalt",
+   "belegt_prozent": "Foglalt százalékban",
+   "verfuegbar": "Elérhető",
+   "verfuegbar_prozent": "Elérhető százalékban",
+   "frei": "Szabad",
+   "frei_prozent": "Szabad százalékban",
+   "swap_gesamt": "Swap összesen",
+   "swap_belegt": "Swap foglalt",
+   "swap_belegt_prozent": "Swap foglalt százalékban"
+  },
+  "attribute": {
+   "belegt": {
+    "belegt_prozent": "Foglalt százalékban"
+   },
+   "verfuegbar": {
+    "belegt_prozent": "Foglalt százalékban"
+   }
+  }
+ },
+ "hy": {
+  "name": "RAM",
+  "modul": "Մոդուլ RAM",
+  "hinzufuegen": "Ավելացնել մոդուլ RAM",
+  "werte": {
+   "gesamt": "Ընդհանուր",
+   "belegt": "Զբաղված",
+   "belegt_prozent": "Զբաղված տոկոսով",
+   "verfuegbar": "Հասանելի",
+   "verfuegbar_prozent": "Հասանելի տոկոսով",
+   "frei": "Ազատ",
+   "frei_prozent": "Ազատ տոկոսով",
+   "swap_gesamt": "Swap ընդհանուր",
+   "swap_belegt": "Swap զբաղված",
+   "swap_belegt_prozent": "Swap զբաղված տոկոսով"
+  },
+  "attribute": {
+   "belegt": {
+    "belegt_prozent": "Զբաղված տոկոսով"
+   },
+   "verfuegbar": {
+    "belegt_prozent": "Զբաղված տոկոսով"
+   }
+  }
+ },
+ "is": {
+  "name": "RAM",
+  "modul": "Módúll RAM",
+  "hinzufuegen": "Bæta við módúl: RAM",
+  "werte": {
+   "gesamt": "Samtals",
+   "belegt": "Notað",
+   "belegt_prozent": "Notað í prósentum",
+   "verfuegbar": "Tiltækt",
+   "verfuegbar_prozent": "Tiltækt í prósentum",
+   "frei": "Laust",
+   "frei_prozent": "Laust í prósentum",
+   "swap_gesamt": "Swap samtals",
+   "swap_belegt": "Swap notað",
+   "swap_belegt_prozent": "Swap notað í prósentum"
+  },
+  "attribute": {
+   "belegt": {
+    "belegt_prozent": "Notað í prósentum"
+   },
+   "verfuegbar": {
+    "belegt_prozent": "Notað í prósentum"
+   }
+  }
+ },
+ "it": {
+  "name": "RAM",
+  "modul": "Modulo RAM",
+  "hinzufuegen": "Aggiungi modulo RAM",
+  "werte": {
+   "gesamt": "Totale",
+   "belegt": "Usato",
+   "belegt_prozent": "Usato in percentuale",
+   "verfuegbar": "Disponibile",
+   "verfuegbar_prozent": "Disponibile in percentuale",
+   "frei": "Libero",
+   "frei_prozent": "Libero in percentuale",
+   "swap_gesamt": "Swap totale",
+   "swap_belegt": "Swap usato",
+   "swap_belegt_prozent": "Swap usato in percentuale"
+  },
+  "attribute": {
+   "belegt": {
+    "belegt_prozent": "Usato in percentuale"
+   },
+   "verfuegbar": {
+    "belegt_prozent": "Usato in percentuale"
+   }
+  }
+ },
+ "ka": {
+  "name": "RAM",
+  "modul": "მოდული RAM",
+  "hinzufuegen": "მოდულის დამატება: RAM",
+  "werte": {
+   "gesamt": "სულ",
+   "belegt": "დაკავებული",
+   "belegt_prozent": "დაკავებული პროცენტებში",
+   "verfuegbar": "ხელმისაწვდომი",
+   "verfuegbar_prozent": "ხელმისაწვდომი პროცენტებში",
+   "frei": "თავისუფალი",
+   "frei_prozent": "თავისუფალი პროცენტებში",
+   "swap_gesamt": "Swap სულ",
+   "swap_belegt": "Swap დაკავებული",
+   "swap_belegt_prozent": "Swap დაკავებული პროცენტებში"
+  },
+  "attribute": {
+   "belegt": {
+    "belegt_prozent": "დაკავებული პროცენტებში"
+   },
+   "verfuegbar": {
+    "belegt_prozent": "დაკავებული პროცენტებში"
+   }
+  }
+ },
+ "lb": {
+  "name": "RAM",
+  "modul": "Modul RAM",
+  "hinzufuegen": "Modul RAM dobäisetzen",
+  "werte": {
+   "gesamt": "Total",
+   "belegt": "Benotzt",
+   "belegt_prozent": "Benotzt Prozent",
+   "verfuegbar": "Disponibel",
+   "verfuegbar_prozent": "Disponibel Prozent",
+   "frei": "Fräi",
+   "frei_prozent": "Fräi Prozent",
+   "swap_gesamt": "Swap total",
+   "swap_belegt": "Swap benotzt",
+   "swap_belegt_prozent": "Swap benotzt Prozent"
+  },
+  "attribute": {
+   "belegt": {
+    "belegt_prozent": "Benotzt Prozent"
+   },
+   "verfuegbar": {
+    "belegt_prozent": "Benotzt Prozent"
+   }
+  }
+ },
+ "lt": {
+  "name": "RAM",
+  "modul": "Modulis RAM",
+  "hinzufuegen": "Pridėti modulį RAM",
+  "werte": {
+   "gesamt": "Iš viso",
+   "belegt": "Užimta",
+   "belegt_prozent": "Užimta procentais",
+   "verfuegbar": "Prieinama",
+   "verfuegbar_prozent": "Prieinama procentais",
+   "frei": "Laisva",
+   "frei_prozent": "Laisva procentais",
+   "swap_gesamt": "Swap iš viso",
+   "swap_belegt": "Swap užimta",
+   "swap_belegt_prozent": "Swap užimta procentais"
+  },
+  "attribute": {
+   "belegt": {
+    "belegt_prozent": "Užimta procentais"
+   },
+   "verfuegbar": {
+    "belegt_prozent": "Užimta procentais"
+   }
+  }
+ },
+ "lv": {
+  "name": "RAM",
+  "modul": "Modulis RAM",
+  "hinzufuegen": "Pievienot moduli RAM",
+  "werte": {
+   "gesamt": "Kopā",
+   "belegt": "Aizņemts",
+   "belegt_prozent": "Aizņemts procentos",
+   "verfuegbar": "Pieejams",
+   "verfuegbar_prozent": "Pieejams procentos",
+   "frei": "Brīvs",
+   "frei_prozent": "Brīvs procentos",
+   "swap_gesamt": "Swap kopā",
+   "swap_belegt": "Swap aizņemts",
+   "swap_belegt_prozent": "Swap aizņemts procentos"
+  },
+  "attribute": {
+   "belegt": {
+    "belegt_prozent": "Aizņemts procentos"
+   },
+   "verfuegbar": {
+    "belegt_prozent": "Aizņemts procentos"
+   }
+  }
+ },
+ "mk": {
+  "name": "RAM",
+  "modul": "Модул RAM",
+  "hinzufuegen": "Додај модул RAM",
+  "werte": {
+   "gesamt": "Вкупно",
+   "belegt": "Зафатено",
+   "belegt_prozent": "Зафатено во проценти",
+   "verfuegbar": "Достапно",
+   "verfuegbar_prozent": "Достапно во проценти",
+   "frei": "Слободно",
+   "frei_prozent": "Слободно во проценти",
+   "swap_gesamt": "Swap вкупно",
+   "swap_belegt": "Swap зафатено",
+   "swap_belegt_prozent": "Swap зафатено во проценти"
+  },
+  "attribute": {
+   "belegt": {
+    "belegt_prozent": "Зафатено во проценти"
+   },
+   "verfuegbar": {
+    "belegt_prozent": "Зафатено во проценти"
+   }
+  }
+ },
+ "nb": {
+  "name": "RAM",
+  "modul": "Modul RAM",
+  "hinzufuegen": "Legg til modulen RAM",
+  "werte": {
+   "gesamt": "Totalt",
+   "belegt": "Brukt",
+   "belegt_prozent": "Brukt prosent",
+   "verfuegbar": "Tilgjengelig",
+   "verfuegbar_prozent": "Tilgjengelig prosent",
+   "frei": "Ledig",
+   "frei_prozent": "Ledig prosent",
+   "swap_gesamt": "Swap totalt",
+   "swap_belegt": "Swap brukt",
+   "swap_belegt_prozent": "Swap brukt prosent"
+  },
+  "attribute": {
+   "belegt": {
+    "belegt_prozent": "Brukt prosent"
+   },
+   "verfuegbar": {
+    "belegt_prozent": "Brukt prosent"
+   }
+  }
+ },
+ "nl": {
+  "name": "RAM",
+  "modul": "Module RAM",
+  "hinzufuegen": "Module RAM toevoegen",
+  "werte": {
+   "gesamt": "Totaal",
+   "belegt": "Gebruikt",
+   "belegt_prozent": "Gebruikt procent",
+   "verfuegbar": "Beschikbaar",
+   "verfuegbar_prozent": "Beschikbaar procent",
+   "frei": "Vrij",
+   "frei_prozent": "Vrij procent",
+   "swap_gesamt": "Swap totaal",
+   "swap_belegt": "Swap gebruikt",
+   "swap_belegt_prozent": "Swap gebruikt procent"
+  },
+  "attribute": {
+   "belegt": {
+    "belegt_prozent": "Gebruikt procent"
+   },
+   "verfuegbar": {
+    "belegt_prozent": "Gebruikt procent"
+   }
+  }
+ },
+ "nn": {
+  "name": "RAM",
+  "modul": "Modul RAM",
+  "hinzufuegen": "Legg til modulen RAM",
+  "werte": {
+   "gesamt": "Totalt",
+   "belegt": "Brukt",
+   "belegt_prozent": "Brukt prosent",
+   "verfuegbar": "Tilgjengeleg",
+   "verfuegbar_prozent": "Tilgjengeleg prosent",
+   "frei": "Ledig",
+   "frei_prozent": "Ledig prosent",
+   "swap_gesamt": "Swap totalt",
+   "swap_belegt": "Swap brukt",
+   "swap_belegt_prozent": "Swap brukt prosent"
+  },
+  "attribute": {
+   "belegt": {
+    "belegt_prozent": "Brukt prosent"
+   },
+   "verfuegbar": {
+    "belegt_prozent": "Brukt prosent"
+   }
+  }
+ },
+ "pl": {
+  "name": "RAM",
+  "modul": "Moduł RAM",
+  "hinzufuegen": "Dodaj moduł RAM",
+  "werte": {
+   "gesamt": "Łącznie",
+   "belegt": "Zajęte",
+   "belegt_prozent": "Zajęte procentowo",
+   "verfuegbar": "Dostępne",
+   "verfuegbar_prozent": "Dostępne procentowo",
+   "frei": "Wolne",
+   "frei_prozent": "Wolne procentowo",
+   "swap_gesamt": "Swap łącznie",
+   "swap_belegt": "Swap zajęte",
+   "swap_belegt_prozent": "Swap zajęte procentowo"
+  },
+  "attribute": {
+   "belegt": {
+    "belegt_prozent": "Zajęte procentowo"
+   },
+   "verfuegbar": {
+    "belegt_prozent": "Zajęte procentowo"
+   }
+  }
+ },
+ "pt": {
+  "name": "RAM",
+  "modul": "Módulo RAM",
+  "hinzufuegen": "Adicionar módulo RAM",
+  "werte": {
+   "gesamt": "Total",
+   "belegt": "Usado",
+   "belegt_prozent": "Usado em percentagem",
+   "verfuegbar": "Disponível",
+   "verfuegbar_prozent": "Disponível em percentagem",
+   "frei": "Livre",
+   "frei_prozent": "Livre em percentagem",
+   "swap_gesamt": "Swap total",
+   "swap_belegt": "Swap usado",
+   "swap_belegt_prozent": "Swap usado em percentagem"
+  },
+  "attribute": {
+   "belegt": {
+    "belegt_prozent": "Usado em percentagem"
+   },
+   "verfuegbar": {
+    "belegt_prozent": "Usado em percentagem"
+   }
+  }
+ },
+ "ro": {
+  "name": "RAM",
+  "modul": "Modul RAM",
+  "hinzufuegen": "Adaugă modulul RAM",
+  "werte": {
+   "gesamt": "Total",
+   "belegt": "Folosit",
+   "belegt_prozent": "Folosit în procente",
+   "verfuegbar": "Disponibil",
+   "verfuegbar_prozent": "Disponibil în procente",
+   "frei": "Liber",
+   "frei_prozent": "Liber în procente",
+   "swap_gesamt": "Swap total",
+   "swap_belegt": "Swap folosit",
+   "swap_belegt_prozent": "Swap folosit în procente"
+  },
+  "attribute": {
+   "belegt": {
+    "belegt_prozent": "Folosit în procente"
+   },
+   "verfuegbar": {
+    "belegt_prozent": "Folosit în procente"
+   }
+  }
+ },
+ "ru": {
+  "name": "RAM",
+  "modul": "Модуль RAM",
+  "hinzufuegen": "Добавить модуль RAM",
+  "werte": {
+   "gesamt": "Всего",
+   "belegt": "Занято",
+   "belegt_prozent": "Занято в процентах",
+   "verfuegbar": "Доступно",
+   "verfuegbar_prozent": "Доступно в процентах",
+   "frei": "Свободно",
+   "frei_prozent": "Свободно в процентах",
+   "swap_gesamt": "Swap всего",
+   "swap_belegt": "Swap занято",
+   "swap_belegt_prozent": "Swap занято в процентах"
+  },
+  "attribute": {
+   "belegt": {
+    "belegt_prozent": "Занято в процентах"
+   },
+   "verfuegbar": {
+    "belegt_prozent": "Занято в процентах"
+   }
+  }
+ },
+ "sk": {
+  "name": "RAM",
+  "modul": "Modul RAM",
+  "hinzufuegen": "Pridať modul RAM",
+  "werte": {
+   "gesamt": "Celkom",
+   "belegt": "Použité",
+   "belegt_prozent": "Použité v percentách",
+   "verfuegbar": "Dostupné",
+   "verfuegbar_prozent": "Dostupné v percentách",
+   "frei": "Voľné",
+   "frei_prozent": "Voľné v percentách",
+   "swap_gesamt": "Swap celkom",
+   "swap_belegt": "Swap použité",
+   "swap_belegt_prozent": "Swap použité v percentách"
+  },
+  "attribute": {
+   "belegt": {
+    "belegt_prozent": "Použité v percentách"
+   },
+   "verfuegbar": {
+    "belegt_prozent": "Použité v percentách"
+   }
+  }
+ },
+ "sl": {
+  "name": "RAM",
+  "modul": "Modul RAM",
+  "hinzufuegen": "Dodaj modul RAM",
+  "werte": {
+   "gesamt": "Skupaj",
+   "belegt": "Zasedeno",
+   "belegt_prozent": "Zasedeno v odstotkih",
+   "verfuegbar": "Na voljo",
+   "verfuegbar_prozent": "Na voljo v odstotkih",
+   "frei": "Prosto",
+   "frei_prozent": "Prosto v odstotkih",
+   "swap_gesamt": "Swap skupaj",
+   "swap_belegt": "Swap zasedeno",
+   "swap_belegt_prozent": "Swap zasedeno v odstotkih"
+  },
+  "attribute": {
+   "belegt": {
+    "belegt_prozent": "Zasedeno v odstotkih"
+   },
+   "verfuegbar": {
+    "belegt_prozent": "Zasedeno v odstotkih"
+   }
+  }
+ },
+ "sq": {
+  "name": "RAM",
+  "modul": "Moduli RAM",
+  "hinzufuegen": "Shto modulin RAM",
+  "werte": {
+   "gesamt": "Gjithsej",
+   "belegt": "Zënë",
+   "belegt_prozent": "Zënë në përqindje",
+   "verfuegbar": "Në dispozicion",
+   "verfuegbar_prozent": "Në dispozicion në përqindje",
+   "frei": "Lirë",
+   "frei_prozent": "Lirë në përqindje",
+   "swap_gesamt": "Swap gjithsej",
+   "swap_belegt": "Swap zënë",
+   "swap_belegt_prozent": "Swap zënë në përqindje"
+  },
+  "attribute": {
+   "belegt": {
+    "belegt_prozent": "Zënë në përqindje"
+   },
+   "verfuegbar": {
+    "belegt_prozent": "Zënë në përqindje"
+   }
+  }
+ },
+ "sr": {
+  "name": "RAM",
+  "modul": "Модул RAM",
+  "hinzufuegen": "Додај модул RAM",
+  "werte": {
+   "gesamt": "Укупно",
+   "belegt": "Заузето",
+   "belegt_prozent": "Заузето у процентима",
+   "verfuegbar": "Доступно",
+   "verfuegbar_prozent": "Доступно у процентима",
+   "frei": "Слободно",
+   "frei_prozent": "Слободно у процентима",
+   "swap_gesamt": "Swap укупно",
+   "swap_belegt": "Swap заузето",
+   "swap_belegt_prozent": "Swap заузето у процентима"
+  },
+  "attribute": {
+   "belegt": {
+    "belegt_prozent": "Заузето у процентима"
+   },
+   "verfuegbar": {
+    "belegt_prozent": "Заузето у процентима"
+   }
+  }
+ },
+ "sr-Latn": {
+  "name": "RAM",
+  "modul": "Modul RAM",
+  "hinzufuegen": "Dodaj modul RAM",
+  "werte": {
+   "gesamt": "Ukupno",
+   "belegt": "Zauzeto",
+   "belegt_prozent": "Zauzeto u procentima",
+   "verfuegbar": "Dostupno",
+   "verfuegbar_prozent": "Dostupno u procentima",
+   "frei": "Slobodno",
+   "frei_prozent": "Slobodno u procentima",
+   "swap_gesamt": "Swap ukupno",
+   "swap_belegt": "Swap zauzeto",
+   "swap_belegt_prozent": "Swap zauzeto u procentima"
+  },
+  "attribute": {
+   "belegt": {
+    "belegt_prozent": "Zauzeto u procentima"
+   },
+   "verfuegbar": {
+    "belegt_prozent": "Zauzeto u procentima"
+   }
+  }
+ },
+ "sv": {
+  "name": "RAM",
+  "modul": "Modul RAM",
+  "hinzufuegen": "Lägg till modulen RAM",
+  "werte": {
+   "gesamt": "Totalt",
+   "belegt": "Använt",
+   "belegt_prozent": "Använt procent",
+   "verfuegbar": "Tillgängligt",
+   "verfuegbar_prozent": "Tillgängligt procent",
+   "frei": "Ledigt",
+   "frei_prozent": "Ledigt procent",
+   "swap_gesamt": "Swap totalt",
+   "swap_belegt": "Swap använt",
+   "swap_belegt_prozent": "Swap använt procent"
+  },
+  "attribute": {
+   "belegt": {
+    "belegt_prozent": "Använt procent"
+   },
+   "verfuegbar": {
+    "belegt_prozent": "Använt procent"
+   }
+  }
+ },
+ "tr": {
+  "name": "RAM",
+  "modul": "RAM modülü",
+  "hinzufuegen": "RAM modülü ekle",
+  "werte": {
+   "gesamt": "Toplam",
+   "belegt": "Kullanılan",
+   "belegt_prozent": "Kullanılan (yüzde)",
+   "verfuegbar": "Kullanılabilir",
+   "verfuegbar_prozent": "Kullanılabilir (yüzde)",
+   "frei": "Boş",
+   "frei_prozent": "Boş (yüzde)",
+   "swap_gesamt": "Swap toplam",
+   "swap_belegt": "Swap kullanılan",
+   "swap_belegt_prozent": "Swap kullanılan (yüzde)"
+  },
+  "attribute": {
+   "belegt": {
+    "belegt_prozent": "Kullanılan (yüzde)"
+   },
+   "verfuegbar": {
+    "belegt_prozent": "Kullanılan (yüzde)"
+   }
+  }
+ },
+ "uk": {
+  "name": "RAM",
+  "modul": "Модуль RAM",
+  "hinzufuegen": "Додати модуль RAM",
+  "werte": {
+   "gesamt": "Усього",
+   "belegt": "Зайнято",
+   "belegt_prozent": "Зайнято у відсотках",
+   "verfuegbar": "Доступно",
+   "verfuegbar_prozent": "Доступно у відсотках",
+   "frei": "Вільно",
+   "frei_prozent": "Вільно у відсотках",
+   "swap_gesamt": "Swap усього",
+   "swap_belegt": "Swap зайнято",
+   "swap_belegt_prozent": "Swap зайнято у відсотках"
+  },
+  "attribute": {
+   "belegt": {
+    "belegt_prozent": "Зайнято у відсотках"
+   },
+   "verfuegbar": {
+    "belegt_prozent": "Зайнято у відсотках"
+   }
+  }
+ }
+}

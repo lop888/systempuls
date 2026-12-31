@@ -522,5 +522,29 @@
         "name": "Aturada incorrecta"
       }
     }
+  },
+  "issues": {
+    "modul_aufgegeben": {
+      "title": "El mòdul {modul} no funciona",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Reinicia el mòdul {modul}",
+            "description": "Systempuls ha abandonat aquest mòdul després de diversos intents: {grund}\n\nAmb «Envia» s’inicia una vegada més. La resta de mòduls continuen funcionant sense canvis."
+          }
+        }
+      }
+    },
+    "modul_freigabe": {
+      "title": "El mòdul {modul} espera la teva aprovació",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Aprova el mòdul {modul}",
+            "description": "Aquest mòdul prové de l’extensió «{grund}». Els seus fitxers són nous o han canviat.\n\nEl codi del programa s’executa amb tots els permisos de Home Assistant. Aprova’l només si has instal·lat o actualitzat l’extensió pel teu compte i confies en el seu origen."
+          }
+        }
+      }
+    }
   }
 }

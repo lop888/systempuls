@@ -522,5 +522,29 @@
         "name": "Nepravilno gašenje"
       }
     }
+  },
+  "issues": {
+    "modul_aufgegeben": {
+      "title": "Modul {modul} ne radi",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Ponovno pokreni modul {modul}",
+            "description": "Systempuls je odustao od ovog modula nakon više pokušaja: {grund}\n\nGumb „Podnijeti” pokreće ga još jednom. Svi ostali moduli rade dalje bez promjena."
+          }
+        }
+      }
+    },
+    "modul_freigabe": {
+      "title": "Modul {modul} čeka vaše odobrenje",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Odobri modul {modul}",
+            "description": "Ovaj modul dolazi iz proširenja „{grund}”. Njegove su datoteke nove ili su se promijenile.\n\nProgramski kod radi sa svim pravima Home Assistanta. Odobrite ga samo ako ste sami instalirali ili ažurirali proširenje i vjerujete njegovu izvoru."
+          }
+        }
+      }
+    }
   }
 }

@@ -522,5 +522,29 @@
         "name": "Onpropper ausgemaach"
       }
     }
+  },
+  "issues": {
+    "modul_aufgegeben": {
+      "title": "Modul {modul} leeft net",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Modul {modul} nei starten",
+            "description": "Systempuls huet dëse Modul no e puer Versich opginn: {grund}\n\nMat „Ofschécken“ start en nach eng Kéier. All aner Moduler lafen onverännert weider."
+          }
+        }
+      }
+    },
+    "modul_freigabe": {
+      "title": "Modul {modul} waart op deng Fräigab",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Modul {modul} fräiginn",
+            "description": "Dëse Modul kënnt aus der Erweiderung „{grund}“. Hir Dateie sinn nei oder hu geännert.\n\nDe Programmcode leeft mat alle Rechter vun Home Assistant. Gëff en nëmme fräi, wann s du d’Erweiderung selwer installéiert oder aktualiséiert hues an hirer Quell vertraus."
+          }
+        }
+      }
+    }
   }
 }

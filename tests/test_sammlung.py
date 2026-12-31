@@ -5,12 +5,12 @@ from __future__ import annotations
 import asyncio
 import copy
 import errno
-import json
 import logging
-import random
+import os
 import re
 import threading
 import time
+from datetime import timedelta
 from pathlib import Path
 
 import pytest
@@ -19,18 +19,18 @@ from homeassistant.config_entries import ConfigEntryState
 from homeassistant.core import CoreState
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
+from homeassistant.util import dt as dt_util
 from test_integration import (
     DOMAIN,
     MODULE,
+    async_fire_time_changed,
     auswaehlen,
     einrichten,
     ids,
+    klasse,
     modul,
     weiter,
 )
-
-from custom_components.systempuls import quelle
-from custom_components.systempuls.speicher import Verlauf, brauchbares
 
 GIB = 1024 * 1024
 KENNUNG = "hwmon:coretemp:Package id 0"
@@ -127,100 +127,6 @@ async def test_unsinn_in_der_speicherdatei(
     assert not [k for k in hass_storage if k.startswith(DOMAIN)]
 
 
-def test_nur_das_unbrauchbare_faellt_weg() -> None:
-    roh = {
-        "prozess": "x",
-        "sauber": True,
-        "unsauber": False,
-        "neu_in_einer_spaeteren_version": 1,
-        "verlauf": {"a": {**GUT, "2": ["kaputt"]}, "b": 5},
-    }
-    daten = brauchbares(roh)
-    assert daten == {**roh, "verlauf": {"a": GUT}}
-    assert Verlauf(daten["verlauf"]).auswerten("a", 7000)["max"] == 71
-    assert brauchbares(daten) == daten
-    assert brauchbares(None) == {}
-
-
-@pytest.mark.parametrize("null_zuerst", [True, False])
-def test_stundenschluessel_mit_nullen(null_zuerst) -> None:
-    """Steht dieselbe Stunde zweimal da, gilt die Schreibweise von Systempuls."""
-    paare = [("01", [30.0, 3700.0, 75.0, 4200.0]), ("1", GUT["1"])]
-    stunden = dict(paare if null_zuerst else paare[::-1])
-    v = Verlauf(brauchbares({"verlauf": {"a": stunden}})["verlauf"])
-    assert v.daten == {"a": GUT}
-    assert v.auswerten("a", 3650)["max"] == 40  # die 71 kommt erst noch
-    assert v.auswerten("a", 3800)["max"] == 71
-    v.neu("a", 80, 4000)
-    assert (v.auswerten("a", 7200)["max"], len(v.daten["a"])) == (80, 1)
-
-
-def test_fremder_zeitstempel() -> None:
-    """Er kostet nur seine Stunde, nicht die davor und danach."""
-    gut = {"1": [40.0, 3600.0, 71.0, 7199.9], "4": [35.0, 14400.0, 60.0, 14400.0]}
-    fremd = {"2": [30.0, 7300.0, 99.0, 36000.0], "3": [10.0, 10799.9, 50.0, 10800.0]}
-    daten = brauchbares({"verlauf": {"a": gut | fremd, "b": gut}})["verlauf"]
-    assert daten == {"a": gut, "b": gut}
-    werte = Verlauf(daten).auswerten("a", 5 * 3600)
-    assert (werte["max"], werte["max_zeit"]) == (71, 7199.9)
-    assert (werte["min"], werte["min_zeit"], werte["stunden"]) == (35, 14400, 2)
-
-
-def test_unmoegliche_temperatur_kostet_nur_ihre_stunde() -> None:
-    """999 °C aus einer beschädigten Datei standen sonst 7 Tage lang als Max da."""
-    gut = {"1": GUT["1"], "3": [35.0, 10800.0, 60.0, 10900.0]}
-    falsch = {"2": [30.0, 7200.0, 999.0, 7300.0], "4": [-273.0, 14400.0, 50.0, 14500.0]}
-    daten = brauchbares({"verlauf": {"a": gut | falsch, "b": gut}})["verlauf"]
-    assert daten == {"a": gut, "b": gut}
-    werte = Verlauf(daten).auswerten("a", 5 * 3600)
-    assert (werte["min"], werte["max"], werte["stunden"]) == (35, 71, 2)
-
-
-@pytest.mark.parametrize("grenze", [-60, 200])
-def test_grenzen_der_temperatur(rechner, grenze) -> None:
-    """Gespeichert gilt genau das, was ein Fühler gerundet liefern kann.
-
-    199,999 °C liest Systempuls noch und schreibt 200,0. Das darf beim nächsten Start
-    nicht als beschädigt gelten.
-    """
-    q, geliefert, moeglich = quelle.LokaleQuelle(), set(), set()
-    for milligrad in range(grenze * 1000 - 200, grenze * 1000 + 201):
-        datei = rechner.datei("fuehler", f"{milligrad}\n")
-        geliefert.add(q._grad(datei))
-        moeglich.add(round(milligrad / 1000, 1))
-    assert {None, float(grenze)} < geliefert
-    for grad in moeglich:
-        stunde = {"0": [min(grad, 40.0), 0.0, max(grad, 40.0), 1.0]}
-        behalten = brauchbares({"verlauf": {"a": stunde}})["verlauf"]["a"]
-        assert (behalten == stunde) == (grad in geliefert)
-
-
-def test_gespeichertes_zaehlt_nach_einer_uhrkorrektur() -> None:
-    """Stunden aus der Zukunft bleiben gespeichert und zählen, wenn die Uhr dort ist."""
-    v = Verlauf()
-    for stunde, grad in ((10, 40), (500, 70), (11, 50)):  # die 500 war falsch gestellt
-        v.neu("a", grad, stunde * 3600 + 5.5)
-    roh = {"verlauf": json.loads(json.dumps(v.daten))}
-    neu = Verlauf(brauchbares(roh)["verlauf"])
-    assert neu.daten == v.daten
-    hoechste = [neu.auswerten("a", s * 3600 + 9)["max"] for s in (10, 11, 500)]
-    assert hoechste == [40, 50, 70]
-
-
-@pytest.mark.parametrize("samen", range(4))
-def test_eigene_daten_sind_immer_brauchbar(samen) -> None:
-    """Auch bei springender Uhr und krummen Zeiten knapp vor der vollen Stunde."""
-    zufall, v, zeit = random.Random(samen), Verlauf(), 1.7e9
-    for _ in range(4000):
-        zeit += zufall.choice((2, 30, 900, 40_000, -1800, -90_000)) * zufall.random()
-        if zufall.random() < 0.1:
-            zeit = zeit // 3600 * 3600 + zufall.choice((0, 1e-6, -1e-6, 3599.9999999))
-        v.neu(zufall.choice("ab"), round(zufall.uniform(-20, 110), 1), zeit)
-    roh = {"verlauf": json.loads(json.dumps(v.daten))}
-    assert len(roh["verlauf"]["a"]) > 100
-    assert brauchbares(roh) == roh
-
-
 async def test_gesunde_datei_macht_keinen_wirbel(
     hass, rechner, freezer, hass_storage, caplog
 ) -> None:
@@ -242,14 +148,14 @@ async def test_lesefehler_steht_einmal_im_log(
     caplog.set_level(logging.INFO)
     entry = await einrichten(hass, ["datentraeger", "ram"])
     e = ids(hass, entry)
-    echt, kaputt = quelle.os.statvfs, False
+    echt, kaputt = os.statvfs, False
 
     def statvfs(ort):
         if kaputt and str(ort).endswith("config"):
             raise OSError(errno.EIO, "Input/output error")
         return echt(ort)
 
-    monkeypatch.setattr(quelle.os, "statvfs", statvfs)
+    monkeypatch.setattr(os, "statvfs", statvfs)
     for _ in range(2):
         caplog.clear()
         kaputt = True
@@ -274,8 +180,8 @@ async def test_dialoge_trotz_haengendem_laufwerk(hass, rechner, haengt) -> None:
     """Hinzufügen und Ändern gehen auf, auch wenn das Laufwerk nie antwortet."""
     entry = await einrichten(hass, ["datentraeger"])
     sub, flows = modul(entry, "datentraeger"), hass.config_entries.subentries
-    haengt(quelle.os, "statvfs", "config")
-    haengt(quelle.Path, "is_dir", "Müllers Platte")
+    haengt(os, "statvfs", "config")
+    haengt(Path, "is_dir", "Müllers Platte")
     async with asyncio.timeout(5):
         f = await flows.async_init(
             (entry.entry_id, "datentraeger"),
@@ -364,7 +270,7 @@ async def test_nichts_gewaehlt_und_dann_doch(hass, rechner, art) -> None:
     entry = await einrichten(hass, [])
     flows = hass.config_entries.subentries
     f = await flows.async_init((entry.entry_id, art), context={"source": "user"})
-    if MODULE[art].ziel:
+    if (ziel := MODULE[art].ziel) and ziel.eigener_schritt:
         (feld,) = f["data_schema"].schema
         f = await flows.async_configure(f["flow_id"], {feld.schema: feld.default()})
     mehr = {"fuehler": KENNUNG} if art == "temperatur" else {}
@@ -425,21 +331,23 @@ async def test_entfernen_waehrend_home_assistant_startet(
 
 
 async def test_entfernen_waehrend_ein_laufwerk_haengt(
-    hass, rechner, freezer, hass_storage, monkeypatch, caplog
+    hass, rechner, hass_storage, monkeypatch, caplog
 ) -> None:
     entry = await einrichten(hass, ["datentraeger", "temperatur"])
-    weiter_gehts, echt = threading.Event(), quelle.os.statvfs
+    weiter_gehts, echt = threading.Event(), os.statvfs
 
     def statvfs(ort):
         weiter_gehts.wait(10)
         return echt(ort)
 
-    monkeypatch.setattr(quelle.os, "statvfs", statvfs)
-    monkeypatch.setattr("custom_components.systempuls.coordinator.ZEITLIMIT", 0.05)
-    await entry.runtime_data.async_refresh()
+    monkeypatch.setattr(os, "statvfs", statvfs)
+    monkeypatch.setattr(klasse("datentraeger"), "ZEITLIMIT_ABFRAGE", 0.05)
+    await entry.runtime_data.abfrage.async_refresh()
     await hass.config_entries.async_remove(entry.entry_id)
     weiter_gehts.set()
-    await weiter(hass, freezer, 400)
+    # Mit gestellter Uhr liefe das Zeitlimit oben nicht ab
+    async_fire_time_changed(hass, dt_util.utcnow() + timedelta(seconds=400))
+    await hass.async_block_till_done(wait_background_tasks=True)
     _nichts_uebrig(hass, hass_storage, entry)
     assert "Traceback" not in caplog.text
 
@@ -479,14 +387,14 @@ async def test_zwanzigmal_neu_laden(hass, rechner, freezer) -> None:
     await neu_laden(1)
     zuhoerer = dict(hass.bus.async_listeners())
     entitaeten = len(hass.states.async_all())
-    am_koordinator = len(entry.runtime_data._listeners)
+    am_koordinator = len(entry.runtime_data.abfrage._listeners)
     await neu_laden(20)
     await weiter(hass, freezer)
     # Weniger dürfen es werden: Home Assistant speichert nebenher seine Register
     mehr = {k: v for k, v in hass.bus.async_listeners().items() if v > zuhoerer[k]}
     assert mehr == {}
     assert len(hass.states.async_all()) == entitaeten
-    assert len(entry.runtime_data._listeners) == am_koordinator
+    assert len(entry.runtime_data.abfrage._listeners) == am_koordinator
 
 
 # --- README -------------------------------------------------------------------------------

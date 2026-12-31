@@ -1,0 +1,29 @@
+{
+  "id": "temperatur",
+  "version": "0.4.0",
+  "datum": "2026-12-31",
+  "schnittstelle": "1.0",
+  "reihe": 30,
+  "einbindung": "untereintrag",
+  "mehrfach": true,
+  "ziel": {
+    "feld": "fuehler",
+    "eigener_schritt": false,
+    "aenderbar": true,
+    "kennung_ohne_modul": true,
+    "weg": "fuehler_weg",
+    "vergeben": "alle_fuehler_vergeben"
+  },
+  "ressourcen": [
+    "/sys/class/hwmon",
+    "/sys/class/thermal"
+  ],
+  "speicher": [
+    "verlauf"
+  ],
+  "werte": [
+    {"key": "aktuell", "symbol": "mdi:thermometer", "einheit": "°C", "klasse": "temperature", "stellen": 1},
+    {"key": "max_7_tage", "symbol": "mdi:thermometer-chevron-up", "einheit": "°C", "klasse": "temperature", "stellen": 1, "attribute": ["zeitpunkt", "stunden_mit_daten", "stunden_gesamt"]},
+    {"key": "min_7_tage", "symbol": "mdi:thermometer-chevron-down", "einheit": "°C", "klasse": "temperature", "stellen": 1, "attribute": ["zeitpunkt", "stunden_mit_daten", "stunden_gesamt"]}
+  ]
+}

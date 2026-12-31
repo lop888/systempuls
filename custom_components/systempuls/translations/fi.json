@@ -522,5 +522,29 @@
         "name": "Virheellinen sammutus"
       }
     }
+  },
+  "issues": {
+    "modul_aufgegeben": {
+      "title": "Moduuli {modul} ei ole käynnissä",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Käynnistä moduuli {modul} uudelleen",
+            "description": "Systempuls luopui tästä moduulista useiden yritysten jälkeen: {grund}\n\n”Lähetä” käynnistää sen vielä kerran. Kaikki muut moduulit jatkavat toimintaansa muuttumattomina."
+          }
+        }
+      }
+    },
+    "modul_freigabe": {
+      "title": "Moduuli {modul} odottaa hyväksyntääsi",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Hyväksy moduuli {modul}",
+            "description": "Tämä moduuli tulee laajennuksesta ”{grund}”. Sen tiedostot ovat uusia tai ne ovat muuttuneet.\n\nOhjelmakoodi toimii kaikilla Home Assistantin oikeuksilla. Hyväksy se vain, jos olet itse asentanut tai päivittänyt laajennuksen ja luotat sen lähteeseen."
+          }
+        }
+      }
+    }
   }
 }

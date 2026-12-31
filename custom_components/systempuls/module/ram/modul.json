@@ -1,0 +1,26 @@
+{
+  "id": "ram",
+  "version": "0.4.0",
+  "datum": "2026-12-31",
+  "schnittstelle": "1.0",
+  "reihe": 10,
+  "einbindung": "untereintrag",
+  "ressourcen": [
+    "/proc/meminfo"
+  ],
+  "werte": [
+    {"key": "gesamt", "symbol": "mdi:memory", "einheit": "MiB", "anzeige_einheit": "GiB", "klasse": "data_size", "stellen": 2, "statistik": "keine"},
+    {"key": "belegt", "symbol": "mdi:memory", "einheit": "MiB", "anzeige_einheit": "GiB", "klasse": "data_size", "stellen": 2, "attribute": ["belegt_prozent"]},
+    {"key": "belegt_prozent", "symbol": "mdi:memory", "einheit": "%", "stellen": 1},
+    {"key": "verfuegbar", "symbol": "mdi:memory", "einheit": "MiB", "anzeige_einheit": "GiB", "klasse": "data_size", "stellen": 2, "attribute": ["belegt_prozent"]},
+    {"key": "verfuegbar_prozent", "symbol": "mdi:memory", "einheit": "%", "stellen": 1},
+    {"key": "frei", "standard": false, "symbol": "mdi:memory", "einheit": "MiB", "anzeige_einheit": "GiB", "klasse": "data_size", "stellen": 2},
+    {"key": "frei_prozent", "standard": false, "symbol": "mdi:memory", "einheit": "%", "stellen": 1},
+    {"key": "swap_gesamt", "standard": false, "symbol": "mdi:memory", "einheit": "MiB", "anzeige_einheit": "GiB", "klasse": "data_size", "stellen": 2, "statistik": "keine"},
+    {"key": "swap_belegt", "standard": false, "symbol": "mdi:memory", "einheit": "MiB", "anzeige_einheit": "GiB", "klasse": "data_size", "stellen": 2},
+    {"key": "swap_belegt_prozent", "standard": false, "symbol": "mdi:memory", "einheit": "%", "stellen": 1}
+  ],
+  "nicht_aufzeichnen": [
+    "belegt_prozent"
+  ]
+}

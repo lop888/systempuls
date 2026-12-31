@@ -1,0 +1,76 @@
+{
+  "de": {
+    "name": "Belastungsampel",
+    "hinweis": "Die Ampel misst nicht selbst. Sie braucht das Modul RAM oder CPU, am besten beide.",
+    "werte": {
+      "belastung": "Belastung",
+      "stufe": "Stufe",
+      "rot": "Rot",
+      "rot_heute": "Heute rot"
+    },
+    "einstellungen": {
+      "schwelle_gelb": {"name": "Gelb ab", "hilfe": "Sollte kleiner sein als „Rot ab“"},
+      "schwelle_rot": {"name": "Rot ab"},
+      "ruhe": {"name": "Ruhe nach Rot", "hilfe": "Wird die Ampel in dieser Zeit wieder rot, zählt das nicht neu"},
+      "bewertung": {
+        "name": "Bewertung",
+        "hilfe": "Wie schnell die Ampel rot wird",
+        "optionen": {"normal": "Normal: ab der zweiten Messung in Folge", "streng": "Streng: sofort"}
+      },
+      "melden": {"name": "Rot melden", "hilfe": "Schreibt es ins Protokoll und sagt es anderen Modulen"}
+    },
+    "aktionen": {"zuruecksetzen": "Zähler zurücksetzen"},
+    "ereignisse": {"rot": "Ampel ist rot geworden"},
+    "pruefpunkte": {"ram": "Werte vom Modul RAM", "cpu": "Werte vom Modul CPU", "schwellen": "Schwellen"},
+    "texte": {
+      "ampel": "Ampel",
+      "gruen": "Grün",
+      "gelb": "Gelb",
+      "rot": "Rot",
+      "fehlt": "Keine Werte von {quellen}",
+      "schwellen": "„Gelb ab“ liegt nicht unter „Rot ab“",
+      "quelle": "Quelle",
+      "wert": "Belastung in %",
+      "quellen": "Woraus sie sich ergibt",
+      "verlauf": "Letzte Stunde",
+      "zurueckgesetzt": "Der Zähler steht wieder auf 0"
+    }
+  },
+  "en": {
+    "name": "Load light",
+    "hinweis": "The load light does not measure anything itself. It needs the RAM or CPU module, ideally both.",
+    "werte": {
+      "belastung": "Load",
+      "stufe": "Level",
+      "rot": "Red",
+      "rot_heute": "Red today"
+    },
+    "einstellungen": {
+      "schwelle_gelb": {"name": "Yellow from", "hilfe": "Should be lower than “Red from”"},
+      "schwelle_rot": {"name": "Red from"},
+      "ruhe": {"name": "Quiet time after red", "hilfe": "Turning red again within this time is not counted again"},
+      "bewertung": {
+        "name": "Rating",
+        "hilfe": "How quickly the light turns red",
+        "optionen": {"normal": "Normal: from the second reading in a row", "streng": "Strict: at once"}
+      },
+      "melden": {"name": "Report red", "hilfe": "Writes it to the log and tells other modules"}
+    },
+    "aktionen": {"zuruecksetzen": "Reset counter"},
+    "ereignisse": {"rot": "Light turned red"},
+    "pruefpunkte": {"ram": "Values from the RAM module", "cpu": "Values from the CPU module", "schwellen": "Thresholds"},
+    "texte": {
+      "ampel": "Light",
+      "gruen": "Green",
+      "gelb": "Yellow",
+      "rot": "Red",
+      "fehlt": "No values from {quellen}",
+      "schwellen": "“Yellow from” is not below “Red from”",
+      "quelle": "Source",
+      "wert": "Load in %",
+      "quellen": "What it is based on",
+      "verlauf": "Last hour",
+      "zurueckgesetzt": "The counter is back to 0"
+    }
+  }
+}

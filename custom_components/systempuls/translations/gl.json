@@ -522,5 +522,29 @@
         "name": "Apagado incorrecto"
       }
     }
+  },
+  "issues": {
+    "modul_aufgegeben": {
+      "title": "O módulo {modul} non funciona",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Reiniciar o módulo {modul}",
+            "description": "Systempuls abandonou este módulo tras varios intentos: {grund}\n\nCon «Enviar» iníciase unha vez máis. Todos os demais módulos seguen funcionando sen cambios."
+          }
+        }
+      }
+    },
+    "modul_freigabe": {
+      "title": "O módulo {modul} agarda a túa aprobación",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Aprobar o módulo {modul}",
+            "description": "Este módulo procede da extensión «{grund}». Os seus ficheiros son novos ou cambiaron.\n\nO código do programa execútase con todos os permisos de Home Assistant. Apróbao só se instalaches ou actualizaches a extensión pola túa conta e confías na súa fonte."
+          }
+        }
+      }
+    }
   }
 }

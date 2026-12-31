@@ -522,5 +522,29 @@
         "name": "Ekki rétt lokað"
       }
     }
+  },
+  "issues": {
+    "modul_aufgegeben": {
+      "title": "Módúllinn {modul} er ekki í gangi",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Endurræsa módúlinn {modul}",
+            "description": "Systempuls gafst upp á þessum módúl eftir nokkrar tilraunir: {grund}\n\nMeð „Senda“ ræsist hann einu sinni enn. Allir aðrir módúlar keyra áfram óbreyttir."
+          }
+        }
+      }
+    },
+    "modul_freigabe": {
+      "title": "Módúllinn {modul} bíður eftir samþykki þínu",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Samþykkja módúlinn {modul}",
+            "description": "Þessi módúll kemur úr viðbótinni „{grund}“. Skrár hennar eru nýjar eða hafa breyst.\n\nForritskóðinn keyrir með öllum réttindum Home Assistant. Samþykktu hann aðeins ef þú settir viðbótina upp eða uppfærðir hana og treystir uppruna hennar."
+          }
+        }
+      }
+    }
   }
 }

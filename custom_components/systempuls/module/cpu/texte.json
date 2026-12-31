@@ -1,0 +1,794 @@
+{
+ "de": {
+  "name": "CPU",
+  "modul": "Modul CPU",
+  "hinzufuegen": "Modul CPU hinzufügen",
+  "werte": {
+   "auslastung": "Auslastung",
+   "auslastung_kern": "Auslastung je Kern",
+   "load_1": "Load 1 min",
+   "load_5": "Load 5 min",
+   "load_15": "Load 15 min",
+   "load_prozent": "Load in Prozent der Kerne",
+   "kerne": "Kerne",
+   "takt": "Takt"
+  },
+  "namen": {
+   "auslastung_kern": "Auslastung Kern {kern}"
+  }
+ },
+ "en": {
+  "name": "CPU",
+  "modul": "CPU module",
+  "hinzufuegen": "Add CPU module",
+  "werte": {
+   "auslastung": "Usage",
+   "auslastung_kern": "Usage per core",
+   "load_1": "Load 1 min",
+   "load_5": "Load 5 min",
+   "load_15": "Load 15 min",
+   "load_prozent": "Load relative to cores",
+   "kerne": "Cores",
+   "takt": "Clock"
+  },
+  "namen": {
+   "auslastung_kern": "Usage core {kern}"
+  }
+ },
+ "bg": {
+  "name": "CPU",
+  "modul": "Модул CPU",
+  "hinzufuegen": "Добавяне на модул CPU",
+  "werte": {
+   "auslastung": "Натоварване",
+   "auslastung_kern": "Натоварване на ядро",
+   "load_1": "Load 1 min",
+   "load_5": "Load 5 min",
+   "load_15": "Load 15 min",
+   "load_prozent": "Load спрямо ядрата",
+   "kerne": "Ядра",
+   "takt": "Честота"
+  },
+  "namen": {
+   "auslastung_kern": "Натоварване ядро {kern}"
+  }
+ },
+ "bs": {
+  "name": "CPU",
+  "modul": "Modul CPU",
+  "hinzufuegen": "Dodaj modul CPU",
+  "werte": {
+   "auslastung": "Opterećenje",
+   "auslastung_kern": "Opterećenje po jezgru",
+   "load_1": "Load 1 min",
+   "load_5": "Load 5 min",
+   "load_15": "Load 15 min",
+   "load_prozent": "Load u odnosu na jezgra",
+   "kerne": "Jezgra",
+   "takt": "Takt"
+  },
+  "namen": {
+   "auslastung_kern": "Opterećenje jezgra {kern}"
+  }
+ },
+ "ca": {
+  "name": "CPU",
+  "modul": "Mòdul CPU",
+  "hinzufuegen": "Afegeix el mòdul CPU",
+  "werte": {
+   "auslastung": "Ús",
+   "auslastung_kern": "Ús per nucli",
+   "load_1": "Load 1 min",
+   "load_5": "Load 5 min",
+   "load_15": "Load 15 min",
+   "load_prozent": "Load respecte als nuclis",
+   "kerne": "Nuclis",
+   "takt": "Freqüència"
+  },
+  "namen": {
+   "auslastung_kern": "Ús nucli {kern}"
+  }
+ },
+ "cs": {
+  "name": "CPU",
+  "modul": "Modul CPU",
+  "hinzufuegen": "Přidat modul CPU",
+  "werte": {
+   "auslastung": "Využití",
+   "auslastung_kern": "Využití na jádro",
+   "load_1": "Load 1 min",
+   "load_5": "Load 5 min",
+   "load_15": "Load 15 min",
+   "load_prozent": "Load vzhledem k jádrům",
+   "kerne": "Jádra",
+   "takt": "Takt"
+  },
+  "namen": {
+   "auslastung_kern": "Využití jádra {kern}"
+  }
+ },
+ "cy": {
+  "name": "CPU",
+  "modul": "Modiwl CPU",
+  "hinzufuegen": "Ychwanegu modiwl CPU",
+  "werte": {
+   "auslastung": "Defnydd",
+   "auslastung_kern": "Defnydd fesul craidd",
+   "load_1": "Load 1 min",
+   "load_5": "Load 5 min",
+   "load_15": "Load 15 min",
+   "load_prozent": "Load o gymharu â chreiddiau",
+   "kerne": "Creiddiau",
+   "takt": "Amledd"
+  },
+  "namen": {
+   "auslastung_kern": "Defnydd craidd {kern}"
+  }
+ },
+ "da": {
+  "name": "CPU",
+  "modul": "Modul CPU",
+  "hinzufuegen": "Tilføj modulet CPU",
+  "werte": {
+   "auslastung": "Belastning",
+   "auslastung_kern": "Belastning pr. kerne",
+   "load_1": "Load 1 min",
+   "load_5": "Load 5 min",
+   "load_15": "Load 15 min",
+   "load_prozent": "Load i forhold til kerner",
+   "kerne": "Kerner",
+   "takt": "Clockfrekvens"
+  },
+  "namen": {
+   "auslastung_kern": "Belastning kerne {kern}"
+  }
+ },
+ "el": {
+  "name": "CPU",
+  "modul": "Ενότητα CPU",
+  "hinzufuegen": "Προσθήκη ενότητας CPU",
+  "werte": {
+   "auslastung": "Χρήση",
+   "auslastung_kern": "Χρήση ανά πυρήνα",
+   "load_1": "Load 1 min",
+   "load_5": "Load 5 min",
+   "load_15": "Load 15 min",
+   "load_prozent": "Load σε σχέση με τους πυρήνες",
+   "kerne": "Πυρήνες",
+   "takt": "Συχνότητα"
+  },
+  "namen": {
+   "auslastung_kern": "Χρήση πυρήνα {kern}"
+  }
+ },
+ "es": {
+  "name": "CPU",
+  "modul": "Módulo CPU",
+  "hinzufuegen": "Añadir módulo CPU",
+  "werte": {
+   "auslastung": "Uso",
+   "auslastung_kern": "Uso por núcleo",
+   "load_1": "Load 1 min",
+   "load_5": "Load 5 min",
+   "load_15": "Load 15 min",
+   "load_prozent": "Load respecto a los núcleos",
+   "kerne": "Núcleos",
+   "takt": "Frecuencia"
+  },
+  "namen": {
+   "auslastung_kern": "Uso núcleo {kern}"
+  }
+ },
+ "es-419": {
+  "name": "CPU",
+  "modul": "Módulo CPU",
+  "hinzufuegen": "Agregar módulo CPU",
+  "werte": {
+   "auslastung": "Uso",
+   "auslastung_kern": "Uso por núcleo",
+   "load_1": "Load 1 min",
+   "load_5": "Load 5 min",
+   "load_15": "Load 15 min",
+   "load_prozent": "Load respecto a los núcleos",
+   "kerne": "Núcleos",
+   "takt": "Frecuencia"
+  },
+  "namen": {
+   "auslastung_kern": "Uso núcleo {kern}"
+  }
+ },
+ "et": {
+  "name": "CPU",
+  "modul": "Moodul CPU",
+  "hinzufuegen": "Lisa moodul CPU",
+  "werte": {
+   "auslastung": "Hõivatus",
+   "auslastung_kern": "Hõivatus tuuma kohta",
+   "load_1": "Load 1 min",
+   "load_5": "Load 5 min",
+   "load_15": "Load 15 min",
+   "load_prozent": "Load tuumade suhtes",
+   "kerne": "Tuumad",
+   "takt": "Taktsagedus"
+  },
+  "namen": {
+   "auslastung_kern": "Hõivatus tuum {kern}"
+  }
+ },
+ "eu": {
+  "name": "CPU",
+  "modul": "CPU modulua",
+  "hinzufuegen": "Gehitu CPU modulua",
+  "werte": {
+   "auslastung": "Erabilera",
+   "auslastung_kern": "Erabilera nukleoko",
+   "load_1": "Load 1 min",
+   "load_5": "Load 5 min",
+   "load_15": "Load 15 min",
+   "load_prozent": "Load nukleoekiko",
+   "kerne": "Nukleoak",
+   "takt": "Maiztasuna"
+  },
+  "namen": {
+   "auslastung_kern": "Erabilera {kern}. nukleoa"
+  }
+ },
+ "fi": {
+  "name": "CPU",
+  "modul": "Moduuli CPU",
+  "hinzufuegen": "Lisää moduuli CPU",
+  "werte": {
+   "auslastung": "Kuormitus",
+   "auslastung_kern": "Kuormitus ydintä kohti",
+   "load_1": "Load 1 min",
+   "load_5": "Load 5 min",
+   "load_15": "Load 15 min",
+   "load_prozent": "Load suhteessa ytimiin",
+   "kerne": "Ytimet",
+   "takt": "Kellotaajuus"
+  },
+  "namen": {
+   "auslastung_kern": "Kuormitus ydin {kern}"
+  }
+ },
+ "fr": {
+  "name": "CPU",
+  "modul": "Module CPU",
+  "hinzufuegen": "Ajouter le module CPU",
+  "werte": {
+   "auslastung": "Utilisation",
+   "auslastung_kern": "Utilisation par cœur",
+   "load_1": "Load 1 min",
+   "load_5": "Load 5 min",
+   "load_15": "Load 15 min",
+   "load_prozent": "Load par rapport aux cœurs",
+   "kerne": "Cœurs",
+   "takt": "Fréquence"
+  },
+  "namen": {
+   "auslastung_kern": "Utilisation cœur {kern}"
+  }
+ },
+ "fy": {
+  "name": "CPU",
+  "modul": "Module CPU",
+  "hinzufuegen": "Module CPU tafoegje",
+  "werte": {
+   "auslastung": "Belêsting",
+   "auslastung_kern": "Belêsting per kearn",
+   "load_1": "Load 1 min",
+   "load_5": "Load 5 min",
+   "load_15": "Load 15 min",
+   "load_prozent": "Load yn ferhâlding ta kearnen",
+   "kerne": "Kearnen",
+   "takt": "Kloksnelheid"
+  },
+  "namen": {
+   "auslastung_kern": "Belêsting kearn {kern}"
+  }
+ },
+ "ga": {
+  "name": "CPU",
+  "modul": "Modúl CPU",
+  "hinzufuegen": "Cuir modúl CPU leis",
+  "werte": {
+   "auslastung": "Úsáid",
+   "auslastung_kern": "Úsáid de réir croíleacáin",
+   "load_1": "Load 1 min",
+   "load_5": "Load 5 min",
+   "load_15": "Load 15 min",
+   "load_prozent": "Load i gcoibhneas leis na croíleacáin",
+   "kerne": "Croíleacáin",
+   "takt": "Minicíocht"
+  },
+  "namen": {
+   "auslastung_kern": "Úsáid croíleacán {kern}"
+  }
+ },
+ "gl": {
+  "name": "CPU",
+  "modul": "Módulo CPU",
+  "hinzufuegen": "Engadir módulo CPU",
+  "werte": {
+   "auslastung": "Uso",
+   "auslastung_kern": "Uso por núcleo",
+   "load_1": "Load 1 min",
+   "load_5": "Load 5 min",
+   "load_15": "Load 15 min",
+   "load_prozent": "Load respecto aos núcleos",
+   "kerne": "Núcleos",
+   "takt": "Frecuencia"
+  },
+  "namen": {
+   "auslastung_kern": "Uso núcleo {kern}"
+  }
+ },
+ "gsw": {
+  "name": "CPU",
+  "modul": "Modul CPU",
+  "hinzufuegen": "Modul CPU zuefüege",
+  "werte": {
+   "auslastung": "Uslaschtig",
+   "auslastung_kern": "Uslaschtig pro Chärn",
+   "load_1": "Load 1 min",
+   "load_5": "Load 5 min",
+   "load_15": "Load 15 min",
+   "load_prozent": "Load im Verhältnis zu de Chärn",
+   "kerne": "Chärn",
+   "takt": "Takt"
+  },
+  "namen": {
+   "auslastung_kern": "Uslaschtig Chärn {kern}"
+  }
+ },
+ "hr": {
+  "name": "CPU",
+  "modul": "Modul CPU",
+  "hinzufuegen": "Dodaj modul CPU",
+  "werte": {
+   "auslastung": "Opterećenje",
+   "auslastung_kern": "Opterećenje po jezgri",
+   "load_1": "Load 1 min",
+   "load_5": "Load 5 min",
+   "load_15": "Load 15 min",
+   "load_prozent": "Load u odnosu na jezgre",
+   "kerne": "Jezgre",
+   "takt": "Takt"
+  },
+  "namen": {
+   "auslastung_kern": "Opterećenje jezgre {kern}"
+  }
+ },
+ "hu": {
+  "name": "CPU",
+  "modul": "CPU modul",
+  "hinzufuegen": "CPU modul hozzáadása",
+  "werte": {
+   "auslastung": "Kihasználtság",
+   "auslastung_kern": "Kihasználtság magonként",
+   "load_1": "Load 1 min",
+   "load_5": "Load 5 min",
+   "load_15": "Load 15 min",
+   "load_prozent": "Load a magokhoz képest",
+   "kerne": "Magok",
+   "takt": "Órajel"
+  },
+  "namen": {
+   "auslastung_kern": "Kihasználtság {kern}. mag"
+  }
+ },
+ "hy": {
+  "name": "CPU",
+  "modul": "Մոդուլ CPU",
+  "hinzufuegen": "Ավելացնել մոդուլ CPU",
+  "werte": {
+   "auslastung": "Բեռնվածություն",
+   "auslastung_kern": "Բեռնվածություն ըստ միջուկի",
+   "load_1": "Load 1 min",
+   "load_5": "Load 5 min",
+   "load_15": "Load 15 min",
+   "load_prozent": "Load միջուկների համեմատ",
+   "kerne": "Միջուկներ",
+   "takt": "Տակտ"
+  },
+  "namen": {
+   "auslastung_kern": "Բեռնվածություն միջուկ {kern}"
+  }
+ },
+ "is": {
+  "name": "CPU",
+  "modul": "Módúll CPU",
+  "hinzufuegen": "Bæta við módúl: CPU",
+  "werte": {
+   "auslastung": "Álag",
+   "auslastung_kern": "Álag á hvern kjarna",
+   "load_1": "Load 1 min",
+   "load_5": "Load 5 min",
+   "load_15": "Load 15 min",
+   "load_prozent": "Load miðað við kjarna",
+   "kerne": "Kjarnar",
+   "takt": "Klukkutíðni"
+  },
+  "namen": {
+   "auslastung_kern": "Álag kjarni {kern}"
+  }
+ },
+ "it": {
+  "name": "CPU",
+  "modul": "Modulo CPU",
+  "hinzufuegen": "Aggiungi modulo CPU",
+  "werte": {
+   "auslastung": "Utilizzo",
+   "auslastung_kern": "Utilizzo per core",
+   "load_1": "Load 1 min",
+   "load_5": "Load 5 min",
+   "load_15": "Load 15 min",
+   "load_prozent": "Load rispetto ai core",
+   "kerne": "Core",
+   "takt": "Frequenza"
+  },
+  "namen": {
+   "auslastung_kern": "Utilizzo core {kern}"
+  }
+ },
+ "ka": {
+  "name": "CPU",
+  "modul": "მოდული CPU",
+  "hinzufuegen": "მოდულის დამატება: CPU",
+  "werte": {
+   "auslastung": "დატვირთვა",
+   "auslastung_kern": "დატვირთვა ბირთვზე",
+   "load_1": "Load 1 min",
+   "load_5": "Load 5 min",
+   "load_15": "Load 15 min",
+   "load_prozent": "Load ბირთვების მიმართ",
+   "kerne": "ბირთვები",
+   "takt": "სიხშირე"
+  },
+  "namen": {
+   "auslastung_kern": "დატვირთვა ბირთვი {kern}"
+  }
+ },
+ "lb": {
+  "name": "CPU",
+  "modul": "Modul CPU",
+  "hinzufuegen": "Modul CPU dobäisetzen",
+  "werte": {
+   "auslastung": "Auslaaschtung",
+   "auslastung_kern": "Auslaaschtung pro Kär",
+   "load_1": "Load 1 min",
+   "load_5": "Load 5 min",
+   "load_15": "Load 15 min",
+   "load_prozent": "Load am Verhältnis zu de Kären",
+   "kerne": "Kären",
+   "takt": "Takt"
+  },
+  "namen": {
+   "auslastung_kern": "Auslaaschtung Kär {kern}"
+  }
+ },
+ "lt": {
+  "name": "CPU",
+  "modul": "Modulis CPU",
+  "hinzufuegen": "Pridėti modulį CPU",
+  "werte": {
+   "auslastung": "Apkrova",
+   "auslastung_kern": "Apkrova vienam branduoliui",
+   "load_1": "Load 1 min",
+   "load_5": "Load 5 min",
+   "load_15": "Load 15 min",
+   "load_prozent": "Load pagal branduolius",
+   "kerne": "Branduoliai",
+   "takt": "Dažnis"
+  },
+  "namen": {
+   "auslastung_kern": "Apkrova branduolys {kern}"
+  }
+ },
+ "lv": {
+  "name": "CPU",
+  "modul": "Modulis CPU",
+  "hinzufuegen": "Pievienot moduli CPU",
+  "werte": {
+   "auslastung": "Noslodze",
+   "auslastung_kern": "Noslodze uz kodolu",
+   "load_1": "Load 1 min",
+   "load_5": "Load 5 min",
+   "load_15": "Load 15 min",
+   "load_prozent": "Load attiecībā pret kodoliem",
+   "kerne": "Kodoli",
+   "takt": "Frekvence"
+  },
+  "namen": {
+   "auslastung_kern": "Noslodze kodols {kern}"
+  }
+ },
+ "mk": {
+  "name": "CPU",
+  "modul": "Модул CPU",
+  "hinzufuegen": "Додај модул CPU",
+  "werte": {
+   "auslastung": "Оптоварување",
+   "auslastung_kern": "Оптоварување по јадро",
+   "load_1": "Load 1 min",
+   "load_5": "Load 5 min",
+   "load_15": "Load 15 min",
+   "load_prozent": "Load во однос на јадрата",
+   "kerne": "Јадра",
+   "takt": "Такт"
+  },
+  "namen": {
+   "auslastung_kern": "Оптоварување јадро {kern}"
+  }
+ },
+ "nb": {
+  "name": "CPU",
+  "modul": "Modul CPU",
+  "hinzufuegen": "Legg til modulen CPU",
+  "werte": {
+   "auslastung": "Belastning",
+   "auslastung_kern": "Belastning per kjerne",
+   "load_1": "Load 1 min",
+   "load_5": "Load 5 min",
+   "load_15": "Load 15 min",
+   "load_prozent": "Load i forhold til kjerner",
+   "kerne": "Kjerner",
+   "takt": "Klokkefrekvens"
+  },
+  "namen": {
+   "auslastung_kern": "Belastning kjerne {kern}"
+  }
+ },
+ "nl": {
+  "name": "CPU",
+  "modul": "Module CPU",
+  "hinzufuegen": "Module CPU toevoegen",
+  "werte": {
+   "auslastung": "Belasting",
+   "auslastung_kern": "Belasting per kern",
+   "load_1": "Load 1 min",
+   "load_5": "Load 5 min",
+   "load_15": "Load 15 min",
+   "load_prozent": "Load ten opzichte van kernen",
+   "kerne": "Kernen",
+   "takt": "Kloksnelheid"
+  },
+  "namen": {
+   "auslastung_kern": "Belasting kern {kern}"
+  }
+ },
+ "nn": {
+  "name": "CPU",
+  "modul": "Modul CPU",
+  "hinzufuegen": "Legg til modulen CPU",
+  "werte": {
+   "auslastung": "Belastning",
+   "auslastung_kern": "Belastning per kjerne",
+   "load_1": "Load 1 min",
+   "load_5": "Load 5 min",
+   "load_15": "Load 15 min",
+   "load_prozent": "Load i høve til kjernar",
+   "kerne": "Kjernar",
+   "takt": "Klokkefrekvens"
+  },
+  "namen": {
+   "auslastung_kern": "Belastning kjerne {kern}"
+  }
+ },
+ "pl": {
+  "name": "CPU",
+  "modul": "Moduł CPU",
+  "hinzufuegen": "Dodaj moduł CPU",
+  "werte": {
+   "auslastung": "Obciążenie",
+   "auslastung_kern": "Obciążenie na rdzeń",
+   "load_1": "Load 1 min",
+   "load_5": "Load 5 min",
+   "load_15": "Load 15 min",
+   "load_prozent": "Load względem rdzeni",
+   "kerne": "Rdzenie",
+   "takt": "Taktowanie"
+  },
+  "namen": {
+   "auslastung_kern": "Obciążenie rdzenia {kern}"
+  }
+ },
+ "pt": {
+  "name": "CPU",
+  "modul": "Módulo CPU",
+  "hinzufuegen": "Adicionar módulo CPU",
+  "werte": {
+   "auslastung": "Utilização",
+   "auslastung_kern": "Utilização por núcleo",
+   "load_1": "Load 1 min",
+   "load_5": "Load 5 min",
+   "load_15": "Load 15 min",
+   "load_prozent": "Load em relação aos núcleos",
+   "kerne": "Núcleos",
+   "takt": "Frequência"
+  },
+  "namen": {
+   "auslastung_kern": "Utilização núcleo {kern}"
+  }
+ },
+ "ro": {
+  "name": "CPU",
+  "modul": "Modul CPU",
+  "hinzufuegen": "Adaugă modulul CPU",
+  "werte": {
+   "auslastung": "Utilizare",
+   "auslastung_kern": "Utilizare pe nucleu",
+   "load_1": "Load 1 min",
+   "load_5": "Load 5 min",
+   "load_15": "Load 15 min",
+   "load_prozent": "Load raportat la nuclee",
+   "kerne": "Nuclee",
+   "takt": "Frecvență"
+  },
+  "namen": {
+   "auslastung_kern": "Utilizare nucleu {kern}"
+  }
+ },
+ "ru": {
+  "name": "CPU",
+  "modul": "Модуль CPU",
+  "hinzufuegen": "Добавить модуль CPU",
+  "werte": {
+   "auslastung": "Загрузка",
+   "auslastung_kern": "Загрузка на ядро",
+   "load_1": "Load 1 min",
+   "load_5": "Load 5 min",
+   "load_15": "Load 15 min",
+   "load_prozent": "Load относительно ядер",
+   "kerne": "Ядра",
+   "takt": "Частота"
+  },
+  "namen": {
+   "auslastung_kern": "Загрузка ядра {kern}"
+  }
+ },
+ "sk": {
+  "name": "CPU",
+  "modul": "Modul CPU",
+  "hinzufuegen": "Pridať modul CPU",
+  "werte": {
+   "auslastung": "Využitie",
+   "auslastung_kern": "Využitie na jadro",
+   "load_1": "Load 1 min",
+   "load_5": "Load 5 min",
+   "load_15": "Load 15 min",
+   "load_prozent": "Load vzhľadom na jadrá",
+   "kerne": "Jadrá",
+   "takt": "Takt"
+  },
+  "namen": {
+   "auslastung_kern": "Využitie jadra {kern}"
+  }
+ },
+ "sl": {
+  "name": "CPU",
+  "modul": "Modul CPU",
+  "hinzufuegen": "Dodaj modul CPU",
+  "werte": {
+   "auslastung": "Obremenitev",
+   "auslastung_kern": "Obremenitev na jedro",
+   "load_1": "Load 1 min",
+   "load_5": "Load 5 min",
+   "load_15": "Load 15 min",
+   "load_prozent": "Load glede na jedra",
+   "kerne": "Jedra",
+   "takt": "Takt"
+  },
+  "namen": {
+   "auslastung_kern": "Obremenitev jedra {kern}"
+  }
+ },
+ "sq": {
+  "name": "CPU",
+  "modul": "Moduli CPU",
+  "hinzufuegen": "Shto modulin CPU",
+  "werte": {
+   "auslastung": "Përdorimi",
+   "auslastung_kern": "Përdorimi për bërthamë",
+   "load_1": "Load 1 min",
+   "load_5": "Load 5 min",
+   "load_15": "Load 15 min",
+   "load_prozent": "Load në raport me bërthamat",
+   "kerne": "Bërthamat",
+   "takt": "Frekuenca"
+  },
+  "namen": {
+   "auslastung_kern": "Përdorimi bërthama {kern}"
+  }
+ },
+ "sr": {
+  "name": "CPU",
+  "modul": "Модул CPU",
+  "hinzufuegen": "Додај модул CPU",
+  "werte": {
+   "auslastung": "Оптерећење",
+   "auslastung_kern": "Оптерећење по језгру",
+   "load_1": "Load 1 min",
+   "load_5": "Load 5 min",
+   "load_15": "Load 15 min",
+   "load_prozent": "Load у односу на језгра",
+   "kerne": "Језгра",
+   "takt": "Такт"
+  },
+  "namen": {
+   "auslastung_kern": "Оптерећење језгра {kern}"
+  }
+ },
+ "sr-Latn": {
+  "name": "CPU",
+  "modul": "Modul CPU",
+  "hinzufuegen": "Dodaj modul CPU",
+  "werte": {
+   "auslastung": "Opterećenje",
+   "auslastung_kern": "Opterećenje po jezgru",
+   "load_1": "Load 1 min",
+   "load_5": "Load 5 min",
+   "load_15": "Load 15 min",
+   "load_prozent": "Load u odnosu na jezgra",
+   "kerne": "Jezgra",
+   "takt": "Takt"
+  },
+  "namen": {
+   "auslastung_kern": "Opterećenje jezgra {kern}"
+  }
+ },
+ "sv": {
+  "name": "CPU",
+  "modul": "Modul CPU",
+  "hinzufuegen": "Lägg till modulen CPU",
+  "werte": {
+   "auslastung": "Belastning",
+   "auslastung_kern": "Belastning per kärna",
+   "load_1": "Load 1 min",
+   "load_5": "Load 5 min",
+   "load_15": "Load 15 min",
+   "load_prozent": "Load i förhållande till kärnor",
+   "kerne": "Kärnor",
+   "takt": "Klockfrekvens"
+  },
+  "namen": {
+   "auslastung_kern": "Belastning kärna {kern}"
+  }
+ },
+ "tr": {
+  "name": "CPU",
+  "modul": "CPU modülü",
+  "hinzufuegen": "CPU modülü ekle",
+  "werte": {
+   "auslastung": "Kullanım",
+   "auslastung_kern": "Çekirdek başına kullanım",
+   "load_1": "Load 1 min",
+   "load_5": "Load 5 min",
+   "load_15": "Load 15 min",
+   "load_prozent": "Çekirdeklere göre Load",
+   "kerne": "Çekirdekler",
+   "takt": "Saat hızı"
+  },
+  "namen": {
+   "auslastung_kern": "Kullanım çekirdek {kern}"
+  }
+ },
+ "uk": {
+  "name": "CPU",
+  "modul": "Модуль CPU",
+  "hinzufuegen": "Додати модуль CPU",
+  "werte": {
+   "auslastung": "Завантаження",
+   "auslastung_kern": "Завантаження на ядро",
+   "load_1": "Load 1 min",
+   "load_5": "Load 5 min",
+   "load_15": "Load 15 min",
+   "load_prozent": "Load відносно ядер",
+   "kerne": "Ядра",
+   "takt": "Частота"
+  },
+  "namen": {
+   "auslastung_kern": "Завантаження ядра {kern}"
+  }
+ }
+}

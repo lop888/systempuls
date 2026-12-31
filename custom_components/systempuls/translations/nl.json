@@ -522,5 +522,29 @@
         "name": "Niet netjes afgesloten"
       }
     }
+  },
+  "issues": {
+    "modul_aufgegeben": {
+      "title": "Module {modul} draait niet",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Module {modul} opnieuw starten",
+            "description": "Systempuls heeft deze module na meerdere pogingen opgegeven: {grund}\n\nMet ‘Verzend’ start die nog een keer. Alle andere modules draaien ongewijzigd door."
+          }
+        }
+      }
+    },
+    "modul_freigabe": {
+      "title": "Module {modul} wacht op je goedkeuring",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Module {modul} goedkeuren",
+            "description": "Deze module komt uit de uitbreiding ‘{grund}’. De bestanden daarvan zijn nieuw of veranderd.\n\nDe programmacode draait met alle rechten van Home Assistant. Keur die alleen goed als je de uitbreiding zelf hebt geïnstalleerd of bijgewerkt en de bron ervan vertrouwt."
+          }
+        }
+      }
+    }
   }
 }

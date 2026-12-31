@@ -522,5 +522,29 @@
         "name": "Nekorektní ukončení"
       }
     }
+  },
+  "issues": {
+    "modul_aufgegeben": {
+      "title": "Modul {modul} neběží",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Restartovat modul {modul}",
+            "description": "Systempuls to s tímto modulem po několika pokusech vzdal: {grund}\n\nPomocí „Odeslat“ se spustí ještě jednou. Všechny ostatní moduly běží beze změny dál."
+          }
+        }
+      }
+    },
+    "modul_freigabe": {
+      "title": "Modul {modul} čeká na vaše schválení",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Schválit modul {modul}",
+            "description": "Tento modul pochází z rozšíření „{grund}“. Jeho soubory jsou nové nebo se změnily.\n\nProgramový kód běží se všemi právy Home Assistanta. Schvalte ho, jen pokud jste rozšíření sami nainstalovali nebo aktualizovali a jeho zdroji důvěřujete."
+          }
+        }
+      }
+    }
   }
 }

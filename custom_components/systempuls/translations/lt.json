@@ -522,5 +522,29 @@
         "name": "Netvarkingas išjungimas"
       }
     }
+  },
+  "issues": {
+    "modul_aufgegeben": {
+      "title": "Modulis {modul} neveikia",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Paleisti modulį {modul} iš naujo",
+            "description": "Systempuls po kelių bandymų atsisakė šio modulio: {grund}\n\nPaspaudus „Pateikti“ jis bus paleistas dar kartą. Visi kiti moduliai veikia toliau be pakeitimų."
+          }
+        }
+      }
+    },
+    "modul_freigabe": {
+      "title": "Modulis {modul} laukia jūsų patvirtinimo",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Patvirtinti modulį {modul}",
+            "description": "Šis modulis yra iš plėtinio „{grund}“. Jo failai yra nauji arba pasikeitė.\n\nProgramos kodas veikia su visomis Home Assistant teisėmis. Patvirtinkite jį tik tada, jei patys įdiegėte arba atnaujinote plėtinį ir pasitikite jo šaltiniu."
+          }
+        }
+      }
+    }
   }
 }

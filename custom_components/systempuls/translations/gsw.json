@@ -522,5 +522,29 @@
         "name": "Nid suuber beändet"
       }
     }
+  },
+  "issues": {
+    "modul_aufgegeben": {
+      "title": "Modul {modul} lauft nid",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Modul {modul} neu starte",
+            "description": "Systempuls het das Modul nach mehrere Versüech ufgäh: {grund}\n\nMit «Abschicke» startet s nomal. Alli andere Modul laufe unveränderet wyter."
+          }
+        }
+      }
+    },
+    "modul_freigabe": {
+      "title": "Modul {modul} wartet uf dyni Freigab",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Modul {modul} freigäh",
+            "description": "Das Modul chunnt us de Erwyterig «{grund}». D Dateie sind neu oder hei sich gänderet.\n\nDe Programmcode lauft mit allne Rächt vo Home Assistant. Gib en nume frei, we du d Erwyterig sälber installiert oder aktualisiert hesch und irer Quelle vertrousch."
+          }
+        }
+      }
+    }
   }
 }

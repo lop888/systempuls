@@ -1,0 +1,12 @@
+{
+  "domain": "systempuls_ampel",
+  "name": "Systempuls Belastungsampel",
+  "codeowners": ["@dein-name"],
+  "dependencies": ["systempuls"],
+  "documentation": "https://github.com/dein-name/systempuls_ampel",
+  "integration_type": "service",
+  "iot_class": "calculated",
+  "issue_tracker": "https://github.com/dein-name/systempuls_ampel/issues",
+  "requirements": [],
+  "version": "1.0.0"
+}
