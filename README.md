@@ -1,4 +1,11 @@
-# Systempuls
+<h1>
+  <a href="https://lop888.github.io/systempuls/">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/lop888/systempuls/main/images/titel-dunkel.svg">
+      <img src="https://raw.githubusercontent.com/lop888/systempuls/main/images/titel-hell.svg" width="100%" alt="Systempuls – Lebenszeichen für deinen Home-Assistant-Rechner">
+    </picture>
+  </a>
+</h1>
 
 Home-Assistant-Integration für die Lebenszeichen des Rechners, auf dem Home Assistant läuft:
 **RAM, CPU, Temperatur, Datenträger, Netzwerk und Laufzeit** – fertig gerechnet, als Zahl und in
